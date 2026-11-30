@@ -960,6 +960,25 @@ body.larga .wrap { max-width: none; }
 .tr-ant { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 .tr-ant summary { font-weight: 700; cursor: pointer; font-size: 13px; }
 .et-painel { display: grid; gap: 10px; }
+
+.tal-md-ov { position: fixed; inset: 0; background: rgba(20,10,12,.5); z-index: 2100; }
+.tal-md { position: fixed; z-index: 2101; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(880px, calc(100% - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+.tal-md-h { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; padding: 22px 26px; color: #fff; background: linear-gradient(135deg, #3d0812 0%, #8d1d31 100%); }
+.tal-md-e { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.tal-md-h h2 { font-size: 26px; margin: 4px 0 2px; color: #fff; }
+.tal-md-h p { margin: 0; font-size: 13px; opacity: .85; }
+.tal-md-x { border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; width: 38px; height: 38px; border-radius: 10px; font-size: 22px; line-height: 1; cursor: pointer; flex: none; }
+.tal-md-x:hover { background: rgba(255,255,255,.25); }
+.tal-md-b { overflow: auto; padding: 20px 26px; display: grid; gap: 16px; background: var(--bg, var(--sunken)); }
+.tal-md-f { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 26px; border-top: 1px solid var(--line); background: var(--surface); }
+.tm-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tm-t { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; display: grid; gap: 4px; }
+.tm-t span { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tm-t b { font-size: 18px; font-weight: 700; } .tm-t small { font-size: 12px; font-weight: 600; color: var(--muted); }
+.tal-corpo { display: grid; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+@media (max-width: 620px) { .tal-md-h, .tal-md-b, .tal-md-f { padding-left: 16px; padding-right: 16px; } }
+body.tal-aberto .wrap { z-index: 2200; }
+body.tal-aberto { overflow: hidden; }
 </style>
 
 <div class="modo-teste" id="modo-teste" hidden><b>Modo teste</b> · os dados reais estão guardados e ocultos. Tudo o que você cadastrar agora é só para treino.</div>
@@ -2759,9 +2778,7 @@ function resumoTal(p) {
 function detalheTal(p) {
   const rm = state.rm.pronto ? rmDe(p).filter(r => r.adm) : [];
   const edita = podeEscrever && state.role === "rh";
-  return `<section class="panel tal-ficha">
-    <div class="det-head"><div class="tal-xr"><button class="btn sm" data-talfecha="1" aria-label="Fechar ficha">Fechar ✕</button></div><div class="det-tags">${[...p.tags].map(t => `<span class="pill p-acc">${esc(PROGRAMAS.find(x => x.k === t)?.n || t)}</span>`).join("")}<span class="tag">${esc(AREA_ROT[p.area])}</span></div>
-      <h2>${esc(p.nome)}</h2><span class="muted">${esc(p.funcao || "Função não informada")}${p.cidade ? ` · mora em ${esc(titulo(p.cidade))}` : ""}${p.base ? ` · base mais próxima: ${esc(baseNome(p.base))}${p.km != null ? ` (${Math.round(p.km)} km)` : ""}` : ""}</span></div>
+  return `<div class="tal-corpo">
     ${resumoTal(p)}
     <dl class="kv">${[["Telefone", p.tel], ["E-mail", p.email], ["CNH", p.cnh], ["Deficiência", p.def], ["Certificado", p.ed.fix && p.ed.fix.cert], ["Setor", p.ed.fix && p.ed.fix.setor]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${p.ed.fix && p.ed.fix.obs ? `<div class="note info"><span><b>Observação do RH:</b> ${esc(p.ed.fix.obs)}</span></div>` : ""}
@@ -2783,7 +2800,32 @@ function detalheTal(p) {
         <div class="actions"><button class="btn primary sm" data-histsalvar="${p.id}">Salvar registro</button><button class="btn sm" data-histed="">Cancelar</button></div></div></li>`;
       return `<li><time>${h.d ? br(h.d) : "sem data"}</time><span><b>${esc(h.fonte)}</b>${h.funcao ? ` · ${esc(h.funcao)}` : ""}${h.area ? ` · ${esc(h.area)}` : ""}${h.cert ? ` · certificado: ${esc(h.cert)}` : ""}${h.st ? ` · <b>${esc(h.st)}</b>` : ""}${h.resp ? ` · ${esc(h.resp)}` : ""}${h.ind ? ` · indicação: ${esc(h.ind)}` : ""}${h._ed ? ` · <span class="muted sm">(editado no site)</span>` : ""}${h.obs ? `<br><span class="muted sm">${esc(h.obs)}</span>` : ""}${edita ? `<span class="tal-hact"><button class="lnk" data-histed="${esc(k)}">Editar</button><button class="lnk" data-histrem="${p.id}" data-hk="${esc(k)}">Remover</button></span>` : ""}</span></li>`; }).join("")}</ol>
       ${edita && p.ed.histEd && Object.values(p.ed.histEd).some(c => c.rem) ? `<button class="lnk" data-histvolta="${p.id}">Mostrar de novo os registros removidos (${Object.values(p.ed.histEd).filter(c => c.rem).length})</button>` : ""}</div>
-  </section>`;
+  </div>`;
+}
+// Janela com o resumo da pessoa (mesmo padrão das janelas da Central)
+function modalTal(p) {
+  const mp = talMP || mapaCandTal(), c = mp.get(p.id) || mp.get(norm(nomeBusca(p.nome)));
+  const edita = podeEscrever && state.role === "rh", h0 = p.hist[0], par = c ? paradoHa(c) : null;
+  const obr = c ? ETAPAS.filter(e => !e.opc && c.etapas?.[e.k]?.s !== "na") : [], ok = c ? obr.filter(e => c.etapas?.[e.k]?.s === "ok").length : 0;
+  const tile = (r, v, cl) => `<div class="tm-t"><span>${r}</span><b class="${cl || ""}">${v}</b></div>`;
+  const onde = c ? esc(rotuloAtual(c)[0]) : p.sit === "proc" ? "Sem processo aberto" : "Fora de processo";
+  const tiles = [
+    tile("Situação", esc(SIT_ROT[p.sit])),
+    tile("Onde está", onde),
+    tile("Andamento", c ? `${ok} de ${obr.length} etapas` : "—"),
+    tile("Última movimentação", c ? (par == null ? "—" : par === 0 ? "hoje" : "há " + esc(tempoTxt(par))) : "—"),
+    tile("Último registro", h0 && h0.d ? br(h0.d) : "sem data"),
+    tile("Registros nas planilhas", String(p.hist.length)),
+    tile("Base mais próxima", p.base ? `${esc(baseNome(p.base))}${p.km != null ? ` <small>${Math.round(p.km)} km</small>` : ""}` : "—"),
+    tile("Cidade", p.cidade ? esc(titulo(p.cidade)) : "—"),
+  ].join("");
+  return `<div class="tal-md-ov" data-talfecha="1"></div>
+  <div class="tal-md" role="dialog" aria-modal="true" aria-label="Resumo de ${esc(p.nome)}">
+    <div class="tal-md-h"><div><span class="tal-md-e">Banco de talentos · ${esc(AREA_ROT[p.area])}</span><h2>${esc(p.nome)}</h2><p>${esc(p.funcao || "Função não informada")}${p.tel ? ` · ${esc(p.tel)}` : ""}${p.email ? ` · ${esc(p.email)}` : ""}</p></div>
+      <button class="tal-md-x" data-talfecha="1" aria-label="Fechar">×</button></div>
+    <div class="tal-md-b"><div class="tm-tiles">${tiles}</div>${detalheTal(p)}</div>
+    <div class="tal-md-f"><button class="btn" data-talfecha="1">Fechar</button>${edita ? `<button class="btn primary" data-talchamar="${p.id}">Chamar para processo</button>` : ""}</div>
+  </div>`;
 }
 // Valores que a tabela mostra (já com as correções feitas no site)
 function colsTal(p) {
@@ -2890,10 +2932,10 @@ function vInscritos() {
   ${painel}
   ${painelEtapasTal(bEt)}
   ${state.talNovo && pode() ? formTal() : ""}
-  <div class="tal-box"><div class="tal-wrap${sel ? " com" : ""}">
+  <div class="tal-box"><div class="tal-wrap">
     <section class="panel tal-lista">${corpo}${pg.nav}</section>
-    ${sel ? detalheTal(sel) : ""}
-  </div></div>`;
+  </div></div>
+  ${sel ? modalTal(sel) : ""}`;
 }
 /* ===================== Banco de talentos: cadastro pelo site ===================== */
 const TAL_FONTES = ["Cadastro no site", "Currículo entregue", "Indicação", "Link de inscrição", "Feira ou evento", "Outro"];
@@ -3654,6 +3696,7 @@ function render() {
   const rasc = {};
   el.querySelectorAll("input[id], select[id], textarea[id]").forEach(n => { if (/^(fv|ed|cx|lt|nv|fx|pd|cn|sd|sl|lk|en|as|pm)-/.test(n.id) && n.type !== "checkbox" && n.type !== "file") rasc[n.id] = n.value; });
   document.body.classList.toggle("larga", state.view === "banco" && state.bancoAba === "inscritos");
+  document.body.classList.toggle("tal-aberto", state.view === "banco" && state.bancoAba === "inscritos" && !!state.selTal);
   el.innerHTML = migalha() + ro + f();
   // Depois de ler o currículo os campos vêm preenchidos pelo leitor: aí não se devolve o que estava na tela
   const limpo = pularRasc; pularRasc = false;
@@ -4945,12 +4988,13 @@ document.addEventListener("change", e => {
   f.cols[f.b] = el.checked ? EXB[f.b].cols.map(c => c[0]).filter(x => cur.includes(x) || x === k) : cur.filter(x => x !== k);
   render();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && state.tf?.painel && state.view === "banco") { state.tf.painel = false; render(); document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; } if (e.key === "Escape" && state.ex?.painel && state.view === "extrair") { state.ex.painel = false; render(); document.querySelector(".ex-fbtn")?.focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.selTal && state.view === "banco" && !state.tf?.painel) { state.selTal = null; render(); return; }
+  if (e.key === "Escape" && state.tf?.painel && state.view === "banco") { state.tf.painel = false; render(); document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; } if (e.key === "Escape" && state.ex?.painel && state.view === "extrair") { state.ex.painel = false; render(); document.querySelector(".ex-fbtn")?.focus(); } });
 document.addEventListener("toggle", e => { if (e.target.classList?.contains("ex-cols") && state.ex) state.ex.colsAb = e.target.open; }, true);
 
 /* ===================== Eventos ===================== */
 document.addEventListener("click", e => {
-  const t = e.target.closest("button, a[data-linkenv], [data-sel], [data-seltal], [data-abrir], [data-histmes], tr[data-abrir]");
+  const t = e.target.closest("button, a[data-linkenv], [data-sel], [data-seltal], [data-abrir], [data-histmes], tr[data-abrir], div[data-talfecha], div[data-tfpainel]");
   const pb = $("#perfil-btn"), pop = $("#perfil-pop");
   if (!e.target.closest(".perfil") && !pop.hidden) { pop.hidden = true; pb.setAttribute("aria-expanded", "false"); }
   if (!e.target.closest("#menu-pop, #menu-btn") && menuAberto()) menuAbrir(false);
@@ -4988,7 +5032,7 @@ document.addEventListener("click", e => {
   if (d.trow !== undefined) { state.talRow = d.trow || null; state.talRowV = null; render(); if (d.trow) setTimeout(() => document.querySelector(`tr[data-trid="${d.trow}"] [data-tr="nome"]`)?.focus(), 30); return; }
   if (d.trsalvar) { t.disabled = true; salvarLinhaTal(d.trsalvar).catch(() => toast("Não consegui salvar agora. Tente de novo.")); return; }
   if (d.ttag) { const [id, k] = d.ttag.split("|"); const p = talentos().find(x => x.id === id); if (p) alternarTagTal(p, k); return; }
-  if (d.seltal) { state.talNovo = null; state.selTal = d.seltal; render(); if (innerWidth < 1200) document.querySelector(".tal-ficha")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (d.seltal) { state.talNovo = null; state.selTal = d.seltal; render();  return; }
   if (d.taltag) { const p = talentos().find(x => x.id === state.selTal); if (p) alternarTagTal(p, d.taltag); return; }
   if (d.talindisp !== undefined) { const p = talentos().find(x => x.id === state.selTal); if (p) { salvarEdTal(p.id, { indisp: d.talindisp === "1" }); toast(d.talindisp === "1" ? "Marcado como indisponível." : "Voltou a ficar disponível."); } return; }
   if (d.taledit) { editarTal(d.taledit); return; }
