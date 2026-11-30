@@ -721,8 +721,9 @@ body.rail-fixo .rail .menu-it[aria-current="page"] { background: var(--accent-so
 .cd-th h3 { margin: 0; } .cd-th-a { margin-left: auto; display: flex; gap: 12px; }
 .cand-t td.prox { text-align: right; white-space: nowrap; width: 150px; }
 .cd-main { transition: margin-right .15s; }
-.cd-ov { position: fixed; inset: 0; z-index: 90; background: rgba(30, 10, 16, .5); display: flex; align-items: center; justify-content: center; padding: calc(var(--top-h) + 18px) 3vw 3vh calc(var(--rail) + 3vw); }
-.cd-gav { width: min(1180px, 100%); height: 100%; background: var(--bg, #f6f4f4); border-radius: var(--r-lg, 16px); box-shadow: 0 24px 70px rgba(0,0,0,.4); overflow-y: auto; padding: 0 26px 28px; }
+.cd-ov { position: fixed; inset: 0; z-index: 200; background: rgba(30, 10, 16, .55); display: flex; align-items: center; justify-content: center; padding: 2vh 2vw; }
+body.cd-modal { overflow: hidden; }
+.cd-gav { width: min(1640px, 100%); height: 100%; background: var(--bg, #f6f4f4); border-radius: var(--r-lg, 16px); box-shadow: 0 24px 70px rgba(0,0,0,.4); overflow-y: auto; padding: 0 26px 28px; }
 .cd-gav-t { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 14px 0 10px; background: var(--bg, #f6f4f4); }
 .cd-gav > .panel { box-shadow: none; }
 .cd-gav .kv { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
@@ -3922,7 +3923,10 @@ function render() {
   document.body.classList.toggle("larga", state.view === "banco");
   document.body.classList.toggle("tal-aberto", state.view === "banco" && (state.bancoAba === "inscritos" ? !!state.selTal : !!(state.sel && state.cand.get(state.sel)?.situacao === "banco")));
   const rol = document.scrollingElement, sy = rol ? rol.scrollTop : 0, mesmaTela = state._telaAnt === state.view;
+  document.querySelectorAll("body > .cd-ov").forEach(n => n.remove());
   el.innerHTML = migalha() + ro + f();
+  el.querySelectorAll(".cd-ov").forEach(n => document.body.appendChild(n));
+  document.body.classList.toggle("cd-modal", !!document.querySelector("body > .cd-ov"));
   if (rol && mesmaTela && sy) rol.scrollTop = sy;
   state._telaAnt = state.view;
   // Depois de ler o currículo os campos vêm preenchidos pelo leitor: aí não se devolve o que estava na tela
