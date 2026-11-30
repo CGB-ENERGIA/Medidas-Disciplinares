@@ -721,10 +721,11 @@ body.rail-fixo .rail .menu-it[aria-current="page"] { background: var(--accent-so
 .cd-th h3 { margin: 0; } .cd-th-a { margin-left: auto; display: flex; gap: 12px; }
 .cand-t td.prox { text-align: right; white-space: nowrap; width: 150px; }
 .cd-main { transition: margin-right .15s; }
-.cd-gav { position: fixed; right: 0; top: var(--top-h); bottom: 0; width: min(560px, 100vw); z-index: 50; background: var(--bg, #f6f4f4); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.12); overflow-y: auto; padding: 0 14px 20px; }
-.cd-gav-t { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; background: var(--bg, #f6f4f4); }
+.cd-ov { position: fixed; inset: 0; z-index: 90; background: rgba(30, 10, 16, .5); display: flex; align-items: center; justify-content: center; padding: calc(var(--top-h) + 18px) 3vw 3vh calc(var(--rail) + 3vw); }
+.cd-gav { width: min(1180px, 100%); height: 100%; background: var(--bg, #f6f4f4); border-radius: var(--r-lg, 16px); box-shadow: 0 24px 70px rgba(0,0,0,.4); overflow-y: auto; padding: 0 26px 28px; }
+.cd-gav-t { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 14px 0 10px; background: var(--bg, #f6f4f4); }
 .cd-gav > .panel { box-shadow: none; }
-@media (min-width: 1280px) { #view:has(.cd-gav) .cd-main { margin-right: 572px; } }
+.cd-gav .kv { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 .dupla-cand { align-items: start; margin-top: -6px; }
 #view:has(.dupla-cand) .tal-k { padding: 8px 14px; }
 #view:has(.dupla-cand) .tal-k .kpi-n { font-size: 24px; }
@@ -4373,7 +4374,7 @@ function vCandidatos() {
       ${cs.length ? tabelaCand(cs) : `<div class="empty">Nenhum candidato com esses filtros.</div>`}
     </section>
   </div>
-  ${sel ? `<aside class="cd-gav" role="dialog" aria-label="Ficha de ${esc(sel.nome)}"><div class="cd-gav-t"><span class="muted sm">Ficha do candidato</span><button type="button" class="btn sm" data-acao="fecha-ficha">Fechar</button></div>${detalhe(sel)}</aside>` : ""}`;
+  ${sel ? `<div class="cd-ov" data-ov="1"><aside class="cd-gav" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(sel.nome)}"><div class="cd-gav-t"><span class="muted sm">Ficha do candidato</span><button type="button" class="btn sm" data-acao="fecha-ficha">Fechar</button></div>${detalhe(sel)}</aside></div>` : ""}`;
 }
 function miniBar(c) {
   const a = etapaAtual(c);
@@ -5514,6 +5515,8 @@ document.addEventListener("drop", e => {
   else if (d.dataset.drop === "rm") importarRM(f);
   else { const c = getCand(state.sel); if (c) anexarExistente(c, f); }
 });
+document.addEventListener("click", e => { if (e.target.dataset && e.target.dataset.ov && state.sel) { state.sel = null; render(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.view === "candidatos" && state.sel && document.querySelector(".cd-ov") && !document.querySelector(".fdrawer[open], .ex-fp.on")) { state.sel = null; render(); } });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-sel]")) { e.preventDefault(); e.target.click(); } });
 document.addEventListener("change", e => {
   const t = e.target, d = t.dataset;
