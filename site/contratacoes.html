@@ -2868,13 +2868,13 @@ function painelEtapasTal(base) {
   const f = state.tf, mp = talMP, n = {};
   base.forEach(p => { const k = etapaDoTal(p, mp); n[k] = (n[k] || 0) + 1; });
   const semProc = n.sem || 0, comProc = base.length - semProc;
-  const chip = (k, rot, tit) => { const q = n[k] || 0; return `<button type="button" class="chip" data-tfet="${k}" aria-pressed="${f.et === k}" ${q || f.et === k ? "" : "disabled"} title="${esc(tit || rot)}">${esc(rot)}<b>${q}</b></button>`; };
-  const grupos = FASES.map(fs => `<div class="et-grp"><span class="et-gn">${esc(fs.n)}</span><div class="chips">${fs.e.map(k => chip(k, ENOME[k], ENOME[k] + (ETAPAS.find(e => e.k === k).opc ? " (opcional)" : ""))).join("")}</div></div>`).join("");
+  const chip = (k, rot, tit) => { const q = n[k] || 0; if (!q && f.et !== k) return ""; return `<button type="button" class="chip" data-tfet="${k}" aria-pressed="${f.et === k}" ${q || f.et === k ? "" : "disabled"} title="${esc(tit || rot)}">${esc(rot)}<b>${q}</b></button>`; };
+  const grupos = FASES.map(fs => { const cs = fs.e.map(k => chip(k, ENOME[k], ENOME[k] + (ETAPAS.find(e => e.k === k).opc ? " (opcional)" : ""))).join(""); return cs ? `<div class="et-grp"><span class="et-gn">${esc(fs.n)}</span><div class="chips">${cs}</div></div>` : ""; }).join("");
   return `<section class="panel et-painel" aria-label="Pessoas em processo por etapa">
     <div class="et-hd"><b>Em que etapa estão as ${base.length} pessoa${base.length === 1 ? "" : "s"} em processo</b>${f.et ? `<button type="button" class="btn sm" data-tfet="">Mostrar todas as etapas</button>` : ""}</div>
     <p class="muted sm" style="margin:0">Como ler: cada pessoa aparece em uma só etapa, a que o processo dela está agora. Clique em uma etapa para ver só essas pessoas. ${comProc} ${comProc === 1 ? "tem" : "têm"} processo aberto em Candidatos e ${semProc} ${semProc === 1 ? "foi" : "foram"} só marcada${semProc === 1 ? "" : "s"} como "Em processo" pelo RH.</p>
     ${grupos}
-    <div class="et-grp"><span class="et-gn">Outros</span><div class="chips">${chip("pronto", "Pronto para admissão")}${chip("sem", "Sem processo aberto em Candidatos", "Marcados como Em processo pelo RH, sem processo aberto na tela Candidatos")}</div></div>
+    ${(() => { const cs = chip("pronto", "Pronto para admissão") + chip("sem", "Sem processo aberto em Candidatos", "Marcados como Em processo pelo RH, sem processo aberto na tela Candidatos"); return cs ? `<div class="et-grp"><span class="et-gn">Outros</span><div class="chips">${cs}</div></div>` : ""; })()}
   </section>`;
 }
 function vInscritos() {
@@ -2889,14 +2889,14 @@ function vInscritos() {
   const bSit = filtraTal("sit"), nSit = {}; bSit.forEach(p => { nSit[p.sit] = (nSit[p.sit] || 0) + 1; });
   const procs = bSit.filter(p => p.sit === "proc"), semProc = procs.filter(p => etapaDoTal(p, talMP) === "sem").length;
   const subSit = { disp: "podem ser chamadas", proc: procs.length ? `${procs.length - semProc} com processo aberto · ${semProc} só marcadas pelo RH` : "" };
-  const card = (k, rot, n, sub) => `<button type="button" class="kpi tal-k" data-tfset="sit|${k}" aria-pressed="${f.sit === k}" ${n || f.sit === k ? "" : "disabled"}><span class="kpi-n">${n}</span><span class="kpi-rot">${rot}</span>${sub ? `<span class="kpi-sub">${sub}</span>` : ""}</button>`;
+  const card = (k, rot, n, sub) => !n && f.sit !== k ? "" : `<button type="button" class="kpi tal-k" data-tfset="sit|${k}" aria-pressed="${f.sit === k}" ${n || f.sit === k ? "" : "disabled"}><span class="kpi-n">${n}</span><span class="kpi-rot">${rot}</span>${sub ? `<span class="kpi-sub">${sub}</span>` : ""}</button>`;
   const cards = card("", "Todas as situações", bSit.length, "nesta seleção") + SIT_TAL.map(([k]) => card(k, SIT_ROT[k], nSit[k] || 0, subSit[k] || "")).join("");
   // Filtros ativos
   const progRot = Object.fromEntries(PROG_OPC), baseRot = b => baseNome(b);
   const ativos = [f.prog && ["prog", "Programa: " + progRot[f.prog]], f.area && ["area", "Área: " + AREA_ROT[f.area]], f.sit && ["sit", "Situação: " + SIT_ROT[f.sit]], f.base && ["base", "Base: " + baseRot(f.base)],
     f.ano && ["ano", f.ano === "sem" ? "Registro sem data válida" : "Ano do registro: " + f.ano], f.et && ["et", "Etapa: " + (f.et === "pronto" ? "Pronto para admissão" : f.et === "sem" ? "Sem processo aberto" : ENOME[f.et])], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
   // Opções do painel de filtros (cada contagem respeita os outros filtros)
-  const opt = (v, rot, n, cur) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rot)} (${n})</option>`;
+  const opt = (v, rot, n, cur) => !n && cur !== v ? "" : `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rot)} (${n})</option>`;
   const bProg = filtraTal("prog"), bArea = filtraTal("area"), bBase = filtraTal("base"), bAno = filtraTal("ano"), bEt = filtraTal("et").filter(p => p.sit === "proc");
   const contAno = {}; bAno.forEach(p => p.anos.forEach(a => { contAno[a] = (contAno[a] || 0) + 1; }));
   const anosOpc = Object.keys(contAno).filter(a => a !== "sem").sort().reverse();
