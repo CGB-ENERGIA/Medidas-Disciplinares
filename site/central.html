@@ -6582,7 +6582,7 @@ function render(){
   {const p0=pag();if(p0&&p0.g==='Setor de TI'&&typeof tiPerfil==='function'&&tiPerfil()==='financeiro'&&!['ti-fin','ti-nota'].includes(p0.id)){location.hash='ti-fin';if(location.hash==='#ti-fin'&&pag().id!=='ti-fin')return}}
   const p=pag();railAberto=p.g;
   document.body.dataset.area=p.g;const ehPat=p.g!=='Hospedagem / Alimentação';document.body.classList.toggle('portal',p.g==='Administrativo');document.body.classList.toggle('pat',ehPat);
-  {const fin=document.body.classList.contains('area-financeiro');if(VISAO==='ah'&&(!fin||location.hash!==VIS_H))VISAO='fin';const ah=fin&&VISAO==='ah';document.body.classList.toggle('vis-ah',ah);
+  {const fin=document.body.classList.contains('area-financeiro')||['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'].includes(p.g);if(VISAO==='ah'&&(!fin||location.hash!==VIS_H))VISAO='fin';const ah=fin&&VISAO==='ah';document.body.classList.toggle('vis-ah',ah);
   $('main').innerHTML=(fin?visBar():'')+(ah?'<section data-pag="ah" class="upbi">'+PG.ahv()+'</section>':'<section data-pag="'+p.id+'" class="upbi">'+(ehPat?PG[p.id]():tx(PG[p.id]()))+'</section>')}
   $('tituloTop').textContent=p.g==='Equipe'?'Produtividade da equipe':p.g==='Ajuda'?(p.id==='sugestoes'?'Sugestões e dúvidas':'Como usar'):p.g==='Banco de dados'?'Banco de dados':p.g==='Controle de Locação'?'Controle de Locação':p.g==='Setor de TI'?'Setor de TI':p.g==='Administrativo'?'Administrativo':p.g==='Fale Conosco'?'Central do Fale Conosco':ehPat?'Central de Patrimônio':isA()?'Central de Alimentação':'Central de Hospedagem';document.title=$('tituloTop').textContent+' · CGB';
   document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===MODO));
