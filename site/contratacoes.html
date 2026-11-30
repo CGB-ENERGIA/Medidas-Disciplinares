@@ -979,6 +979,7 @@ body.larga .wrap { max-width: none; }
 @media (max-width: 620px) { .tal-md-h, .tal-md-b, .tal-md-f { padding-left: 16px; padding-right: 16px; } }
 body.tal-aberto .wrap { z-index: 2200; }
 body.tal-aberto { overflow: hidden; }
+.tal-md-b > .panel > .det-head { display: none; }
 </style>
 
 <div class="modo-teste" id="modo-teste" hidden><b>Modo teste</b> · os dados reais estão guardados e ocultos. Tudo o que você cadastrar agora é só para treino.</div>
@@ -1061,6 +1062,31 @@ const baseNome = b => BASE_ROT[b] || b || "";
 const CTS = ["127", "169", "170"];
 const BASES_CT = { "127": BASES, "169": BASES, "170": ["SANTA INÊS", "BARRA DO CORDA"] };
 const baseValida = (ct, b) => BASES.includes(b) && (!BASES_CT[ct] || BASES_CT[ct].includes(b));
+/* ===== Padrão de filtros: botão "Filtros" no topo, etiquetas dos filtros ativos e gaveta lateral (igual em todas as telas) ===== */
+const FILTRO_NS = {
+  c: { tela: "candidatos", st: () => state.filtro, vazio: { q: "", chip: "todos", base: "", etapa: "", funcao: "" }, foco: "cf-q", un: "candidatos" },
+  v: { tela: "vagas", st: () => state.vf, vazio: { st: "", base: "", q: "" }, foco: "vf-q", un: "vagas" },
+  h: { tela: "historico", st: () => state.hf, vazio: { q: "", sit: "", base: "", funcao: "", mes: "" }, foco: "hf-q", un: "registros" },
+  d: { tela: "demandas", st: () => DMV(), vazio: { chip: "todas", resp: "", q: "" }, foco: "dm-q", un: "demandas" },
+};
+function barraFiltros(ns, ativos, campos, qtd, total, titulo) {
+  const N = FILTRO_NS[ns], st = N.st(), on = !!st.painel;
+  return `<div class="ex-bar tal-bar">
+    <button class="ex-fbtn" data-fp="${ns}|1" aria-expanded="${on}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>Filtros${ativos.length ? `<span class="ex-fq">${ativos.length}</span>` : ""}</button>
+    ${ativos.map(([k, t]) => `<span class="ex-at">${esc(t)}<button data-frm="${ns}|${k}" aria-label="Remover filtro ${esc(t)}">×</button></span>`).join("")}
+    ${ativos.length ? `<button class="ex-lk" data-fp="${ns}|limpar">Limpar tudo</button>` : `<span class="muted sm">Nenhum filtro: mostrando tudo.</span>`}
+    <span class="tal-bar-r"><span class="tal-n"><b>${qtd.toLocaleString("pt-BR")}</b> de ${total.toLocaleString("pt-BR")} ${N.un}</span></span>
+  </div>
+  <div class="ex-ov ${on ? "on" : ""}" data-fp="${ns}|0"></div>
+  <aside class="ex-pn ${on ? "on" : ""}" aria-label="Filtros" ${on ? "" : "inert"}>
+    <div class="ex-pnh"><div><b>Filtros</b><small>${esc(titulo)}</small></div><button class="btn sm" data-fp="${ns}|0" aria-label="Fechar filtros">×</button></div>
+    <div class="ex-fil tal-fil">${campos}</div>
+    <div class="ex-pnf"><button class="btn" data-fp="${ns}|limpar" ${ativos.length ? "" : "disabled"}>Limpar</button><button class="btn primary" data-fp="${ns}|0">Ver ${qtd.toLocaleString("pt-BR")} ${N.un}</button></div>
+  </aside>`;
+}
+// Só entra na lista de opções o que tem pelo menos um registro (a opção escolhida fica sempre)
+const optF = (v, rot, n, cur) => !n && cur !== v ? "" : `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rot)} (${n})</option>`;
+const cartaoF = (attr, k, rot, n, sub, on) => !n && !on ? "" : `<button type="button" class="kpi tal-k" ${attr}="${esc(k)}" aria-pressed="${!!on}"><span class="kpi-n">${n}</span><span class="kpi-rot">${rot}</span>${sub ? `<span class="kpi-sub">${sub}</span>` : ""}</button>`;
 function optBases(sel, ct) { return BASES.map(b => `<option value="${b}" ${b === sel ? "selected" : ""} ${ct && BASES_CT[ct] && !BASES_CT[ct].includes(b) ? "disabled" : ""} data-dis="O CT 170 não atua nesta base">${BASE_ROT[b]}</option>`).join(""); }
 function ajustarBases(ctSel, baseSel) {
   const ct = ctSel && ctSel.value, b = baseSel; if (!b) return;
@@ -1083,7 +1109,7 @@ function vDemandas() {
   const D = DMV(), todas = demLista(), sem = demSemResp(), meuId = (window.CT_ACESSO && window.CT_ACESSO.id) || uid;
   const equipe = EQUIPE().slice(); todas.forEach(x => { if (!equipe.some(e => e.id === x.d.id)) equipe.push({ id: x.d.id, nome: x.d.n }); });
   const dosR = id => todas.filter(x => x.d.id === id), aberta = x => DEM_ABERTA.includes(x.st[0]);
-  const cards = equipe.map(e => { const l = dosR(e.id), ab = l.filter(aberta), at = ab.filter(x => x.st[0] === "atrasada"), fe = l.filter(x => x.st[0] === "feito");
+  const cards = equipe.filter(e => dosR(e.id).length || D.resp === e.id).map(e => { const l = dosR(e.id), ab = l.filter(aberta), at = ab.filter(x => x.st[0] === "atrasada"), fe = l.filter(x => x.st[0] === "feito");
     return `<button class="dm-card" data-dmresp="${esc(e.id)}" aria-pressed="${D.resp === e.id}"><b>${esc(e.nome)}${e.id === meuId ? " (você)" : ""}</b><span class="n">${ab.length}</span><small>em aberto${at.length ? ` · <span class="atr">${at.length} atrasada${at.length > 1 ? "s" : ""}</span>` : ""} · ${fe.length} concluída${fe.length === 1 ? "" : "s"}</small></button>`; }).join("")
     + `<button class="dm-card" data-dmresp="__sem" aria-pressed="${D.resp === "__sem"}"><b>Sem responsável</b><span class="n">${sem.length}</span><small>etapa atual de quem está em processo</small></button>`;
   let linhas = D.resp === "__sem" ? sem : todas.filter(x => !D.resp || x.d.id === D.resp);
@@ -1094,6 +1120,12 @@ function vDemandas() {
   linhas.sort((a, b) => (a.st[0] === "atrasada" ? 0 : 1) - (b.st[0] === "atrasada" ? 0 : 1) || a.c.nome.localeCompare(b.c.nome));
   const cs = [...state.cand.values()].filter(c => c.situacao === "andamento" && visivel(c)).sort((a, b) => a.nome.localeCompare(b.nome));
   const optR = sel => `<option value="">Sem responsável</option>` + equipe.map(e => `<option value="${esc(e.id)}" ${sel === e.id ? "selected" : ""}>${esc(e.nome)}</option>`).join("");
+  const nChip = Object.fromEntries(chips.map(([k, , f]) => [k, (D.resp === "__sem" ? [] : todas.filter(x => !D.resp || x.d.id === D.resp)).filter(f).length]));
+  const camposD = `<label>Buscar<input type="search" id="dm-q" placeholder="Candidato, etapa ou responsável" value="${esc(D.q)}"></label>
+    <label>Andamento<select id="dm-chip">${chips.map(([k, n]) => optF(k, n, nChip[k], D.chip)).join("")}</select></label>
+    <label>Responsável<select id="dm-resp"><option value="">Todos</option>${equipe.map(e => optF(e.id, e.nome + (e.id === meuId ? " (você)" : ""), dosR(e.id).filter((chips.find(c => c[0] === D.chip) || chips[0])[2]).length, D.resp)).join("")}${optF("__sem", "Sem responsável", sem.length, D.resp)}</select></label>`;
+  const rotChip = Object.fromEntries(chips.map(([k, n]) => [k, n]));
+  const ativosD = [D.resp !== "__sem" && D.chip && ["chip", "Andamento: " + (rotChip[D.chip] || D.chip).toLowerCase()], D.resp && ["resp", "Responsável: " + (D.resp === "__sem" ? "sem responsável" : (equipe.find(e => e.id === D.resp) || {}).nome || "—")], D.q && ["q", `Busca: “${D.q}”`]].filter(Boolean);
   const form = pode() && EQUIPE().length ? `<div class="dm-form"><label><small>Candidato</small><select id="dm-cand"><option value="">Escolha</option>${cs.map(c => `<option value="${c.id}" ${D.cand === c.id ? "selected" : ""}>${esc(c.nome)} · ${esc(c.funcao)}</option>`).join("")}</select></label>
       <label><small>Etapa</small><select id="dm-etapa"><option value="">Escolha</option>${ETAPAS.map(e => `<option value="${e.k}" ${D.etapa === e.k ? "selected" : ""}>${esc(e.n)}</option>`).join("")}</select></label>
       <label><small>Responsável</small><select id="dm-novo"><option value="">Escolha</option>${EQUIPE().map(e => `<option value="${esc(e.id)}" ${D.novo === e.id ? "selected" : ""}>${esc(e.nome)}</option>`).join("")}</select></label>
@@ -1102,19 +1134,21 @@ function vDemandas() {
   const banner = novas.length ? `<div class="dm-banner"><b>Você recebeu ${novas.length === 1 ? "1 demanda nova" : novas.length + " demandas novas"}.</b> ${novas.slice(0, 3).map(x => `${esc(x.c.nome)} (${esc(ENOME[x.k])})`).join(", ")}${novas.length > 3 ? "…" : ""}<button class="btn sm primary" data-acao="dm-vistas-todas">Marcar todas como vistas</button></div>` : "";
   const nova = x => x.d && x.d.id === meuId && x.d.aviso && !x.d.aviso.visto ? ` <span class="pill p-info">Nova</span>` : "";
   const linha = x => `<tr><td><button class="link" data-abrir="${x.c.id}"><b>${esc(x.c.nome)}</b></button>${nova(x)}<br><small class="muted">${esc(x.c.funcao)} · ${esc(baseNome(x.c.base))}</small></td><td>${esc(ENOME[x.k])}</td>
-      <td>${pode() ? `<select data-dmc="${x.c.id}" data-dme="${x.k}" aria-label="Responsável por ${esc(ENOME[x.k])} de ${esc(x.c.nome)}">${optR(x.d ? x.d.id : "")}</select>` : esc(x.d ? x.d.n : "—")}</td>
+      <td>${pode() ? `<select data-dmc="${x.c.id}" data-dme="${x.k}" title="Responsável por ${esc(ENOME[x.k])} de ${esc(x.c.nome)}">${optR(x.d ? x.d.id : "")}</select>` : esc(x.d ? x.d.n : "—")}</td>
       <td><span class="pill ${x.st[2]}">${esc(x.st[1])}</span></td><td>${x.d ? br(x.d.em) : "—"}</td></tr>`;
   return `<div class="vhead"><div><h2>Demandas</h2><p>Quem está encarregado de cada etapa dos processos e como está o andamento. Atribua aqui ou direto na etapa do candidato.</p></div></div>
     ${banner}<div class="dm-cards">${cards}</div>
-    <div class="panel"><div class="phd"><b>Atribuir uma demanda</b></div>${form}
-      <div class="chips" style="margin:6px 0 10px">${chips.map(([k, n, f]) => `<button class="chip" data-dmchip="${k}" aria-pressed="${D.chip === k && D.resp !== "__sem"}">${n}<b>${(D.resp === "__sem" ? [] : todas.filter(x => !D.resp || x.d.id === D.resp)).filter(f).length}</b></button>`).join("")}
-        <input type="search" id="dm-q" placeholder="Buscar candidato, etapa ou responsável" value="${esc(D.q)}" style="margin-left:auto;min-width:240px" aria-label="Buscar demanda"></div>
+    ${pode() ? `<div class="panel"><div class="phd"><b>Atribuir uma demanda</b></div>${form}</div>` : ""}
+    ${barraFiltros("d", ativosD, camposD, linhas.length, todas.length, "Demandas")}
+    <div class="panel">
       ${linhas.length ? `<div class="table-wrap dm-tab"><table><thead><tr><th>Candidato</th><th>Etapa</th><th>Responsável</th><th>Andamento</th><th>Atribuída em</th></tr></thead><tbody>${linhas.slice(0, 300).map(linha).join("")}</tbody></table></div>${linhas.length > 300 ? `<p class="muted sm">Mostrando 300 de ${linhas.length}. Use a busca ou os filtros.</p>` : ""}`
         : `<div class="empty">${D.resp === "__sem" ? "Toda etapa atual já tem responsável." : "Nenhuma demanda com este filtro."}</div>`}</div>`;
 }
 document.addEventListener("input", e => { if (e.target.id === "dm-q") { DMV().q = e.target.value; render(); } });
 document.addEventListener("change", e => {
   const t = e.target, d = t.dataset;
+  if (t.id === "dm-chip") { DMV().chip = t.value; render(); return; }
+  if (t.id === "dm-resp") { DMV().resp = t.value; render(); return; }
   if (t.id === "dm-cand") { DMV().cand = t.value; return; }
   if (t.id === "dm-etapa") { DMV().etapa = t.value; return; }
   if (t.id === "dm-novo") { DMV().novo = t.value; return; }
@@ -2504,18 +2538,18 @@ function bancoPara(v) {
     .map(c => ({ c, ok: ETAPAS.filter(e => c.etapas?.[e.k]?.s === "ok").length, km: c.cidade ? distBase(c.cidade, v.base) : null }))
     .sort((a, b) => b.ok - a.ok || (a.km ?? 999) - (b.km ?? 999)).map(x => x.c);
 }
-state.bf = { q: "", funcao: "", base: "", fase: "" };
-function listaBanco() {
-  const f = state.bf;
-  let cs = BANCO().filter(visivel);
-  const vg = state.bancoVaga && state.vagas.get(state.bancoVaga);
-  if (vg) { const ids = new Set(bancoPara(vg).map(x => x.id)); cs = cs.filter(c => ids.has(c.id)); }
-  else if (f.funcao) cs = cs.filter(c => norm(c.funcao) === norm(f.funcao));
-  if (f.base) cs = cs.filter(c => c.base === f.base);
-  if (f.fase) cs = cs.filter(c => (faseAlcancada(c)?.k || "nenhuma") === f.fase);
-  if (f.q) { const k = norm(f.q); cs = cs.filter(c => norm(`${c.nome} ${c.funcao} ${baseNome(c.base)} ${c.cidade || ""} ${c.cpf || ""}`).includes(k)); }
-  return cs.sort((a, b) => ETAPAS.filter(e => b.etapas?.[e.k]?.s === "ok").length - ETAPAS.filter(e => a.etapas?.[e.k]?.s === "ok").length || a.nome.localeCompare(b.nome));
+state.bf = { q: "", funcao: "", base: "", fase: "", painel: false };
+// Uma única regra para todos os números da aba (omit = filtro ignorado ao contar as opções dele)
+function filtraBanco(omit) {
+  const f = state.bf, vg = state.bancoVaga && state.vagas.get(state.bancoVaga), ids = vg ? new Set(bancoPara(vg).map(x => x.id)) : null, k = norm(f.q);
+  return BANCO().filter(visivel).filter(c => (!ids || ids.has(c.id))
+    && (omit === "funcao" || ids || !f.funcao || norm(c.funcao) === norm(f.funcao))
+    && (omit === "base" || !f.base || c.base === f.base)
+    && (omit === "fase" || !f.fase || (faseAlcancada(c)?.k || "nenhuma") === f.fase)
+    && (omit === "q" || !k || norm(`${c.nome} ${c.funcao} ${baseNome(c.base)} ${c.cidade || ""} ${c.cpf || ""}`).includes(k)))
+    .sort((a, b) => ETAPAS.filter(e => b.etapas?.[e.k]?.s === "ok").length - ETAPAS.filter(e => a.etapas?.[e.k]?.s === "ok").length || a.nome.localeCompare(b.nome));
 }
+const listaBanco = () => filtraBanco();
 function itemBanco(c) {
   const u = chegouAte(c), f = faseAlcancada(c);
   return `<div class="item" ${state.sel === c.id ? 'aria-current="true"' : ""}><span></span>
@@ -2541,24 +2575,59 @@ function vBanco() {
   return `
   <div class="vhead"><div><h2>Banco de talentos</h2><p>Processos que pararam no meio do caminho. Tudo continua guardado: etapas, datas, observações e currículo. Quando surgir uma vaga parecida, retome o processo de onde parou.</p></div></div>
   ${abas}
-  <div class="kpis">
-    <button class="kpi acao" data-bfase=""><span class="kpi-n">${todos.length}</span><span class="kpi-rot">No banco</span><span class="kpi-sub">processos guardados</span></button>
-    ${porFase.map(({ x, n }) => `<button class="kpi" data-bfase="${x.k}"><span class="kpi-n">${n}</span><span class="kpi-rot">Chegaram a ${x.n}</span><span class="kpi-sub">${x.d.toLowerCase()}</span></button>`).join("")}
-  </div>
-  ${state.bancoVaga && state.vagas.get(state.bancoVaga) ? (v => `<div class="note ok"><span><b>Mostrando quem serve para a vaga de ${esc(v.funcao)} em ${esc(baseNome(v.base))}:</b> mesma função, mora até 100 km da base e sem reprovação. Os mais avançados no processo aparecem primeiro.</span><button class="btn sm" data-acao="banco-limpar">Ver o banco todo</button></div>`)(state.vagas.get(state.bancoVaga)) : ""}
-  ${!state.bancoVaga && vagasCom.length ? `<div class="note info"><span><b>${vagasCom.length} vaga(s) aberta(s) têm gente no banco que serve.</b> ${(() => { const g = new Map(); vagasCom.forEach(x => { const k = x.v.funcao + " em " + baseNome(x.v.base); const it = g.get(k) || { k, vagas: 0, n: x.n }; it.vagas++; g.set(k, it); }); return [...g.values()].map(x => `${esc(x.k)}: ${x.n} pessoa${x.n > 1 ? "s" : ""}${x.vagas > 1 ? ` para ${x.vagas} vagas` : ""}`).join(" · "); })()}. Abra a vaga em Vagas e use ⋯ › Ver no Banco de talentos.</span></div>` : ""}
-  <div class="dupla">
-    <section class="panel">
-      <div class="filtros">
-        <input type="search" id="bf-q" placeholder="Buscar nome, cidade, CPF" value="${esc(f.q)}" aria-label="Buscar no banco">
-        <select id="bf-funcao" aria-label="Função"><option value="">Todas as funções</option>${funcoes.map(x => `<option ${f.funcao === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
-        <select id="bf-base" aria-label="Base"><option value="">Todas as bases</option>${BASES.map(b => `<option value="${b}" ${f.base === b ? "selected" : ""}>${baseNome(b)}</option>`).join("")}</select>
-        <select id="bf-fase" aria-label="Chegou até"><option value="">Qualquer fase</option>${FASES.map(x => `<option value="${x.k}" ${f.fase === x.k ? "selected" : ""}>Chegou a ${x.n}</option>`).join("")}<option value="nenhuma" ${f.fase === "nenhuma" ? "selected" : ""}>Nenhuma etapa aprovada</option></select>
+  ${(() => {
+    const total = BANCO().filter(visivel).length, bFase = filtraBanco("fase"), nF = {}; bFase.forEach(c => { const k = faseAlcancada(c)?.k || "nenhuma"; nF[k] = (nF[k] || 0) + 1; });
+    const card = (k, rot, n, sub) => !n && f.fase !== k ? "" : `<button type="button" class="kpi tal-k" data-bfase="${k}" aria-pressed="${f.fase === k}"><span class="kpi-n">${n}</span><span class="kpi-rot">${rot}</span>${sub ? `<span class="kpi-sub">${sub}</span>` : ""}</button>`;
+    const cards = card("", "Todos os processos", bFase.length, "nesta seleção") + FASES.map(x => card(x.k, "Chegaram a " + x.n, nF[x.k] || 0, x.d.toLowerCase())).join("") + card("nenhuma", "Nenhuma etapa aprovada", nF.nenhuma || 0, "");
+    const faseRot = k => k === "nenhuma" ? "Nenhuma etapa aprovada" : "Chegou a " + (FASES.find(x => x.k === k)?.n || k);
+    const ativos = [f.funcao && !state.bancoVaga && ["funcao", "Função: " + f.funcao], f.base && ["base", "Base: " + baseNome(f.base)], f.fase && ["fase", faseRot(f.fase)], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
+    const opt = (v, rot, n, cur) => !n && cur !== v ? "" : `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rot)} (${n})</option>`;
+    const bFun = filtraBanco("funcao"), bBase = filtraBanco("base"), nFun = {}; bFun.forEach(c => { if (c.funcao) nFun[c.funcao] = (nFun[c.funcao] || 0) + 1; });
+    const painel = `<div class="ex-ov ${f.painel ? "on" : ""}" data-bfpainel="0"></div>
+    <aside class="ex-pn ${f.painel ? "on" : ""}" aria-label="Filtros" ${f.painel ? "" : "inert"}>
+      <div class="ex-pnh"><div><b>Filtros</b><small>Processos guardados · ${total} processos</small></div><button class="btn sm" data-bfpainel="0" aria-label="Fechar filtros">×</button></div>
+      <div class="ex-fil tal-fil">
+        <label>Buscar<input type="search" id="bf-q" placeholder="Nome, cidade, CPF" value="${esc(f.q)}"></label>
+        <label>Até onde chegou<select id="bf-fase"><option value="">Todas (${bFase.length})</option>${FASES.map(x => opt(x.k, "Chegou a " + x.n, nF[x.k] || 0, f.fase)).join("")}${opt("nenhuma", "Nenhuma etapa aprovada", nF.nenhuma || 0, f.fase)}</select></label>
+        <label>Função<select id="bf-funcao"><option value="">Todas (${bFun.length})</option>${Object.keys(nFun).sort().map(x => opt(x, x, nFun[x], f.funcao)).join("")}</select></label>
+        <label>Base<select id="bf-base"><option value="">Todas (${bBase.length})</option>${BASES.map(b => opt(b, baseNome(b), bBase.filter(c => c.base === b).length, f.base)).join("")}</select></label>
       </div>
-      <div class="lista">${pg.itens.length ? pg.itens.map(itemBanco).join("") : `<div class="empty">${todos.length ? "Ninguém com esses filtros." : "O banco está vazio. Processos parados há mais de 60 dias podem ser movidos para cá na tela Candidatos."}</div>`}</div>
-      ${pg.nav}
-    </section>
-    ${sel ? detalhe(sel) : `<section class="panel"><div class="empty">Escolha uma pessoa para ver tudo o que ela já fez no processo.</div></section>`}
+      <div class="ex-pnf"><button class="btn" data-bfpainel="limpar" ${ativos.length ? "" : "disabled"}>Limpar</button><button class="btn primary" data-bfpainel="0">Ver ${cs.length} processo(s)</button></div>
+    </aside>`;
+    const linha = c => { const u = chegouAte(c), fs = faseAlcancada(c); return `<tr ${state.sel === c.id ? 'aria-current="true"' : ""}>
+      <td><button class="tal-nm" data-sel="${c.id}">${esc(c.nome)}</button></td>
+      <td>${esc(c.funcao || "—")}${c.ct ? `<span class="ult">CT ${esc(c.ct)}</span>` : ""}</td>
+      <td>${esc(baseNome(c.base) || "sem base")}${c.cidade ? `<span class="ult">mora em ${esc(c.cidade)}</span>` : ""}</td>
+      <td>${c.dataBanco ? br(c.dataBanco) : "—"}</td>
+      <td>${miniBar(c)}<span class="pill ${u ? "p-ok" : ""}">${u ? `Aprovado até ${esc(u.n)}` : "Nenhuma etapa aprovada"}</span>${fs ? ` <span class="tag">${fs.n}</span>` : ""}</td>
+      <td><button class="btn sm" data-sel="${c.id}">Ver resumo</button></td></tr>`; };
+    return `<div class="kpis tal-ks" role="group" aria-label="Até onde os processos chegaram">${cards}</div>
+  <p class="muted sm tal-como">Como ler: cada cartão mostra quantos processos guardados chegaram até aquela fase, considerando os filtros escolhidos. Clique em um cartão para ver só esses processos.</p>
+  ${state.bancoVaga && state.vagas.get(state.bancoVaga) ? (v => `<div class="note ok"><span><b>Mostrando quem serve para a vaga de ${esc(v.funcao)} em ${esc(baseNome(v.base))}:</b> mesma função, mora até 100 km da base e sem reprovação. Os mais avançados no processo aparecem primeiro.</span><button class="btn sm" data-acao="banco-limpar">Ver o banco todo</button></div>`)(state.vagas.get(state.bancoVaga)) : ""}
+  <div class="ex-bar tal-bar">
+    <button class="ex-fbtn" data-bfpainel="1" aria-expanded="${f.painel ? "true" : "false"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>Filtros${ativos.length ? `<span class="ex-fq">${ativos.length}</span>` : ""}</button>
+    ${ativos.map(([k, t]) => `<span class="ex-at">${esc(t)}<button data-bfrm="${k}" aria-label="Remover filtro ${esc(t)}">×</button></span>`).join("")}
+    ${ativos.length ? `<button class="ex-lk" data-bfpainel="limpar">Limpar tudo</button>` : `<span class="muted sm">Nenhum filtro: mostrando todos os processos.</span>`}
+    <span class="tal-bar-r"><span class="tal-n"><b>${cs.length}</b> de ${total} processos</span></span>
+  </div>
+  ${painel}
+  ${!state.bancoVaga && vagasCom.length ? `<div class="note info"><span><b>${vagasCom.length} vaga(s) aberta(s) têm gente no banco que serve.</b> ${(() => { const g = new Map(); vagasCom.forEach(x => { const k = x.v.funcao + " em " + baseNome(x.v.base); const it = g.get(k) || { k, vagas: 0, n: x.n }; it.vagas++; g.set(k, it); }); return [...g.values()].map(x => `${esc(x.k)}: ${x.n} pessoa${x.n > 1 ? "s" : ""}`).join(" · "); })()}</span></div>` : ""}
+  <section class="panel tal-lista">${pg.itens.length ? `<div class="table-wrap tal-t2"><table class="tbl"><thead><tr><th>Nome</th><th>Função</th><th>Base</th><th>No banco desde</th><th>Até onde chegou</th><th></th></tr></thead><tbody>${pg.itens.map(linha).join("")}</tbody></table></div>` : `<div class="empty">${total ? "Ninguém com esses filtros." : "O banco está vazio. Processos parados há mais de 60 dias podem ser movidos para cá na tela Candidatos."}</div>`}${pg.nav}</section>
+  ${sel ? modalBanco(sel) : ""}`;
+  })()}`;
+}
+// Janela com o resumo do processo guardado (mesmo padrão da ficha do Banco de talentos)
+function modalBanco(c) {
+  const u = chegouAte(c), fs = faseAlcancada(c), par = paradoHa(c);
+  const obr = ETAPAS.filter(e => !e.opc && c.etapas?.[e.k]?.s !== "na"), ok = obr.filter(e => c.etapas?.[e.k]?.s === "ok").length;
+  const tile = (r, v) => `<div class="tm-t"><span>${r}</span><b>${v}</b></div>`;
+  const tiles = [tile("Situação", "No Banco"), tile("No banco desde", c.dataBanco ? br(c.dataBanco) : "—"), tile("Até onde chegou", u ? esc(u.n) : "Nenhuma etapa"), tile("Fase", fs ? esc(fs.n) : "—"),
+    tile("Andamento", `${ok} de ${obr.length} etapas`), tile("Aberto em", c.data ? br(c.data) : "—"), tile("Última movimentação", par == null ? "—" : par === 0 ? "hoje" : "há " + esc(tempoTxt(par))), tile("Cidade e base", `${esc(c.cidade || "—")}${c.base ? ` <small>${esc(baseNome(c.base))}</small>` : ""}`)].join("");
+  return `<div class="tal-md-ov" data-bfecha="1"></div>
+  <div class="tal-md" role="dialog" aria-modal="true" aria-label="Resumo do processo de ${esc(c.nome)}">
+    <div class="tal-md-h"><div><span class="tal-md-e">Processo guardado${c.ct ? ` · CT ${esc(c.ct)}` : ""}</span><h2>${esc(c.nome)}</h2><p>${esc(c.funcao || "Função não informada")}${c.base ? ` · ${esc(baseNome(c.base))}` : ""}</p></div><button class="tal-md-x" data-bfecha="1" aria-label="Fechar">×</button></div>
+    <div class="tal-md-b"><div class="tm-tiles">${tiles}</div>${detalhe(c)}</div>
+    <div class="tal-md-f"><button class="btn" data-bfecha="1">Fechar</button>${pode() ? `<button class="btn primary" data-acao="retomar-banco">Retomar processo</button>` : ""}</div>
   </div>`;
 }
 function blocoBancoDet(c) {
@@ -3695,8 +3764,8 @@ function render() {
   // Preserva o que está sendo digitado em formulários quando chega uma atualização da base
   const rasc = {};
   el.querySelectorAll("input[id], select[id], textarea[id]").forEach(n => { if (/^(fv|ed|cx|lt|nv|fx|pd|cn|sd|sl|lk|en|as|pm)-/.test(n.id) && n.type !== "checkbox" && n.type !== "file") rasc[n.id] = n.value; });
-  document.body.classList.toggle("larga", state.view === "banco" && state.bancoAba === "inscritos");
-  document.body.classList.toggle("tal-aberto", state.view === "banco" && state.bancoAba === "inscritos" && !!state.selTal);
+  document.body.classList.toggle("larga", state.view === "banco");
+  document.body.classList.toggle("tal-aberto", state.view === "banco" && (state.bancoAba === "inscritos" ? !!state.selTal : !!(state.sel && state.cand.get(state.sel)?.situacao === "banco")));
   el.innerHTML = migalha() + ro + f();
   // Depois de ler o currículo os campos vêm preenchidos pelo leitor: aí não se devolve o que estava na tela
   const limpo = pularRasc; pularRasc = false;
@@ -4010,10 +4079,15 @@ function vVagas() {
   const f = state.vf, and = ANDAMENTO();
   let vs = VAGAS();
   if (state.role === "sol" && state.pessoa) vs = vs.filter(visivel);
-  const nAb = vs.filter(v => v.status === "aberta").length, nFe = vs.length - nAb;
-  if (f.st) vs = vs.filter(v => v.status === f.st);
-  if (f.base) vs = vs.filter(v => v.base === f.base);
-  if (f.q) vs = vs.filter(v => norm(`${v.funcao} ${v.solicitante} ${v.setor} ${v.obs}`).includes(norm(f.q)));
+  const totalV = vs.length;
+  const passaV = (v, o) => (o === "st" || !f.st || v.status === f.st) && (o === "base" || !f.base || v.base === f.base) && (!f.q || norm(`${v.funcao} ${v.solicitante} ${v.setor} ${v.obs}`).includes(norm(f.q)));
+  const bSt = vs.filter(v => passaV(v, "st")), nAb = bSt.filter(v => v.status === "aberta").length, nFe = bSt.length - nAb, bBs = vs.filter(v => passaV(v, "base"));
+  const cardsV = cartaoF("data-vst", "aberta", "Vagas abertas", nAb, "", f.st === "aberta") + cartaoF("data-vst", "fechada", "Vagas fechadas", nFe, "", f.st === "fechada") + cartaoF("data-vst", "", "Todas as vagas", bSt.length, "", f.st === "");
+  const camposV = `<label>Buscar<input type="search" id="vf-q" placeholder="Função, solicitante, setor" value="${esc(f.q)}"></label>
+    <label>Situação<select id="vf-st"><option value="">Todas (${bSt.length})</option>${optF("aberta", "Abertas", nAb, f.st)}${optF("fechada", "Fechadas", nFe, f.st)}</select></label>
+    <label>Base<select id="vf-base"><option value="">Todas (${bBs.length})</option>${BASES.map(b => optF(b, baseNome(b), bBs.filter(v => v.base === b).length, f.base)).join("")}</select></label>`;
+  const ativosV = [f.st && ["st", "Situação: " + (f.st === "aberta" ? "abertas" : "fechadas")], f.base && ["base", "Base: " + baseNome(f.base)], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
+  vs = vs.filter(v => passaV(v));
   vs.sort((a, b) => (a.data || "").localeCompare(b.data || ""));
   const cand = v => and.filter(c => canonF(c.funcao) === canonF(v.funcao) && norm(c.base) === norm(v.base)), lig = v => and.find(c => c.vagaId === v.id);
   const pgV = paginar("vagas", vs, JSON.stringify(f) + state.role + state.pessoa);
@@ -4024,12 +4098,9 @@ function vVagas() {
   ${painelCruz()}
   ${state.vagaSel ? fichaVaga(state.vagas.get(state.vagaSel)) : ""}
   ${state.novaVaga ? formVaga() : ""}
+  <div class="kpis tal-ks" role="group" aria-label="Situação das vagas">${cardsV}</div>
+  ${barraFiltros("v", ativosV, camposV, vs.length, totalV, "Vagas")}
   <div class="panel">
-    <div class="filtros">
-      <div class="chips"><button class="chip" data-vst="aberta" aria-pressed="${f.st === "aberta"}">Abertas<b>${nAb}</b></button><button class="chip" data-vst="fechada" aria-pressed="${f.st === "fechada"}">Fechadas<b>${nFe}</b></button><button class="chip" data-vst="" aria-pressed="${f.st === ""}">Todas</button></div>
-      <select id="vf-base" aria-label="Base"><option value="">Todas as bases</option>${optBases(f.base)}</select>
-      <input type="search" id="vf-q" placeholder="Buscar função, solicitante, setor" value="${esc(f.q)}" aria-label="Buscar vaga">
-    </div>
     ${vs.length ? `<div class="table-wrap"><table><thead><tr><th>Aberta em</th><th>CT</th><th>Função</th><th>Base</th><th>Solicitante</th><th>Setor</th><th class="n">Candidatos</th><th>Situação</th><th></th></tr></thead><tbody>
       ${pgV.itens.map(v => { const cs = cand(v), d = dias(v.data); return `<tr><td>${br(v.data)}${v.status === "aberta" && d != null ? ` <span class="dias ${d > 30 ? "late" : ""}">${d} d</span>` : ""}</td><td>${esc(v.ct)}</td><td><button class="link fv-abre" data-fvabre="${v.id}" title="Ver a vaga e quem está concorrendo"><b>${esc(v.funcao)}</b></button>${v.obs ? `<div class="muted sm">${esc(v.obs)}</div>` : ""}</td><td>${esc(baseNome(v.base))}</td><td>${esc(v.solicitante)}</td><td>${esc(v.setor)}${etiquetasArea(v).filter(t => t !== String(v.setor || "").toUpperCase()).map(t => `<div class="muted sm">${esc(t)}</div>`).join("")}</td>
         <td class="n">${v.status === "aberta" && lig(v) ? `<button class="link" data-abrir="${lig(v).id}" title="Candidato vinculado a esta vaga">${esc(lig(v).nome.split(" ")[0])} ✓</button><div class="muted sm">${cs.length} no total</div>` : v.status === "aberta" ? (cs.length ? `<button class="link" data-candfiltro="${esc(v.funcao)}|${esc(v.base)}">${cs.length}</button>` : `<span class="pill p-crit">0</span>`) : "—"}</td>
@@ -4060,8 +4131,7 @@ function formVaga() {
 }
 
 /* ===================== Candidatos ===================== */
-function listaFiltrada() {
-  const f = state.filtro;
+function listaCand(f) {
   let cs = [...state.cand.values()].filter(visivel);
   if (f.chip === "todos") cs = cs.filter(c => c.situacao === "andamento");
   else if (f.chip === "atencao") cs = cs.filter(c => c.situacao === "andamento" && urgente(c));
@@ -4075,10 +4145,21 @@ function listaFiltrada() {
   if (f.q) cs = cs.filter(c => norm(`${c.nome} ${c.funcao} ${baseNome(c.base)} ${c.solicitante}`).includes(norm(f.q)));
   return f.chip === "parados" ? cs.sort((a, b) => (paradoHa(b) ?? 0) - (paradoHa(a) ?? 0)) : cs.sort((a, b) => (a.data || "").localeCompare(b.data || "") || a.nome.localeCompare(b.nome));
 }
+const listaFiltrada = () => listaCand(state.filtro);
 function vCandidatos() {
   const f = state.filtro, todos = [...state.cand.values()].filter(visivel);
   const and = todos.filter(c => c.situacao === "andamento");
-  const n = { todos: and.length, atencao: and.filter(urgente).length, pronto: and.filter(c => etapaAtual(c).tipo === "pronto").length, suspenso: todos.filter(c => c.situacao === "suspenso").length, rm: todos.filter(c => admitidoRM(c)).length, parados: paraOBanco().filter(visivel).length };
+  const n = {}; ["todos", "atencao", "pronto", "parados", "suspenso", "rm"].forEach(k => { n[k] = listaCand({ ...f, chip: k }).length; });
+  const CH = { todos: "Em andamento", atencao: "Pendências", pronto: "Prontos para admissão", parados: `Parados +${BANCO_DIAS} dias`, suspenso: "Suspensos", rm: "Admitidos no RM" };
+  const cardsC = Object.entries(CH).map(([k, l]) => cartaoF("data-chip", k, l, n[k], "", f.chip === k)).join("");
+  const nBase = {}, nEt = {}, nFun = {}; BASES.forEach(b => { nBase[b] = listaCand({ ...f, base: b }).length; });
+  [...ETAPAS.filter(e => !e.opc).map(e => e.k), "nok", "pronto"].forEach(k => { nEt[k] = listaCand({ ...f, etapa: k }).length; });
+  listaCand({ ...f, funcao: "" }).forEach(c => { if (c.funcao) nFun[c.funcao] = (nFun[c.funcao] || 0) + 1; });
+  const camposC = `<label>Buscar<input type="search" id="cf-q" placeholder="Nome, função, base" value="${esc(f.q)}"></label>
+    <label>Etapa atual<select id="cf-etapa"><option value="">Qualquer etapa (${listaCand({ ...f, etapa: "" }).length})</option>${ETAPAS.filter(e => !e.opc).map(e => optF(e.k, e.n, nEt[e.k], f.etapa)).join("")}${optF("nok", "Com reprovação", nEt.nok, f.etapa)}${optF("pronto", "Pronto para admissão", nEt.pronto, f.etapa)}</select></label>
+    <label>Base<select id="cf-base"><option value="">Todas (${listaCand({ ...f, base: "" }).length})</option>${BASES.map(b => optF(b, baseNome(b), nBase[b], f.base)).join("")}</select></label>
+    <label>Função<select id="cf-funcao"><option value="">Todas (${listaCand({ ...f, funcao: "" }).length})</option>${Object.keys(nFun).sort().map(x => optF(x, x, nFun[x], f.funcao)).join("")}</select></label>`;
+  const ativosC = [f.etapa && ["etapa", "Etapa: " + (f.etapa === "nok" ? "com reprovação" : f.etapa === "pronto" ? "pronto para admissão" : ENOME[f.etapa])], f.base && ["base", "Base: " + baseNome(f.base)], f.funcao && ["funcao", "Função: " + f.funcao], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
   const cs = listaFiltrada();
   [...state.marcados].forEach(id => { if (!state.cand.has(id)) state.marcados.delete(id); });
   const sel = getCand(state.sel);
@@ -4086,15 +4167,11 @@ function vCandidatos() {
   <div class="vhead"><div><h2>Candidatos em processo</h2><p>Processos seletivos em andamento. Selecione vários candidatos para registrar a mesma etapa de uma só vez, como uma turma de integração.</p></div>
     ${pode() ? `<button class="btn primary" data-nav="novo">${ico("novo")}Cadastrar candidato</button>` : ""}</div>
   ${avisoBanco()}
+  <div class="kpis tal-ks" role="group" aria-label="Situação dos processos">${cardsC}</div>
+  <p class="muted sm tal-como">Como ler: cada cartão mostra quantos candidatos estão naquela situação, considerando os filtros escolhidos. Clique em um cartão para ver só esses candidatos.</p>
+  ${barraFiltros("c", ativosC, camposC, cs.length, listaCand({ q: "", chip: f.chip, base: "", etapa: "", funcao: "" }).length, "Candidatos em processo")}
   <div class="dupla">
     <section class="panel">
-      <div class="chips">${[["todos", "Em andamento"], ["atencao", "Pendências"], ["pronto", "Prontos para admissão"], ["parados", `Parados +${BANCO_DIAS} dias`], ["suspenso", "Suspensos"], ["rm", "Admitidos no RM"]].filter(([k]) => (k !== "rm" || n.rm) && (k !== "parados" || n.parados || state.filtro.chip === "parados")).map(([k, l]) => `<button class="chip" data-chip="${k}" aria-pressed="${f.chip === k}">${l}<b>${n[k]}</b></button>`).join("")}</div>
-      <input type="search" id="cf-q" placeholder="Buscar nome, função, base" value="${esc(f.q)}" aria-label="Buscar candidato">
-      <div class="filtros">
-        <select id="cf-etapa" aria-label="Etapa atual"><option value="">Qualquer etapa</option>${ETAPAS.filter(e => !e.opc).map(e => `<option value="${e.k}" ${f.etapa === e.k ? "selected" : ""}>${e.n}</option>`).join("")}<option value="nok" ${f.etapa === "nok" ? "selected" : ""}>Com reprovação</option><option value="pronto" ${f.etapa === "pronto" ? "selected" : ""}>Pronto para admissão</option></select>
-        <select id="cf-base" aria-label="Base"><option value="">Todas as bases</option>${optBases(f.base)}</select>
-      </div>
-      ${f.funcao ? `<div class="note info"><span>Filtrando ${esc(f.funcao)}</span><button class="link" data-acao="limpa-funcao">Limpar</button></div>` : ""}
       ${state.marcados.size && pode() ? painelLote() : ""}
       <div class="lista">${cs.length ? cs.map(itemCand).join("") : `<div class="empty">Nenhum candidato com esses filtros.</div>`}</div>
       ${pode() && cs.length ? `<div class="actions sm"><button class="link" data-acao="marcar-todos">Marcar os ${cs.length} da lista</button>${state.marcados.size ? `<button class="link" data-acao="desmarcar">Desmarcar</button>` : ""}</div>` : ""}
@@ -4756,26 +4833,28 @@ function vAgenda() {
 /* ===================== Histórico ===================== */
 function vHistorico() {
   const f = state.hf;
-  let cs = [...state.fin.values()].filter(visivel);
-  if (f.sit) cs = cs.filter(c => c.situacao === f.sit);
-  if (f.base) cs = cs.filter(c => c.base === f.base);
-  if (f.mes) cs = cs.filter(c => (c.dataFim || "").startsWith(f.mes));
-  if (f.q) cs = cs.filter(c => norm(`${c.nome} ${c.funcao} ${c.solicitante} ${baseNome(c.base)}`).includes(norm(f.q)));
+  const todosH = [...state.fin.values()].filter(visivel);
+  const passaH = (c, o) => (o === "sit" || !f.sit || c.situacao === f.sit) && (o === "base" || !f.base || c.base === f.base) && (o === "mes" || !f.mes || (c.dataFim || "").startsWith(f.mes)) && (!f.q || norm(`${c.nome} ${c.funcao} ${c.solicitante} ${baseNome(c.base)}`).includes(norm(f.q)));
+  let cs = todosH.filter(c => passaH(c));
+  const hSt = todosH.filter(c => passaH(c, "sit")), hBs = todosH.filter(c => passaH(c, "base")), hMs = todosH.filter(c => passaH(c, "mes"));
+  const nCo = hSt.filter(c => c.situacao === "concluido").length, nCa = hSt.length - nCo;
+  const cardsH = cartaoF("data-hsit", "concluido", "Concluídos", nCo, "contratações feitas", f.sit === "concluido") + cartaoF("data-hsit", "cancelado", "Cancelados", nCa, "desistência, reprovação…", f.sit === "cancelado") + cartaoF("data-hsit", "", "Todos os encerrados", hSt.length, "", f.sit === "");
   cs.sort((a, b) => (b.dataFim || "").localeCompare(a.dataFim || ""));
   const nC = cs.filter(c => c.situacao === "concluido").length;
-  const meses = [...new Set([...state.fin.values()].map(c => (c.dataFim || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+  const meses = [...new Set(hMs.map(c => (c.dataFim || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+  const camposH = `<label>Buscar<input type="search" id="hf-q" placeholder="Nome, função, solicitante" value="${esc(f.q)}"></label>
+    <label>Situação<select id="hf-sit"><option value="">Todas (${hSt.length})</option>${optF("concluido", "Concluídos", nCo, f.sit)}${optF("cancelado", "Cancelados", nCa, f.sit)}</select></label>
+    <label>Base<select id="hf-base"><option value="">Todas (${hBs.length})</option>${BASES.map(b => optF(b, baseNome(b), hBs.filter(c => c.base === b).length, f.base)).join("")}</select></label>
+    <label>Mês do encerramento<select id="hf-mes"><option value="">Todos (${hMs.length})</option>${meses.map(m => optF(m, mesNome(+m.slice(5, 7) - 1) + "/" + m.slice(0, 4), hMs.filter(c => (c.dataFim || "").startsWith(m)).length, f.mes)).join("")}</select></label>`;
+  const ativosH = [f.sit && ["sit", "Situação: " + (f.sit === "concluido" ? "concluídos" : "cancelados")], f.base && ["base", "Base: " + baseNome(f.base)], f.mes && ["mes", "Mês: " + mesNome(+f.mes.slice(5, 7) - 1) + "/" + f.mes.slice(0, 4)], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
   const sel = state.sel && state.fin.get(state.sel);
   const pg = paginar("hist", cs, JSON.stringify(f) + state.role + state.pessoa);
   return `
   <div class="vhead"><div><h2>Histórico</h2><p>Processos seletivos encerrados, concluídos ou cancelados. ${cs.length} registros · ${nC} concluídos · ${cs.length - nC} cancelados.</p></div></div>
   ${sel ? `<div>${detalhe(sel)}<div class="actions" style="margin-top:8px"><button class="link" data-acao="fecha-det">Fechar detalhe</button></div></div>` : ""}
+  <div class="kpis tal-ks" role="group" aria-label="Como os processos terminaram">${cardsH}</div>
+  ${barraFiltros("h", ativosH, camposH, cs.length, todosH.length, "Histórico")}
   <section class="panel">
-    <div class="filtros">
-      <input type="search" id="hf-q" placeholder="Buscar nome, função, solicitante" value="${esc(f.q)}" aria-label="Buscar no histórico">
-      <select id="hf-sit" aria-label="Situação"><option value="">Concluídos e cancelados</option><option value="concluido" ${f.sit === "concluido" ? "selected" : ""}>Concluídos</option><option value="cancelado" ${f.sit === "cancelado" ? "selected" : ""}>Cancelados</option></select>
-      <select id="hf-base" aria-label="Base"><option value="">Todas as bases</option>${optBases(f.base)}</select>
-      <select id="hf-mes" aria-label="Mês"><option value="">Todos os meses</option>${meses.map(m => `<option value="${m}" ${f.mes === m ? "selected" : ""}>${mesNome(+m.slice(5, 7) - 1)}/${m.slice(0, 4)}</option>`).join("")}</select>
-    </div>
     ${cs.length ? `<div class="table-wrap"><table><thead><tr><th>Encerrado</th><th>Candidato</th><th>Função</th><th>Base</th><th>CT</th><th>Situação</th><th>Motivo / admissão</th></tr></thead><tbody>
       ${pg.itens.map(c => `<tr data-abrir="${c.id}"><td class="num">${br(c.dataFim)}</td><td><b>${esc(c.nome)}</b></td><td>${esc(c.funcao)}</td><td>${esc(baseNome(c.base))}</td><td>${esc(c.ct)}</td><td><span class="pill ${SIT[c.situacao][1]}">${SIT[c.situacao][0]}</span></td><td class="muted">${esc(c.situacao === "cancelado" ? (c.motivoCancel === "Reprovado na etapa" && c.etapaCancel ? `Reprovado: ${ENOME[c.etapaCancel]}` : c.motivoCancel || "") : (() => { const a = state.rm.pronto ? admissaoDe(c) : null; return a ? `Admitido ${br(a.adm)} · ${a.sit === "demitido" ? `saiu ${br(a.dem)} (${motRM(a).toLowerCase()})` : RM_SIT[a.sit][0].toLowerCase()}` : c.dataAdmissao ? `Admitido ${br(c.dataAdmissao)}` : c.etapas?.icgb?.d ? `Integração ${br(c.etapas.icgb.d)}` : ""; })())}</td></tr>`).join("")}
     </tbody></table></div>${pg.nav}` : `<div class="empty">Nada encontrado.</div>`}
@@ -4988,13 +5067,15 @@ document.addEventListener("change", e => {
   f.cols[f.b] = el.checked ? EXB[f.b].cols.map(c => c[0]).filter(x => cur.includes(x) || x === k) : cur.filter(x => x !== k);
   render();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && state.selTal && state.view === "banco" && !state.tf?.painel) { state.selTal = null; render(); return; }
+document.addEventListener("keydown", e => { { const ns = Object.keys(FILTRO_NS).find(k => FILTRO_NS[k].tela === state.view && FILTRO_NS[k].st().painel); if (e.key === "Escape" && ns) { FILTRO_NS[ns].st().painel = false; render(); return; } }
+  if (e.key === "Escape" && state.view === "banco" && state.bancoAba === "processos" && (state.bf.painel || state.sel)) { if (state.bf.painel) state.bf.painel = false; else state.sel = null; render(); return; }
+  if (e.key === "Escape" && state.selTal && state.view === "banco" && !state.tf?.painel) { state.selTal = null; render(); return; }
   if (e.key === "Escape" && state.tf?.painel && state.view === "banco") { state.tf.painel = false; render(); document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; } if (e.key === "Escape" && state.ex?.painel && state.view === "extrair") { state.ex.painel = false; render(); document.querySelector(".ex-fbtn")?.focus(); } });
 document.addEventListener("toggle", e => { if (e.target.classList?.contains("ex-cols") && state.ex) state.ex.colsAb = e.target.open; }, true);
 
 /* ===================== Eventos ===================== */
 document.addEventListener("click", e => {
-  const t = e.target.closest("button, a[data-linkenv], [data-sel], [data-seltal], [data-abrir], [data-histmes], tr[data-abrir], div[data-talfecha], div[data-tfpainel]");
+  const t = e.target.closest("button, a[data-linkenv], [data-sel], [data-seltal], [data-abrir], [data-histmes], tr[data-abrir], div[data-talfecha], div[data-tfpainel], div[data-bfecha], div[data-bfpainel], div[data-fp]");
   const pb = $("#perfil-btn"), pop = $("#perfil-pop");
   if (!e.target.closest(".perfil") && !pop.hidden) { pop.hidden = true; pb.setAttribute("aria-expanded", "false"); }
   if (!e.target.closest("#menu-pop, #menu-btn") && menuAberto()) menuAbrir(false);
@@ -5057,6 +5138,14 @@ document.addEventListener("click", e => {
   }
   if (d.talchamar) { const p = talentos().find(x => x.id === d.talchamar); if (p) chamarTal(p); return; }
   if (d.bfase !== undefined) { state.bf.fase = d.bfase; render(); return; }
+  if (d.bfecha !== undefined) { state.sel = null; render(); return; }
+  if (d.bfrm) { state.bf[d.bfrm] = ""; render(); return; }
+  if (d.bfpainel !== undefined) {
+    if (d.bfpainel === "limpar") { Object.assign(state.bf, { q: "", funcao: "", base: "", fase: "" }); render(); return; }
+    state.bf.painel = d.bfpainel === "1"; render();
+    if (state.bf.painel) setTimeout(() => document.getElementById("bf-q")?.focus(), 60); else document.querySelector(".tal-bar .ex-fbtn")?.focus();
+    return;
+  }
   if (d.bancovaga) { const v = state.vagas.get(d.bancovaga); if (v) { state.bf = { q: "", funcao: v.funcao, base: "", fase: "" }; state.bancoVaga = v.id; state.bancoAba = "processos"; state.sel = null; ir("banco"); } return; }
   if (d.retvaga) { const c = getCand(state.sel), v = state.vagas.get(d.retvaga); if (c && v) { salvarCand(aplicarSemCNH({ ...c, vagaId: v.id }, v), `Retomado do Banco de talentos para a vaga de ${v.funcao} em ${baseNome(v.base)}`, { situacao: "andamento" }); state.filtro.chip = "todos"; toast("Processo retomado e ligado à vaga."); ir("candidatos", c.id); } return; }
   if (d.pag) { const [k, n] = d.pag.split("|"); if (state.pag[k]) state.pag[k].p = +n; render(); const al = document.querySelector(".pag"); if (al) al.closest(".panel")?.scrollIntoView({ block: "start" }); return; }
@@ -5075,6 +5164,9 @@ document.addEventListener("click", e => {
   if (d.sel) { state.sel = d.sel; state.cancelando = false; state.editando = false; render(); if (innerWidth < 900) document.querySelector(".dupla > section:last-child")?.scrollIntoView({ behavior: "smooth" }); return; }
   if (d.chip) { state.filtro.chip = d.chip; render(); return; }
   if (d.vst !== undefined) { state.vf.st = d.vst; render(); return; }
+  if (d.hsit !== undefined) { state.hf.sit = d.hsit; render(); return; }
+  if (d.fp) { const [ns, a] = d.fp.split("|"), N = FILTRO_NS[ns]; if (!N) return; const st = N.st(); if (a === "limpar") Object.assign(st, N.vazio); else st.painel = a === "1"; render(); if (a === "1") setTimeout(() => document.getElementById(N.foco)?.focus(), 60); else if (a === "0") document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; }
+  if (d.frm) { const [ns, k] = d.frm.split("|"), N = FILTRO_NS[ns]; if (!N) return; N.st()[k] = FILTRO_NS[ns].vazio[k]; render(); return; }
   if (d.fvabre) { state.vagaSel = d.fvabre; render(); setTimeout(() => document.getElementById("fichavaga")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); return; }
   if (d.fvvinc) { const c = getCand(d.fvvinc), v = state.vagas.get(state.vagaSel); if (!c || !v) return; salvarCand(aplicarSemCNH({ ...c, vagaId: v.id, vagaAuto: false }, v), `Vinculado à vaga de ${v.funcao} em ${baseNome(v.base)} (CT ${v.ct}, ${v.solicitante || "sem solicitante"}, aberta em ${br(v.data)})`, { atualizadoEm: c.atualizadoEm }); toast(`${c.nome} vinculado a esta vaga.`); render(); return; }
   if (d.fvdesv) { const c = getCand(d.fvdesv), v = state.vagas.get(state.vagaSel); if (!c || !confirm(`Desvincular ${c.nome} desta vaga? A pessoa continua no processo.`)) return; const x = { ...c }; delete x.vagaId; delete x.vagaAuto; salvarCand(x, `Desvinculado da vaga de ${v ? v.funcao + " em " + baseNome(v.base) : "—"}`, { atualizadoEm: c.atualizadoEm }); toast("Desvinculado."); render(); return; }
@@ -5204,7 +5296,7 @@ document.addEventListener("change", e => {
   if (d.agenda) { const c = getCand(state.sel); if (!c) return; const cs0 = c.etapas?.[d.agenda], cs = cs0?.s; if (cs && cs !== "ag" && !(ETAPAS.find(x => x.k === d.agenda)?.ag && cs === "pend" && !cs0.mot && t.value)) { if ((c.etapas[d.agenda].d || "") !== t.value) setEtapa(c, d.agenda, { d: t.value }); return; } if (t.value && !ETAPAS.find(x => x.k === d.agenda)?.ag) { setEtapa(c, d.agenda, { s: "pend", d: t.value, sol: true }); return; } if (t.value) setEtapa(c, d.agenda, { s: "ag", d: t.value }); else if (c.etapas?.[d.agenda]?.s === "ag") setEtapa(c, d.agenda, null); return; }
   if (d.pendmot) { const c = getCand(state.sel); if (!c) return; const v = t.value.trim(); const cur = c.etapas?.[d.pendmot]; if ((cur?.mot || "") === v) return; setEtapa(c, d.pendmot, { s: "pend", mot: v }); return; }
   if (d.obs) { const c = getCand(state.sel); if (!c) return; const v = t.value.trim(); const cur = c.etapas?.[d.obs]; if ((cur?.t || "") === v) return; setEtapa(c, d.obs, cur ? { t: v } : { s: "pend", t: v }); return; }
-  const map = { "tf-base": ["tf", "base"], "tf-sit": ["tf", "sit"], "tf-prog": ["tf", "prog"], "tf-area": ["tf", "area"], "tf-ano": ["tf", "ano"], "tf-et": ["tf", "et"], "bf-funcao": ["bf", "funcao"], "bf-base": ["bf", "base"], "bf-fase": ["bf", "fase"], "cf-etapa": ["filtro", "etapa"], "cf-base": ["filtro", "base"], "vf-base": ["vf", "base"], "hf-sit": ["hf", "sit"], "hf-base": ["hf", "base"], "hf-mes": ["hf", "mes"] };
+  const map = { "vf-st": ["vf", "st"], "cf-funcao": ["filtro", "funcao"], "tf-base": ["tf", "base"], "tf-sit": ["tf", "sit"], "tf-prog": ["tf", "prog"], "tf-area": ["tf", "area"], "tf-ano": ["tf", "ano"], "tf-et": ["tf", "et"], "bf-funcao": ["bf", "funcao"], "bf-base": ["bf", "base"], "bf-fase": ["bf", "fase"], "cf-etapa": ["filtro", "etapa"], "cf-base": ["filtro", "base"], "vf-base": ["vf", "base"], "hf-sit": ["hf", "sit"], "hf-base": ["hf", "base"], "hf-mes": ["hf", "mes"] };
   if (map[t.id]) { state[map[t.id][0]][map[t.id][1]] = t.value; render(); return; }
   if (t.id === "nv-vaga") { const v = state.vagas.get(t.value); lerNovo(); if (v) Object.assign(state.novo, { vagaId: v.id, funcao: v.funcao, base: v.base, solicitante: v.solicitante, setor: v.setor, ccusto: v.ccusto, ct: v.ct || state.novo.ct }); else state.novo.vagaId = ""; render(); return; }
   if (d.rpup) { const f = t.files?.[0]; t.value = ""; const c = getCand(d.rpup); if (f && c) anexarRP(c, f); return; }
