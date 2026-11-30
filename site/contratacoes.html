@@ -684,6 +684,47 @@ body.rail-fixo .rail .menu-it[aria-current="page"] { background: var(--accent-so
 /* ===== Números-resumo em 4 colunas ===== */
 .kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 900px) { .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ===== Painel: grupos, funil e tabelas ===== */
+.kpis.k6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .kpis.k6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .kpis.k6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pn-grp { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; margin: 14px 0 -4px; font-size: 11px; letter-spacing: .16em; color: var(--accent); }
+.pn-grp::after { content: ""; flex: 1; height: 1px; background: var(--line-accent); }
+.fun { display: grid; gap: 10px; }
+.fun-r { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.6fr) 84px; gap: 12px; align-items: center; font-size: 13px; }
+.fun-l small { display: block; font-size: 11.5px; }
+.fun-b { height: 26px; border-radius: 6px; background: var(--sunken); overflow: hidden; display: block; }
+.fun-b i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); min-width: 3px; }
+.fun-b i.gar { background: linear-gradient(90deg, var(--warn), var(--warn)); }
+.fun-v { text-align: right; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.fun-v small { display: block; font-weight: 600; color: var(--muted); font-size: 11px; }
+.grid12 .c5 table th, .grid12 .c5 table td, .grid12 .c6 table th, .grid12 .c6 table td { padding-left: 8px; padding-right: 8px; }
+.grid12 .c5 table th, .grid12 .c6 table th { white-space: normal; letter-spacing: .03em; font-size: 11px; }
+.grid12 .table-wrap { overflow-x: auto; }
+.grid12 .c5 table, .grid12 .c6 table { min-width: 0; }
+/* ===== Candidatos: a lista usa a tela inteira e a ficha acompanha a rolagem ===== */
+.dupla-cand { align-items: start; margin-top: -6px; }
+#view:has(.dupla-cand) .tal-k { padding: 8px 14px; }
+#view:has(.dupla-cand) .tal-k .kpi-n { font-size: 24px; }
+#view:has(.dupla-cand) .tal-como { margin: -6px 0 -4px; }
+.dupla-cand > section:first-child .lista { max-height: none; overflow: visible; }
+.dupla-cand > section:last-child { position: sticky; top: calc(var(--top-h) + 12px); max-height: calc(100vh - var(--top-h) - 24px); overflow-y: auto; border-radius: var(--r-lg); }
+.dupla-cand > section:last-child > .panel:only-child { min-height: 240px; display: grid; place-items: center; }
+@media (max-width: 900px) { .dupla-cand > section:last-child { position: static; max-height: none; overflow: visible; } }
+/* ===== Painel: alinhamento e barras no mesmo estilo ===== */
+.grid12 { align-items: stretch; }
+.grid12 > .pn-grp { align-self: end; }
+.pn-col { display: grid; gap: 16px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.trilho { height: 14px; border-radius: 7px; }
+.fill { border-radius: 7px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+.fun-b { height: 18px; border-radius: 9px; }
+.fun-b i { border-radius: 9px; }
+.atencao { max-height: 360px; }
+.ig-n { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.ig-n > div { background: var(--accent-soft); border: 1px solid var(--line-accent); border-radius: 10px; padding: 8px 14px; }
+.ig-n b { display: block; font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--accent); line-height: 1.2; }
+.ig-n span { font-size: 12px; color: var(--muted); }
 a.kpi, button.kpi { color: inherit; text-decoration: none; cursor: pointer; font: inherit; }
 /* ===== Fases do candidato ===== */
 .fase-trilho { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
@@ -3858,51 +3899,115 @@ function vPainel() {
   const med = tempos.length ? tempos[Math.floor(tempos.length / 2)] : null;
   const covRows = [...grupos.entries()].map(([k, g]) => ({ ...g, cand: cob.get(k) || 0 })).sort((a, b) => (a.cand > 0) - (b.cand > 0) || b.vagas - a.vagas);
   const quem = state.role === "sol" && state.pessoa ? ` · vagas de ${esc(state.pessoa)}` : "";
+
+  // ---- novos indicadores ----
+  const todosC = [...state.cand.values(), ...state.fin.values()].filter(visivel);
+  const idxFase = c => { let m = -1; FASES.forEach((f, i) => { if (f.e.some(k => c.etapas?.[k]?.s === "ok")) m = i; }); return m; };
+  const chegou = (c, i) => c.situacao === "concluido" || idxFase(c) >= i;
+  const funil = [["Cadastrados", todosC.length], ["Chegaram a Avaliações", todosC.filter(c => chegou(c, 1)).length], ["Chegaram a Admissão", todosC.filter(c => chegou(c, 2)).length], ["Chegaram a Integração", todosC.filter(c => chegou(c, 3)).length], ["Admitidos", todosC.filter(c => c.situacao === "concluido").length]];
+  const faseData = (c, f) => { const ob = f.e.filter(k => !ETAPAS.find(e => e.k === k).opc); if (!ob.length || !ob.every(k => feito(c.etapas?.[k]))) return null; const ds = f.e.map(k => c.etapas?.[k]?.s === "ok" ? (c.etapas[k].d || "") : "").filter(Boolean).sort(); return ds.length ? ds[ds.length - 1] : null; };
+  const tempoFase = FASES.map((f, i) => { const v = []; todosC.forEach(c => { const pr = i ? faseData(c, FASES[i - 1]) : c.data, fim = faseData(c, f); if (pr && fim) { const n = dias(pr, fim); if (n != null && n >= 0 && n < 400) v.push(n); } }); v.sort((x, y) => x - y); return { f, n: v.length, med: v.length ? v[Math.floor(v.length / 2)] : null }; });
+  const maxTf = Math.max(0, ...tempoFase.map(x => x.med ?? 0));
+  const antigas = abertas.map(v => ({ v, d: dias(v.data) })).filter(x => x.d != null).sort((x, y) => y.d - x.d).slice(0, 5);
+  const keyF = f => canonF(f);
+  const bancoPorF = new Map();
+  if (state.tal.pronto) talentos().filter(t => t.sit === "disp").forEach(t => { const ks = new Set([t.funcao, ...(t.hist || []).map(h => h.funcao)].map(keyF).filter(Boolean)); ks.forEach(k => bancoPorF.set(k, (bancoPorF.get(k) || 0) + 1)); });
+  const fnRows = new Map();
+  abertas.forEach(v => { const k = keyF(v.funcao); const r = fnRows.get(k) || { funcao: v.funcao, vagas: 0, proc: 0, banco: bancoPorF.get(k) || 0 }; r.vagas++; fnRows.set(k, r); });
+  and.forEach(c => { const r = fnRows.get(keyF(c.funcao)); if (r) r.proc++; });
+  const fnLista = [...fnRows.values()].sort((x, y) => (x.banco > 0) - (y.banco > 0) || y.vagas - x.vagas);
+  const basesU = [...new Set([...BASES, ...abertas.map(v => v.base), ...and.map(c => c.base)].filter(Boolean))];
+  const ano = HOJE.slice(0, 4);
+  const porBase = basesU.map(b => ({ b, vag: abertas.filter(v => v.base === b).length, pro: and.filter(c => c.base === b).length, adm: conc.filter(c => c.base === b && (c.dataFim || "").startsWith(ano)).length })).filter(r => r.vag || r.pro || r.adm).sort((x, y) => y.vag - x.vag || y.pro - x.pro);
+  const demL = demLista(), demR = new Map();
+  demL.forEach(x => { const r = demR.get(x.d.id) || { n: x.d.n, ab: 0, at: 0, ok: 0 }; if (DEM_ABERTA.includes(x.st[0])) r.ab++; if (x.st[0] === "atrasada") r.at++; if (x.st[0] === "feito") r.ok++; demR.set(x.d.id, r); });
+  const demRows = [...demR.values()].sort((x, y) => y.at - x.at || y.ab - x.ab);
+  const semResp = demSemResp().length;
+  const igs = []; and.forEach(c => ["icgb", "ieqtl"].forEach(k => { const e = c.etapas?.[k]; if (e && e.s === "ag" && e.d) { const n = dias(HOJE, e.d); if (n != null && n >= 0 && n <= 30) igs.push({ c, k, d: e.d, n }); } }));
+  igs.sort((x, y) => x.d.localeCompare(y.d));
+  const ig7 = igs.filter(x => x.n <= 7), ig30 = igs;
+  const orig = new Map();
+  todosC.forEach(c => { const k = c.talId ? "Banco de talentos" : c.origem === "planilha" ? "Planilha de vagas" : "Cadastro no sistema"; const r = orig.get(k) || { c: 0, a: 0 }; r.c++; if (c.situacao === "concluido") r.a++; orig.set(k, r); });
+  const origRows = [...orig.entries()].sort((x, y) => y[1].c - x[1].c);
+  const grp = t => `<h3 class="pn-grp">${t}</h3>`;
   return `
   <div class="vhead"><div><h2>Painel de contratações</h2><p>Situação em ${brL(HOJE)}${quem}. Clique nos números para abrir a lista.</p></div>
     <div class="actions">${pode() ? `<button class="btn primary" data-nav="novo">${ico("novo")}Cadastrar candidato</button>` : ""}${podeVaga() ? `<button class="btn" data-acao="abrir-vaga">${ico("vagas")}Abrir vaga</button>` : ""}</div></div>
-  <div class="kpis">
+  <div class="kpis k6">
     <button class="kpi acao" data-nav="candidatos"><span class="kpi-n">${and.length}</span><span class="kpi-rot">Em andamento</span><span class="kpi-sub">candidatos no processo</span></button>
     <button class="kpi" data-nav="vagas"><span class="kpi-n">${abertas.length}</span><span class="kpi-rot">Vagas abertas</span><span class="kpi-sub">${semCand} sem nenhum candidato</span></button>
     <button class="kpi ${nUrg ? "alerta" : ""}" data-chipnav="atencao"><span class="kpi-n">${nUrg}</span><span class="kpi-rot">Pendências</span><span class="kpi-sub">reprovações ou agenda vencida · ${att.length - nUrg} parados</span></button>
     <button class="kpi" data-histmes="${mes}"><span class="kpi-n">${concMes}</span><span class="kpi-rot">Admitidos em ${mesNome(d0.getMonth())}</span><span class="kpi-sub">${concAnt} em ${mesNome((d0.getMonth() + 11) % 12)}</span></button>
     <div class="kpi"><span class="kpi-n">${med ?? "—"}<small style="font-size:14px"> dias</small></span><span class="kpi-rot">Dias até a integração</span><span class="kpi-sub">${tempos.length ? `mediana de ${tempos.length} contratação(ões), do cadastro à Integração CGB` : "aparece após a 1ª Integração CGB"} · aprovação ${taxa}%</span></div>
+    <button class="kpi" data-nav="agenda"><span class="kpi-n">${ig7.length}</span><span class="kpi-rot">Integrações em 7 dias</span><span class="kpi-sub">${ig30.length} nos próximos 30 dias</span></button>
   </div>
   ${(() => { const n = state.rm.pronto ? and.filter(c => admitidoRM(c)).length : 0; return n ? `<div class="note ok"><span><b>${n} candidato(s) em andamento já foram admitidos no RM.</b> Conclua para fechar as vagas e atualizar os números.</span><button class="btn primary sm" data-goto="dados" data-gaba="rm">Conferir e concluir</button></div>` : ""; })()}
+  ${(() => { const n = state.rm.pronto ? and.filter(c => admitidoRM(c)).length : 0; return n ? `<div class="note ok"><span><b>${n} candidato(s) em andamento já foram admitidos no RM.</b> Conclua para fechar as vagas e atualizar os números.</span><button class="btn primary sm" data-goto="dados" data-gaba="rm">Conferir e concluir</button></div>` : ""; })()}
   <div class="grid12">
+    ${grp("Processo seletivo")}
     <section class="panel c7"><div class="phd"><h3>Pendências</h3><button class="link" data-chipnav="atencao">Ver todos</button></div>
       ${att.length ? `<div class="atencao">${att.slice(0, 12).map(({ c, a }) => `<button class="at-item lv-${a[0].lv}" data-abrir="${c.id}"><span class="q"><strong>${esc(c.nome)}</strong><span class="muted sm">${esc(c.funcao)} · ${esc(baseNome(c.base) || "sem base")}</span></span><span class="dias ${paradoHa(c) > PARADO ? "late" : ""}">${diasTxt(paradoHa(c))}</span><span class="why">${esc(a[0].t)}${a.length > 1 ? ` · +${a.length - 1}` : ""}</span></button>`).join("")}</div>` : `<div class="empty">Nada pendente. Todos os candidatos estão em dia.</div>`}
+    </section>
+    <section class="panel c5"><div class="phd"><h3>Funil de contratação</h3><span class="muted sm">${todosC.length} candidatos no total</span></div>
+      ${todosC.length ? `<div class="fun">${funil.map(([rot, n], i) => `<div class="fun-r"><span class="fun-l">${esc(rot)}</span><span class="fun-b"><i style="width:${(n / Math.max(1, funil[0][1]) * 100).toFixed(1)}%;opacity:${(1 - i * .14).toFixed(2)}"></i></span><span class="fun-v">${n}${i ? `<small>${funil[i - 1][1] - n} a menos</small>` : `<small>entraram</small>`}</span></div>`).join("")}</div><p class="muted sm" style="margin:10px 0 0">Cada linha mostra quantos candidatos chegaram àquela fase; a diferença é quem ficou pelo caminho (cancelados ou ainda em fases anteriores).</p>` : `<div class="empty">Sem candidatos cadastrados.</div>`}
     </section>
     <section class="panel c5"><div class="phd"><h3>Candidatos por etapa</h3><span class="muted sm">etapa atual</span></div>
       ${ondeRows.length ? hbars(ondeRows, "", "etapanav") : `<div class="empty">Nenhum candidato em andamento.</div>`}
     </section>
+    <div class="c7 pn-col">
+    <section class="panel"><div class="phd"><h3>Tempo em cada fase</h3><span class="muted sm">mediana de dias · maior prazo em destaque</span></div>
+      ${tempoFase.some(x => x.n) ? `<div class="fun">${tempoFase.map(x => `<div class="fun-r"><span class="fun-l">${esc(x.f.n)}<small class="muted"> ${esc(x.f.d)}</small></span><span class="fun-b"><i class="${x.med != null && x.med === maxTf && maxTf > 0 ? "gar" : ""}" style="width:${x.med != null ? (x.med / Math.max(1, maxTf) * 100).toFixed(1) : 0}%"></i></span><span class="fun-v">${x.med != null ? x.med + " d" : "—"}<small>${x.n} ${x.n === 1 ? "caso" : "casos"}</small></span></div>`).join("")}</div>` : `<div class="empty">Ainda não há fases concluídas com data para calcular.</div>`}
+    </section>
+    <section class="panel"><div class="phd"><h3>Entradas, admissões e encerramentos por mês</h3><div class="legenda"><span><i style="background:var(--soft)"></i>Cadastrados</span><span><i style="background:var(--accent)"></i>Admitidos</span><span><i style="background:var(--line-accent)"></i>Encerrados sem admissão</span></div></div>
+      ${grafMes(fin, todosC)}
+    </section>
+    </div>
+    ${grp("Vagas e banco de talentos")}
     <section class="panel c7"><div class="phd"><h3>Cobertura das vagas abertas</h3><button class="link" data-nav="vagas">Ver vagas</button></div>
       ${covRows.length ? `<div class="table-wrap"><table><thead><tr><th>Função</th><th>Base</th><th class="n">Vagas</th><th class="n">Candidatos</th><th>Aberta desde</th><th>Cobertura</th></tr></thead><tbody>${covRows.map(r => `<tr><td>${esc(r.funcao)}</td><td>${esc(baseNome(r.base))}</td><td class="n">${r.vagas}</td><td class="n">${r.cand}</td><td>${br(r.mais)} <span class="muted sm">(${dias(r.mais) ?? "—"} d)</span></td><td>${r.cand === 0 ? `<span class="pill p-crit">Sem candidato</span>` : r.cand < r.vagas ? `<span class="pill p-warn">Abaixo</span>` : `<span class="pill p-ok">Coberta</span>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Nenhuma vaga aberta.</div>`}
     </section>
-    <section class="panel c5"><div class="phd"><h3>Motivos de encerramento</h3><span class="muted sm">${fin.filter(c => c.situacao === "cancelado").length} cancelados</span></div>
-      ${saidaRows.length ? hbars(saidaRows, "crit") : `<div class="empty">Sem cancelamentos registrados.</div>`}
+    <section class="panel c5"><div class="phd"><h3>Vagas abertas há mais tempo</h3><button class="link" data-nav="vagas">Ver vagas</button></div>
+      ${antigas.length ? `<div class="table-wrap"><table><thead><tr><th>Vaga</th><th>Solicitante</th><th class="n">Dias</th></tr></thead><tbody>${antigas.map(({ v, d }) => `<tr><td><b>${esc(v.funcao)}</b><br><small class="muted">${esc(baseNome(v.base))}</small></td><td>${esc(v.solicitante || "—")}</td><td class="n"><span class="pill ${d > 60 ? "p-crit" : d > 30 ? "p-warn" : ""}">${d} d</span></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Nenhuma vaga aberta.</div>`}
     </section>
-    <section class="panel c12"><div class="phd"><h3>Admissões e encerramentos por mês</h3><div class="legenda"><span><i style="background:var(--accent)"></i>Admitidos</span><span><i style="background:var(--line-accent)"></i>Encerrados sem admissão</span></div></div>
-      ${grafMes(fin)}
+    <section class="panel c7"><div class="phd"><h3>Banco de talentos x vagas abertas</h3><button class="link" data-nav="banco">Abrir banco</button></div>
+      ${!state.tal.pronto ? `<div class="empty">Carregando o banco de talentos…</div>` : fnLista.length ? `<div class="table-wrap"><table><thead><tr><th>Função</th><th class="n">Vagas abertas</th><th class="n">Em processo</th><th class="n">Disponíveis no banco</th></tr></thead><tbody>${fnLista.map(r => `<tr><td>${esc(r.funcao)}</td><td class="n">${r.vagas}</td><td class="n">${r.proc}</td><td class="n"><span class="pill ${r.banco ? "p-ok" : "p-warn"}">${r.banco}</span></td></tr>`).join("")}</tbody></table></div><p class="muted sm" style="margin:10px 0 0">Disponíveis: pessoas do banco com histórico na função e que não estão em processo nem foram indisponibilizadas.</p>` : `<div class="empty">Nenhuma vaga aberta.</div>`}
+    </section>
+    <section class="panel c5"><div class="phd"><h3>Resumo por base</h3><span class="muted sm">admitidos em ${ano}</span></div>
+      ${porBase.length ? `<div class="table-wrap"><table><thead><tr><th>Base</th><th class="n">Vagas abertas</th><th class="n">Em andamento</th><th class="n">Admitidos</th></tr></thead><tbody>${porBase.map(r => `<tr><td>${esc(baseNome(r.b))}</td><td class="n">${r.vag}</td><td class="n">${r.pro}</td><td class="n">${r.adm}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Sem dados por base.</div>`}
+    </section>
+    ${grp("Equipe e prazos")}
+    <section class="panel c6"><div class="phd"><h3>Demandas por responsável</h3><button class="link" data-nav="demandas">Ver demandas</button></div>
+      ${demRows.length ? `<div class="table-wrap"><table><thead><tr><th>Responsável</th><th class="n">Em aberto</th><th class="n">Atrasadas</th><th class="n">Concluídas</th></tr></thead><tbody>${demRows.map(r => `<tr><td>${esc(r.n)}</td><td class="n">${r.ab}</td><td class="n">${r.at ? `<span class="pill p-crit">${r.at}</span>` : 0}</td><td class="n">${r.ok}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Nenhuma demanda atribuída ainda.</div>`}
+      <p class="muted sm" style="margin:10px 0 0">${semResp} ${semResp === 1 ? "etapa atual está" : "etapas atuais estão"} sem responsável.</p>
+    </section>
+    <section class="panel c6"><div class="phd"><h3>Integrações agendadas</h3><button class="link" data-nav="agenda">Ver agenda</button></div>
+      <div class="ig-n"><div><b>${ig7.length}</b><span>nos próximos 7 dias</span></div><div><b>${ig30.length}</b><span>nos próximos 30 dias</span></div></div>
+      ${igs.length ? `<div class="table-wrap"><table><thead><tr><th>Candidato</th><th>Integração</th><th>Data</th></tr></thead><tbody>${igs.slice(0, 8).map(x => `<tr><td><button class="link" data-abrir="${x.c.id}"><b>${esc(x.c.nome)}</b></button><br><small class="muted">${esc(x.c.funcao)} · ${esc(baseNome(x.c.base))}</small></td><td>${esc(ENOME[x.k])}</td><td>${br(x.d)}<br><small class="muted">${x.n === 0 ? "hoje" : x.n === 1 ? "amanhã" : "em " + x.n + " dias"}</small></td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Nenhuma integração agendada para os próximos 30 dias.</div>`}
+    </section>
+    ${grp("Origem e encerramentos")}
+    <section class="panel c5"><div class="phd"><h3>Origem dos candidatos</h3><span class="muted sm">${todosC.length} no total</span></div>
+      ${origRows.length ? `<div class="table-wrap"><table><thead><tr><th>Como entrou</th><th class="n">Cadastrados</th><th class="n">Admitidos</th></tr></thead><tbody>${origRows.map(([k, r]) => `<tr><td>${esc(k)}</td><td class="n">${r.c}</td><td class="n">${r.a}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Sem candidatos.</div>`}
+    </section>
+    <section class="panel c7"><div class="phd"><h3>Motivos de encerramento</h3><span class="muted sm">${fin.filter(c => c.situacao === "cancelado").length} cancelados</span></div>
+      ${saidaRows.length ? hbars(saidaRows, "") : `<div class="empty">Sem cancelamentos registrados.</div>`}
     </section>
     ${painelRM(abertas)}
   </div>`;
 }
-function grafMes(fin) {
+function grafMes(fin, todos) {
   const meses = []; for (let i = 8; i >= 0; i--) { const d = new Date(d0.getFullYear(), d0.getMonth() - i, 1); meses.push(iso(d).slice(0, 7)); }
+  const ce = meses.map(m => (todos || []).filter(c => (c.data || "").startsWith(m)).length);
   const cc = meses.map(m => fin.filter(c => c.situacao === "concluido" && (c.dataFim || "").startsWith(m)).length);
   const cx = meses.map(m => fin.filter(c => c.situacao === "cancelado" && (c.dataFim || "").startsWith(m)).length);
-  const max = Math.max(4, ...cc, ...cx), top = Math.ceil(max / 10) * 10 || 10;
-  const W = 760, H = 230, L = 34, B = 26, T = 14, pw = (W - L - 8) / meses.length, bw = Math.min(26, pw / 3);
+  const max = Math.max(4, ...ce, ...cc, ...cx), top = Math.ceil(max / 4) * 4 || 4;
+  const W = 640, H = 250, L = 30, B = 26, T = 16, pw = (W - L - 8) / meses.length, bw = Math.min(16, pw / 4);
   const y = v => T + (H - T - B) * (1 - v / top);
-  let s = `<div class="chart-wrap"><svg class="cols" viewBox="0 0 ${W} ${H}" role="img" aria-label="Concluídos e cancelados por mês">`;
+  let s = `<div class="chart-wrap"><svg class="cols" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cadastrados, admitidos e encerrados por mês">`;
   for (let g = 0; g <= 4; g++) { const v = top * g / 4; s += `<line class="grid" x1="${L}" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; }
   meses.forEach((m, i) => {
-    const x = L + pw * i + pw / 2;
+    const x = L + pw * i + pw / 2, ser = [[ce[i], "var(--soft)"], [cc[i], "var(--accent)"], [cx[i], "var(--line-accent)"]];
     s += `<g style="cursor:pointer" data-histmes="${m}"><rect x="${L + pw * i}" y="${T}" width="${pw}" height="${H - T - B}" fill="transparent"/>`;
-    s += `<rect x="${x - bw - 1}" y="${y(cc[i])}" width="${bw}" height="${H - B - y(cc[i])}" fill="var(--accent)" rx="2"/><rect x="${x + 1}" y="${y(cx[i])}" width="${bw}" height="${H - B - y(cx[i])}" fill="var(--line-accent)" rx="2"/>`;
-    if (cc[i]) s += `<text class="val" x="${x - bw / 2 - 1}" y="${y(cc[i]) - 4}" text-anchor="middle">${cc[i]}</text>`;
-    if (cx[i]) s += `<text class="val" x="${x + bw / 2 + 1}" y="${y(cx[i]) - 4}" text-anchor="middle" fill="var(--muted)">${cx[i]}</text>`;
+    ser.forEach(([v, cor], j) => { const bx = x - bw * 1.5 - 2 + j * (bw + 2); s += `<rect x="${bx}" y="${y(v)}" width="${bw}" height="${Math.max(0, H - B - y(v))}" fill="${cor}" rx="2"/>`; if (v) s += `<text class="val" x="${bx + bw / 2}" y="${y(v) - 4}" text-anchor="middle">${v}</text>`; });
     s += `<text class="ax" x="${x}" y="${H - 8}" text-anchor="middle">${mesNome(+m.slice(5, 7) - 1)}/${m.slice(2, 4)}</text></g>`;
   });
   return s + `</svg></div>`;
@@ -4170,7 +4275,7 @@ function vCandidatos() {
   <div class="kpis tal-ks" role="group" aria-label="Situação dos processos">${cardsC}</div>
   <p class="muted sm tal-como">Como ler: cada cartão mostra quantos candidatos estão naquela situação, considerando os filtros escolhidos. Clique em um cartão para ver só esses candidatos.</p>
   ${barraFiltros("c", ativosC, camposC, cs.length, listaCand({ q: "", chip: f.chip, base: "", etapa: "", funcao: "" }).length, "Candidatos em processo")}
-  <div class="dupla">
+  <div class="dupla dupla-cand">
     <section class="panel">
       ${state.marcados.size && pode() ? painelLote() : ""}
       <div class="lista">${cs.length ? cs.map(itemCand).join("") : `<div class="empty">Nenhum candidato com esses filtros.</div>`}</div>
