@@ -3807,7 +3807,10 @@ function render() {
   el.querySelectorAll("input[id], select[id], textarea[id]").forEach(n => { if (/^(fv|ed|cx|lt|nv|fx|pd|cn|sd|sl|lk|en|as|pm)-/.test(n.id) && n.type !== "checkbox" && n.type !== "file") rasc[n.id] = n.value; });
   document.body.classList.toggle("larga", state.view === "banco");
   document.body.classList.toggle("tal-aberto", state.view === "banco" && (state.bancoAba === "inscritos" ? !!state.selTal : !!(state.sel && state.cand.get(state.sel)?.situacao === "banco")));
+  const rol = document.scrollingElement, sy = rol ? rol.scrollTop : 0, mesmaTela = state._telaAnt === state.view;
   el.innerHTML = migalha() + ro + f();
+  if (rol && mesmaTela && sy) rol.scrollTop = sy;
+  state._telaAnt = state.view;
   // Depois de ler o currículo os campos vêm preenchidos pelo leitor: aí não se devolve o que estava na tela
   const limpo = pularRasc; pularRasc = false;
   if (!limpo) Object.entries(rasc).forEach(([id, v]) => { const n = document.getElementById(id); if (n) n.value = v; });
