@@ -704,13 +704,42 @@ body.rail-fixo .rail .menu-it[aria-current="page"] { background: var(--accent-so
 .grid12 .table-wrap { overflow-x: auto; }
 .grid12 .c5 table, .grid12 .c6 table { min-width: 0; }
 /* ===== Candidatos: a lista usa a tela inteira e a ficha acompanha a rolagem ===== */
+
+.cd-esteira { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 4px 0 10px; }
+.cd-fase { text-align: left; background: var(--panel, #fff); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px 14px; cursor: pointer; display: grid; gap: 1px; font: inherit; color: var(--fg); }
+.cd-fase:hover { border-color: var(--accent); }
+.cd-fase[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cd-fr { font-size: 12px; opacity: .8; }
+.cd-fn { font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cd-fp { font-size: 12px; color: var(--muted); } .cd-fp.late { color: var(--crit); font-weight: 700; }
+.cd-fase[aria-pressed="true"] .cd-fp, .cd-fase[aria-pressed="true"] .cd-fp.late { color: #fff; }
+.cd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.cd-chip { font: inherit; font-size: 12.5px; background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--muted); }
+.cd-chip b { color: var(--fg); margin-left: 3px; }
+.cd-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.cd-th { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.cd-th h3 { margin: 0; } .cd-th-a { margin-left: auto; display: flex; gap: 12px; }
+.cand-t td.prox { text-align: right; white-space: nowrap; width: 150px; }
+.cd-main { transition: margin-right .15s; }
+.cd-gav { position: fixed; right: 0; top: var(--top-h); bottom: 0; width: min(560px, 100vw); z-index: 50; background: var(--bg, #f6f4f4); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.12); overflow-y: auto; padding: 0 14px 20px; }
+.cd-gav-t { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; background: var(--bg, #f6f4f4); }
+.cd-gav > .panel { box-shadow: none; }
+@media (min-width: 1280px) { #view:has(.cd-gav) .cd-main { margin-right: 572px; } }
 .dupla-cand { align-items: start; margin-top: -6px; }
 #view:has(.dupla-cand) .tal-k { padding: 8px 14px; }
 #view:has(.dupla-cand) .tal-k .kpi-n { font-size: 24px; }
 #view:has(.dupla-cand) .tal-como { margin: -6px 0 -4px; }
+.dupla-cand { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.cand-t table { min-width: 0; }
+.cand-t th.ck, .cand-t td.ck { width: 34px; padding-right: 0; }
+.cand-t td.sel { cursor: pointer; }
+.cand-t td.sel b { font-weight: 700; display: block; }
+.cand-t tr:hover td { background: var(--accent-soft); }
+.cand-t input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
+@media (max-width: 1100px) { .dupla-cand { grid-template-columns: minmax(0, 1fr); } }
 .dupla-cand > section:first-child .lista { max-height: none; overflow: visible; }
 .dupla-cand > section:last-child { position: sticky; top: calc(var(--top-h) + 12px); max-height: calc(100vh - var(--top-h) - 24px); overflow-y: auto; border-radius: var(--r-lg); }
-.dupla-cand > section:last-child > .panel:only-child { min-height: 240px; display: grid; place-items: center; }
+.dupla-cand > section:last-child > .panel:only-child { min-height: 240px; }
 @media (max-width: 900px) { .dupla-cand > section:last-child { position: static; max-height: none; overflow: visible; } }
 /* ===== Painel: alinhamento e barras no mesmo estilo ===== */
 .grid12 { align-items: stretch; }
@@ -721,6 +750,30 @@ body.rail-fixo .rail .menu-it[aria-current="page"] { background: var(--accent-so
 .fun-b { height: 18px; border-radius: 9px; }
 .fun-b i { border-radius: 9px; }
 .atencao { max-height: 360px; }
+/* ===== Em processo (Banco de talentos): tabela compacta e menos espaço por pessoa ===== */
+.tal-p2 table { min-width: 640px; }
+.tal-p2 th.n, .tal-p2 td.n { text-align: right; }
+.tal-p2 td { vertical-align: middle; padding: 7px 12px; font-size: 13px; }
+.tal-p2 .ult { display: block; font-size: 12px; color: var(--muted); }
+.tal-p2 .mini { margin-top: 5px; max-width: 240px; }
+.tal-p2 .mini i { height: 4px; }
+.tal-p2 .tal-nm { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--fg); text-align: left; cursor: pointer; }
+.tal-p2 .tal-nm:hover { color: var(--accent); text-decoration: underline; }
+.tal-p2 tr[aria-current="true"] td { background: var(--accent-soft); }
+.tal-p2 .pr-d { font-weight: 700; font-variant-numeric: tabular-nums; }
+.tal-p2 .pr-d.warn { color: var(--warn); } .tal-p2 .pr-d.crit { color: var(--crit); }
+section.et-painel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 8px 12px; }
+section.et-painel .et-hd, .et-painel .et-como { flex: 1 1 100%; }
+section.et-painel .et-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+section.et-painel .et-gn { min-width: 0; }
+section.et-painel .et-grp { flex: 0 0 auto; max-width: 100%; }
+section.et-painel .chips { display: inline-flex; flex-wrap: wrap; width: auto; }
+.et-painel .chip { padding: 3px 10px; min-height: 0; font-size: 12px; }
+.et-como summary { cursor: pointer; width: max-content; }
+/* listas de pessoas mais enxutas */
+.lista { gap: 4px; }
+.item { padding: 6px 12px; }
+.item .corpo { gap: 2px; }
 .ig-n { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .ig-n > div { background: var(--accent-soft); border: 1px solid var(--line-accent); border-radius: 10px; padding: 8px 14px; }
 .ig-n b { display: block; font-family: var(--display); font-size: 24px; font-weight: 800; color: var(--accent); line-height: 1.2; }
@@ -1105,7 +1158,7 @@ const BASES_CT = { "127": BASES, "169": BASES, "170": ["SANTA INÊS", "BARRA DO 
 const baseValida = (ct, b) => BASES.includes(b) && (!BASES_CT[ct] || BASES_CT[ct].includes(b));
 /* ===== Padrão de filtros: botão "Filtros" no topo, etiquetas dos filtros ativos e gaveta lateral (igual em todas as telas) ===== */
 const FILTRO_NS = {
-  c: { tela: "candidatos", st: () => state.filtro, vazio: { q: "", chip: "todos", base: "", etapa: "", funcao: "" }, foco: "cf-q", un: "candidatos" },
+  c: { tela: "candidatos", st: () => state.filtro, vazio: { q: "", chip: "todos", base: "", etapa: "", funcao: "", fase: "" }, foco: "cf-q", un: "candidatos" },
   v: { tela: "vagas", st: () => state.vf, vazio: { st: "", base: "", q: "" }, foco: "vf-q", un: "vagas" },
   h: { tela: "historico", st: () => state.hf, vazio: { q: "", sit: "", base: "", funcao: "", mes: "" }, foco: "hf-q", un: "registros" },
   d: { tela: "demandas", st: () => DMV(), vazio: { chip: "todas", resp: "", q: "" }, foco: "dm-q", un: "demandas" },
@@ -1300,7 +1353,7 @@ function etapaAtual(c) {
     if (e.opc) continue;
     if (v && (v.s === "ag" || v.s === "pend")) return { k: e.k, tipo: v.s };
   }
-  for (let i = ult + 1; i < ETAPAS.length; i++) { if (!ETAPAS[i].opc && !feito(et[ETAPAS[i].k])) return { k: ETAPAS[i].k, tipo: "now" }; }
+  for (let i = 0; i < ETAPAS.length; i++) { if (!ETAPAS[i].opc && !feito(et[ETAPAS[i].k])) return { k: ETAPAS[i].k, tipo: "now" }; }
   return { k: null, tipo: "pronto" };
 }
 function rotuloAtual(c) {
@@ -1502,9 +1555,19 @@ function salvarVaga(v) { state.vagas.set(v.id, v); agendar(); return gravar("vag
 const novoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ===================== Ações de negócio ===================== */
+// Ordem do processo: uma etapa só recebe resultado, agendamento ou pendência quando as obrigatórias anteriores já foram feitas (ou marcadas "não se aplica")
+function etapaBloqueante(c, k) {
+  const i = ETAPAS.findIndex(e => e.k === k);
+  for (let j = 0; j < i; j++) { const e = ETAPAS[j]; if (!e.opc && !feito(c.etapas?.[e.k])) return e; }
+  return null;
+}
 function setEtapa(c, k, patch, silencioso) {
   const et = { ...(c.etapas || {}) };
   const antes = et[k] || {};
+  if (patch && patch.s && patch.s !== antes.s) {
+    const b = etapaBloqueante(c, k);
+    if (b) { if (!silencioso) toast(`Antes de registrar "${ENOME[k]}", conclua "${b.n}" (ou marque como não se aplica).`); return false; }
+  }
   let v;
   if (patch === null) { delete et[k]; v = null; }
   else { v = { ...antes, ...patch }; if (v.s !== "ag" && patch.d === undefined) v.d = HOJE; if (!v.d) delete v.d; if (!v.t) delete v.t; if (!v.mot) delete v.mot; if (!v.sol) delete v.sol; et[k] = v; }
@@ -2957,6 +3020,23 @@ function linhaTal(p, edita) {
     <td>${progs}</td><td class="sit">${sit}${p.sit === "proc" ? `<span class="ult">${esc(etapaRotTal(p))}</span>` : ""}</td><td>${ult}</td>
     <td><div class="acoes"><button class="btn sm" data-seltal="${p.id}">Ficha</button>${edita ? `<button class="btn sm" data-talchamar="${p.id}" title="Chamar para processo">Chamar</button>` : ""}</div></td></tr>`;
 }
+const candDoTal = p => { const mp = talMP || mapaCandTal(); return mp.get(p.id) || mp.get(norm(nomeBusca(p.nome))) || null; };
+const paradoTal = p => { const c = candDoTal(p); return c ? paradoHa(c) : (p.ult ? dias(p.ult) : null); };
+const ordenaProc = l => l.slice().sort((a, b) => (!!candDoTal(b) - !!candDoTal(a)) || (paradoTal(b) ?? -1) - (paradoTal(a) ?? -1));
+function linhaProc(p) {
+  const c = candDoTal(p), d = paradoTal(p), rot = c ? rotuloAtual(c) : ["Sem processo aberto", ""];
+  const h = p.hist[0], cls = !c || d == null ? "" : d > 14 ? "crit" : d > PARADO ? "warn" : "", ent = h && h.d ? h.d : p.ult;
+  return `<tr ${state.selTal === p.id ? 'aria-current="true"' : ""}>
+    <td><button class="tal-nm" data-seltal="${p.id}">${esc(p.nome)}</button><span class="ult">${esc(p.funcao || "Função não informada")}${p.base ? ` · ${esc(baseNome(p.base))}` : ""}</span></td>
+    <td><span class="pill ${rot[1]}">${esc(rot[0])}</span>${c ? miniBar(c) : ""}</td>
+    <td class="n pr-d ${cls}">${!c || d == null ? "—" : d + " d"}</td>
+    <td>${ent ? br(ent) : "—"}<span class="ult">${esc((h && h.fonte) || "")}</span></td>
+    <td><div class="acoes"><button class="btn sm" data-seltal="${p.id}">Ficha</button></div></td></tr>`;
+}
+function tabelaProc(itens) {
+  return `<div class="table-wrap tal-p2"><table class="tbl"><thead><tr><th>Pessoa</th><th>Etapa atual</th><th class="n">Parado há</th><th>Entrada</th><th></th></tr></thead>
+    <tbody>${itens.map(linhaProc).join("")}</tbody></table></div>`;
+}
 function tabelaTal(itens) {
   const edita = podeEscrever && state.role === "rh";
   return `<div class="table-wrap tal-t2"><table class="tbl"><thead><tr><th>Nome</th><th>Contato</th><th>Cidade e base</th><th>Função</th><th>Programas</th><th>Situação</th><th>Último registro</th><th></th></tr></thead>
@@ -2982,7 +3062,7 @@ function painelEtapasTal(base) {
   const grupos = FASES.map(fs => { const cs = fs.e.map(k => chip(k, ENOME[k], ENOME[k] + (ETAPAS.find(e => e.k === k).opc ? " (opcional)" : ""))).join(""); return cs ? `<div class="et-grp"><span class="et-gn">${esc(fs.n)}</span><div class="chips">${cs}</div></div>` : ""; }).join("");
   return `<section class="panel et-painel" aria-label="Pessoas em processo por etapa">
     <div class="et-hd"><b>Em que etapa estão as ${base.length} pessoa${base.length === 1 ? "" : "s"} em processo</b>${f.et ? `<button type="button" class="btn sm" data-tfet="">Mostrar todas as etapas</button>` : ""}</div>
-    <p class="muted sm" style="margin:0">Como ler: cada pessoa aparece em uma só etapa, a que o processo dela está agora. Clique em uma etapa para ver só essas pessoas. ${comProc} ${comProc === 1 ? "tem" : "têm"} processo aberto em Candidatos e ${semProc} ${semProc === 1 ? "foi" : "foram"} só marcada${semProc === 1 ? "" : "s"} como "Em processo" pelo RH.</p>
+    <details class="muted sm et-como"><summary>Como ler</summary><p style="margin:4px 0 0">Cada pessoa aparece em uma só etapa, a que o processo dela está agora. Clique em uma etapa para ver só essas pessoas. ${comProc} ${comProc === 1 ? "tem" : "têm"} processo aberto em Candidatos e ${semProc} ${semProc === 1 ? "foi" : "foram"} só marcada${semProc === 1 ? "" : "s"} como "Em processo" pelo RH.</p></details>
     ${grupos}
     ${(() => { const cs = chip("pronto", "Pronto para admissão") + chip("sem", "Sem processo aberto em Candidatos", "Marcados como Em processo pelo RH, sem processo aberto na tela Candidatos"); return cs ? `<div class="et-grp"><span class="et-gn">Outros</span><div class="chips">${cs}</div></div>` : ""; })()}
   </section>`;
@@ -2991,7 +3071,7 @@ function vInscritos() {
   if (!state.tal.pronto) return `<section class="panel"><div class="empty">Carregando os inscritos das planilhas…</div></section>`;
   const f = state.tf, TT = talentos(); if (f.sit !== "proc") f.et = "";
   talMP = mapaCandTal();
-  const lista = filtraTal(), tab = f.modo === "tabela", edTal = podeEscrever && state.role === "rh";
+  const proc = emProcessoView(), lista = proc ? ordenaProc(filtraTal()) : filtraTal(), tab = proc || f.modo === "tabela", edTal = podeEscrever && state.role === "rh";
   const pg = paginar("tal", lista, JSON.stringify({ ...f, modo: 0, painel: 0 }), tab ? 50 : 25);
   const sel = state.selTal && TT.find(p => p.id === state.selTal);
   const nf = (omit, fn) => filtraTal(omit).filter(fn).length;
@@ -3027,7 +3107,7 @@ function vInscritos() {
     </div>
     <div class="ex-pnf"><button class="btn" data-tfpainel="limpar" ${ativos.length ? "" : "disabled"}>Limpar</button><button class="btn primary" data-tfpainel="0">Ver ${lista.length.toLocaleString("pt-BR")} pessoa(s)</button></div>
   </aside>`;
-  const corpo = tab ? (pg.itens.length ? tabelaTal(pg.itens) : `<div class="empty">Ninguém com esses filtros.</div>`) : `<div class="lista">${pg.itens.length ? pg.itens.map(itemTal).join("") : `<div class="empty">Ninguém com esses filtros.</div>`}</div>`;
+  const corpo = tab ? (pg.itens.length ? (proc ? tabelaProc : tabelaTal)(pg.itens) : `<div class="empty">Ninguém com esses filtros.</div>`) : `<div class="lista">${pg.itens.length ? pg.itens.map(itemTal).join("") : `<div class="empty">Ninguém com esses filtros.</div>`}</div>`;
   return `
   ${painelLimpaTal()}
   <div class="kpis tal-ks" role="group" aria-label="Situação das pessoas">${cards}</div>
@@ -4239,6 +4319,7 @@ function formVaga() {
 }
 
 /* ===================== Candidatos ===================== */
+function faseCand(c) { const a = etapaAtual(c); return a.tipo === "pronto" ? "pronto" : (faseDe(a.k) || {}).k || ""; }
 function listaCand(f) {
   let cs = [...state.cand.values()].filter(visivel);
   if (f.chip === "todos") cs = cs.filter(c => c.situacao === "andamento");
@@ -4250,6 +4331,7 @@ function listaCand(f) {
   if (f.base) cs = cs.filter(c => c.base === f.base);
   if (f.funcao) cs = cs.filter(c => norm(c.funcao) === norm(f.funcao));
   if (f.etapa) cs = cs.filter(c => { const a = etapaAtual(c); return f.etapa === "nok" ? a.tipo === "nok" : f.etapa === "pronto" ? a.tipo === "pronto" : a.k === f.etapa && a.tipo !== "nok"; });
+  if (f.fase) cs = cs.filter(c => faseCand(c) === f.fase);
   if (f.q) cs = cs.filter(c => norm(`${c.nome} ${c.funcao} ${baseNome(c.base)} ${c.solicitante}`).includes(norm(f.q)));
   return f.chip === "parados" ? cs.sort((a, b) => (paradoHa(b) ?? 0) - (paradoHa(a) ?? 0)) : cs.sort((a, b) => (a.data || "").localeCompare(b.data || "") || a.nome.localeCompare(b.nome));
 }
@@ -4259,7 +4341,12 @@ function vCandidatos() {
   const and = todos.filter(c => c.situacao === "andamento");
   const n = {}; ["todos", "atencao", "pronto", "parados", "suspenso", "rm"].forEach(k => { n[k] = listaCand({ ...f, chip: k }).length; });
   const CH = { todos: "Em andamento", atencao: "Pendências", pronto: "Prontos para admissão", parados: `Parados +${BANCO_DIAS} dias`, suspenso: "Suspensos", rm: "Admitidos no RM" };
-  const cardsC = Object.entries(CH).map(([k, l]) => cartaoF("data-chip", k, l, n[k], "", f.chip === k)).join("");
+  const chipsC = Object.entries(CH).map(([k, l]) => !n[k] && f.chip !== k ? "" : `<button type="button" class="cd-chip" data-chip="${k}" aria-pressed="${f.chip === k}">${l} <b>${n[k]}</b></button>`).join("");
+  const baseFase = listaCand({ ...f, fase: "" }), porFase = {};
+  baseFase.forEach(c => { const k = faseCand(c), r = porFase[k] || (porFase[k] = { n: 0, p: 0 }); r.n++; if ((paradoHa(c) ?? 0) > PARADO) r.p++; });
+  const blocosF = [...FASES.map((x, i) => [x.k, `${i + 1} · ${x.n}`]), ["pronto", "Prontos para admissão"]].map(([k, rot]) => { const r = porFase[k]; if (!r && f.fase !== k) return ""; const q = r || { n: 0, p: 0 };
+    return `<button type="button" class="cd-fase" data-fase="${k}" aria-pressed="${f.fase === k}"><span class="cd-fr">${rot}</span><span class="cd-fn">${q.n}</span><span class="cd-fp ${q.p ? "late" : ""}">${q.p ? `${q.p} parado${q.p === 1 ? "" : "s"}` : "nenhum parado"}</span></button>`; }).join("");
+  const tituloFase = f.fase ? (f.fase === "pronto" ? "Prontos para admissão" : FASES.find(x => x.k === f.fase).n) : "Todas as fases";
   const nBase = {}, nEt = {}, nFun = {}; BASES.forEach(b => { nBase[b] = listaCand({ ...f, base: b }).length; });
   [...ETAPAS.filter(e => !e.opc).map(e => e.k), "nok", "pronto"].forEach(k => { nEt[k] = listaCand({ ...f, etapa: k }).length; });
   listaCand({ ...f, funcao: "" }).forEach(c => { if (c.funcao) nFun[c.funcao] = (nFun[c.funcao] || 0) + 1; });
@@ -4275,17 +4362,18 @@ function vCandidatos() {
   <div class="vhead"><div><h2>Candidatos em processo</h2><p>Processos seletivos em andamento. Selecione vários candidatos para registrar a mesma etapa de uma só vez, como uma turma de integração.</p></div>
     ${pode() ? `<button class="btn primary" data-nav="novo">${ico("novo")}Cadastrar candidato</button>` : ""}</div>
   ${avisoBanco()}
-  <div class="kpis tal-ks" role="group" aria-label="Situação dos processos">${cardsC}</div>
-  <p class="muted sm tal-como">Como ler: cada cartão mostra quantos candidatos estão naquela situação, considerando os filtros escolhidos. Clique em um cartão para ver só esses candidatos.</p>
-  ${barraFiltros("c", ativosC, camposC, cs.length, listaCand({ q: "", chip: f.chip, base: "", etapa: "", funcao: "" }).length, "Candidatos em processo")}
-  <div class="dupla dupla-cand">
+  <div class="cd-esteira" role="group" aria-label="Fases do processo seletivo">${blocosF}</div>
+  <div class="cd-chips" role="group" aria-label="Situação dos processos">${chipsC}</div>
+  ${barraFiltros("c", ativosC, camposC, cs.length, listaCand({ q: "", chip: f.chip, base: "", etapa: "", funcao: "", fase: "" }).length, "Candidatos em processo")}
+  <div class="cd-main">
     <section class="panel">
+      <div class="cd-th"><h3>${tituloFase}</h3><span class="muted sm">${cs.length} candidato${cs.length === 1 ? "" : "s"}, os mais parados primeiro</span>
+        ${pode() && cs.length ? `<span class="cd-th-a"><button class="link" data-acao="marcar-todos">Marcar os ${cs.length}</button>${state.marcados.size ? `<button class="link" data-acao="desmarcar">Desmarcar</button>` : ""}</span>` : ""}</div>
       ${state.marcados.size && pode() ? painelLote() : ""}
-      <div class="lista">${cs.length ? cs.map(itemCand).join("") : `<div class="empty">Nenhum candidato com esses filtros.</div>`}</div>
-      ${pode() && cs.length ? `<div class="actions sm"><button class="link" data-acao="marcar-todos">Marcar os ${cs.length} da lista</button>${state.marcados.size ? `<button class="link" data-acao="desmarcar">Desmarcar</button>` : ""}</div>` : ""}
+      ${cs.length ? tabelaCand(cs) : `<div class="empty">Nenhum candidato com esses filtros.</div>`}
     </section>
-    <section>${sel ? detalhe(sel) : `<div class="panel"><div class="empty">Escolha um candidato na lista para ver e lançar as etapas.</div></div>`}</section>
-  </div>`;
+  </div>
+  ${sel ? `<aside class="cd-gav" role="dialog" aria-label="Ficha de ${esc(sel.nome)}"><div class="cd-gav-t"><span class="muted sm">Ficha do candidato</span><button type="button" class="btn sm" data-acao="fecha-ficha">Fechar</button></div>${detalhe(sel)}</aside>` : ""}`;
 }
 function miniBar(c) {
   const a = etapaAtual(c);
@@ -4301,6 +4389,39 @@ function itemCand(c) {
       ${miniBar(c)}
       <span><span class="pill ${cl}">${esc(r)}</span>${c.situacao === "suspenso" ? ` <span class="pill p-warn">Suspenso</span>` : ""}${admitidoRM(c) ? ` <span class="pill p-ok">Admitido no RM</span>` : ""}</span>
     </div></div>`;
+}
+function proxAcao(c) {
+  if (c.situacao === "suspenso") return `<span class="muted sm">Suspenso</span>`;
+  const a = etapaAtual(c), e = ETAPAS.find(x => x.k === a.k);
+  if (a.tipo === "pronto") return `<button class="btn sm" data-sel="${c.id}">Concluir contratação</button>`;
+  if (a.tipo === "nok") return `<button class="btn sm" data-sel="${c.id}">Ver reprovação</button>`;
+  if (a.tipo === "ag") return `<button class="btn sm" data-sel="${c.id}">Lançar resultado</button>`;
+  if (a.tipo === "pend") return `<button class="btn sm" data-sel="${c.id}">Dar retorno</button>`;
+  if (e && e.ag) return `<button class="btn sm" data-sel="${c.id}">Agendar</button>`;
+  return pode() ? `<button class="btn primary sm" data-prox="${c.id}|${a.k}" title="Marca &quot;${esc(ENOME[a.k])}&quot; como concluída hoje">Concluir etapa</button>` : "";
+}
+function linhaCand(c) {
+  const [r, cl] = rotuloAtual(c), p = paradoHa(c), atr = p != null && p > PARADO;
+  return `<tr ${state.sel === c.id ? 'aria-current="true"' : ""}>
+    <td class="ck">${pode() ? `<input type="checkbox" data-marca="${c.id}" ${state.marcados.has(c.id) ? "checked" : ""} aria-label="Marcar ${esc(c.nome)}">` : ""}</td>
+    <td data-sel="${c.id}" class="sel"><b>${esc(c.nome)}</b><span class="ult">${esc(c.funcao)} · ${esc(baseNome(c.base) || "sem base")}${c.situacao === "suspenso" ? " · suspenso" : ""}</span></td>
+    <td data-sel="${c.id}" class="sel"><span class="pill ${cl}">${esc(r)}</span>${admitidoRM(c) ? ` <span class="pill p-ok">Admitido no RM</span>` : ""}${miniBar(c)}</td>
+    <td data-sel="${c.id}" class="sel n pr-d ${atr ? (p > 14 ? "crit" : "warn") : ""}" title="dias sem movimentação">${p == null ? "—" : p + " d"}</td>
+    <td class="prox">${proxAcao(c)}</td></tr>`;
+}
+function tabelaCand(cs) {
+  const l = cs.slice().sort((a, b) => (paradoHa(b) ?? -1) - (paradoHa(a) ?? -1));
+  return `<div class="table-wrap tal-p2 cand-t"><table class="tbl"><thead><tr><th class="ck"></th><th>Candidato</th><th>Etapa atual</th><th class="n">Parado há</th><th>Próxima ação</th></tr></thead><tbody>${l.map(linhaCand).join("")}</tbody></table></div>`;
+}
+function painelVazioCand(cs) {
+  const fase = new Map();
+  cs.forEach(c => { const a = etapaAtual(c); const k = a.tipo === "pronto" ? "Pronto para admissão" : a.tipo === "nok" ? "Com reprovação" : (faseDe(a.k) || {}).n || "Outras"; const r = fase.get(k) || { n: 0, p: 0 }; r.n++; if ((paradoHa(c) ?? 0) > PARADO) r.p++; fase.set(k, r); });
+  const ord = [...FASES.map(f => f.n), "Com reprovação", "Pronto para admissão", "Outras"].filter(k => fase.has(k));
+  const mais = cs.slice().sort((a, b) => (paradoHa(b) ?? -1) - (paradoHa(a) ?? -1)).filter(c => (paradoHa(c) ?? 0) > PARADO).slice(0, 6);
+  return `<div class="panel"><div class="phd"><h3>Onde estão os ${cs.length} processos</h3><span class="muted sm">clique em um candidato para abrir a ficha</span></div>
+    ${ord.length ? `<div class="fun">${ord.map(k => { const r = fase.get(k); return `<div class="fun-r"><span class="fun-l">${esc(k)}</span><span class="fun-b"><i style="width:${(r.n / Math.max(1, cs.length) * 100).toFixed(1)}%"></i></span><span class="fun-v">${r.n}<small>${r.p} parado${r.p === 1 ? "" : "s"}</small></span></div>`; }).join("")}</div>` : `<div class="empty">Nenhum candidato com esses filtros.</div>`}
+    ${mais.length ? `<div class="phd" style="margin-top:16px"><h3>Mais parados</h3></div><div class="atencao">${mais.map(c => { const [r] = rotuloAtual(c); return `<button class="at-item" data-sel="${c.id}"><span class="q"><strong>${esc(c.nome)}</strong><span class="muted sm">${esc(c.funcao)} · ${esc(baseNome(c.base) || "sem base")}</span></span><span class="dias late">${paradoHa(c)} d</span><span class="why">${esc(r)}</span></button>`; }).join("")}</div>` : ""}
+  </div>`;
 }
 function painelLote() {
   return `<div class="lote"><b>${state.marcados.size} marcado(s): lançar etapa em lote</b>
@@ -4355,7 +4476,7 @@ function linhaEtapa(c, e, i, a, ed) {
   const v = c.etapas?.[e.k];
   const s = v?.s;
   const now = a.k === e.k && c.situacao === "andamento";
-  let st = !v ? `<small>${e.opc ? "Opcional" : "Não registrado"}</small>` : `<small><span class="pill ${ST[s][1]}">${rotSt(e.k, s)}${v.d && s !== "ag" ? ` · ${br(v.d)}` : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
+  let st = !v ? `<small>${e.opc ? "Opcional" : etapaBloqueante(c, e.k) ? "Aguardando a etapa anterior" : "Não registrado"}</small>` : `<small><span class="pill ${ST[s][1]}">${rotSt(e.k, s)}${v.d && s !== "ag" ? ` · ${br(v.d)}` : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
   if (s === "pend" && v.sol && !v.mot) st = `<small><span class="pill p-info">Solicitado${v.d ? ` · ${br(v.d)}` : ""}</span> aguardando retorno${v.t ? ` · ${esc(v.t)}` : ""}</small>`;
   if (s === "pend" && v.mot) st = `<small><span class="pill p-warn">Pendente${v.d ? ` · ${br(v.d)}` : ""}</span> <b class="pend-mot">${esc(v.mot)}</b>${v.t ? ` · ${esc(v.t)}` : ""}</small>`;
   if (s === "ag") st = agAntigo(v) ? `<small><span class="pill">Agendado para ${br(v.d)} · sem resultado registrado</span>${v.t ? ` ${esc(v.t)}` : ""}</small>` : `<small><span class="pill ${v.d < HOJE ? "p-warn" : "p-info"}">${v.d < HOJE ? "Atrasado" : "Agendado"} · ${br(v.d)}${v.hora ? " às " + esc(v.hora) : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
@@ -5270,6 +5391,8 @@ document.addEventListener("click", e => {
   if (d.candfiltro) { const [fn, b] = d.candfiltro.split("|"); state.filtro = { ...state.filtro, chip: "todos", funcao: fn, base: b, etapa: "", q: "" }; return ir("candidatos"); }
   if (d.abrir) { const c = getCand(d.abrir); if (!c) return; if (c.situacao === "banco") return ir("banco", c.id); if (state.cand.has(c.id)) { if (c.situacao === "suspenso") state.filtro.chip = "suspenso"; return ir("candidatos", c.id); } return ir("historico", c.id); }
   if (d.sel) { state.sel = d.sel; state.cancelando = false; state.editando = false; render(); if (innerWidth < 900) document.querySelector(".dupla > section:last-child")?.scrollIntoView({ behavior: "smooth" }); return; }
+  if (d.fase) { state.filtro.fase = state.filtro.fase === d.fase ? "" : d.fase; render(); return; }
+  if (d.prox) { const [id, k] = d.prox.split("|"), x = getCand(id); if (x) comDesfazer(`${ENOME[k]} concluída: ${x.nome}.`, () => setEtapa(x, k, { s: "ok", d: HOJE }, true)); return; }
   if (d.chip) { state.filtro.chip = d.chip; render(); return; }
   if (d.vst !== undefined) { state.vf.st = d.vst; render(); return; }
   if (d.hsit !== undefined) { state.hf.sit = d.hsit; render(); return; }
@@ -5318,10 +5441,12 @@ document.addEventListener("click", e => {
     case "limpa-funcao": state.filtro.funcao = ""; render(); return;
     case "marcar-todos": listaFiltrada().forEach(x => state.marcados.add(x.id)); render(); return;
     case "desmarcar": state.marcados.clear(); render(); return;
+    case "fecha-ficha": state.sel = null; render(); return;
     case "aplicar-lote": {
       const k = $("#lt-etapa").value, ac = $("#lt-acao").value, dt = $("#lt-data").value || HOJE;
-      const ids = [...state.marcados]; let n = 0;
-      comDesfazer(`${ENOME[k]} lançado para ${ids.length} candidato(s).`, () => ids.forEach(id => { const x = state.cand.get(id); if (x) { setEtapa(x, k, ac === "na" ? { s: "na" } : { s: ac, d: dt }, true); n++; } }));
+      const todos = [...state.marcados], ids = todos.filter(id => { const x = state.cand.get(id); return x && !etapaBloqueante(x, k); }), fora = todos.length - ids.length; let n = 0;
+      if (!ids.length) { toast(`Nenhum dos ${todos.length} pode receber "${ENOME[k]}" ainda: a etapa anterior não foi concluída.`); return; }
+      comDesfazer(`${ENOME[k]} lançado para ${ids.length} candidato(s).${fora ? ` ${fora} ficou${fora === 1 ? "" : "ram"} de fora: etapa anterior ainda não concluída.` : ""}`, () => ids.forEach(id => { const x = state.cand.get(id); if (x) { setEtapa(x, k, ac === "na" ? { s: "na" } : { s: ac, d: dt }, true); n++; } }));
       state.marcados.clear(); render(); return;
     }
     case "concluir": concluir(c); return;
