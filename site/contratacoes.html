@@ -726,6 +726,36 @@ body.rail-fixo .rail .menu-it[aria-current="page"] { background: var(--accent-so
 .cd-gav-t { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 14px 0 10px; background: var(--bg, #f6f4f4); }
 .cd-gav > .panel { box-shadow: none; }
 .cd-gav .kv { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+/* ===== Visão compacta: menos espaço vazio, mais dados na tela ===== */
+.wrap { max-width: 1920px; padding-block: 8px 28px; }
+@media (min-width: 1181px) { .wrap { padding-left: calc(var(--rail) + 16px); padding-right: 16px; } body.rail-fixo .wrap { padding-left: calc(var(--rail-ab) + 16px); } }
+main { gap: 10px; }
+#view { --s3: 8px; --s4: 10px; --s5: 12px; }
+.panel { padding: 12px 14px; gap: 8px; }
+.vhead { padding-bottom: 0; gap: 8px; }
+.vhead h2 { font-size: 20px; }
+.vhead p { margin-top: 2px; font-size: 13px; max-width: 110ch; }
+.vhead .btn { padding: 6px 12px; }
+.kpis, .tal-ks { gap: 8px; }
+.kpi, .tal-k { padding: 8px 12px; }
+.kpi-n, .tal-k .kpi-n { font-size: 22px; }
+.tal-k .kpi-rot, .kpi-rot { font-size: 12.5px; }
+.tal-como { display: none; }
+.note { font-size: 12.5px; }
+.ex-bar { gap: 6px 8px; margin: 0; }
+.ex-fbtn { padding: 6px 12px; font-size: 13px; }
+.tal-bar-r { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.ex-xl { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tbl th, .tbl td, table th, table td { padding-block: 5px; }
+.tal-p2 td { padding: 5px 10px; }
+.cd-esteira { gap: 8px; margin: 0; }
+.cd-fase { padding: 6px 12px; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; }
+.cd-fr { grid-column: 1 / -1; }
+.cd-fn { font-size: 20px; } .cd-fp { align-self: center; }
+.cd-chips { margin: 0; }
+.cd-th { margin-bottom: 2px; }
+@media (max-width: 1180px) { .wrap { padding-left: 12px; padding-right: 12px; } }
 .dupla-cand { align-items: start; margin-top: -6px; }
 #view:has(.dupla-cand) .tal-k { padding: 8px 14px; }
 #view:has(.dupla-cand) .tal-k .kpi-n { font-size: 24px; }
@@ -1170,7 +1200,7 @@ function barraFiltros(ns, ativos, campos, qtd, total, titulo) {
     <button class="ex-fbtn" data-fp="${ns}|1" aria-expanded="${on}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>Filtros${ativos.length ? `<span class="ex-fq">${ativos.length}</span>` : ""}</button>
     ${ativos.map(([k, t]) => `<span class="ex-at">${esc(t)}<button data-frm="${ns}|${k}" aria-label="Remover filtro ${esc(t)}">×</button></span>`).join("")}
     ${ativos.length ? `<button class="ex-lk" data-fp="${ns}|limpar">Limpar tudo</button>` : `<span class="muted sm">Nenhum filtro: mostrando tudo.</span>`}
-    <span class="tal-bar-r"><span class="tal-n"><b>${qtd.toLocaleString("pt-BR")}</b> de ${total.toLocaleString("pt-BR")} ${N.un}</span></span>
+    <span class="tal-bar-r"><span class="tal-n"><b>${qtd.toLocaleString("pt-BR")}</b> de ${total.toLocaleString("pt-BR")} ${N.un}</span><button type="button" class="btn sm ex-xl" data-xl="${ns}" title="Baixa em Excel somente os ${qtd.toLocaleString("pt-BR")} ${N.un} desta visão, com os filtros aplicados">${ico("dados")}Exportar Excel</button></span>
   </div>
   <div class="ex-ov ${on ? "on" : ""}" data-fp="${ns}|0"></div>
   <aside class="ex-pn ${on ? "on" : ""}" aria-label="Filtros" ${on ? "" : "inert"}>
@@ -1234,7 +1264,7 @@ function vDemandas() {
   return `<div class="vhead"><div><h2>Demandas</h2><p>Quem está encarregado de cada etapa dos processos e como está o andamento. Atribua aqui ou direto na etapa do candidato.</p></div></div>
     ${banner}<div class="dm-cards">${cards}</div>
     ${pode() ? `<div class="panel"><div class="phd"><b>Atribuir uma demanda</b></div>${form}</div>` : ""}
-    ${barraFiltros("d", ativosD, camposD, linhas.length, todas.length, "Demandas")}
+    ${(EXP.d = { B: "dem", titulo: "Demandas", linhas, total: todas.length, filtros: ativosD.map(a => a[1]) }, "")}${barraFiltros("d", ativosD, camposD, linhas.length, todas.length, "Demandas")}
     <div class="panel">
       ${linhas.length ? `<div class="table-wrap dm-tab"><table><thead><tr><th>Candidato</th><th>Etapa</th><th>Responsável</th><th>Andamento</th><th>Atribuída em</th></tr></thead><tbody>${linhas.slice(0, 300).map(linha).join("")}</tbody></table></div>${linhas.length > 300 ? `<p class="muted sm">Mostrando 300 de ${linhas.length}. Use a busca ou os filtros.</p>` : ""}`
         : `<div class="empty">${D.resp === "__sem" ? "Toda etapa atual já tem responsável." : "Nenhuma demanda com este filtro."}</div>`}</div>`;
@@ -2686,6 +2716,7 @@ function vBanco() {
     const cards = card("", "Todos os processos", bFase.length, "nesta seleção") + FASES.map(x => card(x.k, "Chegaram a " + x.n, nF[x.k] || 0, x.d.toLowerCase())).join("") + card("nenhuma", "Nenhuma etapa aprovada", nF.nenhuma || 0, "");
     const faseRot = k => k === "nenhuma" ? "Nenhuma etapa aprovada" : "Chegou a " + (FASES.find(x => x.k === k)?.n || k);
     const ativos = [f.funcao && !state.bancoVaga && ["funcao", "Função: " + f.funcao], f.base && ["base", "Base: " + baseNome(f.base)], f.fase && ["fase", faseRot(f.fase)], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
+    EXP.bp = { B: "banco", titulo: "Processos guardados", linhas: cs, total, filtros: ativos.map(a => a[1]) };
     const opt = (v, rot, n, cur) => !n && cur !== v ? "" : `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rot)} (${n})</option>`;
     const bFun = filtraBanco("funcao"), bBase = filtraBanco("base"), nFun = {}; bFun.forEach(c => { if (c.funcao) nFun[c.funcao] = (nFun[c.funcao] || 0) + 1; });
     const painel = `<div class="ex-ov ${f.painel ? "on" : ""}" data-bfpainel="0"></div>
@@ -2713,7 +2744,7 @@ function vBanco() {
     <button class="ex-fbtn" data-bfpainel="1" aria-expanded="${f.painel ? "true" : "false"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>Filtros${ativos.length ? `<span class="ex-fq">${ativos.length}</span>` : ""}</button>
     ${ativos.map(([k, t]) => `<span class="ex-at">${esc(t)}<button data-bfrm="${k}" aria-label="Remover filtro ${esc(t)}">×</button></span>`).join("")}
     ${ativos.length ? `<button class="ex-lk" data-bfpainel="limpar">Limpar tudo</button>` : `<span class="muted sm">Nenhum filtro: mostrando todos os processos.</span>`}
-    <span class="tal-bar-r"><span class="tal-n"><b>${cs.length}</b> de ${total} processos</span></span>
+    <span class="tal-bar-r"><span class="tal-n"><b>${cs.length}</b> de ${total} processos</span><button type="button" class="btn sm ex-xl" data-xl="bp" title="Baixa em Excel somente os processos desta visão, com os filtros aplicados">${ico("dados")}Exportar Excel</button></span>
   </div>
   ${painel}
   ${!state.bancoVaga && vagasCom.length ? `<div class="note info"><span><b>${vagasCom.length} vaga(s) aberta(s) têm gente no banco que serve.</b> ${(() => { const g = new Map(); vagasCom.forEach(x => { const k = x.v.funcao + " em " + baseNome(x.v.base); const it = g.get(k) || { k, vagas: 0, n: x.n }; it.vagas++; g.set(k, it); }); return [...g.values()].map(x => `${esc(x.k)}: ${x.n} pessoa${x.n > 1 ? "s" : ""}`).join(" · "); })()}</span></div>` : ""}
@@ -3086,6 +3117,7 @@ function vInscritos() {
   const progRot = Object.fromEntries(PROG_OPC), baseRot = b => baseNome(b);
   const ativos = [f.prog && ["prog", "Programa: " + progRot[f.prog]], f.area && ["area", "Área: " + AREA_ROT[f.area]], f.sit && ["sit", "Situação: " + SIT_ROT[f.sit]], f.base && ["base", "Base: " + baseRot(f.base)],
     f.ano && ["ano", f.ano === "sem" ? "Registro sem data válida" : "Ano do registro: " + f.ano], f.et && ["et", "Etapa: " + (f.et === "pronto" ? "Pronto para admissão" : f.et === "sem" ? "Sem processo aberto" : ENOME[f.et])], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
+  EXP.tal = { B: "tal", titulo: "Banco de talentos", linhas: lista, total: TT.length, filtros: ativos.map(a => a[1]) };
   // Opções do painel de filtros (cada contagem respeita os outros filtros)
   const opt = (v, rot, n, cur) => !n && cur !== v ? "" : `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rot)} (${n})</option>`;
   const bProg = filtraTal("prog"), bArea = filtraTal("area"), bBase = filtraTal("base"), bAno = filtraTal("ano"), bEt = filtraTal("et").filter(p => p.sit === "proc");
@@ -3118,6 +3150,7 @@ function vInscritos() {
     ${ativos.map(([k, t]) => `<span class="ex-at">${esc(t)}<button data-tfrm="${k}" aria-label="Remover filtro ${esc(t)}">×</button></span>`).join("")}
     ${ativos.length ? `<button class="ex-lk" data-tfpainel="limpar">Limpar tudo</button>` : `<span class="muted sm">Nenhum filtro: mostrando todas as pessoas.</span>`}
     <span class="tal-bar-r"><span class="tal-n"><b>${lista.length.toLocaleString("pt-BR")}</b> de ${TT.length.toLocaleString("pt-BR")} pessoas</span>
+      <button type="button" class="btn sm ex-xl" data-xl="tal" title="Baixa em Excel somente as pessoas desta visão, com os filtros aplicados">${ico("dados")}Exportar Excel</button>
       <div class="tal-modo" role="group" aria-label="Como mostrar"><button data-talmodo="tabela" aria-pressed="${tab}">Tabela</button><button data-talmodo="lista" aria-pressed="${!tab}">Lista</button></div></span>
   </div>
   ${painel}
@@ -4278,6 +4311,7 @@ function vVagas() {
   const ativosV = [f.st && ["st", "Situação: " + (f.st === "aberta" ? "abertas" : "fechadas")], f.base && ["base", "Base: " + baseNome(f.base)], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
   vs = vs.filter(v => passaV(v));
   vs.sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+  EXP.v = { B: "vagas", titulo: "Vagas", linhas: vs, total: totalV, filtros: ativosV.map(a => a[1]) };
   const cand = v => and.filter(c => canonF(c.funcao) === canonF(v.funcao) && norm(c.base) === norm(v.base)), lig = v => and.find(c => c.vagaId === v.id);
   const pgV = paginar("vagas", vs, JSON.stringify(f) + state.role + state.pessoa);
   return `
@@ -4320,6 +4354,7 @@ function formVaga() {
 }
 
 /* ===================== Candidatos ===================== */
+const EXP = {};
 function faseCand(c) { const a = etapaAtual(c); return a.tipo === "pronto" ? "pronto" : (faseDe(a.k) || {}).k || ""; }
 function listaCand(f) {
   let cs = [...state.cand.values()].filter(visivel);
@@ -4357,6 +4392,7 @@ function vCandidatos() {
     <label>Função<select id="cf-funcao"><option value="">Todas (${listaCand({ ...f, funcao: "" }).length})</option>${Object.keys(nFun).sort().map(x => optF(x, x, nFun[x], f.funcao)).join("")}</select></label>`;
   const ativosC = [f.etapa && ["etapa", "Etapa: " + (f.etapa === "nok" ? "com reprovação" : f.etapa === "pronto" ? "pronto para admissão" : ENOME[f.etapa])], f.base && ["base", "Base: " + baseNome(f.base)], f.funcao && ["funcao", "Função: " + f.funcao], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
   const cs = listaFiltrada();
+  EXP.c = { B: "cand", titulo: "Candidatos em processo", linhas: cs, total: todos.length, filtros: [`Situação: ${CH[f.chip]}`, f.fase && `Fase: ${f.fase === "pronto" ? "Prontos para admissão" : FASES.find(x => x.k === f.fase).n}`, ...ativosC.map(a => a[1])].filter(Boolean) };
   [...state.marcados].forEach(id => { if (!state.cand.has(id)) state.marcados.delete(id); });
   const sel = getCand(state.sel);
   return `
@@ -5077,6 +5113,7 @@ function vHistorico() {
     <label>Base<select id="hf-base"><option value="">Todas (${hBs.length})</option>${BASES.map(b => optF(b, baseNome(b), hBs.filter(c => c.base === b).length, f.base)).join("")}</select></label>
     <label>Mês do encerramento<select id="hf-mes"><option value="">Todos (${hMs.length})</option>${meses.map(m => optF(m, mesNome(+m.slice(5, 7) - 1) + "/" + m.slice(0, 4), hMs.filter(c => (c.dataFim || "").startsWith(m)).length, f.mes)).join("")}</select></label>`;
   const ativosH = [f.sit && ["sit", "Situação: " + (f.sit === "concluido" ? "concluídos" : "cancelados")], f.base && ["base", "Base: " + baseNome(f.base)], f.mes && ["mes", "Mês: " + mesNome(+f.mes.slice(5, 7) - 1) + "/" + f.mes.slice(0, 4)], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
+  EXP.h = { B: "hist", titulo: "Histórico", linhas: cs, total: todosH.length, filtros: ativosH.map(a => a[1]) };
   const sel = state.sel && state.fin.get(state.sel);
   const pg = paginar("hist", cs, JSON.stringify(f) + state.role + state.pessoa);
   return `
@@ -5185,6 +5222,24 @@ const EXB = {
       ["data", "Data", r => brL(r.e.d)], ["obs", "Observação", r => r.e.t || ""]],
     sits: ["andamento", "suspenso", "banco", "concluido", "cancelado"] },
 };
+const EXP_COLS = { dem: [["nome", "Candidato", x => titulo(x.c.nome)], ["funcao", "Função", x => x.c.funcao || ""], ["base", "Base", x => baseNome(x.c.base)], ["etapa", "Etapa", x => ENOME[x.k]], ["resp", "Responsável", x => x.d ? x.d.n : "Sem responsável"], ["st", "Andamento", x => x.st[1]], ["em", "Atribuída em", x => x.d ? brL(x.d.em) : ""]] };
+async function exportarVisao(ns) {
+  const E = EXP[ns]; if (!E) { toast("Nada para exportar nesta visão."); return; }
+  if (!E.linhas.length) { toast("Nenhum registro com estes filtros para exportar."); return; }
+  if (!downloads || !window.XLSX) { toast(!downloads ? "O download não está disponível nesta visualização." : "O gerador de Excel ainda não carregou. Tente de novo em alguns segundos."); return; }
+  const cols = EXB[E.B]?.cols || EXP_COLS[E.B], hoje = HOJE.split("-").reverse().join("-");
+  const rows = [cols.map(c => c[1]), ...E.linhas.map(x => cols.map(c => c[2](x)))];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(1, rows.length - 1), c: rows[0].length - 1 } }) };
+  ws["!cols"] = rows[0].map((h, i) => ({ wch: Math.min(40, Math.max(10, ...rows.slice(0, 200).map(r => String(r[i] ?? "").length))) }));
+  ws["!freeze"] = { xSplit: 0, ySplit: 1 };
+  const resumo = [["Visão", E.titulo], ["Gerado em", hoje], ["Registros exportados", E.linhas.length], ["Total da visão sem filtros", E.total ?? ""], ["Filtros aplicados", E.filtros.length ? E.filtros.join(" | ") : "Nenhum"]];
+  const wr = XLSX.utils.aoa_to_sheet(resumo); wr["!cols"] = [{ wch: 28 }, { wch: 70 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, E.titulo.slice(0, 31)); XLSX.utils.book_append_sheet(wb, wr, "Filtros aplicados");
+  try { await downloads.save({ filename: `${E.titulo} ${hoje}.xlsx`, data: XLSX.write(wb, { type: "array", bookType: "xlsx" }) }); toast(`${E.linhas.length} registro(s) exportados, iguais ao que está na tela.`); }
+  catch (e) { toast("Não foi possível gerar o download agora."); }
+}
 const exPadrao = () => ({ b: "cand", de: "", ate: "", base: "", ct: "", sit: "", func: "", sol: "", etapa: "", q: "", cols: {} });
 function exFiltrar() {
   const f = state.ex || (state.ex = exPadrao()), B = EXB[f.b];
@@ -5392,6 +5447,7 @@ document.addEventListener("click", e => {
   if (d.candfiltro) { const [fn, b] = d.candfiltro.split("|"); state.filtro = { ...state.filtro, chip: "todos", funcao: fn, base: b, etapa: "", q: "" }; return ir("candidatos"); }
   if (d.abrir) { const c = getCand(d.abrir); if (!c) return; if (c.situacao === "banco") return ir("banco", c.id); if (state.cand.has(c.id)) { if (c.situacao === "suspenso") state.filtro.chip = "suspenso"; return ir("candidatos", c.id); } return ir("historico", c.id); }
   if (d.sel) { state.sel = d.sel; state.cancelando = false; state.editando = false; render(); if (innerWidth < 900) document.querySelector(".dupla > section:last-child")?.scrollIntoView({ behavior: "smooth" }); return; }
+  if (d.xl) { exportarVisao(d.xl); return; }
   if (d.fase) { state.filtro.fase = state.filtro.fase === d.fase ? "" : d.fase; render(); return; }
   if (d.prox) { const [id, k] = d.prox.split("|"), x = getCand(id); if (x) comDesfazer(`${ENOME[k]} concluída: ${x.nome}.`, () => setEtapa(x, k, { s: "ok", d: HOJE }, true)); return; }
   if (d.chip) { state.filtro.chip = d.chip; render(); return; }
