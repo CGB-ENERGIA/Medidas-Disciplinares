@@ -1385,7 +1385,7 @@ function etapaAtual(c) {
     if (e.opc) continue;
     if (v && (v.s === "ag" || v.s === "pend")) return { k: e.k, tipo: v.s };
   }
-  for (let i = 0; i < ETAPAS.length; i++) { if (!ETAPAS[i].opc && !feito(et[ETAPAS[i].k])) return { k: ETAPAS[i].k, tipo: "now" }; }
+  for (let i = ult + 1; i < ETAPAS.length; i++) { if (!ETAPAS[i].opc && !feito(et[ETAPAS[i].k])) return { k: ETAPAS[i].k, tipo: "now" }; }
   return { k: null, tipo: "pronto" };
 }
 function rotuloAtual(c) {
@@ -1587,8 +1587,9 @@ function salvarVaga(v) { state.vagas.set(v.id, v); agendar(); return gravar("vag
 const novoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ===================== Ações de negócio ===================== */
-// Ordem do processo: uma etapa só recebe resultado, agendamento ou pendência quando as obrigatórias anteriores já foram feitas (ou marcadas "não se aplica")
+// Única regra de ordem: a RP só recebe resultado, agendamento ou pendência depois que todas as etapas obrigatórias anteriores foram feitas (ou marcadas "não se aplica"). As demais etapas não têm restrição.
 function etapaBloqueante(c, k) {
+  if (k !== "req") return null;
   const i = ETAPAS.findIndex(e => e.k === k);
   for (let j = 0; j < i; j++) { const e = ETAPAS[j]; if (!e.opc && !feito(c.etapas?.[e.k])) return e; }
   return null;
@@ -1598,7 +1599,7 @@ function setEtapa(c, k, patch, silencioso) {
   const antes = et[k] || {};
   if (patch && patch.s && patch.s !== antes.s) {
     const b = etapaBloqueante(c, k);
-    if (b) { if (!silencioso) toast(`Antes de registrar "${ENOME[k]}", conclua "${b.n}" (ou marque como não se aplica).`); return false; }
+    if (b) { if (!silencioso) toast(`A RP só pode ser preenchida depois de concluir todas as etapas anteriores. Falta: "${b.n}" (ou marque como não se aplica).`); return false; }
   }
   let v;
   if (patch === null) { delete et[k]; v = null; }
@@ -4517,7 +4518,7 @@ function linhaEtapa(c, e, i, a, ed) {
   const v = c.etapas?.[e.k];
   const s = v?.s;
   const now = a.k === e.k && c.situacao === "andamento";
-  let st = !v ? `<small>${e.opc ? "Opcional" : etapaBloqueante(c, e.k) ? "Aguardando a etapa anterior" : "Não registrado"}</small>` : `<small><span class="pill ${ST[s][1]}">${rotSt(e.k, s)}${v.d && s !== "ag" ? ` · ${br(v.d)}` : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
+  let st = !v ? `<small>${e.opc ? "Opcional" : etapaBloqueante(c, e.k) ? "Aguardando as etapas anteriores" : "Não registrado"}</small>` : `<small><span class="pill ${ST[s][1]}">${rotSt(e.k, s)}${v.d && s !== "ag" ? ` · ${br(v.d)}` : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
   if (s === "pend" && v.sol && !v.mot) st = `<small><span class="pill p-info">Solicitado${v.d ? ` · ${br(v.d)}` : ""}</span> aguardando retorno${v.t ? ` · ${esc(v.t)}` : ""}</small>`;
   if (s === "pend" && v.mot) st = `<small><span class="pill p-warn">Pendente${v.d ? ` · ${br(v.d)}` : ""}</span> <b class="pend-mot">${esc(v.mot)}</b>${v.t ? ` · ${esc(v.t)}` : ""}</small>`;
   if (s === "ag") st = agAntigo(v) ? `<small><span class="pill">Agendado para ${br(v.d)} · sem resultado registrado</span>${v.t ? ` ${esc(v.t)}` : ""}</small>` : `<small><span class="pill ${v.d < HOJE ? "p-warn" : "p-info"}">${v.d < HOJE ? "Atrasado" : "Agendado"} · ${br(v.d)}${v.hora ? " às " + esc(v.hora) : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
@@ -5506,8 +5507,8 @@ document.addEventListener("click", e => {
     case "aplicar-lote": {
       const k = $("#lt-etapa").value, ac = $("#lt-acao").value, dt = $("#lt-data").value || HOJE;
       const todos = [...state.marcados], ids = todos.filter(id => { const x = state.cand.get(id); return x && !etapaBloqueante(x, k); }), fora = todos.length - ids.length; let n = 0;
-      if (!ids.length) { toast(`Nenhum dos ${todos.length} pode receber "${ENOME[k]}" ainda: a etapa anterior não foi concluída.`); return; }
-      comDesfazer(`${ENOME[k]} lançado para ${ids.length} candidato(s).${fora ? ` ${fora} ficou${fora === 1 ? "" : "ram"} de fora: etapa anterior ainda não concluída.` : ""}`, () => ids.forEach(id => { const x = state.cand.get(id); if (x) { setEtapa(x, k, ac === "na" ? { s: "na" } : { s: ac, d: dt }, true); n++; } }));
+      if (!ids.length) { toast(`Nenhum dos ${todos.length} pode receber "${ENOME[k]}" ainda: as etapas anteriores da RP não foram concluídas.`); return; }
+      comDesfazer(`${ENOME[k]} lançado para ${ids.length} candidato(s).${fora ? ` ${fora} ficou${fora === 1 ? "" : "ram"} de fora: etapas anteriores da RP ainda não concluídas.` : ""}`, () => ids.forEach(id => { const x = state.cand.get(id); if (x) { setEtapa(x, k, ac === "na" ? { s: "na" } : { s: ac, d: dt }, true); n++; } }));
       state.marcados.clear(); render(); return;
     }
     case "concluir": concluir(c); return;
