@@ -3392,7 +3392,7 @@ function gfAplicar(){document.querySelectorAll('.gfgav,.gffundo').forEach(x=>x.r
 addEventListener('hashchange',()=>{GF_OPEN=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&GF_OPEN){GF_OPEN=false;render()}});
 /* ===== Exportar bases (Excel) dentro dos Filtros do Financeiro ===== */
-async function locExportar(filtrada){
+async function locExportar(filtrada,extra){
   try{const C=lCalc(),I=(filtrada?lFiltra(C.I):C.I).slice();if(!I.length){toast('Nenhum imóvel com esses filtros.');return}
     const M12=[1,2,3,4,5,6,7,8,9,10,11,12].map(n=>'2026-'+String(n).padStart(2,'0')),mm=m=>m.slice(5)+'/'+m.slice(0,4),m2=m=>m.slice(5)+'/'+m.slice(2,4);
     const sm=[...new Set(I.flatMap(i=>Object.keys(i.ens||{}).concat(Object.keys(i.ags||{}))))].sort();
@@ -3415,8 +3415,8 @@ async function locExportar(filtrada){
     const A4=[['ENERGIA','QTD DE LANÇAMENTOS','','ÁGUA','QTD DE LANÇAMENTOS'].concat([]),...st.map(s=>[s,ce[s]||0,'',s,ca[s]||0]),[],['MÊS','ENERGIA (R$)','VARIAÇÃO (%)','ÁGUA (R$)','VARIAÇÃO (%)']];
     let pe=null,pa=null;M12.forEach(m=>{let e=0,a=0,t=0;I.forEach(i=>{const c=i.cons&&i.cons[m];if(c){e+=c[0]||0;a+=c[1]||0;t++}});if(!t)return;A4.push([m2(m),Math.round(e*100)/100,pe?Math.round((e/pe-1)*1000)/10:'',Math.round(a*100)/100,pa?Math.round((a/pa-1)*1000)/10:'']);pe=e||pe;pa=a||pa});
     const nome='locacao_cgb_'+(filtrada?'filtrado':'completo')+'.xlsx';
-    try{await lib(XLSX_URL);const wb=XLSX.utils.book_new();[['LOCACAO DE IMOVEIS',[H1].concat(R1)],['RENOVAÇÕES',[H2].concat(R2)],['CONTROLE CONTAS',[H3].concat(R3)],['DINAMICAS',A4]].forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n));
-      const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});await salvarArquivo(nome,new Blob([buf]))}
+    try{await lib(XLSX_URL);const wb=XLSX.utils.book_new();[['LOCACAO DE IMOVEIS',[H1].concat(R1)],['RENOVAÇÕES',[H2].concat(R2)],['CONTROLE CONTAS',[H3].concat(R3)],['DINAMICAS',A4]].concat(extra||[]).forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n));
+      const buf=XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true});await salvarArquivo(nome,new Blob([buf]))}
     catch(e){await salvarArquivo(nome.replace('.xlsx','.csv'),'﻿'+[H1].concat(R1).map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'))}
   }catch(e){console.error(e);toast('Não consegui montar a planilha.')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-locexp],#b-expc,#b-expf');if(!b)return;e.preventDefault();
@@ -3433,7 +3433,7 @@ function xConta(k){const I=lCalc().I,ag=k==='agua',ix=ag?1:0,sk=ag?'ags':'ens',m
 async function xSalvar(nome,abas){try{await lib(XLSX_URL);const wb=XLSX.utils.book_new();abas.forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,Array.isArray(a[0])?XLSX.utils.aoa_to_sheet(a):XLSX.utils.json_to_sheet(a),n));const buf=XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true});await salvarArquivo(nome,new Blob([buf]))}
   catch(e){console.warn('xSalvar',e);const a=abas[0][1],aoa=Array.isArray(a[0])?a:[Object.keys(a[0]||{BASE:1})].concat(a.map(r=>Object.values(r)));await salvarArquivo(nome.replace('.xlsx','.csv'),'﻿'+aoa.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'))}}
 async function xBaixar(t,base,mes){try{
-  if(t==='loc'){await locExportar(false);return}
+  if(t==='loc'){const E=xConta('luz'),A=xConta('agua');await locExportar(false,[['ENERGIA',[E.H].concat(E.R)],['ÁGUA',[A.H].concat(A.R)]]);return}
   if(t==='luz'||t==='agua'){const E=xConta(t);if(!E.R.length){toast('Sem dados.');return}await xSalvar((t==='agua'?'agua':'energia')+'_cgb_completo.xlsx',[[t==='agua'?'ÁGUA':'ENERGIA',[E.H].concat(E.R)]]);return}
   if(t==='hosp'||t==='alim'){const L=xLinhas(t,base,mes);if(!L.length){toast('Nenhum lançamento com essa escolha.');return}await xSalvar((t==='alim'?'alimentacao':'hospedagem')+'_cgb_'+(base?base.toLowerCase()+'_':'')+(mes||'completo')+'.xlsx',[[t==='alim'?'Alimentação':'Hospedagem',L]]);return}
   if(t==='pcad'){const L=PAT.cad.map(r=>({PLACA:r.pl,'BEM':r.ds,GRUPO:r.gr,CONTRATO:r.ct,'RESPONSÁVEL':r.nm,'RESP. ATUALIZADO':r.nm2,LOCAL:r.loc,'LOCAL ATUALIZADO':r.loc2,BASE:pbn(r.b),VALOR:VAL(r.pl)[0]||''}));await xSalvar('patrimonio_cadastro_cgb.xlsx',[['Cadastro',L]]);return}
@@ -3451,7 +3451,7 @@ PG.extrair=()=>{const hr=xRows('hosp'),ar=xRows('alim'),L=lCalc().I,E=xConta('lu
   return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico('db')+'</span><div class="ubar-t"><span class="ubar-tag">Banco de dados</span><h2>Base de dados</h2><span>Baixe em Excel a base de qualquer área do site</span></div></div></div>'+
    '<p class="sml" style="margin:2px 2px 0">Cada planilha traz a base completa. Em hospedagem e alimentação você pode escolher a base e o mês antes de baixar.</p>'+
    sec('Hospedagem e alimentação','Lançamentos das bases',[[C('hosp','cama','Hospedagem',N(hr.length)+' lançamentos','Até '+cut('hosp'),'Base, mês, cidade, hotel, colaborador, solicitação, centro de custo, entrada e saída, diárias, valor, nota fiscal e pendências.'),hr],[C('alim','garfo','Alimentação',N(ar.length)+' lançamentos','Até '+cut('alim'),'Base, mês, data e hora, cidade, estabelecimento, colaborador, tipo, valor, solicitação, centro de custo, nota fiscal e pendências.'),ar]])+
-   sec('Controle de locação','Imóveis, energia e água',[[C('loc','chave','Locação',N(L.length)+' imóveis','Base completa','No modelo da planilha de locação: imóveis, renovações, controle de contas e dinâmicas.')],[C('luz','raio','Energia (luz)',N(E.n)+' imóveis com conta','Até '+E.ult,'Imóvel, locador, UC, titularidade, valor da conta e situação do lançamento em cada mês, com o total.')],[C('agua','agua','Água',N(A.n)+' imóveis com conta','Até '+A.ult,'Imóvel, locador, UC de água, titularidade, valor da conta e situação do lançamento em cada mês, com o total.')]])+
+   sec('Controle de locação','Imóveis, energia e água na mesma planilha',[[C('loc','chave','Locação, energia e água',N(L.length)+' imóveis','Energia e água até '+E.ult,'Seis abas: imóveis (modelo da planilha de locação), renovações, controle de contas, dinâmicas, energia e água mês a mês.')]])+
    sec('Patrimônio','Cadastro e inventário de bens',[[C('pcad','caixa','Patrimônio: cadastro',N(PAT.cad.length)+' bens','Cadastro atual','Placa, bem, grupo, contrato, responsável (e o atualizado), local (e o atualizado), base e valor.')],[C('pinv','caixa','Patrimônio: inventário',N(PAT.inv.length)+' registros','Todos os meses de 2026','Mês, placa, bem, grupo, centro de custo, local, base, responsável, aquisição, nota, valor, situação e observação.')]])+sec('Atendimento e TI','Fale Conosco e Setor de TI',[[C('fc','chat','Atendimento (Fale Conosco)',N(fcn)+' atendimentos','Todos os atendimentos','Data, colaborador, base, função, área, supervisor, coordenador, responsável, assunto, pergunta, resolução, status e dias no status.')],[C('tin','pc','TI: compras e notas',N(tn)+' notas','Todas as notas','Nota, fornecedor, emissão, situação, produto, quantidade, valor e destino (contrato, setor e base).')],[C('tif','pc','TI: relatório para o financeiro',N(tn)+' notas','Todas as notas','Rateio de cada nota por contrato e setor, com parcelas e chave de acesso.')]])};
 /* ===== painéis lado a lado com a mesma altura: lista longa mostra o essencial + "Ver todos" ===== */
 const EQ_ABERTO=new Set();
