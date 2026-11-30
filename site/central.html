@@ -2472,6 +2472,45 @@ html[data-tema="escuro"] .mg.cur>.mg-hd .mi{background:#3a1820!important;color:#
 html[data-tema="escuro"] .mg.cur>.mg-hd b{color:#fff!important}
 html[data-tema="escuro"] .mg-sec{color:#c9788a}
 .tiind{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media (max-width:800px){.tiind{grid-template-columns:1fr!important}}
+/* ===== Fale Conosco · visão gráfica ===== */
+section.upbi[data-fctab=gestao]>.fcviz,section.upbi[data-fctab=analises]>.fcviz{display:none}
+.fcviz{margin-top:18px;padding:22px 24px}
+.fcviz .phd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}.fcviz .phd small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.fcv-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.fcv-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+@media (max-width:1100px){.fcv-g2{grid-template-columns:1fr}}
+.fcv-c1{background:var(--surface,#fff);border:1px solid var(--line,#eadfe2);border-radius:16px;padding:16px 18px;min-width:0}
+.fcv-c1 h4{margin:0 0 12px;font-size:14px;font-weight:800;color:var(--accent,#711424)}.fcv-c1 h4 small{font-weight:600;color:var(--muted);margin-left:8px;font-size:12px}
+.fcv-full{margin-top:16px}
+.fcv-rosca{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center}
+@media (max-width:640px){.fcv-rosca{grid-template-columns:1fr}}
+.fcv-rosca svg{width:100%;max-width:190px}.fcv-rosca circle{transition:stroke-width .15s}.fcv-rosca circle:hover{stroke-width:25}
+.fcv-big{font:800 26px var(--body,inherit);fill:var(--fg,#2a2326)}.fcv-sm{font:600 10px var(--body,inherit);fill:var(--muted,#7a6f74)}
+.fcv-rosca ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.fcv-rosca li button{display:grid;grid-template-columns:12px 1fr auto 44px;gap:8px;align-items:center;width:100%;border:0;background:transparent;border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;color:inherit;cursor:pointer;text-align:left}
+.fcv-rosca li button:hover,.fcv-rosca li button.on{background:var(--accent-soft,#f6e9ec)}.fcv-rosca li i{width:12px;height:12px;border-radius:4px}.fcv-rosca li small{color:var(--muted);text-align:right;font-weight:700}
+.fcv-hb{display:grid;gap:5px}
+.fcv-r{display:grid;grid-template-columns:minmax(110px,170px) 1fr 32px;gap:10px;align-items:center;border:0;background:transparent;border-radius:8px;padding:4px 6px;font:inherit;font-size:13px;color:inherit;cursor:pointer;text-align:left}
+.fcv-r:hover,.fcv-r.on{background:var(--accent-soft,#f6e9ec)}.fcv-r.nf{cursor:default}
+.fcv-n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcv-t{display:flex;gap:2px;height:14px}.fcv-t u{display:block;height:100%;text-decoration:none;border-radius:5px;min-width:3px}.fcv-t .r{background:linear-gradient(90deg,#5a0f1c,#9b2a40)}.fcv-t .p{background:#8a8185}
+.fcv-r b{text-align:right;font-variant-numeric:tabular-nums}
+.fcv-leg{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted);font-weight:600}.fcv-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.fcv-fun{display:grid;gap:8px}
+.fcv-fun button{display:grid;grid-template-columns:110px 1fr 110px;gap:10px;align-items:center;border:0;background:transparent;border-radius:10px;padding:3px 6px;font:inherit;font-size:13px;color:inherit;cursor:pointer;text-align:left}
+.fcv-fun button:hover,.fcv-fun button.on{background:var(--accent-soft,#f6e9ec)}
+.fcv-fun span{font-weight:700}.fcv-fun small{color:var(--muted);font-weight:600;font-size:12px}
+.fcv-fun i{display:flex;align-items:center;justify-content:flex-end;height:30px;border-radius:8px;background:linear-gradient(90deg,#9b2a40,#5a0f1c);padding-right:10px;min-width:40px}.fcv-fun i b{color:#fff;font-weight:800}
+.fcv-col{overflow-x:auto}.fcv-col svg{width:100%;min-width:520px;height:auto}
+.fcv-v{font:800 11px var(--body,inherit);fill:var(--fg,#2a2326)}.fcv-l{font:600 10px var(--body,inherit);fill:var(--muted,#7a6f74)}
+.fcv-cal{display:grid;grid-template-columns:150px repeat(var(--c),minmax(60px,1fr));gap:4px;align-items:stretch;overflow-x:auto}
+.fcv-ch{font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:flex-end;justify-content:center;text-align:center;min-height:38px;padding-bottom:4px}.fcv-ch span{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+.fcv-rh{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;padding-right:6px}.fcv-rh small{color:var(--muted);font-weight:700}
+.fcv-c{min-height:38px;border:0;border-radius:8px;font:800 13px var(--body,inherit);cursor:pointer;transition:transform .1s}.fcv-c:hover{transform:scale(1.06);box-shadow:0 2px 8px rgba(90,15,28,.25)}.fcv-c.z{background:var(--sunken,#f4eff0);cursor:default}
+.fcv-hb.t-teal .fcv-t .r{background:linear-gradient(90deg,#14574f,#3f9a8e)}.fcv-hb.t-blue .fcv-t .r{background:linear-gradient(90deg,#2b4468,#6a8fbb)}
+.fcv-fun i{background:linear-gradient(90deg,color-mix(in srgb,var(--h,#8d1d31) 70%,#fff),var(--h,#8d1d31))}
+.fcv-fun button:hover,.fcv-fun button.on{background:color-mix(in srgb,var(--h,#8d1d31) 10%,#fff)}
+.fcv-c1{background-image:linear-gradient(180deg,rgba(141,29,49,.05),#fff 60px)}
 /* ===== SETOR DE TI · refino visual (paleta vinho) ===== */
 body[data-area="Setor de TI"]{--ate:#4f8a6a;--sup:#3d7a5a;--sup-soft:#e6f1ea;--par:#9a6a14;--par-soft:#faf0dc;--nao:#a8283a;--nao-soft:#f8e4e7;--info:#4a6b8c;--info-soft:#e8eef5;
   --vxok:#4f8a6a;--vxbad:#b0303f;--vxpar:#d39a3a;--vxzona:rgba(176,48,63,.07);--vxzok:rgba(79,138,106,.09)}
@@ -2521,6 +2560,47 @@ body[data-area="Setor de TI"] .tst{font-size:10.5px;padding:3px 10px}
 .tihist[open]>summary::after{transform:rotate(180deg)}
 .tihist[open]>summary{border-bottom:1px solid var(--line)}
 .tihist>.tw,.tihist>.tbl-wrap,.tihist>table{margin:12px 20px 18px;width:calc(100% - 40px)}
+/* ===== SETOR DE TI · mesmo visual da Central de Hospedagem ===== */
+body[data-area="Setor de TI"] .tiban{border-radius:26px;padding:22px 24px 20px;color:#fff;display:grid;gap:16px;background:radial-gradient(900px 300px at 88% -40%,#b0283f 0%,transparent 60%),linear-gradient(135deg,#3d0812 0%,#6a1222 48%,#8d1d31 100%);box-shadow:0 16px 36px rgba(61,8,18,.22);position:relative;overflow:hidden}
+body[data-area="Setor de TI"] .tiban::before{content:"";position:absolute;right:-80px;top:-120px;width:360px;height:360px;border-radius:50%;border:1px solid rgba(255,255,255,.12);pointer-events:none}
+body[data-area="Setor de TI"] .tiban .tihero{background:transparent!important;border:0!important;box-shadow:none!important;padding:0;color:#fff!important}
+body[data-area="Setor de TI"] .tiban .tihero-tag{color:rgba(255,255,255,.8)!important}
+body[data-area="Setor de TI"] .tiban .tihero-k{color:rgba(255,255,255,.75)!important}
+body[data-area="Setor de TI"] .tiban .tihero b{color:#fff!important;font-size:46px}
+body[data-area="Setor de TI"] .tiban .tihero-s{color:rgba(255,255,255,.88)!important}
+body[data-area="Setor de TI"] .tiban .tihero-bar{background:rgba(255,255,255,.2)!important}
+body[data-area="Setor de TI"] .tiban .tihero-bar i{background:#7fd6a3!important}
+body[data-area="Setor de TI"] .tiban .tihero.par .tihero-bar i{background:#f3c46b!important}
+body[data-area="Setor de TI"] .tiban .tihero.nao .tihero-bar i{background:#ff9aa8!important}
+body[data-area="Setor de TI"] .tiban .tifbtn,body[data-area="Setor de TI"] .tiban .tihbtn{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important}
+body[data-area="Setor de TI"] .tiban .tifbtn:hover,body[data-area="Setor de TI"] .tiban .tihbtn:hover{background:#fff!important;color:var(--accent)!important}
+body[data-area="Setor de TI"] .tiban .tiperf{background:rgba(255,255,255,.16);color:#fff}
+body[data-area="Setor de TI"] .tiban .tigr{margin:0;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+body[data-area="Setor de TI"] .tiban .tigr-c{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-top:3px solid var(--c);box-shadow:none;color:#fff;backdrop-filter:blur(4px)}
+body[data-area="Setor de TI"] .tiban .tigr-h b{color:rgba(255,255,255,.85)}body[data-area="Setor de TI"] .tiban .tigr-h span,body[data-area="Setor de TI"] .tiban .tigr-c small{color:#fff}
+body[data-area="Setor de TI"] .tiban .tigr-bar{background:rgba(255,255,255,.2)}
+body[data-area="Setor de TI"] .tiban .tigr-c.ok{--c:#7fd6a3}body[data-area="Setor de TI"] .tiban .tigr-c.par{--c:#f3c46b}body[data-area="Setor de TI"] .tiban .tigr-c.nao{--c:#ff9aa8}body[data-area="Setor de TI"] .tiban .tigr-c.nd{--c:rgba(255,255,255,.5)}
+/* cartões coloridos */
+body[data-area="Setor de TI"] .timini{border:1px solid rgba(60,20,30,.1);border-top:4px solid var(--c);border-left-width:1px;border-radius:18px;background-color:#fff;background-image:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,#fff) 0,#fff 70%);box-shadow:0 2px 14px rgba(90,15,28,.08)}
+body[data-area="Setor de TI"] .timini span{color:color-mix(in srgb,var(--c) 70%,#2a2326)}
+body[data-area="Setor de TI"] .timini.nd{--c:#4a6b8c}
+body[data-area="Setor de TI"] .tiind-c{border-radius:16px;background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,#fff) 0,#fff 60%)}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .panel{background-color:#fff;background-image:linear-gradient(180deg,rgba(141,29,49,.09) 0,rgba(141,29,49,.035) 140px,#fff 100%);border:0;border-top:5px solid #8d1d31;border-radius:20px;box-shadow:0 2px 14px rgba(90,15,28,.08),0 12px 30px rgba(90,15,28,.06)}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .panel .panel{box-shadow:none}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .tikc{background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,transparent);border-top:4px solid var(--c)}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .bcard{background-color:#fff;background-image:linear-gradient(135deg,rgba(141,29,49,.13) 0,#fff 70%);border-radius:18px}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .bcard.sup{background-image:linear-gradient(135deg,rgba(79,138,106,.2) 0,#fff 70%)}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .bcard.par{background-image:linear-gradient(135deg,rgba(211,154,58,.24) 0,#fff 70%)}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .tiand,html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .timb{background-image:linear-gradient(180deg,rgba(141,29,49,.07),#fff 70%)}
+/* barras de ranking em cores variadas */
+body[data-area="Setor de TI"] .tirank-r:nth-child(5n+1){--k:#8d1d31;--k2:#bf5a70}body[data-area="Setor de TI"] .tirank-r:nth-child(5n+2){--k:#1f7a70;--k2:#5fb3a8}body[data-area="Setor de TI"] .tirank-r:nth-child(5n+3){--k:#b97a14;--k2:#e6b457}body[data-area="Setor de TI"] .tirank-r:nth-child(5n+4){--k:#3e5f86;--k2:#7fa3cc}body[data-area="Setor de TI"] .tirank-r:nth-child(5n+5){--k:#6d4a8f;--k2:#a587c4}
+body[data-area="Setor de TI"] .tirank-r em{background:linear-gradient(90deg,var(--k,#8d1d31),var(--k2,#bf5a70))!important}
+body[data-area="Setor de TI"] .tirank-r i{background:color-mix(in srgb,var(--k,#8d1d31) 12%,#fff)}
+body[data-area="Setor de TI"] .tirank-r b{color:var(--k,inherit)}
+body[data-area="Setor de TI"] .timb:nth-child(5n+1){border-top-color:#8d1d31}body[data-area="Setor de TI"] .timb:nth-child(5n+2){border-top-color:#1f7a70}body[data-area="Setor de TI"] .timb:nth-child(5n+3){border-top-color:#b97a14}body[data-area="Setor de TI"] .timb:nth-child(5n+4){border-top-color:#3e5f86}body[data-area="Setor de TI"] .timb:nth-child(5n+5){border-top-color:#6d4a8f}
+body[data-area="Setor de TI"] .timb:nth-child(5n+2) .timb-h b{color:#1f7a70}body[data-area="Setor de TI"] .timb:nth-child(5n+3) .timb-h b{color:#b97a14}body[data-area="Setor de TI"] .timb:nth-child(5n+4) .timb-h b{color:#3e5f86}body[data-area="Setor de TI"] .timb:nth-child(5n+5) .timb-h b{color:#6d4a8f}
+body[data-area="Setor de TI"] .timb:nth-child(5n+2) .timb-r i{background:#1f7a70}body[data-area="Setor de TI"] .timb:nth-child(5n+3) .timb-r i{background:#b97a14}body[data-area="Setor de TI"] .timb:nth-child(5n+4) .timb-r i{background:#3e5f86}body[data-area="Setor de TI"] .timb:nth-child(5n+5) .timb-r i{background:#6d4a8f}
+body[data-area="Setor de TI"] .tihist{background-image:none!important}
 /* fundo animado */
 #fundoRede{position:fixed;inset:0;z-index:0;pointer-events:none}
 .wrap{position:relative;z-index:1}
@@ -5684,14 +5764,14 @@ function ligarPat(m){
 /* ===== FALE CONOSCO ===== */
 const FC=RAW.fc;FC.at.forEach(x=>{x.st=fcNormSt(x.st)});let FC_ULT=Math.max(...FC.at.map(x=>x.d||0));
 const FCB={BCB:'Bacabal',STI:'Santa Inês',PDT:'Presidente Dutra',PDS:'Pedreiras',ITM:'Itapecuru',BDC:'Barra do Corda'};const fcb=b=>FCB[b]||b||'–';
-const FF={m:'',b:'',co:'',as:'',st:'',q:''};
+const FF={m:'',b:'',co:'',as:'',st:'',q:'',ar:'',sv:'',fn:''};
 const ymd=d=>{const x=new Date(d*864e5);return x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')};
-const fcRows=(ign)=>(fcIni(),FC.at).filter(x=>(ign==='m'||!FF.m||ymd(x.d)===FF.m)&&(!FF.b||x.b===FF.b)&&(!FF.co||x.co===FF.co)&&(!FF.as||x.as===FF.as)&&(ign==='st'||fcStOk(x.st,FF.st)));
+const fcRows=(ign)=>(fcIni(),FC.at).filter(x=>(ign==='m'||!FF.m||ymd(x.d)===FF.m)&&(!FF.b||x.b===FF.b)&&(!FF.co||x.co===FF.co)&&(!FF.as||x.as===FF.as)&&(!FF.ar||x.ar===FF.ar)&&(!FF.sv||x.sup===FF.sv)&&(!FF.fn||x.fn===FF.fn)&&(ign==='st'||fcStOk(x.st,FF.st)));
 function fcBar(extra){
   const uniq=k=>[...new Set(FC.at.map(x=>x[k]).filter(Boolean))].sort();
   const sel=(k,lab,opts)=>'<label>'+lab+'<select data-ff="'+k+'" class="'+(FF[k]?'on':'')+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(FF[k]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>';
   const ms=[...new Set(FC.at.map(x=>ymd(x.d)))].sort();
-  return '<div class="pfbar">'+sel('m','Mês',[['','Todos']].concat(ms.map(m=>[m,mesNome(m)])))+sel('b','Base',[['','Todas']].concat(uniq('b').map(b=>[b,fcb(b)])))+sel('co','Coordenador',[['','Todos']].concat(uniq('co').map(c=>[c,c])))+sel('as','Assunto',[['','Todos']].concat(uniq('as').map(c=>[c,c])))+sel('st','Situação',[['','Todas'],['PEND','Pendentes (resposta + informação)']].concat(FC_GRP.flatMap(g=>[['G:'+g.g,g.t+' (todas)']].concat(FC_SIT.filter(x=>x.g===g.g).map(x=>[x.k,'   '+g.t+' · '+x.t])))))+(extra||'')+(['m','b','co','as','st'].some(k=>FF[k])?'<button class="btn sm" type="button" data-fflimpa>Limpar</button>':'')+'</div>'}
+  return '<div class="pfbar">'+sel('m','Mês',[['','Todos']].concat(ms.map(m=>[m,mesNome(m)])))+sel('b','Base',[['','Todas']].concat(uniq('b').map(b=>[b,fcb(b)])))+sel('co','Coordenador',[['','Todos']].concat(uniq('co').map(c=>[c,c])))+sel('as','Assunto',[['','Todos']].concat(uniq('as').map(c=>[c,c])))+sel('st','Situação',[['','Todas'],['PEND','Pendentes (resposta + informação)']].concat(FC_GRP.flatMap(g=>[['G:'+g.g,g.t+' (todas)']].concat(FC_SIT.filter(x=>x.g===g.g).map(x=>[x.k,'   '+g.t+' · '+x.t])))))+(extra||'')+(['m','b','co','as','st','ar','sv','fn'].some(k=>FF[k])?'<button class="btn sm" type="button" data-fflimpa>Limpar</button>':'')+'</div>'}
 const fcUbar=(t,sub,ic)=>'<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico(ic)+'</span><div class="ubar-t"><span class="ubar-tag">Central do Fale Conosco · CGB</span><h2>'+t+'</h2><span>'+sub+'</span></div></div></div>';
 PG['fc-painel']=()=>{
   const a=fcRows(),res=a.filter(x=>x.st==='RESOLVIDO').length,and=a.filter(x=>fcAberto(x.st)).length,out=a.length-res-and;
@@ -5723,6 +5803,44 @@ PG['fc-painel']=()=>{
    '<div class="xg2">'+panel('Por base','alcance = colaboradores que usaram ÷ colaboradores ativos da base',tabela([{h:'Base',f:r=>'<b>'+fcb(r.b)+'</b>'},{h:'Atendimentos',n:1,f:r=>N(r.n),t:()=>N(a.length)},{h:'Colaboradores',n:1,f:r=>N(r.col)},{h:'Ativos',n:1,f:r=>N(r.at),t:()=>N(ativT)},{h:'Alcance',n:1,f:r=>r.at?P(r.col/r.at):'–'},{h:'Resolvidos',n:1,f:r=>r.n?P(r.res/r.n):'–'}],bases.map(r=>Object.assign(r,{_tr:' data-fb="'+r.b+'" style="cursor:pointer"'+(FF.b===r.b?' class="sel"':'')})),{tot:1}))+
    panel('Por coordenador','',tabela([{h:'Coordenador',f:r=>'<b>'+esc(r.k)+'</b>'},{h:'Atendimentos',n:1,f:r=>N(r.n)},{h:'Colaboradores',n:1,f:r=>N(r.col)},{h:'Assunto principal',w:1,f:r=>r.top?'<span class="sml">'+esc(r.top.k)+' ('+N(r.top.n)+')</span>':''}],coord.map(r=>Object.assign(r,{_tr:' data-fco="'+esc(r.k)+'" style="cursor:pointer"'+(FF.co===r.k?' class="sel"':'')}))))+'</div>'+
    panel('Funções que mais procuram','',metaBars(grp(a,x=>x.fn).sort((p,q)=>q.n-p.n).slice(0,10).map(g=>({k:g.k||'(sem função)',v:g.n,rt:N(new Set(g.rows.map(r=>r.mat||r.nm)).size)+' pessoas'})),{fmt:N}))};
+/* ===== Fale Conosco · visão gráfica (final do painel) ===== */
+const FCV_PAL=['#8d1d31','#1f7a70','#d39a3a','#3e5f86','#6d4a8f','#bf5a70'],FCV_NEU='#b9b0b3';
+const fcvOutros=(L,n)=>{if(L.length<=n)return L;const r=L.slice(n-1);return L.slice(0,n-1).concat([{k:'Outros ('+r.length+')',n:r.reduce((s,x)=>s+x.n,0),res:r.reduce((s,x)=>s+x.res,0),rows:r.flatMap(x=>x.rows),_o:1}])};
+const fcvGrp=(a,kf,ve)=>grp(a,kf).map(g=>({k:g.k||'(não informado)',raw:g.k,n:g.n,res:g.rows.filter(r=>r.st==='RESOLVIDO').length,rows:g.rows})).sort((p,q)=>q.n-p.n);
+function fcvBarras(L,fk,tom){const m=Math.max(...L.map(x=>x.n),1);
+  return '<div class="fcv-hb '+(tom||'')+'">'+L.map(x=>{const pen=x.n-x.res,on=!x._o&&FF[fk]===x.raw;
+    return '<button type="button" class="fcv-r'+(on?' on':'')+(x._o?' nf':'')+'"'+(x._o?'':' data-fvz="'+fk+'|'+esc(x.raw||'')+'"')+' title="'+esc(x.k)+': '+x.res+' resolvido(s)'+(pen?' · '+pen+' em andamento':'')+'"><span class="fcv-n">'+esc(x.k)+'</span><i class="fcv-t"><u class="r" style="width:'+(100*x.res/m)+'%"></u>'+(pen?'<u class="p" style="width:'+(100*pen/m)+'%"></u>':'')+'</i><b>'+N(x.n)+'</b></button>'}).join('')+'</div>'}
+function fcvRosca(L,fk,tot){const R=62,C=2*Math.PI*R;let off=0;
+  const seg=L.map((x,i)=>{const f=x.n/(tot||1),d=f*C,s='<circle r="'+R+'" cx="80" cy="80" fill="none" stroke="'+(x._o?FCV_NEU:FCV_PAL[i%FCV_PAL.length])+'" stroke-width="'+(!x._o&&FF[fk]===x.raw?26:20)+'" stroke-dasharray="'+Math.max(d-1.5,0.5)+' '+(C-Math.max(d-1.5,0.5))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 80 80)"'+(x._o?'':' data-fvz="'+fk+'|'+esc(x.raw||'')+'" style="cursor:pointer"')+'><title>'+esc(x.k)+': '+x.n+' ('+P(f)+')</title></circle>';off+=d;return s}).join('');
+  return '<div class="fcv-rosca"><svg viewBox="0 0 160 160" role="img" aria-label="Atendimentos por área">'+seg+'<text x="80" y="78" text-anchor="middle" class="fcv-big">'+N(tot)+'</text><text x="80" y="96" text-anchor="middle" class="fcv-sm">atendimentos</text></svg>'+
+   '<ul>'+L.map((x,i)=>'<li><button type="button" class="'+(!x._o&&FF[fk]===x.raw?'on':'')+'"'+(x._o?' disabled':' data-fvz="'+fk+'|'+esc(x.raw||'')+'"')+'><i style="background:'+(x._o?FCV_NEU:FCV_PAL[i%FCV_PAL.length])+'"></i><span>'+esc(x.k)+'</span><b>'+N(x.n)+'</b><small>'+P(x.n/(tot||1))+'</small></button></li>').join('')+'</ul></div>'}
+function fcvColunas(L,fk){const m=Math.max(...L.map(x=>x.n),1),W=Math.max(520,L.length*62),H=210,pb=92,ph=H-pb-20,bw=30;
+  return '<div class="fcv-col"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Atendimentos por assunto">'+L.map((x,i)=>{const cx=30+i*((W-40)/L.length)+((W-40)/L.length)/2,hr=ph*x.res/m,hp=ph*(x.n-x.res)/m,y0=20+ph,on=FF[fk]===x.raw;
+    return '<g data-fvz="'+fk+'|'+esc(x.raw||'')+'" style="cursor:pointer" opacity="'+(FF[fk]&&!on?.45:1)+'"><title>'+esc(x.k)+': '+x.n+' atendimento(s)</title><rect x="'+(cx-bw/2)+'" y="'+(y0-hr)+'" width="'+bw+'" height="'+Math.max(hr,1)+'" rx="5" fill="'+FCV_PAL[i%5]+'"/>'+(hp?'<rect x="'+(cx-bw/2)+'" y="'+(y0-hr-hp-2)+'" width="'+bw+'" height="'+hp+'" rx="5" fill="#8a8185"/>':'')+'<text x="'+cx+'" y="'+(y0-hr-hp-7)+'" text-anchor="middle" class="fcv-v">'+x.n+'</text><text transform="translate('+(cx+4)+','+(y0+12)+') rotate(40)" class="fcv-l">'+esc(x.k.length>20?x.k.slice(0,19)+'…':x.k)+'</text></g>'}).join('')+'<line x1="20" x2="'+(W-10)+'" y1="'+(20+ph)+'" y2="'+(20+ph)+'" stroke="#e3dadd"/></svg></div>'}
+function fcvCalor(a){const ar=fcvOutros(fcvGrp(a,x=>x.ar),7).filter(x=>!x._o),as=fcvGrp(a,x=>x.as).slice(0,8);if(!ar.length||!as.length)return '<div class="empty">Sem dados no filtro.</div>';
+  let mx=1;const cel=ar.map(r=>as.map(c=>{const n=r.rows.filter(x=>x.as===c.raw).length;if(n>mx)mx=n;return n}));
+  return '<div class="fcv-cal" style="--c:'+as.length+'"><div class="fcv-ch"></div>'+as.map(c=>'<div class="fcv-ch" title="'+esc(c.k)+'"><span>'+esc(c.k)+'</span></div>').join('')+
+   ar.map((r,i)=>'<div class="fcv-rh"><b>'+esc(r.k)+'</b><small>'+N(r.n)+'</small></div>'+as.map((c,j)=>{const n=cel[i][j],f=n/mx;return n?'<button type="button" class="fcv-c" data-fvz="ar|'+esc(r.raw||'')+'" data-fvz2="as|'+esc(c.raw||'')+'" style="background:rgba(122,20,40,'+(.1+.85*f).toFixed(2)+');color:'+(f>.45?'#fff':'#5a0f1c')+'" title="'+esc(r.k)+' · '+esc(c.k)+': '+n+'">'+n+'</button>':'<div class="fcv-c z"></div>'}).join('')).join('')+'</div>'}
+function fcvHtml(){const a=fcRows(),tot=a.length;
+  if(!tot)return '<div class="panel fcviz"><div class="phd"><h3>Visão gráfica</h3></div><div class="empty">Nenhum atendimento no filtro escolhido.</div></div>';
+  const ar=fcvOutros(fcvGrp(a,x=>x.ar),6),sv=fcvGrp(a,x=>x.sup).slice(0,10),co=fcvGrp(a,x=>x.co).slice(0,10),fn=fcvOutros(fcvGrp(a,x=>x.fn),10),as=fcvGrp(a,x=>x.as).slice(0,12);
+  const bs=Object.keys(FCB).map(b=>{const x=a.filter(r=>r.b===b),pes=new Set(x.map(r=>r.mat||r.nm)).size;return {k:fcb(b),raw:b,n:x.length,res:x.filter(r=>r.st==='RESOLVIDO').length,rows:x,at:FC.ativos[b]||0,pes}}).filter(x=>x.n).sort((p,q)=>q.n-p.n);
+  const mb=Math.max(...bs.map(x=>x.n),1);
+  const base='<div class="fcv-fun">'+bs.map((x,i)=>'<button type="button" style="--h:'+FCV_PAL[i%5]+'" class="'+(FF.b===x.raw?'on':'')+'" data-fvz="b|'+x.raw+'" title="'+x.pes+' colaborador(es)'+(x.at?' de '+x.at+' ativos':'')+'"><span>'+esc(x.k)+'</span><i style="width:'+Math.max(14,100*x.n/mb)+'%"><b>'+N(x.n)+'</b></i><small>'+(x.at?P(x.pes/x.at)+' de alcance':'')+'</small></button>').join('')+'</div>';
+  const leg='<div class="fcv-leg"><span><i style="background:#7a1428"></i>Resolvido</span><span><i style="background:#8a8185"></i>Em andamento</span></div>';
+  const ativos=[['m','Mês'],['b','Base'],['co','Coordenador'],['as','Assunto'],['ar','Área'],['sv','Supervisor'],['fn','Função']].filter(([k])=>FF[k]);
+  return '<div class="panel fcviz"><div class="phd"><div><h3>Visão gráfica</h3><small>quem procura o canal e por quê · clique em qualquer barra, fatia ou célula para filtrar tudo</small></div></div>'+
+   (ativos.length?'<div class="fcv-chips">'+ativos.map(([k,t])=>'<span class="chipf"><small>'+t+'</small>'+esc(k==='b'?fcb(FF[k]):FF[k])+'<button type="button" data-fvz-off="'+k+'" aria-label="Remover">×</button></span>').join('')+'<button type="button" class="tilimpa" data-fvz-off="all">Limpar tudo</button></div>':'')+
+   '<div class="fcv-g2"><div class="fcv-c1"><h4>Áreas que ligaram</h4>'+fcvRosca(ar,'ar',tot)+'</div><div class="fcv-c1"><h4>Atendimentos por base</h4>'+base+'</div></div>'+
+   '<div class="fcv-g2"><div class="fcv-c1"><h4>Supervisores</h4>'+fcvBarras(sv,'sv')+leg+'</div><div class="fcv-c1"><h4>Coordenadores</h4>'+fcvBarras(co,'co','t-teal')+leg+'</div></div>'+
+   '<div class="fcv-g2"><div class="fcv-c1"><h4>Funções que mais procuram</h4>'+fcvBarras(fn,'fn','t-blue')+leg+'</div><div class="fcv-c1"><h4>Assuntos</h4>'+fcvColunas(as,'as')+leg+'</div></div>'+
+   '<div class="fcv-c1 fcv-full"><h4>Quem liga sobre o quê <small>área × assunto · quanto mais escuro, mais atendimentos</small></h4>'+fcvCalor(a)+'</div></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fvz],[data-fvz-off]');if(!b||!b.closest('#main'))return;
+  if(b.dataset.fvzOff){if(b.dataset.fvzOff==='all'){FF.m=FF.b=FF.co=FF.as=FF.ar=FF.sv=FF.fn='';FF.st=''}else FF[b.dataset.fvzOff]='';render();return}
+  const set=s=>{const i=s.indexOf('|'),k=s.slice(0,i),v=s.slice(i+1);FF[k]=FF[k]===v?'':v};
+  const two=b.dataset.fvz2;if(two){const [k,v]=[b.dataset.fvz.split('|')[0],b.dataset.fvz.slice(b.dataset.fvz.indexOf('|')+1)],[k2,v2]=[two.split('|')[0],two.slice(two.indexOf('|')+1)];const same=FF[k]===v&&FF[k2]===v2;FF[k]=same?'':v;FF[k2]=same?'':v2}else set(b.dataset.fvz);
+  const y=window.scrollY;render();window.scrollTo(0,y)},true);
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(((location.hash||'').slice(1)||((pag()||{}).id)||'')==='fc-painel'){const sec=document.querySelector('#main > section');if(sec&&!sec.querySelector(':scope > .fcviz')){const d=document.createElement('div');d.innerHTML=fcvHtml();sec.appendChild(d.firstChild)}}}catch(err){console.warn('fcviz',err)}return x}}
 PG['fc-lista']=()=>{
   const q=FF.q.trim().toUpperCase();const a=fcRows().filter(x=>!q||(x.nm+' '+x.q+' '+x.res+' '+x.as+' '+x.fn+' '+(x.rs||'')).toUpperCase().includes(q)).sort((p,r)=>(r.d||0)-(p.d||0));
   const rein=grp(fcRows(),x=>x.mat||x.nm).filter(g=>g.n>=2).sort((p,r)=>r.n-p.n);
@@ -5733,7 +5851,7 @@ PG['fc-lista']=()=>{
    panel('Colaboradores que voltaram ao canal','2 atendimentos ou mais',tabela([{h:'Colaborador',f:r=>'<b>'+esc(r.rows[0].nm)+'</b>'},{h:'Base',f:r=>fcb(r.rows[0].b)},{h:'Atendimentos',n:1,f:r=>N(r.n)},{h:'Assuntos',w:1,f:r=>[...new Set(r.rows.map(x=>x.as))].map(t=>'<span class="tagi">'+esc(t)+'</span>').join('')}],rein))};
 function ligarFC(m){
   m.querySelectorAll('[data-ff]').forEach(s=>s.onchange=()=>{FF[s.dataset.ff]=s.value;render()});
-  m.querySelectorAll('[data-fflimpa]').forEach(b=>b.onclick=()=>{FF.m=FF.b=FF.co=FF.as=FF.st='';render()});
+  m.querySelectorAll('[data-fflimpa]').forEach(b=>b.onclick=()=>{FF.m=FF.b=FF.co=FF.as=FF.st=FF.ar=FF.sv=FF.fn='';render()});
   m.querySelectorAll('[data-fas]').forEach(b=>b.onclick=()=>{FF.as=FF.as===b.dataset.fas?'':b.dataset.fas;render()});
   m.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{FF.b=FF.b===b.dataset.fb?'':b.dataset.fb;render()});
   m.querySelectorAll('[data-fco]').forEach(b=>b.onclick=()=>{FF.co=FF.co===b.dataset.fco?'':b.dataset.fco;render()});
@@ -5831,9 +5949,9 @@ PG['ti-custos']=()=>{
   const gruposHTML=gs.length?'<div class="tigr">'+gs.map(g=>{const v=g.cts.reduce((s,c)=>s+(cm[c]||0),0),p=g.meta?v/g.meta:null,c=p==null?'nd':p>1?'nao':p>.9?'par':'ok';
     return '<div class="tigr-c '+c+'"><div class="tigr-h"><b>'+esc(g.nome)+'</b><span>'+Rk(v)+(g.meta?' de '+Rk(g.meta):'')+'</span></div><div class="tigr-bar"><i style="width:'+Math.min(100,100*(p||0))+'%"></i></div><small>'+(g.meta?P(p)+' da meta · '+(g.meta>=v?'sobram '+Rk(g.meta-v):'passou '+Rk(v-g.meta)):'sem meta')+'</small></div>'}).join('')+
     (semCt>0.5?'<div class="tigr-c nd"><div class="tigr-h"><b>Sem contrato</b><span>'+Rk(semCt)+'</span></div><small>itens deste mês sem contrato informado</small></div>':'')+'</div>':'';
-  const hero='<div class="tihero '+cor+'"><div class="tihero-l"><span class="tihero-tag">'+ico('moeda')+' Setor de TI · Controle de Custos · Painel de custos</span><span class="tihero-k">Gasto de '+MESES[+ma.slice(5)-1].toLowerCase()+(TIF.ct?' · contrato '+esc(TIF.ct):'')+(tiNF()&&!TIF.ct?' · com filtro':'')+'</span><b>'+Rk(vMes)+'</b>'+
+  const hero='<div class="tiban"><div class="tihero '+cor+'"><div class="tihero-l"><span class="tihero-tag">'+ico('moeda')+' Setor de TI · Controle de Custos · Painel de custos</span><span class="tihero-k">Gasto de '+MESES[+ma.slice(5)-1].toLowerCase()+(TIF.ct?' · contrato '+esc(TIF.ct):'')+(tiNF()&&!TIF.ct?' · com filtro':'')+'</span><b>'+Rk(vMes)+'</b>'+
     (meta?'<div class="tihero-bar"><i style="width:'+Math.min(100,100*pc)+'%"></i></div><span class="tihero-s">'+P(pc)+' da meta de '+Rk(meta)+metaLab+' · '+(meta>=vMes?'sobram '+Rk(meta-vMes):'passou '+Rk(vMes-meta))+'</span>':'<span class="tihero-s">Meta mensal ainda não definida</span>')+'</div>'+
-    '<div class="tihero-a">'+tiPerfilHTML()+tiFBtn()+(tiPode()?'<button type="button" class="tihbtn" data-timetaab>'+(meta?'Mudar meta':'Definir meta')+'</button>':'')+'</div></div>'+tiFiltros()+gruposHTML+
+    '<div class="tihero-a">'+tiPerfilHTML()+tiFBtn()+(tiPode()?'<button type="button" class="tihbtn" data-timetaab>'+(meta?'Mudar meta':'Definir meta')+'</button>':'')+'</div></div>'+gruposHTML+'</div>'+tiFiltros()+
     (TI_METAED?'<div class="panel timeta"><label><small>Meta mensal total (R$)</small><input type="text" inputmode="decimal" data-timeta="geral" value="'+(meta!=null?nf2.format(meta):'')+'" placeholder="ex.: 8.000,00"></label>'+(TI_CFG.grupos||[]).map((g,k)=>'<label><small>'+esc(g.nome)+' (R$)</small><input type="text" inputmode="decimal" data-timetag="'+k+'" value="'+(g.meta?nf2.format(g.meta):'')+'"></label>').join('')+'<button type="button" class="btn primary" data-timetasalva>Salvar</button><button type="button" class="btn" data-timetaab>Cancelar</button></div>':'');
   const mini=(h,t,v,sub,c)=>'<a class="timini '+c+'" href="#'+h+'"><span>'+t+'</span><b>'+v+'</b><small>'+sub+'</small></a>';
   const cards='<div class="timinis">'+mini('ti-notas" data-tinvis="situacao','Notas a entregar ao financeiro',N(aEntregar.length),aEntregar.length?Rk(aEntregar.reduce((s,n)=>s+n.total,0))+' em notas':'tudo em dia',aEntregar.length?'par':'ok')+
