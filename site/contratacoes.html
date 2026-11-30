@@ -781,6 +781,10 @@ body::after { content: ""; position: fixed; right: -60px; bottom: -80px; width: 
 .link-box > div { display: grid; min-width: 0; flex: 1 1 260px; } .link-box small { color: var(--muted); font-size: var(--t-xs); }
 .link-box.off { background: var(--sunken); border-color: var(--line); }
 .chips.anos .chip b { margin-left: 6px; font-weight: 700; opacity: .7; }
+.et-painel { display: grid; gap: var(--s3); padding: var(--s3) var(--s4); margin-bottom: var(--s3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--sunken); }
+.et-hd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); } .et-hd .btn { margin-left: auto; }
+.et-grp { display: grid; gap: 4px; } .et-gn { font-size: var(--t-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.et-painel .chip b { margin-left: 6px; font-weight: 700; } .et-painel .chip:disabled { opacity: .45; cursor: default; }
 
 .et-dica { color: var(--muted); font-size: var(--t-xs); font-style: italic; }
 .et-extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s2) var(--s3); margin-top: var(--s2); padding: var(--s3) var(--s4); background: var(--sunken); border-radius: var(--r-md); }
@@ -2513,7 +2517,7 @@ function avisoBanco() {
 // Base importada das planilhas (BANCO RH 2025, Triagens 2024/2025, Bancos de talentos, PCD, Admissões).
 // Fica em "talentos" (partes p1..pN) e as marcações feitas no site ficam em "talentosEd/<id>".
 state.tal = { pronto: false, lista: [], partes: {}, cad: {}, ed: {}, meta: null }; state.talNovo = null; state.talExcl = new Set(); state.talLimpa = null;
-state.tf = { cat: "disp", q: "", base: "", ano: "", sit: "", todos: false, modo: (() => { try { return localStorage.getItem("ct-tal-modo") || "tabela"; } catch { return "tabela"; } })() };
+state.tf = { cat: "disp", q: "", base: "", ano: "", sit: "", et: "", todos: false, modo: (() => { try { return localStorage.getItem("ct-tal-modo") || "tabela"; } catch { return "tabela"; } })() };
 state.talRow = null; state.talRowV = null;
 state.bancoAba = "inscritos";
 const PROGRAMAS = [
@@ -2579,6 +2583,19 @@ function tagsTal(p) {
 }
 // A Escola de Eletricista sugere quem quer ser eletricista e ainda não tem certificação válida
 const sugereEscola = (p, area) => (area === "eletaval" && /INAPTO|N\/A/.test(norm(p.hist.map(x => x.cert || "").join(" ")))) || /AUX(ILIAR|\.)? (DE )?ELETRI/.test(norm(p.hist.map(x => x.funcao || "").join(" ")));
+/* Etapa em que cada pessoa "Em processo" está agora (mesma regra da tela Candidatos). Quem foi marcado pelo RH e não tem cadastro em Candidatos fica em "sem". */
+function etapaDoTal(p, mapa) {
+  const c = mapa.get(p.id) || mapa.get(norm(nomeBusca(p.nome)));
+  if (!c) return "sem";
+  const a = etapaAtual(c);
+  return a.k || "pronto";
+}
+function mapaCandTal() {
+  const m = new Map();
+  [...state.cand.values()].filter(c => c.situacao === "andamento" || c.situacao === "suspenso").forEach(c => { m.set(norm(nomeBusca(c.nome)), c); if (c.talId) m.set(c.talId, c); });
+  return m;
+}
+const emProcessoView = () => state.tf.sit === "proc" || state.tf.cat === "sit:proc";
 let talCache = { k: "", l: [] };
 function talentos() {
   const k = state.talExcl.size + ":" + state.tal.lista.length + ":" + Object.keys(state.tal.cad).join(",").length + ":" + JSON.stringify(state.tal.ed).length + ":" + (state.rm.pronto ? state.rm.recs.length : 0) + ":" + state.cand.size + ":" + ANDAMENTO().length;
@@ -2610,7 +2627,7 @@ function montarTal(docs) {
 }
 // Pessoas com algum registro no ano escolhido (inscrição, seletivo, triagem ou admissão)
 const talentosAno = () => state.tf.ano ? talentos().filter(p => p.anos.includes(state.tf.ano)) : talentos();
-function filtraTal() {
+function filtraTal(semEtapa) {
   const f = state.tf, k = norm(f.q);
   let l = talentosAno();
   if (f.cat === "disp") l = f.sit ? l : l.filter(p => p.sit === "disp");
@@ -2620,6 +2637,7 @@ function filtraTal() {
   else if (f.cat.startsWith("sit:")) { const s = f.cat.slice(4); l = l.filter(p => p.sit === s); }
   if (f.base) l = l.filter(p => p.base === f.base);
   if (f.sit) l = l.filter(p => p.sit === f.sit);
+  if (f.et && !semEtapa && emProcessoView()) { const mp = mapaCandTal(); l = l.filter(p => p.sit === "proc" && etapaDoTal(p, mp) === f.et); }
   if (k) { const dg = soDig(f.q); l = l.filter(p => norm(`${p.nome} ${p.funcao} ${p.cidade || ""} ${p.email || ""}`).includes(k) || (dg.length >= 4 && soDig(p.tel).includes(dg))); }
   return l.sort((a, b) => (b.ult || "").localeCompare(a.ult || "") || a.nome.localeCompare(b.nome));
 }
@@ -2728,6 +2746,18 @@ async function salvarLinhaTal(id) {
   await salvarEdicaoTal(state.talNovo);
   state.talNovo = null; state.selTal = prev; state.talRow = null; state.talRowV = null; render();
 }
+function painelEtapasTal() {
+  if (!emProcessoView()) return "";
+  const f = state.tf, mp = mapaCandTal(), base = filtraTal(true).filter(p => p.sit === "proc"), n = {};
+  base.forEach(p => { const k = etapaDoTal(p, mp); n[k] = (n[k] || 0) + 1; });
+  const chip = (k, rot, tit) => { const q = n[k] || 0; return `<button type="button" class="chip" data-tfet="${k}" aria-pressed="${f.et === k}" ${q || f.et === k ? "" : "disabled"} title="${esc(tit || rot)}">${esc(rot)}<b>${q}</b></button>`; };
+  const grupos = FASES.map(fs => `<div class="et-grp"><span class="et-gn">${esc(fs.n)}</span><div class="chips">${fs.e.map(k => chip(k, ENOME[k], ENOME[k] + (ETAPAS.find(e => e.k === k).opc ? " (opcional)" : ""))).join("")}</div></div>`).join("");
+  return `<div class="et-painel" role="group" aria-label="Candidatos por etapa">
+    <div class="et-hd"><b>Candidatos em processo por etapa</b><span class="muted sm">${base.length} pessoa${base.length === 1 ? "" : "s"} em processo${state.tf.base || state.tf.q || state.tf.ano || state.tf.cat.startsWith("prog:") || state.tf.cat.startsWith("area:") ? ", conforme os filtros escolhidos" : ""}. Clique em uma etapa para ver só essas pessoas.</span>${f.et ? `<button type="button" class="btn sm" data-tfet="">Mostrar todas as etapas</button>` : ""}</div>
+    ${grupos}
+    <div class="et-grp"><span class="et-gn">Outros</span><div class="chips">${chip("pronto", "Pronto para admissão")}${chip("sem", "Sem cadastro em Candidatos", "Marcados como Em processo pelo RH, sem processo aberto na tela Candidatos")}</div></div>
+  </div>`;
+}
 function vInscritos() {
   if (!state.tal.pronto) return `<section class="panel"><div class="empty">Carregando os inscritos das planilhas…</div></section>`;
   const TT = talentos(), T = talentosAno(), f = state.tf;
@@ -2767,7 +2797,7 @@ function vInscritos() {
         ${anosOpc.map(a => `<button class="chip" data-tano="${a}" aria-pressed="${f.ano === a}">${a}<b>${contAno[a]}</b></button>`).join("")}
         ${contAno.sem ? `<button class="chip" data-tano="sem" aria-pressed="${f.ano === "sem"}">Sem data válida<b>${contAno.sem}</b></button>` : ""}
       </div>
-      <div class="filtros"><div class="tal-modo" role="group" aria-label="Como mostrar"><button data-talmodo="tabela" aria-pressed="${f.modo === "tabela"}">Tabela</button><button data-talmodo="lista" aria-pressed="${f.modo !== "tabela"}">Lista</button></div><input type="search" id="tf-q" placeholder="Buscar nome, cidade, telefone, e-mail" value="${esc(f.q)}" aria-label="Buscar inscrito">
+      ${painelEtapasTal()}<div class="filtros"><div class="tal-modo" role="group" aria-label="Como mostrar"><button data-talmodo="tabela" aria-pressed="${f.modo === "tabela"}">Tabela</button><button data-talmodo="lista" aria-pressed="${f.modo !== "tabela"}">Lista</button></div><input type="search" id="tf-q" placeholder="Buscar nome, cidade, telefone, e-mail" value="${esc(f.q)}" aria-label="Buscar inscrito">
         <select id="tf-base" aria-label="Base mais próxima"><option value="">Todas as bases</option>${BASES.map(b => `<option value="${b}" ${f.base === b ? "selected" : ""}>${baseNome(b)}</option>`).join("")}</select>
         <select id="tf-sit" aria-label="Situação"><option value="">Todas as situações</option>${SIT_TAL.map(([k]) => `<option value="${k}" ${f.sit === k ? "selected" : ""}>${SIT_ROT[k]} (${cnt(p => p.sit === k)})</option>`).join("")}</select></div>
       ${tab ? (pg.itens.length ? tabelaTal(pg.itens) : `<div class="empty">Ninguém nesta categoria com esses filtros.</div>`) : `<div class="lista">${pg.itens.length ? pg.itens.map(itemTal).join("") : `<div class="empty">Ninguém nesta categoria com esses filtros.</div>`}</div>`}
@@ -4852,8 +4882,9 @@ document.addEventListener("click", e => {
   if (d.avisaent) { const c = getCand(state.sel), v = c?.etapas?.ent; if (!v) return; const m = msgEntrevista(c, v); (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(() => toast("Aviso copiado. Envie para o entrevistador."), () => toast(m)); return; }
   if (d.linkenv) { const c = getCand(state.sel); if (!c) return; if (d.linkenv === "copiar") { const m = msgLink(c); (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(() => toast("Mensagem copiada. Cole no WhatsApp do candidato."), () => toast("Não consegui copiar automaticamente. Use o botão WhatsApp ou copie o link em Integração RM › Configurações.")); } marcarLinkEnviado(c); if (d.linkenv === "wa") return; return; }
   if (d.bancoaba) { state.bancoAba = d.bancoaba; state.selTal = null; render(); return; }
+  if (d.tfet !== undefined) { state.tf.et = state.tf.et === d.tfet ? "" : d.tfet; state.selTal = null; render(); return; }
   if (d.tano !== undefined) { state.tf.ano = d.tano; state.selTal = null; render(); return; }
-  if (d.tcat) { state.tf.cat = d.tcat; state.tf.sit = ""; state.selTal = null; render(); document.querySelector(".tal-grid")?.scrollIntoView({ block: "nearest" }); return; }
+  if (d.tcat) { state.tf.cat = d.tcat; state.tf.sit = ""; state.tf.et = ""; state.selTal = null; render(); document.querySelector(".tal-grid")?.scrollIntoView({ block: "nearest" }); return; }
   if (d.talnovo !== undefined) { state.talNovo = d.talnovo === "1" ? { tags: [] } : null; render(); if (state.talNovo) { document.querySelector(".tal-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => document.getElementById("tn-nome")?.focus(), 50); } return; }
   if (d.talmodo) { state.tf.modo = d.talmodo; state.talRow = null; try { localStorage.setItem("ct-tal-modo", d.talmodo); } catch {} render(); return; }
   if (d.talfecha) { state.selTal = null; state.talNovo = null; render(); return; }
