@@ -1847,7 +1847,7 @@ function pkAbrirSel(s, b) {
     const add = (o, grupo) => { if (o.hidden) return; itens.push({ v: o.value, t: o.textContent.trim(), sub: o.dataset.sub || "", info: o.dataset.info || (o.disabled ? (o.dataset.dis || "Indisponível") : ""), n: o.dataset.n || "", g: grupo, dis: o.disabled, sel: o.selected }); };
     if (n.tagName === "OPTGROUP") [...n.children].forEach(o => add(o, n.label)); else add(n, g);
   });
-  pkAbrir({ tipo: "sel", el: s, ancora: b, itens, busca: itens.length > 8, titulo: pkRotulo(s) || "Escolha" });
+  pkAbrir({ tipo: "sel", el: s, ancora: b, itens, busca: itens.length > 5, titulo: pkRotulo(s) || "Escolha" });
 }
 function pkAbrirCombo(i, q) {
   const itens = pkOpcoes(i).map(o => ({ ...o, t: o.v, sel: o.v === i.value }));
@@ -4969,7 +4969,7 @@ document.addEventListener("click", e => {
     case "editar": state.editando = true; render(); return;
     case "volta-editar": state.editando = false; render(); return;
     case "fecha-det": state.sel = null; render(); return;
-    case "limpar-novo": state.novo = null; state.cv = null; state.anexosNovo = []; render(); return;
+    case "limpar-novo": state.novo = null; state.cv = null; state.anexosNovo = []; pularRasc = true; render(); return;
     case "exportar": exportar(); return;
     case "link-salvar": { const u = (document.getElementById("lk-url")?.value || "").trim(); if (!/^https:\/\//.test(u)) { toast("Informe um link que comece com https://"); return; } state.linkCadastro = u; db.collection("config").doc("links").set({ cadastro: u, atualizadoEm: HOJE }).then(() => toast("Link salvo."), () => toast("Não consegui salvar agora.")); render(); return; }
     case "sol-salvar": salvarSolLista(); return;
