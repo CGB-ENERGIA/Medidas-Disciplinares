@@ -2491,6 +2491,7 @@ header.top>.top-in{position:relative;z-index:1}
 .kpad .icard .ic-k{white-space:normal;line-height:1.2}
 /* linha do tempo e grade de pagamentos da locação: em telas menores ficam uma sobre a outra, para o texto não ficar espremido */
 @media (max-width:1599px){.vx.vx2:has(.vx-svg[viewBox^="0 0 900"]){grid-template-columns:minmax(0,1fr)}}
+/* Base de dados (fc40) */ .xfil{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}.xfil label{display:grid;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);flex:1;min-width:120px}.xfil select{font:inherit;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink,inherit);background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
 </style></head><body>
 <header class="top"><div class="top-in">
   <button class="hamb" id="hamb" type="button" aria-label="Abrir ou fechar o menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -2516,8 +2517,7 @@ header.top>.top-in{position:relative;z-index:1}
     <div class="fld"><label for="f-ger">Gerência</label><select id="f-ger"></select></div>
     <div class="fld"><label for="f-area">Centro de custo</label><select id="f-area"></select></div>
     <p class="sml" style="margin:0">As metas são definidas por centro de custo. Ao filtrar uma base, os painéis mostram só o realizado.</p>
-    <div class="grp">Exportar dados</div>
-    <div class="fexp"><p>Planilha em Excel com os lançamentos de hospedagem ou alimentação.</p><button type="button" class="btn" id="b-expc">Base completa<small>todos os lançamentos</small></button><button type="button" class="btn primary" id="b-expf">Só com os filtros<small>o que está na tela</small></button></div>
+    
   </div>
   <div class="gaveta-ft"><button class="btn" id="b-limpar" type="button">Limpar</button><button class="btn primary" id="b-verg" type="button">Ver resultado</button></div>
 </aside>
@@ -2689,6 +2689,7 @@ PAGINAS.push(
  {id:'ti-seg',nm:'Painel de segurança',sub:'Em construção',ic:'escudo',g:'Setor de TI',sec:'Controle de Segurança',get hide(){return typeof tiPerfil==='function'&&tiPerfil()!=='compras'}});
 PAGINAS.push({id:'atualiz',nm:'Banco de atualizações',sub:'Hospedagem, alimentação e contas a pagar',ic:'upload',g:'Banco de dados'});
 PAGINAS.push({id:'dados',nm:'Todas as bases',sub:'O que cada base atualiza e quem envia',ic:'db',g:'Banco de dados'});
+PAGINAS.push({id:'extrair',nm:'Base de dados',sub:'Baixar Excel da base de qualquer área',ic:'db',g:'Banco de dados'});
 const GRUPO_ICO={'Banco de dados':'db','Controle de Locação':'chave','Setor de TI':'pc','Administrativo':'painel','Hospedagem / Alimentação':'cama','Patrimônio':'caixa','Fale Conosco':'chat'},GRUPO_SUB={'Banco de dados':'Envio e atualização dos dados','Controle de Locação':'Aluguel, água e energia dos imóveis','Setor de TI':'Controle de custos e de segurança','Administrativo':'Indicadores da CGB','Hospedagem / Alimentação':'Custos, metas e pendências','Patrimônio':'Inventário 2026','Fale Conosco':'Atendimentos aos colaboradores'};
 const PAGS=()=>PAGINAS.filter(p=>(!p.m||p.m===MODO)&&(p.id!=='atualiz'||caUpd()));
 const pag=()=>{const h=location.hash.slice(1);if(/^ind-\d+$/.test(h))return PAGINAS.find(p=>p.id==='ficha');if(/^ti-nota-/.test(h))return PAGINAS.find(p=>p.id==='ti-nota');return PAGS().find(p=>p.id===h)||PAGINAS[0]};
@@ -3376,7 +3377,7 @@ function gfAplicar(){document.querySelectorAll('.gfgav,.gffundo').forEach(x=>x.r
   bars.forEach(b=>[...b.children].forEach(c=>{if(c.matches('[data-pflimpa],[data-fflimpa]'))return;corpo.appendChild(c)}));
   corpo.querySelectorAll('label').forEach(l=>{if(!l.querySelector('small')){const s=l.querySelector('select,input');if(!s)return;const t=lab(s);[...l.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});const sm=document.createElement('small');sm.textContent=t;l.insertBefore(sm,l.firstChild)}});
   corpo.insertAdjacentHTML('beforeend','<p class="tigav-n">Os resultados mudam na hora em que você escolhe.</p>');
-  if(bar.classList.contains('lfil')){const nT=lCalc().I.length,nF=lFiltra(lCalc().I).length;corpo.insertAdjacentHTML('beforeend','<div class="tigav-exp"><h4>Exportar dados (Excel)</h4><p>Planilha no modelo da planilha de locação: imóveis, renovações, controle de contas e dinâmicas.</p><button type="button" class="btn" data-locexp="c">Base completa<small>'+N(nT)+' imóveis</small></button><button type="button" class="btn primary" data-locexp="f">Só com os filtros<small>'+N(nF)+' imóveis</small></button></div>')}
+  
   bars.forEach(b=>b.remove());
   if(!GF_OPEN)return;
   const fundo=document.createElement('div');fundo.className='tigav-fundo gffundo';fundo.onclick=()=>{GF_OPEN=false;render()};
@@ -3420,6 +3421,38 @@ async function locExportar(filtrada){
   }catch(e){console.error(e);toast('Não consegui montar a planilha.')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-locexp],#b-expc,#b-expf');if(!b)return;e.preventDefault();
   if(b.id==='b-expc')baixarExcel(true);else if(b.id==='b-expf')baixarExcel(false);else locExportar(b.dataset.locexp==='f')});
+/* ===== Base de dados: tela única para baixar em Excel a base de qualquer área (fc40) ===== */
+const xRows=m=>m===MODO?ROWS:DS[m].rows,xML=k=>/^\d{4}-\d{2}$/.test(k)?MESES[+k.slice(5)-1]+'/'+k.slice(0,4):k;
+function xLinhas(m,base,mes){const FL=m==='alim'?FLAGS_A:FLAGS_H,pd=r=>FL.filter(f=>r.fl&f.b).map(f=>f.nm).join('; ');
+  return xRows(m).filter(r=>(!base||r.b===base)&&(!mes||r.mes===mes)).map(r=>m==='alim'?({BASE:r.b,'MÊS':r.mes,DATA:dt(r.ent),HORA:r.hr,CIDADE:r.cid,ESTABELECIMENTO:r.est,COLABORADOR:r.col,'TIPO':r.tipo,VALOR:r.tot,'SOLICITAÇÃO':r.sol,AUTORIZADO:r.aut,'CÓDIGO GERENCIAL':r.cod,'GERÊNCIA':r.ger,'CENTRO DE CUSTO':r.area,MOTIVO:r.mot,NF:r.nf,'PENDÊNCIAS':pd(r)}):({BASE:r.b,'MÊS':r.mes,CIDADE:r.cid,ESTABELECIMENTO:r.est,COLABORADOR:r.col,'SOLICITAÇÃO':r.sol,AUTORIZADO:r.aut,'CÓDIGO GERENCIAL':r.cod,'GERÊNCIA':r.ger,'CENTRO DE CUSTO':r.area,MOTIVO:r.mot,ENTRADA:dt(r.ent),'SAÍDA':dt(r.sai),'DIÁRIAS':r.dia,'DIÁRIA (R$)':r.pr,TOTAL:r.tot,'NOTA FISCAL':r.nf,STATUS:r.st,CONFERENTE:r.conf,'PENDÊNCIAS':pd(r)}))}
+function xConta(k){const I=lCalc().I,ag=k==='agua',ix=ag?1:0,sk=ag?'ags':'ens',mmx=m=>m.slice(5)+'/'+m.slice(0,4),tem=(i,m)=>i.cons&&i.cons[m]&&i.cons[m][ix];
+  const ms=[...new Set(I.flatMap(i=>Object.keys(i[sk]||{}).concat(Object.keys(i.cons||{}).filter(m=>tem(i,m)))))].sort(),nm=ag?'ÁGUA':'ENERGIA';
+  const H=['BASE','LOCALIDADE','IMÓVEL','LOCADOR',ag?'UC (ÁGUA)':'UC (ENERGIA)'].concat(ag?[]:['UC ANTIGA'],['TITULARIDADE','SITUAÇÃO DO IMÓVEL']);ms.forEach(m=>H.push(nm+' '+mmx(m)+' (R$)','SITUAÇÃO '+mmx(m)));H.push('TOTAL (R$)');
+  const R=I.map(i=>{const r=[lbn(i.b),i.loc||'',i.im||'',i.lo||'',ag?(i.ucag||''):(i.ucn||'')].concat(ag?[]:[i.uca||''],[i.titf||i.tit||'',i.st||'']);let t=0;ms.forEach(m=>{const v=tem(i,m)||'';if(v)t+=v;r.push(v,(i[sk]||{})[m]||'')});r.push(Math.round(t*100)/100);return r});
+  return {H,R,ult:ms.length?mmx(ms[ms.length-1]):'–',n:I.filter(i=>ms.some(m=>tem(i,m))).length}}
+async function xSalvar(nome,abas){try{await lib(XLSX_URL);const wb=XLSX.utils.book_new();abas.forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,Array.isArray(a[0])?XLSX.utils.aoa_to_sheet(a):XLSX.utils.json_to_sheet(a),n));const buf=XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true});await salvarArquivo(nome,new Blob([buf]))}
+  catch(e){console.warn('xSalvar',e);const a=abas[0][1],aoa=Array.isArray(a[0])?a:[Object.keys(a[0]||{BASE:1})].concat(a.map(r=>Object.values(r)));await salvarArquivo(nome.replace('.xlsx','.csv'),'﻿'+aoa.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'))}}
+async function xBaixar(t,base,mes){try{
+  if(t==='loc'){await locExportar(false);return}
+  if(t==='luz'||t==='agua'){const E=xConta(t);if(!E.R.length){toast('Sem dados.');return}await xSalvar((t==='agua'?'agua':'energia')+'_cgb_completo.xlsx',[[t==='agua'?'ÁGUA':'ENERGIA',[E.H].concat(E.R)]]);return}
+  if(t==='hosp'||t==='alim'){const L=xLinhas(t,base,mes);if(!L.length){toast('Nenhum lançamento com essa escolha.');return}await xSalvar((t==='alim'?'alimentacao':'hospedagem')+'_cgb_'+(base?base.toLowerCase()+'_':'')+(mes||'completo')+'.xlsx',[[t==='alim'?'Alimentação':'Hospedagem',L]]);return}
+  if(t==='pcad'){const L=PAT.cad.map(r=>({PLACA:r.pl,'BEM':r.ds,GRUPO:r.gr,CONTRATO:r.ct,'RESPONSÁVEL':r.nm,'RESP. ATUALIZADO':r.nm2,LOCAL:r.loc,'LOCAL ATUALIZADO':r.loc2,BASE:pbn(r.b),VALOR:VAL(r.pl)[0]||''}));await xSalvar('patrimonio_cadastro_cgb.xlsx',[['Cadastro',L]]);return}
+  if(t==='pinv'){const L=PAT.inv.map(r=>({'MÊS':MESES[r.m-1],PLACA:r.pl,'BEM':r.ds,GRUPO:r.gr,'C. CUSTO':r.cc,LOCAL:r.loc,BASE:pbn(r.b),'RESPONSÁVEL':r.nm,'MATRÍCULA':r.mat,'AQUISIÇÃO':r.aq,NF:r.nf,VALOR:VAL(r.pl)[0]||'','SITUAÇÃO':STN[r.st],'OBSERVAÇÃO':r.obs}));await xSalvar('patrimonio_inventario_cgb.xlsx',[['Inventario',L]]);return}
+  if(t==='fc'){const L=(fcIni(),FC.at).map(r=>({DATA:dt(r.d),'MATRÍCULA':r.mat,COLABORADOR:r.nm,BASE:fcb(r.b),'FUNÇÃO':r.fn,'ÁREA':r.ar,SUPERVISOR:r.sup,COORDENADOR:r.co,'RESPONSÁVEL':r.rs||'',ASSUNTO:r.as,PERGUNTA:r.q,'RESOLUÇÃO':r.res,CATEGORIA:(FC_GRP.find(g=>g.g===fcGrupo(r.st))||{}).t,STATUS:r.st,'DIAS NO STATUS':fcAberto(r.st)?Math.floor(fcDiasSt(r)):''}));await xSalvar('fale_conosco_cgb_completo.xlsx',[['Fale Conosco',L]]);return}
+  if(t==='tin'||t==='tif'){const old=Object.assign({},TIF);Object.assign(TIF,{mes:'',ct:'',base:'',setor:'',forn:'',st:'',q:''});let p;try{p=tiXls(t==='tif'?'fin':'notas')}finally{Object.assign(TIF,old)}await p;return}}
+  catch(e){console.error(e);toast('Não consegui montar a planilha.')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-xbase]');if(!b)return;e.preventDefault();const c=b.closest('.dbc'),v=k=>{const s=c&&c.querySelector('[data-xsel="'+k+'"]');return s?s.value:''};xBaixar(b.dataset.xbase,v('base'),v('mes'))});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-xsel]');if(!s)return;const c=s.closest('.dbc'),t=c.dataset.xt,v=k=>{const q=c.querySelector('[data-xsel="'+k+'"]');return q?q.value:''};const n=xLinhas(t,v('base'),v('mes')).length,o=c.querySelector('[data-xcont]');if(o)o.textContent=N(n)+' lançamentos'});
+PG.extrair=()=>{const hr=xRows('hosp'),ar=xRows('alim'),L=lCalc().I,E=xConta('luz'),A=xConta('agua'),cut=m=>dt(Math.floor((m===MODO?CUT:DS[m].cut)/864e5)),tn=tiNotas().length,fcn=(fcIni(),FC.at).length;
+  const sel=(m,rows)=>{const bs=[...new Set(rows.map(r=>r.b))].sort(),ms=[...new Set(rows.map(r=>r.mes))].sort().reverse();return '<div class="xfil"><label>Base<select data-xsel="base"><option value="">Todas</option>'+bs.map(b=>'<option value="'+esc(b)+'">'+esc(BASES[b]||b)+'</option>').join('')+'</select></label><label>Mês<select data-xsel="mes"><option value="">Todos</option>'+ms.map(k=>'<option value="'+esc(k)+'">'+esc(xML(k))+'</option>').join('')+'</select></label></div>'};
+  const C=(k,ic,nm,reg,ate,vem,extra)=>({k,ic,nm,reg,ate,vem,extra:extra||''});
+  const card=(c,rows)=>'<div class="dbc" data-xt="'+c.k+'" style="display:flex;flex-direction:column"><div class="dbc-h"><span class="dbc-ic">'+ico(c.ic)+'</span><div><b>'+c.nm+'</b></div></div><dl><dt>Registros</dt><dd><b data-xcont>'+c.reg+'</b></dd><dt>Dados</dt><dd>'+c.ate+'</dd><dt>O que vem</dt><dd>'+c.vem+'</dd></dl>'+(rows?sel(c.k,rows):'')+'<button type="button" class="btn primary sm" style="margin-top:auto;align-self:flex-start" data-xbase="'+c.k+'">'+ico('upload').replace('M12 16V4M7 9l5-5 5 5','M12 4v12M7 11l5 5 5-5')+' Baixar Excel</button></div>';
+  const sec=(t,s,arr)=>hSecao(t,s)+'<div class="dbg">'+arr.map(a=>card(a[0],a[1])).join('')+'</div>';
+  return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico('db')+'</span><div class="ubar-t"><span class="ubar-tag">Banco de dados</span><h2>Base de dados</h2><span>Baixe em Excel a base de qualquer área do site</span></div></div></div>'+
+   '<p class="sml" style="margin:2px 2px 0">Cada planilha traz a base completa. Em hospedagem e alimentação você pode escolher a base e o mês antes de baixar.</p>'+
+   sec('Hospedagem e alimentação','Lançamentos das bases',[[C('hosp','cama','Hospedagem',N(hr.length)+' lançamentos','Até '+cut('hosp'),'Base, mês, cidade, hotel, colaborador, solicitação, centro de custo, entrada e saída, diárias, valor, nota fiscal e pendências.'),hr],[C('alim','garfo','Alimentação',N(ar.length)+' lançamentos','Até '+cut('alim'),'Base, mês, data e hora, cidade, estabelecimento, colaborador, tipo, valor, solicitação, centro de custo, nota fiscal e pendências.'),ar]])+
+   sec('Controle de locação','Imóveis, energia e água',[[C('loc','chave','Locação',N(L.length)+' imóveis','Base completa','No modelo da planilha de locação: imóveis, renovações, controle de contas e dinâmicas.')],[C('luz','raio','Energia (luz)',N(E.n)+' imóveis com conta','Até '+E.ult,'Imóvel, locador, UC, titularidade, valor da conta e situação do lançamento em cada mês, com o total.')],[C('agua','agua','Água',N(A.n)+' imóveis com conta','Até '+A.ult,'Imóvel, locador, UC de água, titularidade, valor da conta e situação do lançamento em cada mês, com o total.')]])+
+   sec('Patrimônio','Cadastro e inventário de bens',[[C('pcad','caixa','Patrimônio: cadastro',N(PAT.cad.length)+' bens','Cadastro atual','Placa, bem, grupo, contrato, responsável (e o atualizado), local (e o atualizado), base e valor.')],[C('pinv','caixa','Patrimônio: inventário',N(PAT.inv.length)+' registros','Todos os meses de 2026','Mês, placa, bem, grupo, centro de custo, local, base, responsável, aquisição, nota, valor, situação e observação.')]])+sec('Atendimento e TI','Fale Conosco e Setor de TI',[[C('fc','chat','Atendimento (Fale Conosco)',N(fcn)+' atendimentos','Todos os atendimentos','Data, colaborador, base, função, área, supervisor, coordenador, responsável, assunto, pergunta, resolução, status e dias no status.')],[C('tin','pc','TI: compras e notas',N(tn)+' notas','Todas as notas','Nota, fornecedor, emissão, situação, produto, quantidade, valor e destino (contrato, setor e base).')],[C('tif','pc','TI: relatório para o financeiro',N(tn)+' notas','Todas as notas','Rateio de cada nota por contrato e setor, com parcelas e chave de acesso.')]])};
 /* ===== painéis lado a lado com a mesma altura: lista longa mostra o essencial + "Ver todos" ===== */
 const EQ_ABERTO=new Set();
 function gfEquilibra(){const m=$('main');if(!m)return;m.classList.toggle('estreito',m.clientWidth<1180);if(innerWidth<900||m.clientWidth<1180)return;const pid=(location.hash||'#').slice(1);
@@ -4897,7 +4930,7 @@ DT.ti={
 /* ---------- quem atende cada página ---------- */
 DT.dom=()=>{const p=typeof pag==='function'?pag():{};const g=p.g||'';
   if(/Hospedagem/.test(g))return 'hosp';if(/Locação/.test(g))return 'loc';if(/Patrimônio/.test(g))return 'pat';if(/Fale/.test(g))return 'fc';if(/Setor de TI/.test(g))return 'ti';return null};
-DT.SEM=['lancar','verif','atualiz','loc-cad','fc-novo','fc-site','fc-faq','ti-aquis','ti-nota','ti-seg','dados','entrada','catalogo','ficha','portal','controle'];
+DT.SEM=['lancar','verif','atualiz','loc-cad','fc-novo','fc-site','fc-faq','ti-aquis','ti-nota','ti-seg','dados','extrair','entrada','catalogo','ficha','portal','controle'];
 DT.ALVO='.mb-r,.tirank-r,.bk,.msr,.timb,tbody tr,div.icard,.vgg-card,[data-vxd]';
 /* De que campo é o nome clicado? O título do quadro ("Quem autoriza", "Quem solicita"...) ou o cabeçalho da coluna decide.
    Sem isso, um nome que é ao mesmo tempo colaborador e autorizador abria sempre como colaborador. */
