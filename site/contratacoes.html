@@ -916,6 +916,50 @@ body.sem-restrita :is([data-acao="concluir"], [data-acao="cancelar"], [data-acao
 .dm-av { font-size: 12px; font-weight: 600; color: var(--muted); align-self: center; } .dm-av.ok { color: var(--ok, #1f7a4d); } .dm-av.nova { color: var(--accent); font-weight: 800; }
 .dm-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; margin: 0 0 12px; border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 12px; font-size: 13.5px; }
 .dm-banner .btn { margin-left: auto; }
+
+/* ===== Banco de talentos: visão única, largura total e filtros na gaveta ===== */
+body.larga .wrap { max-width: none; }
+.tal-ks { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; }
+.tal-k { padding: 12px 14px; }
+.tal-k { cursor: pointer; font: inherit; }
+.tal-k .kpi-n { font-size: 32px; }
+.tal-k .kpi-rot { font-size: 14px; }
+.tal-k .kpi-sub { font-size: 12px; }
+.tal-k[aria-pressed="true"] { background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%); color: #fff; border-color: var(--accent); }
+.tal-k[aria-pressed="true"] .kpi-sub { color: rgba(255,255,255,.85); }
+.tal-k:disabled { opacity: .55; cursor: default; }
+.tal-como { margin: 0; }
+.tal-bar { margin: 4px 0 0; }
+.tal-bar-r { margin-left: auto; display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tal-n { font-size: 14px; } .tal-n b { font-size: 18px; }
+.ex-fil.tal-fil label { grid-column: 1 / -1; }
+.tal-fil small { font-weight: 400; color: var(--muted); font-size: 12px; }
+.tal-man { grid-column: 1 / -1; display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; font-size: 13px; }
+.tal-box { container-type: inline-size; }
+.tal-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
+.tal-wrap.com { grid-template-columns: minmax(0, 1fr) minmax(430px, 36%); }
+@container (max-width: 1100px) { .tal-wrap.com { grid-template-columns: minmax(0, 1fr); } .tal-wrap.com > .tal-ficha { order: -1; position: static; max-height: none; } }
+.tal-ficha { position: sticky; top: calc(var(--top-h) + 16px); max-height: calc(100vh - var(--top-h) - 32px); overflow: auto; }
+.tal-xr { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.tal-wrap.com .tal-t2 :is(th, td):nth-child(2), .tal-wrap.com .tal-t2 :is(th, td):nth-child(5), .tal-wrap.com .tal-t2 :is(th, td):nth-child(7) { display: none; }
+.tal-wrap.com .tal-t2 table { min-width: 0; }
+.tal-t2 td.sit .pk-wrap, .tal-t2 td.sit select { max-width: 190px; min-width: 150px; }
+.tal-t2 table { min-width: 880px; }
+.tal-t2 td { vertical-align: top; font-size: 13px; }
+.tal-t2 .ult { display: block; font-size: 12px; color: var(--muted); }
+.tal-t2 tr[aria-current="true"] td { background: var(--accent-soft); }
+.tal-t2 .chips { gap: 4px; flex-wrap: wrap; }
+.tal-t2 .chip { padding: 3px 8px; font-size: 12px; min-height: 0; }
+.tal-nm { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent); text-align: left; cursor: pointer; }
+.tal-nm:hover { text-decoration: underline; }
+.tal-t2 .acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.tr-res { display: grid; gap: 12px; margin: 12px 0; }
+.tr-sit { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; font-size: 14px; }
+.tr-proc { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; background: var(--sunken); }
+.tr-proc-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+.tr-ant { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.tr-ant summary { font-weight: 700; cursor: pointer; font-size: 13px; }
+.et-painel { display: grid; gap: 10px; }
 </style>
 
 <div class="modo-teste" id="modo-teste" hidden><b>Modo teste</b> · os dados reais estão guardados e ocultos. Tudo o que você cadastrar agora é só para treino.</div>
@@ -2470,9 +2514,9 @@ function vBanco() {
   const pg = paginar("banco", cs, JSON.stringify(f));
   const vagasCom = VAGAS().filter(v => v.status === "aberta").map(v => ({ v, n: bancoPara(v).length })).filter(x => x.n);
   const funcoes = [...new Set(todos.map(c => c.funcao).filter(Boolean))].sort();
-  const abas = `<div class="abas" role="tablist"><button role="tab" class="aba" data-bancoaba="inscritos" aria-selected="${state.bancoAba === "inscritos"}">Inscritos das planilhas<span class="count">${state.tal.pronto ? state.tal.lista.length : "…"}</span></button><button role="tab" class="aba" data-bancoaba="processos" aria-selected="${state.bancoAba === "processos"}">Processos guardados<span class="count">${todos.length}</span></button></div>`;
+  const abas = `<div class="abas" role="tablist"><button role="tab" class="aba" data-bancoaba="inscritos" aria-selected="${state.bancoAba === "inscritos"}">Inscritos das planilhas<span class="count">${state.tal.pronto ? talentos().length : "…"}</span></button><button role="tab" class="aba" data-bancoaba="processos" aria-selected="${state.bancoAba === "processos"}">Processos guardados<span class="count">${todos.length}</span></button></div>`;
   if (state.bancoAba === "inscritos") return `
-  <div class="vhead"><div><h2>Banco de talentos</h2><p>Todas as pessoas que já se inscreveram ou passaram pelas planilhas do RH, organizadas por programa, área de interesse e situação. Encontrou alguém? Clique em "Chamar para processo".</p></div>
+  <div class="vhead"><div><h2>Banco de talentos</h2><p>Todas as pessoas que já se inscreveram ou passaram pelas planilhas do RH. Use o botão Filtros para refinar e clique em uma pessoa para ver o resumo dela e em que processo está.</p></div>
     ${pode() && state.tal.pronto ? `<button class="btn primary" data-talnovo="1">${ico("novo")}Cadastrar no banco de talentos</button>` : ""}</div>
   ${abas}${vInscritos()}`;
   return `
@@ -2517,7 +2561,8 @@ function avisoBanco() {
 // Base importada das planilhas (BANCO RH 2025, Triagens 2024/2025, Bancos de talentos, PCD, Admissões).
 // Fica em "talentos" (partes p1..pN) e as marcações feitas no site ficam em "talentosEd/<id>".
 state.tal = { pronto: false, lista: [], partes: {}, cad: {}, ed: {}, meta: null }; state.talNovo = null; state.talExcl = new Set(); state.talLimpa = null;
-state.tf = { cat: "disp", q: "", base: "", ano: "", sit: "", et: "", todos: false, modo: (() => { try { return localStorage.getItem("ct-tal-modo") || "tabela"; } catch { return "tabela"; } })() };
+state.tf = { prog: "", area: "", sit: "", base: "", ano: "", et: "", q: "", painel: false, modo: (() => { try { return localStorage.getItem("ct-tal-modo") || "tabela"; } catch { return "tabela"; } })() };
+let talMP = null;
 state.talRow = null; state.talRowV = null;
 state.bancoAba = "inscritos";
 const PROGRAMAS = [
@@ -2595,7 +2640,7 @@ function mapaCandTal() {
   [...state.cand.values()].filter(c => c.situacao === "andamento" || c.situacao === "suspenso").forEach(c => { m.set(norm(nomeBusca(c.nome)), c); if (c.talId) m.set(c.talId, c); });
   return m;
 }
-const emProcessoView = () => state.tf.sit === "proc" || state.tf.cat === "sit:proc";
+const emProcessoView = () => state.tf.sit === "proc";
 let talCache = { k: "", l: [] };
 function talentos() {
   const k = state.talExcl.size + ":" + state.tal.lista.length + ":" + Object.keys(state.tal.cad).join(",").length + ":" + JSON.stringify(state.tal.ed).length + ":" + (state.rm.pronto ? state.rm.recs.length : 0) + ":" + state.cand.size + ":" + ANDAMENTO().length;
@@ -2626,21 +2671,25 @@ function montarTal(docs) {
   if (ok) { state.tal.lista = [...Array.from({ length: n }, (_, i) => state.tal.partes["p" + (i + 1)]).flat(), ...Object.values(state.tal.cad)]; state.tal.pronto = true; }
 }
 // Pessoas com algum registro no ano escolhido (inscrição, seletivo, triagem ou admissão)
-const talentosAno = () => state.tf.ano ? talentos().filter(p => p.anos.includes(state.tf.ano)) : talentos();
-function filtraTal(semEtapa) {
-  const f = state.tf, k = norm(f.q);
-  let l = talentosAno();
-  if (f.cat === "disp") l = f.sit ? l : l.filter(p => p.sit === "disp");
-  else if (f.cat === "todos") l = l;
-  else if (f.cat.startsWith("prog:")) { const t = f.cat.slice(5); l = l.filter(p => t === "escola-sug" ? p.escola : p.tags.has(t)); }
-  else if (f.cat.startsWith("area:")) { const a = f.cat.slice(5); l = l.filter(p => p.area === a && (f.todos || f.sit || p.sit === "disp")); }
-  else if (f.cat.startsWith("sit:")) { const s = f.cat.slice(4); l = l.filter(p => p.sit === s); }
-  if (f.base) l = l.filter(p => p.base === f.base);
-  if (f.sit) l = l.filter(p => p.sit === f.sit);
-  if (f.et && !semEtapa && emProcessoView()) { const mp = mapaCandTal(); l = l.filter(p => p.sit === "proc" && etapaDoTal(p, mp) === f.et); }
-  if (k) { const dg = soDig(f.q); l = l.filter(p => norm(`${p.nome} ${p.funcao} ${p.cidade || ""} ${p.email || ""}`).includes(k) || (dg.length >= 4 && soDig(p.tel).includes(dg))); }
-  return l.sort((a, b) => (b.ult || "").localeCompare(a.ult || "") || a.nome.localeCompare(b.nome));
+const PROG_OPC = [["pcd", "PCD"], ["aprendiz", "Jovem Aprendiz"], ["escola", "Escola de Eletricista"], ["escola-sug", "Sugeridos para a Escola"]];
+// Uma única regra para todos os números da tela: a pessoa entra se passa em TODOS os filtros (menos o que está em "omit", usado para contar as opções daquele filtro)
+function passaTal(p, f, omit, mp) {
+  if (omit !== "ano" && f.ano && !p.anos.includes(f.ano)) return false;
+  if (omit !== "prog" && f.prog && !(f.prog === "escola-sug" ? p.escola : p.tags.has(f.prog))) return false;
+  if (omit !== "area" && f.area && p.area !== f.area) return false;
+  if (omit !== "sit" && f.sit && p.sit !== f.sit) return false;
+  if (omit !== "base" && f.base && p.base !== f.base) return false;
+  if (omit !== "et" && f.et && !(p.sit === "proc" && etapaDoTal(p, mp) === f.et)) return false;
+  if (omit !== "q" && f.q) { const k = norm(f.q), dg = soDig(f.q); if (!(norm(`${p.nome} ${p.funcao} ${p.cidade || ""} ${p.email || ""}`).includes(k) || (dg.length >= 4 && soDig(p.tel).includes(dg)))) return false; }
+  return true;
 }
+function filtraTal(omit) {
+  const f = state.tf; if (f.sit !== "proc") f.et = "";
+  const mp = mapaCandTal();
+  const l = talentos().filter(p => passaTal(p, f, omit, mp));
+  return omit ? l : l.sort((a, b) => (b.ult || "").localeCompare(a.ult || "") || a.nome.localeCompare(b.nome));
+}
+const etapaRotTal = p => { const k = etapaDoTal(p, talMP || mapaCandTal()); return k === "pronto" ? "Pronto para admissão" : k === "sem" ? "Sem processo aberto em Candidatos" : ENOME[k] || ""; };
 const SIT_ROT = { disp: "Disponível", proc: "Em processo", cgb: "Trabalha na CGB", ex: "Ex-colaborador", reprov: "Reprovado", desist: "Desistiu ou cancelado", indisp: "Indisponível", contato: "Contato inválido" };
 const AREA_ROT = Object.fromEntries(AREAS_TAL.map(([k, n]) => [k, n]));
 const sitCls = s => ({ disp: "p-ok", proc: "p-acc", cgb: "p-info", ex: "p-acc", reprov: "p-crit", desist: "", indisp: "", contato: "p-warn" })[s] || "";
@@ -2671,16 +2720,52 @@ function painelLimpaTal() {
     <label class="muted sm" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-tallimpasem ${L.sem ? "checked" : ""}> Tirar também quem está sem data informada</label>
     <div class="actions" style="justify-content:flex-end"><button class="btn" data-acao="tal-limpa-fecha">Cancelar</button><button class="btn danger" data-acao="tal-limpa-ok" ${n ? "" : "disabled"}>Tirar ${n} pessoa(s) da lista</button></div></section>`;
 }
+// Resumo da pessoa: situação, em que processo está, onde ele parou e o que já passou pela CGB
+function resumoTal(p) {
+  const mp = talMP || mapaCandTal();
+  const c = mp.get(p.id) || mp.get(norm(nomeBusca(p.nome)));
+  const rm = state.rm.pronto ? rmDe(p).filter(r => r.adm) : [];
+  const noRM = rm.find(r => r.sit !== "demitido");
+  const ant = historicoDe(p.nome, c ? c.id : "", p.cpf).sort((a, b) => (b.dataFim || b.data || "").localeCompare(a.dataFim || a.data || ""));
+  const guardado = ant.find(x => x.situacao === "banco");
+  const h0 = p.hist[0];
+  let st;
+  if (p.sit === "proc" && c) st = `Em processo seletivo para <b>${esc(c.funcao || "função não informada")}</b>${c.base ? ` em ${esc(baseNome(c.base))}` : ""}${c.ct ? ` (CT ${esc(c.ct)})` : ""}.`;
+  else if (p.sit === "proc") st = `Marcado como <b>Em processo</b> pelo RH, mas <b>não há processo aberto</b> em Candidatos. Se ele está mesmo em processo, cadastre em Candidatos; se não, mude a situação abaixo.`;
+  else if (p.sit === "disp") st = "Pode ser chamado para um processo.";
+  else if (p.sit === "cgb") st = noRM ? `Trabalha na CGB desde ${br(noRM.adm)} como ${esc(noRM.funcao)}.` : "Marcado pelo RH como quem já trabalha na CGB.";
+  else st = `${SIT_ROT[p.sit]}${p.ed.statusEm ? `, marcado pelo RH em ${br(p.ed.statusEm)}` : ""}.`;
+  let proc = "";
+  if (c) {
+    const a = etapaAtual(c), [rot, cl] = rotuloAtual(c), f = a.k ? faseDe(a.k) : null, par = paradoHa(c);
+    proc = `<div class="tr-proc"><div class="tr-proc-h"><b>${c.situacao === "suspenso" ? "Processo suspenso" : "Processo em andamento"}</b><button class="link" data-abrir="${c.id}">Abrir processo</button></div>
+      <ul class="hc-fatos">
+        <li><span>Onde está agora</span><span><span class="pill ${cl}">${esc(rot)}</span>${f ? ` <span class="muted sm">fase ${esc(f.n)}</span>` : ""}</span></li>
+        <li><span>Andamento</span><span>${progressoTxt(c)} ${miniBar(c)}</span></li>
+        <li><span>Aberto em</span><span>${c.data ? `${br(c.data)}${dias(c.data) != null ? ` (há ${tempoTxt(dias(c.data)) || "menos de 1 dia"})` : ""}` : "—"}${c.solicitante ? ` · pedido de ${esc(c.solicitante)}` : ""}</span></li>
+        <li><span>Última movimentação</span><span>${par == null ? "—" : par === 0 ? "hoje" : `há ${tempoTxt(par)}`}</span></li>
+      </ul></div>`;
+  } else if (guardado) {
+    const u = chegouAte(guardado);
+    proc = `<div class="tr-proc"><div class="tr-proc-h"><b>Processo guardado no Banco</b><button class="link" data-abrir="${guardado.id}">Abrir processo</button></div>
+      <ul class="hc-fatos"><li><span>Situação</span><span>No Banco de talentos desde ${br(guardado.dataBanco)}${u ? `, aprovado até ${esc(u.n)}` : ", nenhuma etapa aprovada"}</span></li><li><span>Função do processo</span><span>${esc(guardado.funcao || "—")}${guardado.base ? ` · ${esc(baseNome(guardado.base))}` : ""}</span></li></ul></div>`;
+  }
+  const outros = ant.filter(x => !guardado || x.id !== guardado.id);
+  return `<div class="tr-res"><div class="tr-sit"><span class="pill ${sitCls(p.sit)}">${SIT_ROT[p.sit]}</span><span>${st}</span></div>
+    ${proc}
+    ${h0 ? `<p class="muted sm" style="margin:0">Último registro nas planilhas: ${h0.d ? br(h0.d) : "sem data"} · ${esc(h0.fonte || "")}${h0.st ? ` · ${esc(h0.st)}` : ""}. ${p.hist.length} registro${p.hist.length === 1 ? "" : "s"} no total.</p>` : ""}
+    ${outros.length ? `<details class="tr-ant"><summary>Processos anteriores na CGB (${outros.length})</summary>${cartaoHistorico(p, c ? c.id : "", "Histórico na CGB")}</details>` : ""}</div>`;
+}
 function detalheTal(p) {
   const rm = state.rm.pronto ? rmDe(p).filter(r => r.adm) : [];
   const edita = podeEscrever && state.role === "rh";
-  return `<section class="panel">
-    <div class="det-head"><div class="det-tags">${[...p.tags].map(t => `<span class="pill p-acc">${esc(PROGRAMAS.find(x => x.k === t)?.n || t)}</span>`).join("")}<span class="pill ${sitCls(p.sit)}">${SIT_ROT[p.sit]}</span><span class="tag">${esc(AREA_ROT[p.area])}</span></div>
+  return `<section class="panel tal-ficha">
+    <div class="det-head"><div class="tal-xr"><button class="btn sm" data-talfecha="1" aria-label="Fechar ficha">Fechar ✕</button></div><div class="det-tags">${[...p.tags].map(t => `<span class="pill p-acc">${esc(PROGRAMAS.find(x => x.k === t)?.n || t)}</span>`).join("")}<span class="tag">${esc(AREA_ROT[p.area])}</span></div>
       <h2>${esc(p.nome)}</h2><span class="muted">${esc(p.funcao || "Função não informada")}${p.cidade ? ` · mora em ${esc(titulo(p.cidade))}` : ""}${p.base ? ` · base mais próxima: ${esc(baseNome(p.base))}${p.km != null ? ` (${Math.round(p.km)} km)` : ""}` : ""}</span></div>
+    ${resumoTal(p)}
     <dl class="kv">${[["Telefone", p.tel], ["E-mail", p.email], ["CNH", p.cnh], ["Deficiência", p.def], ["Certificado", p.ed.fix && p.ed.fix.cert], ["Setor", p.ed.fix && p.ed.fix.setor]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${p.ed.fix && p.ed.fix.obs ? `<div class="note info"><span><b>Observação do RH:</b> ${esc(p.ed.fix.obs)}</span></div>` : ""}
     ${p.ed.fix && p.ed.fix.em ? `<p class="muted sm" style="margin:0">Dados corrigidos pelo site em ${br(p.ed.fix.em)}${p.ed.fix.por ? ` por ${esc(titulo(p.ed.fix.por))}` : ""}.</p>` : ""}
-    ${rm.length ? `<div class="note ${rm.some(r => r.sit !== "demitido") ? "info" : "warn"}"><span>${rm.map(r => `<b>${r.sit === "demitido" ? "Trabalhou na CGB" : "Trabalha na CGB"}:</b> ${esc(r.funcao)} · CT ${esc(r.ct)} · ${esc(baseNome(r.base))}, desde ${br(r.adm)}${r.dem ? ` até ${br(r.dem)} (${esc(motRM(r).toLowerCase())})` : ""}`).join("<br>")}</span></div>` : ""}
     ${p.escola ? `<div class="note info"><span><b>Sugerido para a Escola de Eletricista:</b> quer trabalhar como eletricista e ainda não tem certificação válida.</span>${edita ? `<button class="btn sm" data-taltag="escola">Incluir na Escola</button>` : ""}</div>` : ""}
     <div class="sub-form"><h3>Programas</h3><div class="chips">${PROGRAMAS.map(x => `<button class="chip" ${edita ? `data-taltag="${x.k}"` : "disabled"} aria-pressed="${p.tags.has(x.k)}" title="${esc(x.d)}">${x.n}</button>`).join("")}</div><p class="muted sm" style="margin:0">Clique para incluir ou tirar a pessoa de um programa.</p></div>
     ${edita ? `<div class="actions"><button class="btn primary" data-talchamar="${p.id}">${ico("novo")}Chamar para processo</button><button class="btn" data-taledit="${p.id}">Editar dados</button><button class="btn danger" data-talexcl="${p.id}" title="Tira a pessoa da lista do Banco de talentos">Excluir do banco</button></div>
@@ -2711,29 +2796,19 @@ function linhaTal(p, edita) {
   const v = colsTal(p), h = p.hist[0];
   const ult = h ? `${h.d ? br(h.d) : "sem data"}<span class="ult">${esc(h.fonte || "")}${h.st ? ` · ${esc(h.st)}` : ""}</span>` : "—";
   const progs = `<div class="chips">${PROGRAMAS.map(x => `<button class="chip" ${edita ? `data-ttag="${p.id}|${x.k}"` : "disabled"} aria-pressed="${p.tags.has(x.k)}" title="${esc(x.d)}">${x.k === "aprendiz" ? "Aprendiz" : x.k === "escola" ? "Escola" : x.n}</button>`).join("")}</div>`;
-  const sit = edita ? `<select data-talsit="${p.id}">${SIT_TAL.map(([k]) => `<option value="${k}" ${p.sit === k ? "selected" : ""}>${SIT_ROT[k]}</option>`).join("")}</select>` : `<span class="pill ${sitCls(p.sit)}">${SIT_ROT[p.sit]}</span>`;
-  if (edita && state.talRow === p.id) {
-    const r = state.talRowV || v;
-    const inp = (k, extra = "") => `<input type="text" data-tr="${k}" value="${esc(r[k] || "")}" ${extra}>`;
-    const sel = (k, l) => `<select data-tr="${k}">${[...new Set([r[k] || "", ...l])].map(x => `<option value="${esc(x)}" ${x === (r[k] || "") ? "selected" : ""}>${esc(x || "—")}</option>`).join("")}</select>`;
-    return `<tr class="edit" data-trid="${p.id}">
-      <td>${inp("nome")}</td><td>${inp("tel", 'inputmode="tel"')}</td><td>${inp("email", 'inputmode="email"')}</td><td>${inp("cidade", 'list="dl-tal-cid"')}</td><td>${esc(p.base ? baseNome(p.base) : "—")}</td>
-      <td>${sel("cnh", TAL_CNH)}</td><td>${inp("funcao", 'list="dl-tal-func"')}</td><td>${inp("area", 'list="dl-setor"')}</td><td>${inp("cert", 'list="dl-tal-cert"')}</td><td>${sel("def", TAL_DEF)}</td>
-      <td>${progs}</td><td class="sit">${sit}</td><td>${ult}</td><td class="obs"><textarea rows="2" data-tr="obs">${esc(r.obs || "")}</textarea></td>
-      <td><div class="acoes"><button class="btn primary sm" data-trsalvar="${p.id}">Salvar</button><button class="btn sm" data-trow="">Cancelar</button></div></td></tr>`;
-  }
+  const sit = edita ? `<select data-talsit="${p.id}" title="Situação de ${esc(p.nome)}">${SIT_TAL.map(([k]) => `<option value="${k}" ${p.sit === k ? "selected" : ""}>${SIT_ROT[k]}</option>`).join("")}</select>` : `<span class="pill ${sitCls(p.sit)}">${SIT_ROT[p.sit]}</span>`;
   return `<tr ${state.selTal === p.id ? 'aria-current="true"' : ""}>
-    <td><b>${esc(v.nome)}</b>${p.escola ? `<span class="ult">Sugerido p/ Escola</span>` : ""}</td><td style="white-space:nowrap">${esc(v.tel || "—")}</td><td>${esc(v.email || "—")}</td><td>${esc(v.cidade || "—")}</td><td>${esc(p.base ? baseNome(p.base) + (p.km != null ? ` (${Math.round(p.km)} km)` : "") : "—")}</td>
-    <td>${esc(v.cnh || "—")}</td><td>${esc(v.funcao || "—")}</td><td>${esc(v.area || "—")}</td><td>${esc(v.cert || "—")}</td><td>${esc(v.def || "—")}</td>
-    <td>${progs}</td><td class="sit">${sit}</td><td>${ult}</td><td class="obs">${esc(v.obs || "")}</td>
-    <td><div class="acoes">${edita ? `<button class="btn sm" data-trow="${p.id}">Editar</button>` : ""}<button class="btn sm" data-seltal="${p.id}">Ficha</button>${edita ? `<button class="btn sm" data-talchamar="${p.id}" title="Chamar para processo">Chamar</button>` : ""}</div></td></tr>`;
+    <td><button class="tal-nm" data-seltal="${p.id}">${esc(v.nome)}</button>${p.escola ? `<span class="ult">Sugerido p/ Escola</span>` : ""}</td>
+    <td style="white-space:nowrap">${esc(v.tel || "—")}${v.email ? `<span class="ult">${esc(v.email)}</span>` : ""}</td>
+    <td>${esc(v.cidade || "—")}${p.base ? `<span class="ult">base ${esc(baseNome(p.base))}${p.km != null ? ` (${Math.round(p.km)} km)` : ""}</span>` : ""}</td>
+    <td>${esc(v.funcao || "—")}${v.area ? `<span class="ult">${esc(v.area)}</span>` : ""}</td>
+    <td>${progs}</td><td class="sit">${sit}${p.sit === "proc" ? `<span class="ult">${esc(etapaRotTal(p))}</span>` : ""}</td><td>${ult}</td>
+    <td><div class="acoes"><button class="btn sm" data-seltal="${p.id}">Ficha</button>${edita ? `<button class="btn sm" data-talchamar="${p.id}" title="Chamar para processo">Chamar</button>` : ""}</div></td></tr>`;
 }
 function tabelaTal(itens) {
   const edita = podeEscrever && state.role === "rh";
-  const funcs = state.talRow ? [...new Set([...funcOficiais(), ...talentos().map(p => p.funcao).filter(Boolean)])].sort((a, b) => a.localeCompare(b)) : [];
-  return `<div class="table-wrap tal-tab"><table><thead><tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Cidade</th><th>Base mais próxima</th><th>CNH</th><th>Função</th><th>Setor</th><th>Certificado</th><th>Deficiência</th><th>Programas</th><th>Situação</th><th>Último registro</th><th>Observação do RH</th><th></th></tr></thead>
-    <tbody>${itens.map(p => linhaTal(p, edita)).join("")}</tbody></table></div>
-    ${state.talRow ? `<datalist id="dl-tal-cid">${Object.keys(CID_XY).map(c => `<option value="${esc(c)}">`).join("")}</datalist><datalist id="dl-tal-func">${funcs.map(x => `<option value="${esc(x)}">`).join("")}</datalist><datalist id="dl-tal-cert">${TAL_CERT.filter(Boolean).map(x => `<option value="${esc(x)}">`).join("")}</datalist>` : ""}`;
+  return `<div class="table-wrap tal-t2"><table class="tbl"><thead><tr><th>Nome</th><th>Contato</th><th>Cidade e base</th><th>Função</th><th>Programas</th><th>Situação</th><th>Último registro</th><th></th></tr></thead>
+    <tbody>${itens.map(p => linhaTal(p, edita)).join("")}</tbody></table></div>`;
 }
 async function salvarLinhaTal(id) {
   const tr = document.querySelector(`tr[data-trid="${id}"]`); if (!tr) return;
@@ -2746,65 +2821,79 @@ async function salvarLinhaTal(id) {
   await salvarEdicaoTal(state.talNovo);
   state.talNovo = null; state.selTal = prev; state.talRow = null; state.talRowV = null; render();
 }
-function painelEtapasTal() {
+function painelEtapasTal(base) {
   if (!emProcessoView()) return "";
-  const f = state.tf, mp = mapaCandTal(), base = filtraTal(true).filter(p => p.sit === "proc"), n = {};
+  const f = state.tf, mp = talMP, n = {};
   base.forEach(p => { const k = etapaDoTal(p, mp); n[k] = (n[k] || 0) + 1; });
+  const semProc = n.sem || 0, comProc = base.length - semProc;
   const chip = (k, rot, tit) => { const q = n[k] || 0; return `<button type="button" class="chip" data-tfet="${k}" aria-pressed="${f.et === k}" ${q || f.et === k ? "" : "disabled"} title="${esc(tit || rot)}">${esc(rot)}<b>${q}</b></button>`; };
   const grupos = FASES.map(fs => `<div class="et-grp"><span class="et-gn">${esc(fs.n)}</span><div class="chips">${fs.e.map(k => chip(k, ENOME[k], ENOME[k] + (ETAPAS.find(e => e.k === k).opc ? " (opcional)" : ""))).join("")}</div></div>`).join("");
-  return `<div class="et-painel" role="group" aria-label="Candidatos por etapa">
-    <div class="et-hd"><b>Candidatos em processo por etapa</b><span class="muted sm">${base.length} pessoa${base.length === 1 ? "" : "s"} em processo${state.tf.base || state.tf.q || state.tf.ano || state.tf.cat.startsWith("prog:") || state.tf.cat.startsWith("area:") ? ", conforme os filtros escolhidos" : ""}. Clique em uma etapa para ver só essas pessoas.</span>${f.et ? `<button type="button" class="btn sm" data-tfet="">Mostrar todas as etapas</button>` : ""}</div>
+  return `<section class="panel et-painel" aria-label="Pessoas em processo por etapa">
+    <div class="et-hd"><b>Em que etapa estão as ${base.length} pessoa${base.length === 1 ? "" : "s"} em processo</b>${f.et ? `<button type="button" class="btn sm" data-tfet="">Mostrar todas as etapas</button>` : ""}</div>
+    <p class="muted sm" style="margin:0">Como ler: cada pessoa aparece em uma só etapa, a que o processo dela está agora. Clique em uma etapa para ver só essas pessoas. ${comProc} ${comProc === 1 ? "tem" : "têm"} processo aberto em Candidatos e ${semProc} ${semProc === 1 ? "foi" : "foram"} só marcada${semProc === 1 ? "" : "s"} como "Em processo" pelo RH.</p>
     ${grupos}
-    <div class="et-grp"><span class="et-gn">Outros</span><div class="chips">${chip("pronto", "Pronto para admissão")}${chip("sem", "Sem cadastro em Candidatos", "Marcados como Em processo pelo RH, sem processo aberto na tela Candidatos")}</div></div>
-  </div>`;
+    <div class="et-grp"><span class="et-gn">Outros</span><div class="chips">${chip("pronto", "Pronto para admissão")}${chip("sem", "Sem processo aberto em Candidatos", "Marcados como Em processo pelo RH, sem processo aberto na tela Candidatos")}</div></div>
+  </section>`;
 }
 function vInscritos() {
   if (!state.tal.pronto) return `<section class="panel"><div class="empty">Carregando os inscritos das planilhas…</div></section>`;
-  const TT = talentos(), T = talentosAno(), f = state.tf;
-  const contAno = {}; TT.forEach(p => p.anos.forEach(a => { contAno[a] = (contAno[a] || 0) + 1; }));
+  const f = state.tf, TT = talentos(); if (f.sit !== "proc") f.et = "";
+  talMP = mapaCandTal();
+  const lista = filtraTal(), tab = f.modo === "tabela", edTal = podeEscrever && state.role === "rh";
+  const pg = paginar("tal", lista, JSON.stringify({ ...f, modo: 0, painel: 0 }), tab ? 50 : 25);
+  const sel = state.selTal && TT.find(p => p.id === state.selTal);
+  const nf = (omit, fn) => filtraTal(omit).filter(fn).length;
+  // Situação: cartões no topo (cada número respeita todos os outros filtros)
+  const bSit = filtraTal("sit"), nSit = {}; bSit.forEach(p => { nSit[p.sit] = (nSit[p.sit] || 0) + 1; });
+  const procs = bSit.filter(p => p.sit === "proc"), semProc = procs.filter(p => etapaDoTal(p, talMP) === "sem").length;
+  const subSit = { disp: "podem ser chamadas", proc: procs.length ? `${procs.length - semProc} com processo aberto · ${semProc} só marcadas pelo RH` : "" };
+  const card = (k, rot, n, sub) => `<button type="button" class="kpi tal-k" data-tfset="sit|${k}" aria-pressed="${f.sit === k}" ${n || f.sit === k ? "" : "disabled"}><span class="kpi-n">${n}</span><span class="kpi-rot">${rot}</span>${sub ? `<span class="kpi-sub">${sub}</span>` : ""}</button>`;
+  const cards = card("", "Todas as situações", bSit.length, "nesta seleção") + SIT_TAL.map(([k]) => card(k, SIT_ROT[k], nSit[k] || 0, subSit[k] || "")).join("");
+  // Filtros ativos
+  const progRot = Object.fromEntries(PROG_OPC), baseRot = b => baseNome(b);
+  const ativos = [f.prog && ["prog", "Programa: " + progRot[f.prog]], f.area && ["area", "Área: " + AREA_ROT[f.area]], f.sit && ["sit", "Situação: " + SIT_ROT[f.sit]], f.base && ["base", "Base: " + baseRot(f.base)],
+    f.ano && ["ano", f.ano === "sem" ? "Registro sem data válida" : "Ano do registro: " + f.ano], f.et && ["et", "Etapa: " + (f.et === "pronto" ? "Pronto para admissão" : f.et === "sem" ? "Sem processo aberto" : ENOME[f.et])], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
+  // Opções do painel de filtros (cada contagem respeita os outros filtros)
+  const opt = (v, rot, n, cur) => `<option value="${esc(v)}" ${cur === v ? "selected" : ""}>${esc(rot)} (${n})</option>`;
+  const bProg = filtraTal("prog"), bArea = filtraTal("area"), bBase = filtraTal("base"), bAno = filtraTal("ano"), bEt = filtraTal("et").filter(p => p.sit === "proc");
+  const contAno = {}; bAno.forEach(p => p.anos.forEach(a => { contAno[a] = (contAno[a] || 0) + 1; }));
   const anosOpc = Object.keys(contAno).filter(a => a !== "sem").sort().reverse();
-  const disp = T.filter(p => p.sit === "disp");
-  const cnt = fn => T.filter(fn).length;
-  const sel = state.selTal && T.find(p => p.id === state.selTal);
-  const tab = f.modo === "tabela";
-  const pg = paginar("tal", filtraTal(), JSON.stringify({ ...f, modo: 0 }), tab ? 50 : 25);
-  const cat = (k, n, sub, nn) => `<button class="cat" data-tcat="${k}" aria-pressed="${f.cat === k}"><span><b>${n}</b>${sub ? `<small>${sub}</small>` : ""}</span><span class="count">${nn}</span></button>`;
-  const progs = PROGRAMAS.map(x => ({ x, n: cnt(p => p.tags.has(x.k)) }));
-  const nSug = cnt(p => p.escola);
-  const edTal = podeEscrever && state.role === "rh";
+  const nEt = {}; bEt.forEach(p => { const k = etapaDoTal(p, talMP); nEt[k] = (nEt[k] || 0) + 1; });
+  const etOpc = [...FASES.flatMap(fs => fs.e), "pronto", "sem"].map(k => opt(k, k === "pronto" ? "Pronto para admissão" : k === "sem" ? "Sem processo aberto" : ENOME[k], nEt[k] || 0, f.et)).join("");
+  const painel = `<div class="ex-ov ${f.painel ? "on" : ""}" data-tfpainel="0"></div>
+  <aside class="ex-pn ${f.painel ? "on" : ""}" aria-label="Filtros" ${f.painel ? "" : "inert"}>
+    <div class="ex-pnh"><div><b>Filtros</b><small>Banco de talentos · ${TT.length} pessoas</small></div><button class="btn sm" data-tfpainel="0" aria-label="Fechar filtros">×</button></div>
+    <div class="ex-fil tal-fil">
+      <label>Buscar<input type="search" id="tf-q" placeholder="Nome, cidade, telefone, e-mail" value="${esc(f.q)}"></label>
+      <label>Situação<select id="tf-sit"><option value="">Todas (${bSit.length})</option>${SIT_TAL.map(([k]) => opt(k, SIT_ROT[k], nSit[k] || 0, f.sit)).join("")}</select></label>
+      ${emProcessoView() ? `<label>Etapa do processo<select id="tf-et"><option value="">Todas (${bEt.length})</option>${etOpc}</select></label>` : ""}
+      <label>Programa<select id="tf-prog"><option value="">Todos (${bProg.length})</option>${PROG_OPC.map(([k, n]) => opt(k, n, bProg.filter(p => k === "escola-sug" ? p.escola : p.tags.has(k)).length, f.prog)).join("")}</select></label>
+      <label>Área de interesse<select id="tf-area"><option value="">Todas (${bArea.length})</option>${AREAS_TAL.map(([k, n]) => opt(k, n, bArea.filter(p => p.area === k).length, f.area)).join("")}</select></label>
+      <label>Base mais próxima<select id="tf-base"><option value="">Todas (${bBase.length})</option>${BASES.map(b => opt(b, baseNome(b), bBase.filter(p => p.base === b).length, f.base)).join("")}</select></label>
+      <label>Ano do registro<select id="tf-ano"><option value="">Todos (${bAno.length})</option>${anosOpc.map(a => opt(a, a, contAno[a], f.ano)).join("")}${contAno.sem ? opt("sem", "Sem data válida", contAno.sem, f.ano) : ""}</select><small>Quem tem registros em mais de um ano aparece em cada um deles.</small></label>
+      ${edTal ? `<div class="tal-man"><b>Manutenção da lista</b>${state.talExcl.size ? `<span class="muted sm">${state.talExcl.size} pessoa(s) fora da lista · <button class="link" data-acao="tal-restaura">Restaurar todas</button></span>` : ""}<button class="btn sm" data-acao="tal-limpa" data-tfpainel="0">Manter só 2026 em diante</button></div>` : ""}
+    </div>
+    <div class="ex-pnf"><button class="btn" data-tfpainel="limpar" ${ativos.length ? "" : "disabled"}>Limpar</button><button class="btn primary" data-tfpainel="0">Ver ${lista.length.toLocaleString("pt-BR")} pessoa(s)</button></div>
+  </aside>`;
+  const corpo = tab ? (pg.itens.length ? tabelaTal(pg.itens) : `<div class="empty">Ninguém com esses filtros.</div>`) : `<div class="lista">${pg.itens.length ? pg.itens.map(itemTal).join("") : `<div class="empty">Ninguém com esses filtros.</div>`}</div>`;
   return `
-  ${edTal ? `<div class="actions" style="justify-content:flex-end;margin-bottom:10px">${state.talExcl.size ? `<span class="muted sm">${state.talExcl.size} pessoa(s) fora da lista · <button class="link" data-acao="tal-restaura">Restaurar todas</button></span>` : ""}<button class="btn sm" data-acao="tal-limpa">Manter só 2026 em diante</button></div>` : ""}
   ${painelLimpaTal()}
-  <div class="kpis k4">
-    <button class="kpi acao" data-tcat="disp"><span class="kpi-n">${disp.length}</span><span class="kpi-rot">Disponíveis</span><span class="kpi-sub">de ${T.length} pessoas${f.ano ? ` com registro em ${f.ano === "sem" ? "data não informada" : f.ano}` : " nas planilhas"}</span></button>
-    ${progs.map(({ x, n }) => `<button class="kpi" data-tcat="prog:${x.k}"><span class="kpi-n">${n}</span><span class="kpi-rot">${x.n}</span><span class="kpi-sub">${x.k === "escola" ? `${nSug} sugeridos para a turma` : x.d}</span></button>`).join("")}
+  <div class="kpis tal-ks" role="group" aria-label="Situação das pessoas">${cards}</div>
+  <p class="muted sm tal-como">Como ler: cada cartão mostra quantas pessoas estão naquela situação, considerando os filtros escolhidos. Clique em um cartão para ver só essas pessoas.</p>
+  <div class="ex-bar tal-bar">
+    <button class="ex-fbtn" data-tfpainel="1" aria-expanded="${f.painel ? "true" : "false"}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>Filtros${ativos.length ? `<span class="ex-fq">${ativos.length}</span>` : ""}</button>
+    ${ativos.map(([k, t]) => `<span class="ex-at">${esc(t)}<button data-tfrm="${k}" aria-label="Remover filtro ${esc(t)}">×</button></span>`).join("")}
+    ${ativos.length ? `<button class="ex-lk" data-tfpainel="limpar">Limpar tudo</button>` : `<span class="muted sm">Nenhum filtro: mostrando todas as pessoas.</span>`}
+    <span class="tal-bar-r"><span class="tal-n"><b>${lista.length.toLocaleString("pt-BR")}</b> de ${TT.length.toLocaleString("pt-BR")} pessoas</span>
+      <div class="tal-modo" role="group" aria-label="Como mostrar"><button data-talmodo="tabela" aria-pressed="${tab}">Tabela</button><button data-talmodo="lista" aria-pressed="${!tab}">Lista</button></div></span>
   </div>
-  <div class="tal-grid${tab ? " tab" : ""}">
-    <nav class="panel cats" aria-label="Categorias">
-      <div class="cat-g">Programas</div>
-      ${progs.map(({ x, n }) => cat("prog:" + x.k, x.n, x.d, n)).join("")}
-      ${cat("prog:escola-sug", "Sugeridos p/ Escola", "Querem ser eletricistas, sem certificado", nSug)}
-      <div class="cat-g">Área de interesse <small>(disponíveis)</small></div>
-      ${AREAS_TAL.map(([k, n, s]) => cat("area:" + k, n, s, cnt(p => p.area === k && p.sit === "disp"))).join("")}
-      <div class="cat-g">Situação</div>
-      ${SIT_TAL.map(([k, n, s]) => cat(k === "disp" ? "disp" : "sit:" + k, n, s, cnt(p => p.sit === k))).join("")}
-      ${cat("todos", "Todos os inscritos", "", T.length)}
-    </nav>
-    ${tab ? `<div class="tal-col">${state.talNovo && pode() ? formTal() : sel ? `<div class="actions" style="justify-content:flex-end;margin-bottom:-8px"><button class="btn sm" data-talfecha="1">Fechar ficha ✕</button></div>${detalheTal(sel)}` : ""}` : ""}
-    <section class="panel">
-      <div class="chips anos" role="group" aria-label="Ano">
-        <button class="chip" data-tano="" aria-pressed="${!f.ano}">Todos os anos<b>${TT.length}</b></button>
-        ${anosOpc.map(a => `<button class="chip" data-tano="${a}" aria-pressed="${f.ano === a}">${a}<b>${contAno[a]}</b></button>`).join("")}
-        ${contAno.sem ? `<button class="chip" data-tano="sem" aria-pressed="${f.ano === "sem"}">Sem data válida<b>${contAno.sem}</b></button>` : ""}
-      </div>
-      ${painelEtapasTal()}<div class="filtros"><div class="tal-modo" role="group" aria-label="Como mostrar"><button data-talmodo="tabela" aria-pressed="${f.modo === "tabela"}">Tabela</button><button data-talmodo="lista" aria-pressed="${f.modo !== "tabela"}">Lista</button></div><input type="search" id="tf-q" placeholder="Buscar nome, cidade, telefone, e-mail" value="${esc(f.q)}" aria-label="Buscar inscrito">
-        <select id="tf-base" aria-label="Base mais próxima"><option value="">Todas as bases</option>${BASES.map(b => `<option value="${b}" ${f.base === b ? "selected" : ""}>${baseNome(b)}</option>`).join("")}</select>
-        <select id="tf-sit" aria-label="Situação"><option value="">Todas as situações</option>${SIT_TAL.map(([k]) => `<option value="${k}" ${f.sit === k ? "selected" : ""}>${SIT_ROT[k]} (${cnt(p => p.sit === k)})</option>`).join("")}</select></div>
-      ${tab ? (pg.itens.length ? tabelaTal(pg.itens) : `<div class="empty">Ninguém nesta categoria com esses filtros.</div>`) : `<div class="lista">${pg.itens.length ? pg.itens.map(itemTal).join("") : `<div class="empty">Ninguém nesta categoria com esses filtros.</div>`}</div>`}
-      ${pg.nav}
-    </section>${tab ? "</div>" : ""}
-    ${tab ? "" : state.talNovo && pode() ? formTal() : sel ? detalheTal(sel) : `<section class="panel"><div class="empty">Escolha uma pessoa para ver contatos, programas e tudo o que foi registrado nas planilhas.${pode() ? ` Para incluir alguém novo, use "Cadastrar no banco de talentos".` : ""}</div></section>`}
-  </div>`;
+  ${painel}
+  ${painelEtapasTal(bEt)}
+  ${state.talNovo && pode() ? formTal() : ""}
+  <div class="tal-box"><div class="tal-wrap${sel ? " com" : ""}">
+    <section class="panel tal-lista">${corpo}${pg.nav}</section>
+    ${sel ? detalheTal(sel) : ""}
+  </div></div>`;
 }
 /* ===================== Banco de talentos: cadastro pelo site ===================== */
 const TAL_FONTES = ["Cadastro no site", "Currículo entregue", "Indicação", "Link de inscrição", "Feira ou evento", "Outro"];
@@ -2894,7 +2983,7 @@ async function salvarTal() {
       const id = novoId("c-");
       const p = { nome, tel, email: f.email.trim().toLowerCase(), cidade: cid, cnh: f.cnh, def: f.def, tags: f.tags, hist: [h] };
       await db.collection("talentos").doc(id).set({ p, em: HOJE, por: quem });
-      state.talNovo = null; state.selTal = id; state.tf = { ...state.tf, cat: "todos", ano: "" }; talCache.k = ""; render();
+      state.talNovo = null; state.selTal = id; state.tf = { ...state.tf, prog: "", area: "", sit: "", base: "", ano: "", et: "", q: "" }; talCache.k = ""; render();
       toast(`${nome} entrou no banco de talentos.`);
     }
   } catch { toast("Não consegui salvar agora. Tente de novo."); if (btn) btn.disabled = false; }
@@ -3564,6 +3653,7 @@ function render() {
   // Preserva o que está sendo digitado em formulários quando chega uma atualização da base
   const rasc = {};
   el.querySelectorAll("input[id], select[id], textarea[id]").forEach(n => { if (/^(fv|ed|cx|lt|nv|fx|pd|cn|sd|sl|lk|en|as|pm)-/.test(n.id) && n.type !== "checkbox" && n.type !== "file") rasc[n.id] = n.value; });
+  document.body.classList.toggle("larga", state.view === "banco" && state.bancoAba === "inscritos");
   el.innerHTML = migalha() + ro + f();
   // Depois de ler o currículo os campos vêm preenchidos pelo leitor: aí não se devolve o que estava na tela
   const limpo = pularRasc; pularRasc = false;
@@ -4855,7 +4945,7 @@ document.addEventListener("change", e => {
   f.cols[f.b] = el.checked ? EXB[f.b].cols.map(c => c[0]).filter(x => cur.includes(x) || x === k) : cur.filter(x => x !== k);
   render();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && state.ex?.painel && state.view === "extrair") { state.ex.painel = false; render(); document.querySelector(".ex-fbtn")?.focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && state.tf?.painel && state.view === "banco") { state.tf.painel = false; render(); document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; } if (e.key === "Escape" && state.ex?.painel && state.view === "extrair") { state.ex.painel = false; render(); document.querySelector(".ex-fbtn")?.focus(); } });
 document.addEventListener("toggle", e => { if (e.target.classList?.contains("ex-cols") && state.ex) state.ex.colsAb = e.target.open; }, true);
 
 /* ===================== Eventos ===================== */
@@ -4883,15 +4973,22 @@ document.addEventListener("click", e => {
   if (d.linkenv) { const c = getCand(state.sel); if (!c) return; if (d.linkenv === "copiar") { const m = msgLink(c); (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(() => toast("Mensagem copiada. Cole no WhatsApp do candidato."), () => toast("Não consegui copiar automaticamente. Use o botão WhatsApp ou copie o link em Integração RM › Configurações.")); } marcarLinkEnviado(c); if (d.linkenv === "wa") return; return; }
   if (d.bancoaba) { state.bancoAba = d.bancoaba; state.selTal = null; render(); return; }
   if (d.tfet !== undefined) { state.tf.et = state.tf.et === d.tfet ? "" : d.tfet; state.selTal = null; render(); return; }
-  if (d.tano !== undefined) { state.tf.ano = d.tano; state.selTal = null; render(); return; }
-  if (d.tcat) { state.tf.cat = d.tcat; state.tf.sit = ""; state.tf.et = ""; state.selTal = null; render(); document.querySelector(".tal-grid")?.scrollIntoView({ block: "nearest" }); return; }
+  if (d.tfset) { const [k, v] = d.tfset.split("|"); state.tf[k] = v; if (k === "sit" && v !== "proc") state.tf.et = ""; state.selTal = null; render(); return; }
+  if (d.tfrm) { state.tf[d.tfrm] = ""; if (d.tfrm === "sit") state.tf.et = ""; render(); return; }
+  if (d.tfpainel !== undefined) {
+    const a = d.tfpainel;
+    if (a === "limpar") { Object.assign(state.tf, { prog: "", area: "", sit: "", base: "", ano: "", et: "", q: "" }); render(); return; }
+    state.tf.painel = a === "1"; render();
+    if (state.tf.painel) setTimeout(() => document.getElementById("tf-q")?.focus(), 60); else document.querySelector(".tal-bar .ex-fbtn")?.focus();
+    if (!d.acao) return;
+  }
   if (d.talnovo !== undefined) { state.talNovo = d.talnovo === "1" ? { tags: [] } : null; render(); if (state.talNovo) { document.querySelector(".tal-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => document.getElementById("tn-nome")?.focus(), 50); } return; }
   if (d.talmodo) { state.tf.modo = d.talmodo; state.talRow = null; try { localStorage.setItem("ct-tal-modo", d.talmodo); } catch {} render(); return; }
   if (d.talfecha) { state.selTal = null; state.talNovo = null; render(); return; }
   if (d.trow !== undefined) { state.talRow = d.trow || null; state.talRowV = null; render(); if (d.trow) setTimeout(() => document.querySelector(`tr[data-trid="${d.trow}"] [data-tr="nome"]`)?.focus(), 30); return; }
   if (d.trsalvar) { t.disabled = true; salvarLinhaTal(d.trsalvar).catch(() => toast("Não consegui salvar agora. Tente de novo.")); return; }
   if (d.ttag) { const [id, k] = d.ttag.split("|"); const p = talentos().find(x => x.id === id); if (p) alternarTagTal(p, k); return; }
-  if (d.seltal) { state.talNovo = null; state.selTal = d.seltal; render(); if (state.tf.modo === "tabela") document.querySelector(".tal-col")?.scrollIntoView({ behavior: "smooth", block: "start" }); else if (innerWidth < 1100) document.querySelector(".tal-grid > section:last-child")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (d.seltal) { state.talNovo = null; state.selTal = d.seltal; render(); if (innerWidth < 1200) document.querySelector(".tal-ficha")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (d.taltag) { const p = talentos().find(x => x.id === state.selTal); if (p) alternarTagTal(p, d.taltag); return; }
   if (d.talindisp !== undefined) { const p = talentos().find(x => x.id === state.selTal); if (p) { salvarEdTal(p.id, { indisp: d.talindisp === "1" }); toast(d.talindisp === "1" ? "Marcado como indisponível." : "Voltou a ficar disponível."); } return; }
   if (d.taledit) { editarTal(d.taledit); return; }
@@ -5063,7 +5160,7 @@ document.addEventListener("change", e => {
   if (d.agenda) { const c = getCand(state.sel); if (!c) return; const cs0 = c.etapas?.[d.agenda], cs = cs0?.s; if (cs && cs !== "ag" && !(ETAPAS.find(x => x.k === d.agenda)?.ag && cs === "pend" && !cs0.mot && t.value)) { if ((c.etapas[d.agenda].d || "") !== t.value) setEtapa(c, d.agenda, { d: t.value }); return; } if (t.value && !ETAPAS.find(x => x.k === d.agenda)?.ag) { setEtapa(c, d.agenda, { s: "pend", d: t.value, sol: true }); return; } if (t.value) setEtapa(c, d.agenda, { s: "ag", d: t.value }); else if (c.etapas?.[d.agenda]?.s === "ag") setEtapa(c, d.agenda, null); return; }
   if (d.pendmot) { const c = getCand(state.sel); if (!c) return; const v = t.value.trim(); const cur = c.etapas?.[d.pendmot]; if ((cur?.mot || "") === v) return; setEtapa(c, d.pendmot, { s: "pend", mot: v }); return; }
   if (d.obs) { const c = getCand(state.sel); if (!c) return; const v = t.value.trim(); const cur = c.etapas?.[d.obs]; if ((cur?.t || "") === v) return; setEtapa(c, d.obs, cur ? { t: v } : { s: "pend", t: v }); return; }
-  const map = { "tf-base": ["tf", "base"], "tf-sit": ["tf", "sit"], "bf-funcao": ["bf", "funcao"], "bf-base": ["bf", "base"], "bf-fase": ["bf", "fase"], "cf-etapa": ["filtro", "etapa"], "cf-base": ["filtro", "base"], "vf-base": ["vf", "base"], "hf-sit": ["hf", "sit"], "hf-base": ["hf", "base"], "hf-mes": ["hf", "mes"] };
+  const map = { "tf-base": ["tf", "base"], "tf-sit": ["tf", "sit"], "tf-prog": ["tf", "prog"], "tf-area": ["tf", "area"], "tf-ano": ["tf", "ano"], "tf-et": ["tf", "et"], "bf-funcao": ["bf", "funcao"], "bf-base": ["bf", "base"], "bf-fase": ["bf", "fase"], "cf-etapa": ["filtro", "etapa"], "cf-base": ["filtro", "base"], "vf-base": ["vf", "base"], "hf-sit": ["hf", "sit"], "hf-base": ["hf", "base"], "hf-mes": ["hf", "mes"] };
   if (map[t.id]) { state[map[t.id][0]][map[t.id][1]] = t.value; render(); return; }
   if (t.id === "nv-vaga") { const v = state.vagas.get(t.value); lerNovo(); if (v) Object.assign(state.novo, { vagaId: v.id, funcao: v.funcao, base: v.base, solicitante: v.solicitante, setor: v.setor, ccusto: v.ccusto, ct: v.ct || state.novo.ct }); else state.novo.vagaId = ""; render(); return; }
   if (d.rpup) { const f = t.files?.[0]; t.value = ""; const c = getCand(d.rpup); if (f && c) anexarRP(c, f); return; }
