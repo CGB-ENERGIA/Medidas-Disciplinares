@@ -45,6 +45,7 @@ html[data-tema="escuro"] .fctm.ok{background:#17301c;color:#4cc764}html[data-tem
 .fcpend>p a.btn{text-transform:none;letter-spacing:0;text-decoration:none;color:var(--vinho,#8d1d31);font-weight:700;font-size:13px}.fcpend>p{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .fcalerta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fdeceb;border:1px solid #f1b9b4;border-left:5px solid #c0392b;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:14px}.fcalerta b{color:#8c1d14;font-size:14px}.fcalerta span{flex:1;min-width:200px;color:#5b2d29}.fcalerta.ok{background:#eaf6ec;border-color:#b9dfc0;border-left-color:#2e8b3e}.fcalerta.ok b{color:#1d6b2c}.fcalerta.ok span{color:#2c5a35}
 #fcn{position:fixed;right:18px;bottom:88px;z-index:100;width:min(380px,calc(100vw - 36px));background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-left:5px solid #711424;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px;display:grid;gap:6px;max-height:60vh;overflow:auto}.fcn-h{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}.fcn-h button{background:none;border:0;cursor:pointer;font-size:16px;color:inherit}.fcn-i{display:grid;gap:2px;text-align:left;border:1px solid var(--line,#ddd);background:var(--sunken,#f6f3f3);border-radius:10px;padding:8px 10px;cursor:pointer;color:inherit;font:inherit;font-size:13px}.fcn-i:hover{border-color:#711424}.fcn-i small{color:var(--muted,#666);font-size:11px}.fcn-perm{border:0;background:none;color:#711424;font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer;text-align:left;padding:4px}
+@media(max-width:600px){body.ti-aba #fcn{bottom:84px;max-height:32vh;padding:8px}body.ti-aba #fcn .fcn-h button{min-width:36px;min-height:36px}}
 .fcat{color:#c0392b}.fcrs{font-size:12px;font-weight:600;color:var(--muted,#666)}.fcrs-sem{color:#b26a00}.fcassume{border:1.5px solid var(--vinho,#8d1d31);background:transparent;color:var(--vinho,#8d1d31);border-radius:99px;padding:1px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.fcassume:hover{background:var(--vinho,#8d1d31);color:#fff}
 .fck3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.fck3>div{background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px}.fck3 b{display:block;font-size:22px;line-height:1.15}.fck3 span{font-size:12px;color:var(--muted,#666)}.fcnota{margin:8px 0 0}.fccf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line,#e5e5e5)}.fccf b{flex:1 1 100%;font-size:14px}.fccf label{font-size:13px;display:flex;align-items:center;gap:6px;color:var(--muted,#666)}.fccf input{width:58px;min-height:34px;border:1px solid var(--line,#ccc);border-radius:8px;padding:2px 8px;font:inherit}.fccf-b{display:flex;gap:8px;margin-top:12px}.fcgest .xg2{margin-bottom:14px}
 
@@ -4490,7 +4491,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-fcqx
 
 
 /* ===== Avisos do Fale Conosco: pergunta nova ou resposta do colaborador (confere a cada minuto enquanto a Central está aberta) ===== */
-let FCN_AV=[],FCN_T=null;
+let FCN_AV=[],FCN_T=null,FCN_TO=null;
 const fcnLS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 function fcnEventos(s){const ev=[];ev.push({t:s.criado,tipo:'nova',s});fcsMsgs(s).forEach(m=>{if(m.de==='c')ev.push({t:m.em,tipo:'resp',s,m})});return ev}
 function fcnTexto(e){const n=(e.s.nm||'').split(' ')[0];return e.tipo==='nova'?'Pergunta nova de '+n+' ('+e.s.as+') · '+e.s.prot:n+' respondeu no protocolo '+e.s.prot}
@@ -4500,7 +4501,9 @@ function fcnMostra(L,titulo){if(!L.length)return;
 function fcnDesenha(titulo){let el=document.getElementById('fcn');if(!FCN_AV.length){el&&el.remove();return}
   if(!el){el=document.createElement('div');el.id='fcn';el.setAttribute('role','status');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
   el.innerHTML='<div class="fcn-h"><b>🔔 '+esc(titulo||'Fale Conosco')+'</b><button type="button" data-fcnx aria-label="Fechar avisos">✕</button></div>'+FCN_AV.map(a=>'<button type="button" class="fcn-i" data-fcnabre="'+esc(a.prot)+'"><span>'+esc(a.txt)+'</span><small>'+esc(fcsData(a.t))+'</small></button>').join('')+
-    (window.Notification&&Notification.permission==='default'?'<button type="button" class="fcn-perm" data-fcnperm>Avisar também no computador quando esta aba estiver em segundo plano</button>':'')}
+    (window.Notification&&Notification.permission==='default'?'<button type="button" class="fcn-perm" data-fcnperm>Avisar também no computador quando esta aba estiver em segundo plano</button>':'');
+  /* aviso só de atraso some sozinho (não fica por cima das telas); novidades de pergunta/resposta continuam até a pessoa fechar */
+  clearTimeout(FCN_TO);if(/^#ti-/.test(location.hash)&&FCN_AV.length&&FCN_AV.every(a=>a.prot===''))FCN_TO=setTimeout(()=>{const e=document.getElementById('fcn');if(e&&e.matches(':hover,:focus-within'))return fcnDesenha(titulo);FCN_AV=[];fcnDesenha()},15000)}
 async function fcnConfere(primeira){if(!DBX||!FCS_OK&&!primeira)return;
   const ult=fcnLS('fc_ult_visto')||'';let docs=null;
   try{const s=await DBX.collection('fc_sol').get();docs=(s.docs||s||[]).map(d=>d.data?d.data():d).filter(v=>v&&v.prot)}catch(e){return}
@@ -7182,7 +7185,7 @@ function popularFiltros(){
   $('f-area').innerHTML=opt('','Todos',F.area)+[...new Set([...Object.keys(METAS),...ROWS.map(r=>r.area)])].filter(a=>!F.ger||AREA_GER[a]===F.ger).sort().map(a=>opt(a,a,F.area)).join('');
   ['mes','base','ger','area'].forEach(k=>$('f-'+k).classList.toggle('on',!!F[k]));
 }
-function render(){
+function render(){document.body.classList.toggle('ti-aba',/^#ti-/.test(location.hash));
   {const p0=pag();if(p0&&p0.g==='Setor de TI'&&typeof tiPerfil==='function'&&tiPerfil()==='financeiro'&&!['ti-fin','ti-nota'].includes(p0.id)){location.hash='ti-fin';if(location.hash==='#ti-fin'&&pag().id!=='ti-fin')return}}
   const p=pag();railAberto=p.g;
   document.body.dataset.area=p.g;const ehPat=p.g!=='Hospedagem / Alimentação';document.body.classList.toggle('portal',p.g==='Administrativo');document.body.classList.toggle('pat',ehPat);
