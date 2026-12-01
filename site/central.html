@@ -2473,6 +2473,11 @@ html[data-tema="escuro"] .mg.cur>.mg-hd b{color:#fff!important}
 html[data-tema="escuro"] .mg-sec{color:#c9788a}
 .tiind{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media (max-width:800px){.tiind{grid-template-columns:1fr!important}}
 /* ===== Fale Conosco · visão gráfica ===== */
+.fccal{padding:16px 24px}.fccal .phd small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.fcc{display:grid;gap:4px;margin-top:6px}.fcc-h,.fcc-r{display:grid;grid-template-columns:repeat(7,1fr) 34px;gap:5px}.fcc-h span{font-size:11px;font-weight:700;color:var(--muted);text-align:center;text-transform:uppercase}
+.fcc-r i{position:relative;height:25px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal;transition:transform .15s}.fcc-r i:not(.x):hover{transform:scale(1.12);z-index:1;box-shadow:0 4px 10px rgba(90,15,28,.3)}
+.fcc-r i.x{background:transparent}.fcc-r i small{position:absolute;top:2px;left:5px;font-size:9px;opacity:.7}.fcc-r i b{font-size:13px}.fcc-r em{font-style:normal;font-size:12px;font-weight:800;color:var(--accent,#711424);align-self:center;text-align:right}
+.fcc-n{margin:8px 0 0;font-size:13px;color:var(--muted)}.fcc-n b{color:var(--fg,#2a2326)}
 /* Fale Conosco · painel da fila */
 section.upbi[data-fctab=gestao]>.fcfila,section.upbi[data-fctab=analises]>.fcfila{display:none}
 section.upbi[data-fctab=fila]>.fcviz,section.upbi[data-fctab=gestao]>.fcviz{display:none}
@@ -4358,7 +4363,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-fcas
     if(pb&&!pb.parentElement.classList.contains('xcol')){const a=fcRows(),dn=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'],c=[0,0,0,0,0,0,0];a.forEach(x=>{if(x.d!=null)c[new Date(x.d*864e5).getUTCDay()]++});
       const ord=[1,2,3,4,5,6,0].filter(i=>c[i]||(i>0&&i<6)),mx=Math.max(1,...c),tot=a.length||1,pico=ord.reduce((p,i)=>c[i]>c[p]?i:p,ord[0]);
       const html='<div class="phd"><h3>Dia da semana</h3><small>quando os colaboradores mais procuram o canal</small></div><div class="tirank">'+ord.map(i=>'<div class="tirank-r"><span>'+dn[i]+'</span><i><em style="width:'+(100*c[i]/mx)+'%"></em></i><b>'+N(c[i])+'</b><small>'+Math.round(100*c[i]/tot)+'%</small></div>').join('')+'</div><p class="tnota">'+(c[pico]?'Pico na <b>'+dn[pico].toLowerCase()+'</b>: bom dia para reforçar o atendimento.':'')+'</p>';
-      const col=document.createElement('div');col.className='xcol';pb.replaceWith(col);col.appendChild(pb);const np=document.createElement('div');np.className='panel';np.innerHTML=html;col.appendChild(np);
+      const col=document.createElement('div');col.className='xcol';pb.replaceWith(col);col.appendChild(pb);const np=document.createElement('div');np.className='panel';np.innerHTML=html;col.appendChild(np);try{const cp=document.createElement('div');cp.className='panel fccal';cp.innerHTML=fcCalHtml(a);col.appendChild(cp)}catch(e2){console.warn('fccal',e2)}
       const pc=[...document.querySelectorAll('#main .panel')].find(p=>(p.querySelector('h3')||{}).textContent==='Por coordenador'),pf=[...document.querySelectorAll('#main .panel')].find(p=>(p.querySelector('h3')||{}).textContent==='Funções que mais procuram');
       if(pc&&pf){const c2=document.createElement('div');c2.className='xcol';pc.replaceWith(c2);c2.appendChild(pc);c2.appendChild(pf)}try{gfEquilibra()}catch(e){}}}
   if(h==='fc-lista'){const t=[...document.querySelectorAll('#main .panel')].find(p=>(p.querySelector('h3')||{}).textContent==='Lista de atendimentos');const tb=t&&t.querySelector('table');if(tb&&!tb.dataset.fced){tb.dataset.fced=1;const L=fcRows().filter(x=>!FF.q.trim()||(x.nm+' '+x.q+' '+x.res+' '+x.as+' '+x.fn+' '+(x.rs||'')).toUpperCase().includes(FF.q.trim().toUpperCase())).sort((p,q)=>(q.d||0)-(p.d||0));
@@ -5925,6 +5930,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const two=b.dataset.fvz2;if(two){const [k,v]=[b.dataset.fvz.split('|')[0],b.dataset.fvz.slice(b.dataset.fvz.indexOf('|')+1)],[k2,v2]=[two.split('|')[0],two.slice(two.indexOf('|')+1)];const same=FF[k]===v&&FF[k2]===v2;FF[k]=same?'':v;FF[k2]=same?'':v2}else set(b.dataset.fvz);
   const y=window.scrollY;render();window.scrollTo(0,y)},true);
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(((location.hash||'').slice(1)||((pag()||{}).id)||'')==='fc-painel'){const sec=document.querySelector('#main > section');if(sec&&!sec.querySelector(':scope > .fcviz')){const d=document.createElement('div');d.innerHTML=fcvHtml();sec.appendChild(d.firstChild)}}}catch(err){console.warn('fcviz',err)}return x}}
+/* ===== Fale Conosco · calendário de calor ===== */
+function fcCalHtml(a){const cnt={};a.forEach(x=>{if(x.d!=null)cnt[x.d]=(cnt[x.d]||0)+1});const W=4,dw=new Date(FC_ULT*864e5).getUTCDay(),fimSem=FC_ULT+((7-dw)%7),ini=fimSem-W*7+1;let mx=1,top=null;
+  for(let d=ini;d<=FC_ULT;d++){const n=cnt[d]||0;if(n>mx)mx=n;if(n&&(!top||n>cnt[top]))top=d}
+  const sm=[];for(let w=0;w<W;w++){const r=[];for(let i=0;i<7;i++)r.push(ini+w*7+i);sm.push(r)}
+  const tot=sm.flat().filter(d=>d<=FC_ULT).reduce((s,d)=>s+(cnt[d]||0),0);
+  return '<div class="phd"><h3>Calendário de atendimentos</h3><small>cada quadrado é um dia · quanto mais escuro, mais atendimentos</small></div><div class="fcc"><div class="fcc-h">'+['seg','ter','qua','qui','sex','sáb','dom'].map(x=>'<span>'+x+'</span>').join('')+'<span></span></div>'+
+   sm.map(r=>{const w=r.filter(d=>d<=FC_ULT).reduce((s,d)=>s+(cnt[d]||0),0);return '<div class="fcc-r">'+r.map(d=>{if(d>FC_ULT)return '<i class="x"></i>';const n=cnt[d]||0,f=n/mx,dd=new Date(d*864e5).getUTCDate();return '<i title="'+dt(d)+': '+n+' atendimento(s)" style="background:'+(n?'rgba(122,20,40,'+(.14+.86*f).toFixed(2)+')':'#f1ecee')+';color:'+(f>.4?'#fff':n?'#5a0f1c':'#9a8f94')+'"><small>'+dd+'</small>'+(n?'<b>'+n+'</b>':'')+'</i>'}).join('')+'<em>'+w+'</em></div>'}).join('')+'</div>'+
+   '<p class="fcc-n">'+(top?'Dia mais movimentado: <b>'+dt(top)+'</b> com <b>'+cnt[top]+'</b> atendimentos. ':'')+'Nas últimas '+W+' semanas: <b>'+N(tot)+'</b> atendimentos.</p>'}
 /* ===== Fale Conosco · indicadores próprios da Fila ===== */
 function fcFilaHtml(){const a=fcRows('st'),p=a.filter(r=>fcAberto(r.st));
   if(!p.length)return '<div class="panel fcfila"><div class="phd"><div><h3>Painel da fila</h3><small>indicadores para decidir o que atender primeiro</small></div></div><p class="fcpend-ok">Nada pendente no filtro escolhido.</p></div>';
