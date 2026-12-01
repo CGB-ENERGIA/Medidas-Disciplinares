@@ -60,6 +60,13 @@ html:not([data-tema="escuro"]) body.ti-aba .tisemd,html:not([data-tema="escuro"]
 html:not([data-tema="escuro"]) body.ti-aba .tst.sup{color:#2b6347}
 html:not([data-tema="escuro"]) body.ti-aba .tst.nd{color:#5a5154}
 .tilnk{cursor:pointer}.tilnk:hover td{background:var(--sunken)}.tilnk:focus-visible{outline:2px solid #8d1d31;outline-offset:-2px}
+/* TI · movimento: retorno de clique, curva única e respeito a reduced-motion (só na aba de TI) */
+body.ti-aba{--ti-ease:cubic-bezier(.23,1,.32,1)}
+body.ti-aba #main button,body.ti-aba #main .btn,body.ti-aba #main .tiseg button,body.ti-aba #main .timini,body.ti-aba #main .tiind-c,body.ti-aba #main .tilnk td,body.ti-aba #main .tinf{transition:transform 160ms var(--ti-ease),background-color 140ms ease,box-shadow 160ms ease,border-color 140ms ease,color 140ms ease}
+body.ti-aba #main button:not(:disabled):active,body.ti-aba #main .btn:active,body.ti-aba #main .tiseg button:active{transform:scale(.97)}
+body.ti-aba #main .timini:active,body.ti-aba #main .tiind-c:active{transform:scale(.99)}
+body.ti-aba #main button:focus-visible,body.ti-aba #main a:focus-visible,body.ti-aba #main select:focus-visible,body.ti-aba #main input:focus-visible{outline:2px solid #8d1d31;outline-offset:2px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){body.ti-aba #main *,body.ti-aba #main *::before,body.ti-aba #main *::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}body.ti-aba #main button:not(:disabled):active,body.ti-aba #main .btn:active,body.ti-aba #main .tiseg button:active,body.ti-aba #main .timini:active,body.ti-aba #main .tiind-c:active{transform:none}}
 /* TI · UI/UX: toque 44px e texto mínimo 12px (só na aba de TI) */
 body.ti-aba .tihero-tag,body.ti-aba .vx-tag,body.ti-aba .ubar-tag,body.ti-aba .tirank-r small,body.ti-aba .tiind-h code,body.ti-aba .ist,body.ti-aba #main.estreito .utab th,body.ti-aba #main .utab th,body.ti-aba #main th,body.ti-aba #main td small,body.ti-aba #main .tst,body.ti-aba #main table small,body.ti-aba th,body.ti-aba .tbars>div,body.ti-aba .tbars small,body.ti-aba .tst,body.ti-aba td small,body.ti-aba .resumo small,body.ti-aba svg text.cc-y,body.ti-aba svg text.cc-vi,body.ti-aba svg text.cc-ax,body.ti-aba svg text.vx-m,body.ti-aba svg text.cc-bd,body.ti-aba svg text.cc-mm,body.ti-aba svg text.cc-v{font-size:12px!important}
 @media (max-width:820px){
