@@ -46,6 +46,26 @@ html[data-tema="escuro"] .fctm.ok{background:#17301c;color:#4cc764}html[data-tem
 .fcalerta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fdeceb;border:1px solid #f1b9b4;border-left:5px solid #c0392b;border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:14px}.fcalerta b{color:#8c1d14;font-size:14px}.fcalerta span{flex:1;min-width:200px;color:#5b2d29}.fcalerta.ok{background:#eaf6ec;border-color:#b9dfc0;border-left-color:#2e8b3e}.fcalerta.ok b{color:#1d6b2c}.fcalerta.ok span{color:#2c5a35}
 #fcn{position:fixed;right:18px;bottom:88px;z-index:100;width:min(380px,calc(100vw - 36px));background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-left:5px solid #711424;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:10px;display:grid;gap:6px;max-height:60vh;overflow:auto}.fcn-h{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}.fcn-h button{background:none;border:0;cursor:pointer;font-size:16px;color:inherit}.fcn-i{display:grid;gap:2px;text-align:left;border:1px solid var(--line,#ddd);background:var(--sunken,#f6f3f3);border-radius:10px;padding:8px 10px;cursor:pointer;color:inherit;font:inherit;font-size:13px}.fcn-i:hover{border-color:#711424}.fcn-i small{color:var(--muted,#666);font-size:11px}.fcn-perm{border:0;background:none;color:#711424;font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer;text-align:left;padding:4px}
 @media(max-width:600px){body.ti-aba #fcn{bottom:84px;max-height:32vh;padding:8px}body.ti-aba #fcn .fcn-h button{min-width:36px;min-height:36px}}
+@media (max-width:820px){body.ti-aba .colc{overflow-x:auto;-webkit-overflow-scrolling:touch}body.ti-aba .colc svg{min-width:760px}body.ti-aba .vx-b{overflow-x:auto}body.ti-aba .vx-b .vx-svg{min-width:620px}}
+body.ti-aba .tihero-prev{opacity:1;margin-top:2px}body.ti-aba .tihero-prev .pvv{font-weight:800;font-size:inherit}
+/* TI · contraste (tema claro): textos coloridos escurecidos para 4,5:1 ou mais */
+html:not([data-tema="escuro"]) body.ti-aba .ist.nd{color:#5a5154}
+html:not([data-tema="escuro"]) body.ti-aba th{color:#585757!important}
+html:not([data-tema="escuro"]) body.ti-aba .resumo i{background:#9a5200!important}
+html:not([data-tema="escuro"]) body.ti-aba .tifk .bcard:nth-child(2) b,html:not([data-tema="escuro"]) body.ti-aba .timinis .timini:nth-child(1) b,html:not([data-tema="escuro"]) body.ti-aba .tiind-c.par .tiind-v,html:not([data-tema="escuro"]) body.ti-aba .tirat tbody td:nth-child(4){color:#7a5200}
+html:not([data-tema="escuro"]) body.ti-aba .tifk .bcard:nth-child(5) b,html:not([data-tema="escuro"]) body.ti-aba .tirat tbody td:nth-child(3),html:not([data-tema="escuro"]) body.ti-aba .timb:nth-child(5n+2) .timb-h b{color:#17635a}
+html:not([data-tema="escuro"]) body.ti-aba .timini.par,html:not([data-tema="escuro"]) body.ti-aba .tiav-i.p{color:#7a5200}
+html:not([data-tema="escuro"]) body.ti-aba .timini.par small{color:#6b4a00}
+html:not([data-tema="escuro"]) body.ti-aba .tisemd,html:not([data-tema="escuro"]) body.ti-aba .tisemd *,html:not([data-tema="escuro"]) body.ti-aba .tisemd a{color:#7a5200}
+html:not([data-tema="escuro"]) body.ti-aba .tst.sup{color:#2b6347}
+html:not([data-tema="escuro"]) body.ti-aba .tst.nd{color:#5a5154}
+.tilnk{cursor:pointer}.tilnk:hover td{background:var(--sunken)}.tilnk:focus-visible{outline:2px solid #8d1d31;outline-offset:-2px}
+/* TI · UI/UX: toque 44px e texto mínimo 12px (só na aba de TI) */
+body.ti-aba .tihero-tag,body.ti-aba .vx-tag,body.ti-aba .ubar-tag,body.ti-aba .tirank-r small,body.ti-aba .tiind-h code,body.ti-aba .ist,body.ti-aba #main.estreito .utab th,body.ti-aba #main .utab th,body.ti-aba #main th,body.ti-aba #main td small,body.ti-aba #main .tst,body.ti-aba #main table small,body.ti-aba th,body.ti-aba .tbars>div,body.ti-aba .tbars small,body.ti-aba .tst,body.ti-aba td small,body.ti-aba .resumo small,body.ti-aba svg text.cc-y,body.ti-aba svg text.cc-vi,body.ti-aba svg text.cc-ax,body.ti-aba svg text.vx-m,body.ti-aba svg text.cc-bd,body.ti-aba svg text.cc-mm,body.ti-aba svg text.cc-v{font-size:12px!important}
+@media (max-width:820px){
+body.ti-aba .tifbtn,body.ti-aba .tihbtn,body.ti-aba .tiseg button,body.ti-aba .titool-a .btn,body.ti-aba .titool2 .btn,body.ti-aba .titool2 .tiq,body.ti-aba .panel>.btn,body.ti-aba td .btn,body.ti-aba .tistsel{min-height:44px}
+body.ti-aba .tinf,body.ti-aba td a[href^="#ti-nota"]{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+body.ti-aba .tiseg{gap:6px}body.ti-aba #main button,body.ti-aba #main a[href^="#ti-"]{min-height:44px}body.ti-aba #main a[href^="#ti-"]:not(.btn){display:inline-flex;align-items:center}}
 .fcat{color:#c0392b}.fcrs{font-size:12px;font-weight:600;color:var(--muted,#666)}.fcrs-sem{color:#b26a00}.fcassume{border:1.5px solid var(--vinho,#8d1d31);background:transparent;color:var(--vinho,#8d1d31);border-radius:99px;padding:1px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.fcassume:hover{background:var(--vinho,#8d1d31);color:#fff}
 .fck3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.fck3>div{background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px}.fck3 b{display:block;font-size:22px;line-height:1.15}.fck3 span{font-size:12px;color:var(--muted,#666)}.fcnota{margin:8px 0 0}.fccf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line,#e5e5e5)}.fccf b{flex:1 1 100%;font-size:14px}.fccf label{font-size:13px;display:flex;align-items:center;gap:6px;color:var(--muted,#666)}.fccf input{width:58px;min-height:34px;border:1px solid var(--line,#ccc);border-radius:8px;padding:2px 8px;font:inherit}.fccf-b{display:flex;gap:8px;margin-top:12px}.fcgest .xg2{margin-bottom:14px}
 
@@ -6302,15 +6322,16 @@ PG['ti-custos']=()=>{
   const gruposHTML=gs.length?'<div class="tigr">'+gs.map(g=>{const v=g.cts.reduce((s,c)=>s+(cm[c]||0),0),p=g.meta?v/g.meta:null,c=p==null?'nd':p>1?'nao':p>.9?'par':'ok';
     return '<div class="tigr-c '+c+'"><div class="tigr-h"><b>'+esc(g.nome)+'</b><span>'+Rk(v)+(g.meta?' de '+Rk(g.meta):'')+'</span></div><div class="tigr-bar"><i style="width:'+Math.min(100,100*(p||0))+'%"></i></div><small>'+(g.meta?P(p)+' da meta · '+(g.meta>=v?'sobram '+Rk(g.meta-v):'passou '+Rk(v-g.meta)):'sem meta')+'</small></div>'}).join('')+
     (semCt>0.5?'<div class="tigr-c nd"><div class="tigr-h"><b>Sem contrato</b><span>'+Rk(semCt)+'</span></div><small>itens deste mês sem contrato informado</small></div>':'')+'</div>':'';
+  const pm=(()=>{const [y,mo]=ma.split('-').map(Number);const d=new Date(y,mo-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),vPrev=TIF.ct?(tiCtMes(T,pm)[TIF.ct]||0):(gm[pm]||0),prevTxt=(gm[pm]!=null||vPrev)?'<span class="tihero-s tihero-prev">Último mês fechado, '+MESES[+pm.slice(5)-1].toLowerCase()+': <span class="pvv">'+Rk(vPrev)+'</span>'+(meta?' · '+P(vPrev/meta)+' da meta'+(vPrev>meta?' (passou '+Rk(vPrev-meta)+')':''):'')+'</span>':'';
   const hero='<div class="tiban"><div class="tihero '+cor+'"><div class="tihero-l"><span class="tihero-tag">'+ico('moeda')+' Setor de TI · Controle de Custos · Painel de custos</span><span class="tihero-k">Gasto de '+MESES[+ma.slice(5)-1].toLowerCase()+(TIF.ct?' · contrato '+esc(TIF.ct):'')+(tiNF()&&!TIF.ct?' · com filtro':'')+'</span><b>'+Rk(vMes)+'</b>'+
-    (meta?'<div class="tihero-bar"><i style="width:'+Math.min(100,100*pc)+'%"></i></div><span class="tihero-s">'+P(pc)+' da meta de '+Rk(meta)+metaLab+' · '+(meta>=vMes?'sobram '+Rk(meta-vMes):'passou '+Rk(vMes-meta))+'</span>':'<span class="tihero-s">Meta mensal ainda não definida</span>')+'</div>'+
+    (meta?'<div class="tihero-bar"><i style="width:'+Math.min(100,100*pc)+'%"></i></div><span class="tihero-s">'+P(pc)+' da meta de '+Rk(meta)+metaLab+' · '+(meta>=vMes?'sobram '+Rk(meta-vMes):'passou '+Rk(vMes-meta))+'</span>':'<span class="tihero-s">Meta mensal ainda não definida</span>')+prevTxt+'</div>'+
     '<div class="tihero-a">'+tiPerfilHTML()+tiFBtn()+(tiPode()?'<button type="button" class="tihbtn" data-timetaab>'+(meta?'Mudar meta':'Definir meta')+'</button>':'')+'</div></div>'+gruposHTML+'</div>'+tiFiltros()+
     (TI_METAED?'<div class="panel timeta"><label><small>Meta mensal total (R$)</small><input type="text" inputmode="decimal" data-timeta="geral" value="'+(meta!=null?nf2.format(meta):'')+'" placeholder="ex.: 8.000,00"></label>'+(TI_CFG.grupos||[]).map((g,k)=>'<label><small>'+esc(g.nome)+' (R$)</small><input type="text" inputmode="decimal" data-timetag="'+k+'" value="'+(g.meta?nf2.format(g.meta):'')+'"></label>').join('')+'<button type="button" class="btn primary" data-timetasalva>Salvar</button><button type="button" class="btn" data-timetaab>Cancelar</button></div>':'');
   const mini=(h,t,v,sub,c)=>'<a class="timini '+c+'" href="#'+h+'"><span>'+t+'</span><b>'+v+'</b><small>'+sub+'</small></a>';
   const cards='<div class="timinis">'+mini('ti-notas" data-tinvis="situacao','Notas a entregar ao financeiro',N(aEntregar.length),aEntregar.length?Rk(aEntregar.reduce((s,n)=>s+n.total,0))+' em notas':'tudo em dia',aEntregar.length?'par':'ok')+
     mini('ti-custos" data-tirola="1','Compras sem destino',N(semD.length),semD.length?Rk(semD.reduce((s,n)=>s+n.semV,0))+' sem destino':'tudo com destino',semD.length?'par':'ok')+
     mini('ti-notas" data-tinvis="lista','Gasto em 2026',Rk(meses.reduce((s,m)=>s+(gm[m]||0),0)),'média de '+Rk(meses.length?meses.reduce((s,m)=>s+(gm[m]||0),0)/meses.length:0)+' por mês','nd')+'</div>';
-  const col=meses.map(m=>({k:m,l:MES3[+m.slice(5)-1],t:MESES[+m.slice(5)-1],v:gm[m]||0,meta:meta||undefined}));
+  const col=meses.map(m=>({k:m,l:MES3[+m.slice(5)-1],t:MESES[+m.slice(5)-1],v:gm[m]||0,meta:meta||undefined,fut:m===tiMesAtual()&&!TIF.mes}));
   const D=tiDestinos(T),agr=f=>{const m=new Map();for(const x of D){const k=f(x)||'Sem destino';m.set(k,(m.get(k)||0)+x.v)}const a=[...m].map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
     if(a.length>5){const r=a.slice(4).reduce((s,x)=>s+x.v,0);return a.slice(0,4).concat([{k:'Outros ('+(a.length-4)+')',v:r}])}return a};
   const fo=()=>{const m=new Map();T.forEach(n=>m.set(n.fornN,(m.get(n.fornN)||0)+n.total));const a=[...m].map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);if(a.length>5){const r=a.slice(4).reduce((s,x)=>s+x.v,0);return a.slice(0,4).concat([{k:'Outros',v:r}])}return a};
@@ -6319,7 +6340,7 @@ PG['ti-custos']=()=>{
   const onde='<div class="tiseg sm">'+Object.keys(vis).map(k=>'<button type="button" data-tivis="'+k+'" class="'+(TI_VISAO===k?'on':'')+'">'+vis[k][0]+'</button>').join('')+'</div>'+
     '<div class="tirank">'+lista.map(x=>'<div class="tirank-r"><span>'+esc(x.k)+'</span><i><em style="width:'+(100*x.v/(lista[0].v||1))+'%"></em></i><b>'+Rk(x.v)+'</b><small>'+P(tot?x.v/tot:0).replace(',0%','%')+'</small></div>').join('')+'</div>';
   return hero+cards+
-   '<div class="xg2">'+panel('Gasto por mês',meta?'traço = meta':'',colChart(col,{leg:'Gasto',aria:'Gasto de TI por mês'}))+panel('Para onde foi o dinheiro','total de 2026',onde)+'</div>'+tiIndHTML()+tiDestHTML()}
+   '<div class="xg2">'+panel('Gasto por mês',meta?'traço = meta':'',colChart(col,{leg:'Gasto',aria:'Gasto de TI por mês',status:!!meta}))+panel('Para onde foi o dinheiro','total de 2026',onde)+'</div>'+tiIndHTML()+tiDestHTML()}
 function tiIndHTML(){const L=INDS().filter(i=>i.tema==='Setor de TI');
   return panel('Indicadores do Setor de TI','clique em um indicador para ver como é calculado','<div class="tiind">'+L.map(i=>'<a class="tiind-c '+i.st+'" href="#'+i.id+'"><div class="tiind-h"><code>'+i.cod+'</code>'+stDot(i.st)+'</div><b>'+esc(i.nome)+'</b><div class="tiind-v">'+i.fv(i.v)+'</div><small>'+(i.mv==null?'sem meta definida':(i.und==='R$'?'média ':'meta '+(i.pol.startsWith('Maior')?'≥ ':'≤ '))+i.fv(i.mv))+(i.prop?' · proposta':'')+'</small></a>').join('')+'</div>')}
 /* ---------- notas e compras ---------- */
@@ -6328,9 +6349,8 @@ PG['ti-notas']=()=>{
   const T=tiFiltra(tiNotas(),{semSt:1}),q=TIF.q.trim().toUpperCase(),L0=q?T.filter(n=>(n.num+' '+n.fornN+' '+n.itens.map(i=>i.desc).join(' ')).toUpperCase().includes(q)):T,L=TIF.st?L0.filter(n=>n.st===TIF.st):L0;
   const seg='<div class="tiseg">'+[['','Todas',L0.length],...TI_ST_ORD.map(s=>[s,TI_ST[s].t,L0.filter(n=>n.st===s).length])].filter(x=>x[0]===''||x[2]).map(([k,t,c])=>'<button type="button" data-tist="'+k+'" class="'+(TIF.st===k?'on':'')+'">'+t+' <b>'+N(c)+'</b></button>').join('')+'</div>';
   const cols=[{h:'Nota',f:n=>'<a href="#ti-nota-'+n.id+'" class="tinf">'+(n.num?'NF '+esc(n.num):'<em>sem nº</em>')+'</a>'},{h:'Fornecedor',w:1,f:n=>esc(n.fornN)},{h:'Data',f:n=>tiD(n.emissao)},{h:'Valor',n:1,f:n=>R(n.total)},
-    {h:'Situação',f:n=>tiPode()?'<select class="tistsel '+(TI_ST[n.st]||TI_ST.nd).c+'" data-tistn="'+n.id+'">'+TI_ST_ORD.map(s=>'<option value="'+s+'"'+(n.st===s?' selected':'')+'>'+TI_ST[s].t+'</option>').join('')+'</select>':tiSt(n.st)},
-    {h:'Documento',f:n=>n.pdf&&n.pdf.id?'<button type="button" class="btn sm tiverb" data-tiver="'+n.id+'">'+ico('cad')+' Visualizar</button>':'<span class="muted">sem anexo</span>'},
-    {h:'',f:n=>'<a class="btn sm" href="#ti-nota-'+n.id+'">Abrir</a>'}];
+    {h:'Situação',f:n=>tiPode()&&(n.st==='aguardando'||n.st==='comigo')?'<select class="tistsel '+(TI_ST[n.st]||TI_ST.nd).c+'" data-tistn="'+n.id+'">'+TI_ST_ORD.map(s=>'<option value="'+s+'"'+(n.st===s?' selected':'')+'>'+TI_ST[s].t+'</option>').join('')+'</select>':tiSt(n.st)},
+    {h:'Documento',f:n=>n.pdf&&n.pdf.id?'<button type="button" class="btn sm tiverb" data-tiver="'+n.id+'">'+ico('cad')+' Visualizar</button>':'<span class="muted">sem anexo</span>'}];
   const n0=Math.min(TIF.n,L.length);
   const nAnd=tiNotas().filter(n=>n.st==='aguardando').length;
   const vis='<div class="tiseg tivis"><button type="button" data-tinvis="lista" class="'+(TI_NVIS==='lista'?'on':'')+'">'+ico('lista')+' Lista de compras</button><button type="button" data-tinvis="situacao" class="'+(TI_NVIS==='situacao'?'on':'')+'">'+ico('cad')+' Prestação de contas</button><button type="button" data-tinvis="andamento" class="'+(TI_NVIS==='andamento'?'on':'')+'">'+ico('relogio')+' Em andamento <b>'+nAnd+'</b></button></div>';
@@ -6339,7 +6359,7 @@ PG['ti-notas']=()=>{
   if(TI_NVIS==='andamento')return topo+tiAndHTML();
   if(TI_NVIS==='situacao')return topo+'<div class="titool2"><span class="titool2-t">Acompanhe cada nota até a entrega ao financeiro</span><button type="button" class="btn" data-tixls="financeiro">'+ico('lista')+' Baixar relatório para o financeiro (Excel)</button></div>'+tiKanHTML();
   return topo+'<div class="titool2"><input type="search" class="tiq" data-tif="q" value="'+esc(TIF.q)+'" placeholder="Procurar nota, produto ou fornecedor">'+seg+'<button type="button" class="btn" data-tixls="notas">'+ico('lista')+' Baixar Excel</button></div>'+
-   panel('Compras','mostrando '+N(n0)+' de '+N(L.length),tabela(cols,L.slice(0,TIF.n),{})+(L.length>TIF.n?'<button type="button" class="btn" data-timais>Mostrar mais</button>':''))}
+   panel('Compras','mostrando '+N(n0)+' de '+N(L.length),tabela(cols,L.slice(0,TIF.n).map(n=>Object.assign(Object.create(n),{_tr:' class="tilnk" data-tirow="'+n.id+'" tabindex="0" role="link" aria-label="Abrir compra '+(n.num?'NF '+esc(n.num):'sem número')+' de '+esc(n.fornN)+'"'})),{})+(L.length>TIF.n?'<button type="button" class="btn" data-timais>Mostrar mais</button>':''))}
 function tiAndHTML(){const L=tiFiltra(tiNotas()).filter(n=>n.st==='aguardando').sort((a,b)=>(a.emissao||'').localeCompare(b.emissao||''));const hj=Date.now();
   if(!L.length)return '<div class="panel tivazio">'+ico('relogio')+'<h3>Nenhuma compra em andamento</h3><p>Quando você começar a comprar com um fornecedor e a nota ainda não tiver chegado, clique em <b>"Nova compra em andamento"</b>. Vá anotando os itens, para quem é e o setor. Quando a nota chegar, é só anexar.</p></div>';
   return '<div class="note">Compras que você está fazendo e cuja nota ainda não chegou. Clique em <b>Continuar</b> para anotar mais itens, ou em <b>A nota chegou</b> para anexar o PDF/XML: a central liga os itens da nota aos que você já anotou.</div><div class="tiands">'+L.map(n=>{const ini=Date.parse(n.emissao||'');const d=isFinite(ini)?Math.max(0,Math.floor((hj-ini)/864e5)):null;const its=n.itens.filter(i=>i.desc);
@@ -6703,6 +6723,7 @@ function ligarTI(){const m=$('main');if(!m)return;ligarAQ();document.querySelect
   m.querySelectorAll('[data-tinvis]').forEach(b=>b.addEventListener('click',()=>{TI_NVIS=b.dataset.tinvis;if(b.tagName==='BUTTON'||location.hash==='#ti-notas')render()}));
   m.querySelectorAll('[data-tirola]').forEach(b=>b.onclick=ev=>{ev.preventDefault();const p=m.querySelector('.timapa');if(p)p.closest('.panel').scrollIntoView({behavior:'smooth',block:'start'})});
   m.querySelectorAll('[data-timais]').forEach(b=>b.onclick=()=>{TIF.n+=20;render()});
+  m.querySelectorAll('[data-tirow]').forEach(tr=>{const ir=()=>{location.hash='ti-nota-'+tr.dataset.tirow};tr.onclick=e=>{if(e.target.closest('a,button,select,input,label'))return;ir()};tr.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===tr){e.preventDefault();ir()}}});
   m.querySelectorAll('[data-tistn]').forEach(s=>s.onchange=()=>tiMudaSt(s.dataset.tistn,s.value));
   m.querySelectorAll('[data-timove]').forEach(b=>b.onclick=()=>{const [id,st]=b.dataset.timove.split('|');tiMudaSt(id,st)});
   m.querySelectorAll('[data-tixls]').forEach(b=>b.onclick=()=>tiXls(b.dataset.tixls));
@@ -6979,7 +7000,7 @@ function INDS(){
    const v12=mt?(gm[ma]||0)/mt:(gm[ma]||0);
    L.push({cod:'IND-12',tema:'Setor de TI',modo:'',nome:'Gasto do mês × meta de TI',obj:'Acompanhar se as compras de material de informática do mês cabem na meta mensal do Setor de TI.',
      form:'Soma das parcelas que caem no mês ÷ meta mensal de TI',und:mt?'%':'R$',pol:'Menor é melhor',meta:mt?'≤ 90% verde · 90–100% amarelo · acima de 100% vermelho':'Meta mensal ainda não definida: informe no Painel de custos do Setor de TI',mv:mt?1:null,prop:false,freq:'A cada compra',
-     fonte:'Notas e compras do Setor de TI (planilha Controle de Gastos T.I.C + notas anexadas)',v:v12,fv:mt?fP:fR,st:mt?semaforoMeta(v12):'nd',serie:ms.map(m=>mt?(gm[m]||0)/mt:(gm[m]||0)),lab,fs:mt?fP:fR,
+     fonte:'Notas e compras do Setor de TI (planilha Controle de Gastos T.I.C + notas anexadas)',v:v12,fv:mt?fP:fR,st:mt?((gm[ma]||0)>0?semaforoMeta(v12):'nd'):'nd',serie:ms.map(m=>mt?(gm[m]||0)/mt:(gm[m]||0)),lab,fs:mt?fP:fR,
      extra:[['Gasto em '+tiMesN(ma),R(gm[ma]||0)],['Meta mensal',mt?R(mt):'não definida'],['Gasto em 2026',R(ms.reduce((s,m)=>s+(gm[m]||0),0))]],det:'ti-custos',atu});
    const cs=TN.filter(n=>n.st!=='nd'),ent=cs.filter(n=>n.st==='entregue').length,v13=cs.length?ent/cs.length:null;
    const me=[...new Set(cs.map(n=>(n.emissao||'').slice(0,7)).filter(Boolean))].sort();
@@ -7000,7 +7021,7 @@ function INDS(){
    const v15=mt?prox/mt:null;
    L.push({cod:'IND-15',tema:'Setor de TI',modo:'',nome:'Meta do próximo mês já comprometida',obj:'Saber, antes de fazer uma compra nova, quanto da meta do próximo mês já está ocupado por parcelas de compras feitas. Evita começar o mês "estourado".',
      form:'Parcelas já lançadas para o próximo mês ÷ meta mensal de TI (R$ 8.000)',und:'%',pol:'Menor é melhor',meta:'≤ 50% verde · 50–90% amarelo · acima de 90% vermelho',mv:.5,lim:[.5,.9],prop:true,freq:'A cada compra',fonte:fonteTI,
-     v:v15,fv:fP,st:mt?stL(v15,[.5,.9],false):'nd',serie:ms.map(m=>{const c=TN.filter(n=>n.emissao&&n.emissao.slice(0,7)<m).flatMap(n=>(n.parc||[]).filter(p=>p.mes===m)).reduce((s,p)=>s+(+p.v||0),0);return mt?c/mt:null}),lab,fs:fP,
+     v:v15,fv:fP,st:mt?((prox>0||futT>0)?stL(v15,[.5,.9],false):'nd'):'nd',serie:ms.map(m=>{const c=TN.filter(n=>n.emissao&&n.emissao.slice(0,7)<m).flatMap(n=>(n.parc||[]).filter(p=>p.mes===m)).reduce((s,p)=>s+(+p.v||0),0);return mt?c/mt:null}),lab,fs:fP,
      extra:[['Gasto de '+tiMesN(ma),R(gm[ma]||0)],['Já lançado para '+tiMesN(nx),R(prox)],['Todas as parcelas futuras',R(futT)],['Meta mensal',mt?R(mt):'não definida']],det:'ti-custos',atu,
      leitura:'O histórico mostra quanto de cada mês já estava comprometido por compras feitas nos meses anteriores (parceladas).'});
    /* IND-16 tempo para entregar a nota ao financeiro */
@@ -7012,7 +7033,7 @@ function INDS(){
    const m16=[...new Set(ents.map(x=>x.m))].sort(),velha=abertas.sort((a,b)=>b.d-a.d)[0];
    L.push({cod:'IND-16',tema:'Setor de TI',modo:'',nome:'Tempo para entregar a nota ao financeiro',obj:'Medir a agilidade da prestação de contas: quantos dias a nota fica com você até ser entregue ao setor financeiro.',
      form:'Média de dias entre a nota chegar até você ("Nota comigo") e ser marcada como "Entregue ao financeiro"',und:'dias',pol:'Menor é melhor',meta:'Até 5 dias verde · 5 a 10 dias amarelo · mais de 10 dias vermelho',mv:5,lim:[5,10],prop:true,freq:'A cada entrega',fonte:fonteTI+' (datas de mudança de situação)',
-     v:v16,fv:fD,st:v16==null?(velha&&velha.d>5?'par':'nd'):stL(v16,[5,10],false),serie:m16.map(m=>{const a=ents.filter(x=>x.m===m);return a.reduce((s,x)=>s+x.d,0)/a.length}),lab:m16.map(m=>MES3[+m.slice(5)-1]),fs:fD,
+     v:v16,fv:fD,st:(()=>{const sv=v16==null?'nd':stL(v16,[5,10],false),sa=velha?stL(velha.d,[5,10],false):'nd',o={nd:0,ok:1,par:2,nao:3};return o[sa]>o[sv]?sa:sv})(),serie:m16.map(m=>{const a=ents.filter(x=>x.m===m);return a.reduce((s,x)=>s+x.d,0)/a.length}),lab:m16.map(m=>MES3[+m.slice(5)-1]),fs:fD,
      extra:[['Notas já entregues',N(ents.length)],['Notas com você agora',N(abertas.length)],['A mais antiga com você',velha?(velha.n.num?'NF '+velha.n.num:'compra')+' · '+fD(velha.d):'–']],det:'ti-notas',atu,
      leitura:'Começa a ser calculado quando a primeira nota for marcada como "Entregue ao financeiro". Use os botões da Prestação de contas: a central registra a data de cada mudança.'});
    /* IND-17 dependência de um fornecedor */
@@ -7185,7 +7206,7 @@ function popularFiltros(){
   $('f-area').innerHTML=opt('','Todos',F.area)+[...new Set([...Object.keys(METAS),...ROWS.map(r=>r.area)])].filter(a=>!F.ger||AREA_GER[a]===F.ger).sort().map(a=>opt(a,a,F.area)).join('');
   ['mes','base','ger','area'].forEach(k=>$('f-'+k).classList.toggle('on',!!F[k]));
 }
-function render(){document.body.classList.toggle('ti-aba',/^#ti-/.test(location.hash));
+function render(){document.body.classList.toggle('ti-aba',/^#ti-/.test(location.hash));if(/^#ti-/.test(location.hash))setTimeout(()=>document.querySelectorAll('body.ti-aba .colc,body.ti-aba .vx-b').forEach(e=>{e.scrollLeft=e.scrollWidth}),60);
   {const p0=pag();if(p0&&p0.g==='Setor de TI'&&typeof tiPerfil==='function'&&tiPerfil()==='financeiro'&&!['ti-fin','ti-nota'].includes(p0.id)){location.hash='ti-fin';if(location.hash==='#ti-fin'&&pag().id!=='ti-fin')return}}
   const p=pag();railAberto=p.g;
   document.body.dataset.area=p.g;const ehPat=p.g!=='Hospedagem / Alimentação';document.body.classList.toggle('portal',p.g==='Administrativo');document.body.classList.toggle('pat',ehPat);
