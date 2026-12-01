@@ -877,6 +877,11 @@ details.sem > .empty { margin: var(--s3); }
 .visor-cab > div { display: grid; min-width: 0; } .visor-cab small { color: var(--muted); font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .visor-corpo { flex: 1; overflow: auto; background: var(--sunken); padding: var(--s3); display: grid; justify-items: center; align-content: start; gap: var(--s3); }
 .visor-pg { max-width: 100%; height: auto; background: #fff; box-shadow: var(--sh-1); border-radius: 4px; }
+.desf-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; border: 1px dashed var(--line-accent); background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; }
+.desf-et { grid-column: 2 / -1; min-width: 0; display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; margin-top: 2px; }
+.desf-et .link { white-space: nowrap; }
+.h-desf > span { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted); }
+.h-desf > span .pill { text-decoration: none; display: inline-block; }
 .visor-doc { background: #fff; color: #222; padding: var(--s5); border-radius: var(--r-md); max-width: 820px; width: 100%; font: 14px/1.6 var(--body); overflow-wrap: anywhere; }
 .visor-doc img { max-width: 100%; height: auto; }
 .visor-doc table { border-collapse: collapse; } .visor-doc td, .visor-doc th { border: 1px solid #ddd; padding: 4px 8px; }
@@ -1525,7 +1530,7 @@ function atribuirDemanda(c, k, id) {
   if (eq) { const mesmo = antes && antes.id === eq.id; dm[k] = { id: eq.id, n: eq.nome, em: mesmo ? antes.em : HOJE }; if (mesmo && antes.aviso) dm[k].aviso = antes.aviso; else if (eq.id !== meuIdCT()) dm[k].aviso = { em: HOJE, por: (window.CT_ACESSO && window.CT_ACESSO.nome) || "", visto: false }; } else delete dm[k];
   const c2 = { ...c, demandas: dm }; if (!Object.keys(dm).length) delete c2.demandas;
   if (eq && dm[k].aviso && !dm[k].aviso.visto && !(antes && antes.id === eq.id)) toast(`Aviso enviado a ${eq.nome.split(" ")[0]}: o aviso aparece no sistema dele(a), em Demandas.`);
-  salvarCand(c2, eq ? `${ENOME[k]}: responsável ${eq.nome}` : `${ENOME[k]}: responsável removido${antes ? ` (era ${antes.n})` : ""}`);
+  salvarCand(c2, eq ? `${ENOME[k]}: responsável ${eq.nome}` : `${ENOME[k]}: responsável removido${antes ? ` (era ${antes.n})` : ""}`, metaAlt("dm", k, antes, dm[k]));
 }
 function selDemanda(c, k) {
   if (!pode()) return "";
@@ -1625,7 +1630,8 @@ function limpa(o) { const x = JSON.parse(JSON.stringify(o)); delete x.id; return
 function salvarCand(c, txt, extra) {
   const o = limpa(c);
   o.atualizadoEm = HOJE;
-  if (txt) { o.hist = [{ d: new Date().toISOString(), t: txt, u: uid || "" }, ...(o.hist || [])].slice(0, 40); }
+  let hm = null; if (extra && extra._h) { hm = extra._h; extra = { ...extra }; delete extra._h; }   // _h: dados da alteração, para poder desfazer
+  if (txt) { o.hist = [{ d: new Date().toISOString(), t: txt, u: uid || "", ...(hm || {}) }, ...(o.hist || [])].slice(0, 40); }
   Object.assign(o, extra || {});
   const novo = { id: c.id, ...o };
   if (o.situacao === "andamento" || o.situacao === "suspenso" || o.situacao === "banco") { state.fin.delete(c.id); state.cand.set(c.id, novo); }
@@ -1645,6 +1651,55 @@ function etapaBloqueante(c, k) {
   for (let j = 0; j < i; j++) { const e = ETAPAS[j]; if (!e.opc && !feito(c.etapas?.[e.k])) return e; }
   return null;
 }
+/* ===== Desfazer alteração de etapa =====
+   Cada mudança de status, data, observação, responsável e demais campos da etapa grava no histórico o valor de antes (ant) e o de depois (dep).
+   Desfazer devolve só aquela etapa ao valor anterior, marca a alteração como desfeita e registra o desfazer no histórico. */
+const estavel = v => JSON.stringify(v ?? null, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(q => [q, x[q]])) : x);
+const metaAlt = (tp, k, ant, dep) => estavel(ant) === estavel(dep) ? null : { _h: { tp, k, ant: ant ? clone(ant) : null, dep: dep ? clone(dep) : null } };
+const histDesf = c => (c.hist || []).filter(h => h.tp && h.k && h.d && !h.desfeito && !h.rev);   // mais recentes primeiro
+const ultAlt = c => histDesf(c)[0] || null;
+const ultAltEtapa = (c, k) => histDesf(c).find(h => h.k === k) || null;
+function descValor(tp, k, v) {
+  if (!v) return tp === "dm" ? "sem responsável" : "sem registro";
+  if (tp === "dm") return `responsável ${v.n || ""}`;
+  const p = [rotSt(k, v.s) || "—"];
+  if (v.d) p.push(v.s === "ag" ? `para ${br(v.d)}` : `em ${br(v.d)}`);
+  if (v.hora) p.push(`às ${v.hora}`);
+  if (v.mot) p.push(`motivo: ${v.mot}`);
+  if (v.t) p.push(`obs.: "${v.t}"`);
+  if (v.resp) p.push(`entrevistador: ${v.resp}`);
+  if (v.clinica) p.push(`clínica: ${v.clinica}`);
+  if (v.lista) p.push(`${v.lista.length} documento(s) recebido(s)`);
+  return p.join(" · ");
+}
+function barraDesfazerAlt(c, ed) {
+  if (!ed || !pode()) return "";
+  const h = ultAlt(c); if (!h) return "";
+  return `<div class="desf-bar"><span><b>Última alteração:</b> ${esc(h.t)} <span class="muted">· ${dhLocal(h.d)}</span></span><button type="button" class="btn sm" data-desf="${esc(h.d)}">↶ Desfazer última alteração</button></div>`;
+}
+function btnDesfEtapa(c, k) {
+  const h = pode() ? ultAltEtapa(c, k) : null; if (!h) return "";
+  return `<div class="desf-et"><button type="button" class="link" data-desf="${esc(h.d)}">↶ Desfazer a última alteração desta etapa</button><small class="muted">${esc(String(h.t).replace(/^[^:]+: /, ""))} · ${dhLocal(h.d)}</small></div>`;
+}
+function desfazerAlt(id, dh) {
+  const c = getCand(id); if (!c) return;
+  const h = (c.hist || []).find(x => x.d === dh && x.tp && x.k);
+  if (!h || h.desfeito || h.rev) { toast("Esta alteração já foi desfeita ou não está mais no histórico."); return; }
+  const ult = ultAltEtapa(c, h.k);
+  if (!ult || ult.d !== h.d) { toast(`Antes, desfaça a alteração mais recente de ${ENOME[h.k] || "esta etapa"}.`); return; }
+  const col = h.tp === "dm" ? "demandas" : "etapas", cur = (c[col] || {})[h.k] || null, ant = h.ant || null;
+  const mudou = estavel(cur) !== estavel(h.dep);
+  const msg = `Desfazer esta alteração?\n\nEtapa: ${ENOME[h.k] || h.k}\nAlteração: ${h.t}\nFeita em: ${dhLocal(h.d)}${h.u && state.nomes[h.u] ? ` por ${state.nomes[h.u]}` : ""}\n\nAgora está: ${descValor(h.tp, h.k, cur)}\nVai voltar para: ${descValor(h.tp, h.k, ant)}\n\nOs outros dados da ficha não mudam.` +
+    (mudou ? `\n\nAtenção: esta etapa foi alterada de outra forma depois dessa alteração. Se continuar, o valor de agora será substituído.` : "");
+  if (!confirm(msg)) return;
+  const f = getCand(id) || c;                                       // dado mais novo, caso a ficha tenha mudado enquanto a pergunta estava aberta
+  const mapa = { ...(f[col] || {}) }; if (ant) mapa[h.k] = clone(ant); else delete mapa[h.k];
+  const c2 = { ...f, [col]: mapa }; if (col === "demandas" && !Object.keys(mapa).length) delete c2.demandas;
+  c2.hist = (f.hist || []).map(x => x.d === h.d ? { ...x, desfeito: { em: new Date().toISOString(), u: uid || "" } } : x);
+  salvarCand(c2, `Desfeito: ${ENOME[h.k] || h.k} voltou para "${descValor(h.tp, h.k, ant)}" (alteração de ${dhLocal(h.d)}: ${h.t})`, { _h: { rev: 1, tp: h.tp, k: h.k, ref: h.d } });
+  toast(`Alteração desfeita: ${ENOME[h.k] || h.k}.`);
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-desf]"); if (!b || !state.sel) return; e.preventDefault(); desfazerAlt(state.sel, b.dataset.desf); });
 function setEtapa(c, k, patch, silencioso) {
   const et = { ...(c.etapas || {}) };
   const antes = et[k] || {};
@@ -1656,19 +1711,20 @@ function setEtapa(c, k, patch, silencioso) {
   if (patch === null) { delete et[k]; v = null; }
   else { v = { ...antes, ...patch }; if (v.s !== "ag" && patch.d === undefined) v.d = HOJE; if (!v.d) delete v.d; if (!v.t) delete v.t; if (!v.mot) delete v.mot; if (!v.sol) delete v.sol; et[k] = v; }
   const c2 = { ...c, etapas: et };
+  const mA = metaAlt("et", k, c.etapas?.[k], v);
   let txt = `${ENOME[k]}: ` + (v ? (v.s === "ag" ? `agendado para ${br(v.d)}` : v.s === "pend" && v.sol && !v.mot ? `solicitado em ${br(v.d)}, aguardando retorno` : v.s === "pend" ? `pendente${v.mot ? `: ${v.mot}` : ""}${v.t ? ` (${v.t})` : ""}` : rotSt(k, v.s).toLowerCase()) : "resultado removido");
   if (patch && patch.t !== undefined && !patch.s) txt = `${ENOME[k]}: observação "${patch.t}"`;
   if (patch && patch.d !== undefined && !patch.s && v && v.s !== "ag") txt = `${ENOME[k]}: data da atualização ${patch.d ? br(patch.d) : "removida"}`;
   // Automação: Integração CGB realizada sem reprovações → conclui a contratação
   if (k === "icgb" && v?.s === "ok" && !ETAPAS.some(e => et[e.k]?.s === "nok") && c.situacao === "andamento" && !podeRestrita()) {
-    salvarCand(c2, txt);
+    salvarCand(c2, txt, mA);
     if (!silencioso) toast("Integração registrada. A conclusão da contratação é feita pela Vanessa Oliveira Ventura Mendes.");
     return;
   }
   if (k === "icgb" && v?.s === "ok" && !ETAPAS.some(e => et[e.k]?.s === "nok") && c.situacao === "andamento") {
     return concluir(c2, txt + " · contratação concluída automaticamente", v.d);
   }
-  salvarCand(c2, txt);
+  salvarCand(c2, txt, mA);
   if (!silencioso && v?.s === "nok") toast(`${ENOME[k]}: ${rotSt(k, "nok").toLowerCase()}. Use "Encerrar como reprovado" para fechar o processo.`);
 }
 // Qual vaga um candidato sem vínculo preenche: 1º mesmo CT e solicitante; 2º mesmo CT. Sem CT igual, não fecha nenhuma.
@@ -2572,7 +2628,7 @@ function blocoFases(c, a, ed) {
   const ab = fasesAbertas(c), rot = { ok: "Concluída", nok: "Reprovação", now: "Fase atual", parcial: "Incompleta", pend: "A fazer" }, cls = { ok: "p-ok", nok: "p-crit", now: "p-acc", parcial: "p-warn", pend: "" };
   const sts = FASES.map(f => statusFase(c, f));
   const trilho = `<ol class="fase-trilho">${FASES.map((f, i) => `<li class="ft-${sts[i].st}"><button data-fase-ir="${f.k}"><span class="ft-n">${sts[i].st === "ok" ? "✓" : sts[i].st === "nok" ? "×" : i + 1}</span><span class="ft-t"><b>${f.n}</b><small>${sts[i].feitas} de ${sts[i].total}</small></span></button></li>`).join("")}</ol>`;
-  return trilho + FASES.map((f, i) => { const s = sts[i]; return `<details class="fase" data-fase="${f.k}" data-cid="${c.id}" ${ab.has(f.k) ? "open" : ""}>
+  return barraDesfazerAlt(c, ed) + trilho + FASES.map((f, i) => { const s = sts[i]; return `<details class="fase" data-fase="${f.k}" data-cid="${c.id}" ${ab.has(f.k) ? "open" : ""}>
     <summary><span class="fs-t"><b>${f.n}</b><small>${f.d}</small></span><span class="fs-p"><span class="trilho"><span class="fill ${s.st === "nok" ? "crit" : s.st === "ok" ? "ok" : ""}" style="width:${Math.round(s.feitas / s.total * 100)}%"></span></span><span class="muted sm">${s.feitas}/${s.total}</span></span>${s.venc ? `<span class="pill p-warn">Agendamento vencido</span>` : s.ag ? `<span class="pill p-info">Agendado</span>` : ""}<span class="pill ${cls[s.st]}">${rot[s.st]}</span></summary>
     <ol class="etapas">${f.e.map(k => { const ix = ETAPAS.findIndex(e => e.k === k); return linhaEtapa(c, ETAPAS[ix], ix, a, ed); }).join("")}</ol></details>`; }).join("");
 }
@@ -3492,7 +3548,7 @@ function salvarExtraEtapa(c, k, patch, txt) {
   const antes = c.etapas?.[k] || {}, novo = { ...antes, ...patch };
   if (!novo.s) novo.s = "pend";
   Object.keys(novo).forEach(x => { if (novo[x] === "" || novo[x] == null) delete novo[x]; });
-  salvarCand({ ...c, etapas: { ...(c.etapas || {}), [k]: novo } }, txt);
+  salvarCand({ ...c, etapas: { ...(c.etapas || {}), [k]: novo } }, txt, metaAlt("et", k, c.etapas?.[k], novo));
 }
 
 
@@ -4981,7 +5037,7 @@ function detalhe(c) {
     ${!ativo && c.situacao !== "banco" && pode() ? `<div class="actions"><button class="btn" data-acao="reabrir">Reabrir processo</button></div>` : ""}
     ${blocoCV(c, ed || (pode() && !ativo))}
     ${cartaoHistorico(c, c.id, "Outros processos e vínculo com a CGB")}
-    ${(c.hist || []).length ? `<div class="sub-form"><h3>Movimentação</h3><ol class="timeline">${c.hist.map(h => `<li><time>${dhLocal(h.d)}</time><span>${esc(h.t)}${h.u ? ` · <span class="muted" data-uid="${esc(h.u)}">${esc(state.nomes[h.u] || "")}</span>` : ""}</span></li>`).join("")}</ol></div>` : ""}
+    ${(c.hist || []).length ? `<div class="sub-form"><h3>Movimentação</h3><ol class="timeline">${c.hist.map(h => `<li${h.desfeito ? ` class="h-desf"` : ""}><time>${dhLocal(h.d)}</time><span>${h.rev ? "↶ " : ""}${esc(h.t)}${h.desfeito ? ` <span class="pill">desfeita em ${dhLocal(h.desfeito.em)}</span>` : ""}${h.u ? ` · <span class="muted" data-uid="${esc(h.u)}">${esc(state.nomes[h.u] || "")}</span>` : ""}</span></li>`).join("")}</ol></div>` : ""}
   </div>`;
 }
 function linhaEtapa(c, e, i, a, ed) {
@@ -5003,7 +5059,7 @@ function linhaEtapa(c, e, i, a, ed) {
     </div>
     ${s === "pend" && !v.sol ? `<div class="et-obs et-pend"><label>Motivo da pendência<input type="text" id="pm-${e.k}" data-pendmot="${e.k}" value="${esc(v?.mot || "")}" placeholder="Ex.: falta certificado NR-35, aguardando retorno do candidato" aria-label="Motivo da pendência de ${esc(e.n)}"></label></div>` : ""}
     <div class="et-obs"><input type="text" id="ob-${e.k}" data-obs="${e.k}" value="${esc(v?.t || "")}" placeholder="Observação (ex.: reteste 2x, aguardando DP)" aria-label="Observação de ${esc(e.n)}"></div>
-    ${selDemanda(c, e.k)}` : "";
+    ${selDemanda(c, e.k)}${btnDesfEtapa(c, e.k)}` : "";
   return `<li class="et ${s ? "s-" + s : ""} ${now ? "now" : ""}"><span class="et-n">${i + 1}</span><span class="et-nome"><b>${esc(e.n)}</b>${e.dica ? `<small class="et-dica">${esc(e.dica)}</small>` : ""}${st}${!ed && e.k === "ent" && v?.resp ? `<small class="muted">Entrevistador: ${esc(v.resp)}</small>` : ""}${!ed && demDe(c, e.k) ? `<small class="muted">Responsável: ${esc(demDe(c, e.k).n)}</small>` : ""}</span>${ctl}${ed && e.k === "link" ? blocoLink(c) : ""}${e.k === "cv" ? blocoAnexos(c, ed) : e.k === "req" ? blocoRP(c, ed) : ed ? extraEtapa(c, e, v) : ""}</li>`;
 }
 function formCancelar(c) {
