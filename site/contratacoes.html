@@ -1179,6 +1179,16 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.btn:not(:disabled):active,.busca-btn:active,.menu-btn:active,.perfil-chip:active,.crumb-voltar:active,.ex-fbtn:active,.pag-n:active{transform:none}}
 @media (max-width:820px){.menu-btn.hamb{min-height:44px!important;min-width:44px!important}.busca-btn,.menu-btn,.perfil-chip,.btn,.crumb-voltar,.ex-fbtn,.pag-n,select.pk-nat,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]){min-height:44px}}
+
+/* Vagas: linha clicável e botões de editar/remover */
+.vg-row { cursor: pointer; }
+.vg-row.sel td { background: var(--accent-soft); }
+.btn.ic { display: inline-grid; place-items: center; padding: 0; width: 34px; min-height: 34px; }
+.btn.ic .ico { width: 16px; height: 16px; margin: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn.ic.dl { color: var(--crit); }
+.btn.ic.dl:hover:not(:disabled) { background: var(--crit-soft); border-color: var(--crit); }
+.btn.off, .btn.off:hover:not(:disabled) { opacity: .45; background: var(--surface); }
+@media (pointer: coarse), (max-width: 820px) { .btn.ic { width: 44px; min-height: 44px; } }
 </style>
 
 <div class="modo-teste" id="modo-teste" hidden><b>Modo teste</b> · os dados reais estão guardados e ocultos. Tudo o que você cadastrar agora é só para treino.</div>
@@ -1421,6 +1431,8 @@ const IC = {
   links: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   painel: '<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>',
   vagas: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+  editar: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  lixo: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
   candidatos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   novo: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 11-4.7"/><path d="M19 14v6M16 17h6"/>',
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -1658,6 +1670,7 @@ function salvarCand(c, txt, extra) {
   return gravar("candidatos", c.id, o);
 }
 function reabrirVaga(v) { const x = { ...v, status: "aberta" }; ["fechadaEm", "obsFech", "preenchidaPor", "fechadaAuto", "revisada"].forEach(k => delete x[k]); return salvarVaga(x); }
+const vagaLigada = v => [...state.cand.values(), ...state.fin.values()].some(c => c.vagaId === v.id || (v.preenchidaPor && c.id === v.preenchidaPor));
 function salvarVaga(v) { state.vagas.set(v.id, v); agendar(); return gravar("vagas", v.id, limpa(v)); }
 const novoId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -4837,7 +4850,7 @@ function fichaVaga(v) {
       ${banco.length ? `<p class="muted sm">Processos guardados no Banco de talentos que servem (mesma função, até 100 km):</p>${banco.map(c => `<div class="fv-q"><button class="link" data-abrir="${c.id}">${esc(c.nome)}</button><span class="muted sm">${(chegouAte(c) || {}).n ? "aprovado até " + esc(chegouAte(c).n) : "nenhuma etapa aprovada"}</span></div>`).join("")}` : ""}
       ${insc.length ? `<p class="muted sm">Inscritos disponíveis com a mesma função e base mais próxima:</p>${insc.map(p => `<div class="fv-q"><span>${esc(p.nome)}</span><span class="muted sm">${esc(p.cidade ? titulo(p.cidade) : "")}${p.ult ? " · inscrito em " + br(p.ult) : ""}</span>${ed ? `<button class="btn sm" data-talchamar="${p.id}">Chamar para processo</button>` : ""}</div>`).join("")}` : ""}
       ${!banco.length && !insc.length ? `<div class="empty sm">Ninguém no Banco de talentos com esta função e base.</div>` : ""}</div>` : ""}
-    <div class="actions" style="margin-top:12px">${ed && v.status === "aberta" ? `<button class="btn primary" data-indicar="${v.id}">Indicar alguém novo</button>` : ""}${podeVaga() && v.status === "aberta" ? `<button class="btn" data-fechavaga="${v.id}">Fechar vaga</button>` : ""}<button class="btn" data-acao="fv-fecha">Fechar ficha</button></div>
+    <div class="actions" style="margin-top:12px">${ed && v.status === "aberta" ? `<button class="btn primary" data-indicar="${v.id}">Indicar alguém novo</button>` : ""}${podeVaga() && v.status === "aberta" ? `<button class="btn" data-fechavaga="${v.id}">Fechar vaga</button>` : ""}${podeVaga() ? `<button class="btn" data-vgedit="${esc(v.id)}">${ico("editar")}Editar vaga</button>` : ""}${pode() ? `<button class="btn danger${vagaLigada(v) ? " off" : ""}" data-vgdel="${esc(v.id)}" ${vagaLigada(v) ? 'aria-disabled="true" title="Não dá para remover: a vaga está ligada a um candidato"' : ""}>${ico("lixo")}Remover vaga</button>` : ""}<button class="btn" data-acao="fv-fecha">Fechar ficha</button></div>
   </section>`;
 }
 
@@ -4866,36 +4879,38 @@ function vVagas() {
   ${painelCruz()}
   ${state.vagaSel ? fichaVaga(state.vagas.get(state.vagaSel)) : ""}
   ${state.novaVaga ? formVaga() : ""}
+  ${state.editVaga && state.vagas.get(state.editVaga) ? formVaga(state.vagas.get(state.editVaga)) : ""}
   <div class="kpis tal-ks" role="group" aria-label="Situação das vagas">${cardsV}</div>
   ${barraFiltros("v", ativosV, camposV, vs.length, totalV, "Vagas")}
   <div class="panel">
     ${vs.length ? `<div class="table-wrap"><table><thead><tr><th>Aberta em</th><th>CT</th><th>Função</th><th>Base</th><th>Solicitante</th><th>Setor</th><th class="n">Candidatos</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${pgV.itens.map(v => { const cs = cand(v), d = dias(v.data); return `<tr><td>${br(v.data)}${v.status === "aberta" && d != null ? ` <span class="dias ${d > 30 ? "late" : ""}">${d} d</span>` : ""}</td><td>${esc(v.ct)}</td><td><button class="link fv-abre" data-fvabre="${v.id}" title="Ver a vaga e quem está concorrendo"><b>${esc(v.funcao)}</b></button>${v.obs ? `<div class="muted sm">${esc(v.obs)}</div>` : ""}</td><td>${esc(baseNome(v.base))}</td><td>${esc(v.solicitante)}</td><td>${esc(v.setor)}${etiquetasArea(v).filter(t => t !== String(v.setor || "").toUpperCase()).map(t => `<div class="muted sm">${esc(t)}</div>`).join("")}</td>
+      ${pgV.itens.map(v => { const cs = cand(v), d = dias(v.data); return `<tr class="vg-row${state.vagaSel === v.id ? " sel" : ""}" data-fvrow="${esc(v.id)}"><td>${br(v.data)}${v.status === "aberta" && d != null ? ` <span class="dias ${d > 30 ? "late" : ""}">${d} d</span>` : ""}</td><td>${esc(v.ct)}</td><td><button class="link fv-abre" data-fvabre="${v.id}" title="Ver a vaga e quem está concorrendo"><b>${esc(v.funcao)}</b></button>${v.obs ? `<div class="muted sm">${esc(v.obs)}</div>` : ""}</td><td>${esc(baseNome(v.base))}</td><td>${esc(v.solicitante)}</td><td>${esc(v.setor)}${etiquetasArea(v).filter(t => t !== String(v.setor || "").toUpperCase()).map(t => `<div class="muted sm">${esc(t)}</div>`).join("")}</td>
         <td class="n">${v.status === "aberta" && lig(v) ? `<button class="link" data-abrir="${lig(v).id}" title="Candidato vinculado a esta vaga">${esc(lig(v).nome.split(" ")[0])} ✓</button><div class="muted sm">${cs.length} no total</div>` : v.status === "aberta" ? (cs.length ? `<button class="link" data-candfiltro="${esc(v.funcao)}|${esc(v.base)}">${cs.length}</button>` : `<span class="pill p-crit">0</span>`) : "—"}</td>
         <td>${v.status === "aberta" ? `<span class="pill p-acc">Aberta</span>` : `<span class="pill p-ok">Fechada</span>${v.fechadaEm ? ` <span class="muted sm">${br(v.fechadaEm)}</span>` : ""}${v.preenchidaPor && getCand(v.preenchidaPor) ? `<div class="sm"><button class="link" data-abrir="${v.preenchidaPor}">${esc(getCand(v.preenchidaPor).nome)}</button>${v.fechadaAuto ? ` <span class="muted">(automático: ${esc(v.fechadaAuto)})</span>` : ""}</div>` : v.obsFech ? `<div class="muted sm">${esc(v.obsFech)}</div>` : ""}`}</td>
-        <td><div class="actions nowrap">${v.status === "aberta" && pode() ? `<button class="btn sm" data-indicar="${v.id}">Indicar</button>` : ""}${maisMenu([
+        <td><div class="actions nowrap">${v.status === "aberta" && pode() ? `<button class="btn sm" data-indicar="${v.id}">Indicar</button>` : ""}${podeVaga() ? `<button type="button" class="btn sm ic" data-vgedit="${esc(v.id)}" title="Editar vaga" aria-label="Editar vaga de ${esc(v.funcao)} em ${esc(baseNome(v.base))}">${ico("editar")}</button>` : ""}${pode() ? `<button type="button" class="btn sm ic dl${vagaLigada(v) ? " off" : ""}" data-vgdel="${esc(v.id)}" ${vagaLigada(v) ? 'aria-disabled="true"' : ""} title="${vagaLigada(v) ? "Não dá para remover: a vaga está ligada a um candidato" : "Remover vaga"}" aria-label="Remover vaga de ${esc(v.funcao)} em ${esc(baseNome(v.base))}">${ico("lixo")}</button>` : ""}${maisMenu([
           v.status === "aberta" && cs.length ? `<button role="menuitem" data-candfiltro="${esc(v.funcao)}|${esc(v.base)}">Ver os ${cs.length} candidatos</button>` : "",
           v.status === "aberta" && bancoPara(v).length ? `<button role="menuitem" data-bancovaga="${v.id}">Ver ${bancoPara(v).length} no Banco de talentos</button>` : "",
           podeVaga() ? (v.status === "aberta" ? `<button role="menuitem" data-fechavaga="${v.id}">Fechar vaga</button>` : `<button role="menuitem" data-reabrevaga="${v.id}">Reabrir vaga</button>`) : ""])}</div></td></tr>`; }).join("")}
     </tbody></table></div>${pgV.nav}` : `<div class="empty">Nenhuma vaga com esses filtros.</div>`}
   </div>`;
 }
-function formVaga() {
-  const p = state.role === "sol" ? state.pessoa : "";
-  return `<form class="panel" id="form-vaga"><div class="phd"><h3>Abrir vaga</h3><button type="button" class="link" data-acao="fechar-form-vaga">Cancelar</button></div>
+function formVaga(v) {
+  const ed = !!v, p = ed ? (v.solicitante || "") : (state.role === "sol" ? state.pessoa : "");
+  const x = k => esc(ed ? (v[k] || "") : "");
+  return `<form class="panel" id="form-vaga" ${ed ? `data-edit="${esc(v.id)}"` : ""}><div class="phd"><h3>${ed ? "Editar vaga" : "Abrir vaga"}</h3><button type="button" class="link" data-acao="${ed ? "fechar-edit-vaga" : "fechar-form-vaga"}">Cancelar</button></div>
   <div class="form-grid">
-    <label>Função<input type="text" id="fv-funcao" list="dl-funcao" required placeholder="ELETRICISTA"></label>
-    <label>Base<select id="fv-base" required><option value="">Escolha</option>${optBases("", "127")}</select></label>
-    <label>Quantidade<input type="number" id="fv-qtd" min="1" max="30" value="1"></label>
-    <label>CT<select id="fv-ct">${CTS.map(c => `<option>${c}</option>`).join("")}</select></label>
+    <label>Função<input type="text" id="fv-funcao" list="dl-funcao" required placeholder="ELETRICISTA" value="${x("funcao")}"></label>
+    <label>Base<select id="fv-base" required><option value="">Escolha</option>${ed ? optBases(v.base, v.ct) : optBases("", "127")}</select></label>
+    ${ed ? "" : `<label>Quantidade<input type="number" id="fv-qtd" min="1" max="30" value="1"></label>`}
+    <label>CT<select id="fv-ct">${CTS.map(c => `<option ${ed && v.ct === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
     <label>Solicitante<input type="text" id="fv-sol" list="dl-sol" value="${esc(p)}" ${state.role === "sol" ? "readonly" : ""} required></label>
-    <label>Setor<input type="text" id="fv-setor" list="dl-setor"></label>
-    <label>Centro de custo<input type="text" id="fv-cc" list="dl-cc" data-ct="fv-ct" placeholder="2.127.05"></label>
-    <label>Motivo<select id="fv-motivo">${MOTIVOS.map(m => `<option>${m}</option>`).join("")}</select></label>
-    <label>Data da solicitação<input type="date" id="fv-data" value="${HOJE}"></label>
-    <label class="s3">Observação <small>requisitos, preferência de cidade</small><input type="text" id="fv-obs" placeholder="Ex.: residir em Santa Inês ou Bacabal; ter CNH"></label>
+    <label>Setor<input type="text" id="fv-setor" list="dl-setor" value="${x("setor")}"></label>
+    <label>Centro de custo<input type="text" id="fv-cc" list="dl-cc" data-ct="fv-ct" placeholder="2.127.05" value="${x("ccusto")}"></label>
+    <label>Motivo<select id="fv-motivo">${MOTIVOS.map(m => `<option ${ed && v.motivo === m ? "selected" : ""}>${m}</option>`).join("")}${ed && v.motivo && !MOTIVOS.includes(v.motivo) ? `<option selected>${esc(v.motivo)}</option>` : ""}</select></label>
+    <label>Data da solicitação<input type="date" id="fv-data" value="${ed ? esc(v.data || HOJE) : HOJE}"></label>
+    <label class="s3">Observação <small>requisitos, preferência de cidade</small><input type="text" id="fv-obs" placeholder="Ex.: residir em Santa Inês ou Bacabal; ter CNH" value="${x("obs")}"></label>
   </div>
-  <div class="actions"><button class="btn primary" type="submit">Abrir vaga</button><span class="muted sm">Cada unidade vira uma vaga, fechada uma a uma conforme as contratações.</span></div></form>`;
+  <div class="actions"><button class="btn primary" type="submit">${ed ? "Salvar alterações" : "Abrir vaga"}</button><span class="muted sm">${ed ? "As mudanças valem só para esta vaga." : "Cada unidade vira uma vaga, fechada uma a uma conforme as contratações."}</span></div></form>`;
 }
 
 /* ===================== Candidatos ===================== */
@@ -5739,14 +5754,18 @@ async function exportar() {
 
 /* ===================== Banco de dados: extrair qualquer base com filtros ===================== */
 const SITX = { andamento: "Em andamento", suspenso: "Suspenso", banco: "Guardado no banco", concluido: "Concluído (contratado)", cancelado: "Cancelado" };
-const exEtapa = c => { const a = etapaAtual(c); return a.k ? (ENOME[a.k] || a.k) + (a.tipo === "nok" ? " (reprovado)" : a.tipo === "ag" ? " (agendada)" : a.tipo === "pend" ? " (pendente)" : "") : "Pronto para admissão"; };
+const exDt = v => v && v.d ? brL(v.d) + (v.hora ? " às " + v.hora : "") : "";
+const exEtapa = c => { const a = etapaAtual(c); if (!a.k) return "Pronto para admissão"; const v = c.etapas?.[a.k];
+  return (ENOME[a.k] || a.k) + (a.tipo === "nok" ? " (reprovado)" : a.tipo === "ag" ? ` (agendada${exDt(v) ? " para " + exDt(v) : ""})` : a.tipo === "pend" ? " (pendente)" : ""); };
+const exAgendadas = c => ETAPAS.filter(e => c.etapas?.[e.k]?.s === "ag" && c.etapas[e.k].d).map(e => `${ENOME[e.k]}: ${exDt(c.etapas[e.k])}`).join("; ");
+const VALX = (e, k) => !e ? "" : e.s === "ag" ? "AGENDADA" + (exDt(e) ? " para " + exDt(e) : "") : e.s === "ok" || e.s === "nok" ? rotSt(k, e.s).toUpperCase() + (e.d ? " em " + brL(e.d) : "") + (e.t ? ` - ${e.t}` : "") : VAL(e, k);
 const exCandCols = [
   ["nome", "Nome", c => titulo(c.nome)], ["cpf", "CPF", c => c.cpf || ""], ["tel", "Telefone", c => c.telefone || ""], ["email", "E-mail", c => c.email || ""], ["cidade", "Cidade", c => c.cidade || ""],
   ["funcao", "Função", c => c.funcao || ""], ["base", "Base", c => baseNome(c.base)], ["ct", "CT", c => c.ct || ""], ["sol", "Solicitante", c => c.solicitante || ""], ["setor", "Setor", c => c.setor || ""],
   ["cc", "Centro de custo", c => ccRot(c.ccusto)], ["motivo", "Motivo da vaga", c => c.motivo || ""], ["data", "Abertura", c => brL(c.data)], ["sit", "Situação", c => SITX[c.situacao] || c.situacao || ""],
-  ["etapa", "Etapa atual", c => exEtapa(c)], ["parado", "Dias sem movimento", c => { const d = paradoHa(c); return d == null ? "" : d; }], ["obs", "Observação", c => c.obs || ""],
+  ["etapa", "Etapa atual", c => exEtapa(c)], ["etapadt", "Data da etapa atual", c => { const a = etapaAtual(c); return a.k ? exDt(c.etapas?.[a.k]) : ""; }], ["agend", "Etapas agendadas (datas)", c => exAgendadas(c)], ["parado", "Dias sem movimento", c => { const d = paradoHa(c); return d == null ? "" : d; }], ["obs", "Observação", c => c.obs || ""],
 ];
-const exEtCols = ETAPAS.map(e => ["et_" + e.k, e.n, c => VAL(c.etapas?.[e.k], e.k)]);
+const exEtCols = ETAPAS.map(e => ["et_" + e.k, e.n, c => VALX(c.etapas?.[e.k], e.k)]);
 const EXB = {
   cand: { n: "Candidatos em processo", d: "Em andamento e suspensos", dataRot: "Abertura", dataDe: c => c.data,
     linhas: () => [...state.cand.values()].filter(c => (c.situacao === "andamento" || c.situacao === "suspenso") && visivel(c)),
@@ -5914,7 +5933,7 @@ document.addEventListener("toggle", e => { if (e.target.classList?.contains("ex-
 
 /* ===================== Eventos ===================== */
 document.addEventListener("click", e => {
-  const t = e.target.closest("button, a[data-linkenv], [data-sel], [data-seltal], [data-abrir], [data-histmes], tr[data-abrir], div[data-talfecha], div[data-tfpainel], div[data-bfecha], div[data-bfpainel], div[data-fp]");
+  const t = e.target.closest("button, a[data-linkenv], [data-sel], [data-seltal], [data-abrir], [data-histmes], tr[data-abrir], tr[data-fvrow], div[data-talfecha], div[data-tfpainel], div[data-bfecha], div[data-bfpainel], div[data-fp]");
   const pb = $("#perfil-btn"), pop = $("#perfil-pop");
   if (!e.target.closest(".perfil") && !pop.hidden) { pop.hidden = true; pb.setAttribute("aria-expanded", "false"); }
   if (!e.target.closest("#menu-pop, #menu-btn") && menuAberto()) menuAbrir(false);
@@ -6010,6 +6029,12 @@ document.addEventListener("click", e => {
   if (d.fp) { const [ns, a] = d.fp.split("|"), N = FILTRO_NS[ns]; if (!N) return; const st = N.st(); if (a === "limpar") Object.assign(st, N.vazio); else st.painel = a === "1"; render(); if (a === "1") setTimeout(() => document.getElementById(N.foco)?.focus(), 60); else if (a === "0") document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; }
   if (d.cfsol === "") { const rol = document.querySelector(".ex-pn.on .ex-fil"), y = rol ? rol.scrollTop : 0; state.filtro = { ...state.filtro, sol: [] }; render(); const r2 = document.querySelector(".ex-pn.on .ex-fil"); if (r2) r2.scrollTop = y; return; }
   if (d.frm) { const [ns, k] = d.frm.split("|"), N = FILTRO_NS[ns]; if (!N) return; N.st()[k] = FILTRO_NS[ns].vazio[k]; render(); return; }
+  if (d.fvrow) { if (e.target.closest("a, input, select, label, summary, details.mais, .actions")) return; if (window.getSelection && String(getSelection()).trim()) return; state.vagaSel = d.fvrow; state.editVaga = null; render(); setTimeout(() => document.getElementById("fichavaga")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); return; }
+  if (d.vgedit) { const v = state.vagas.get(d.vgedit); if (!v || !podeVaga()) return; state.editVaga = v.id; state.novaVaga = false; state.vagaSel = null; render(); setTimeout(() => { const f = document.getElementById("form-vaga"); if (f) { f.scrollIntoView({ behavior: "smooth", block: "start" }); document.getElementById("fv-funcao")?.focus({ preventScroll: true }); } }, 60); return; }
+  if (d.vgdel) { const v = state.vagas.get(d.vgdel); if (!v || !pode()) return;
+    if (vagaLigada(v)) { toast("Esta vaga está ligada a um candidato. Desvincule antes de remover."); return; }
+    if (!confirm(`Remover a vaga de ${v.funcao} em ${baseNome(v.base)} (CT ${v.ct}${v.solicitante ? ", " + v.solicitante : ""})?\n\nEla sai da lista e dos números do painel.`)) return;
+    db.collection("vagas").doc(v.id).delete().then(() => { state.vagas.delete(v.id); if (state.vagaSel === v.id) state.vagaSel = null; if (state.editVaga === v.id) state.editVaga = null; toast("Vaga removida."); render(); }).catch(() => toast("Não consegui remover agora. Tente de novo.")); return; }
   if (d.fvabre) { state.vagaSel = d.fvabre; render(); setTimeout(() => document.getElementById("fichavaga")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); return; }
   if (d.fvvinc) { const c = getCand(d.fvvinc), v = state.vagas.get(state.vagaSel); if (!c || !v) return; salvarCand(aplicarSemCNH({ ...c, vagaId: v.id, vagaAuto: false }, v), `Vinculado à vaga de ${v.funcao} em ${baseNome(v.base)} (CT ${v.ct}, ${v.solicitante || "sem solicitante"}, aberta em ${br(v.data)})`, { atualizadoEm: c.atualizadoEm }); toast(`${c.nome} vinculado a esta vaga.`); render(); return; }
   if (d.fvdesv) { const c = getCand(d.fvdesv), v = state.vagas.get(state.vagaSel); if (!c || !confirm(`Desvincular ${c.nome} desta vaga? A pessoa continua no processo.`)) return; const x = { ...c }; delete x.vagaId; delete x.vagaAuto; salvarCand(x, `Desvinculado da vaga de ${v ? v.funcao + " em " + baseNome(v.base) : "—"}`, { atualizadoEm: c.atualizadoEm }); toast("Desvinculado."); render(); return; }
@@ -6042,7 +6067,7 @@ document.addEventListener("click", e => {
   const c = getCand(state.sel);
   if (d.acao && ACOES_RESTRITAS.has(d.acao) && !podeRestrita()) { toast(AVISO_RESTRITA); return; }
   switch (d.acao) {
-    case "abrir-vaga": state.novaVaga = true; ir("vagas"); return;
+    case "abrir-vaga": state.novaVaga = true; state.editVaga = null; ir("vagas"); return;
     case "vimp-cancela": state.vimp = null; render(); return;
     case "fv-fecha": state.vagaSel = null; render(); return;
     case "vimp-ok": confirmarImpVagas(); return;
@@ -6050,6 +6075,7 @@ document.addEventListener("click", e => {
     case "cruz-cancela": state.vcruz = null; render(); return;
     case "cruz-ok": confirmarCruz(); return;
     case "fechar-form-vaga": state.novaVaga = false; render(); return;
+    case "fechar-edit-vaga": state.editVaga = null; render(); return;
     case "limpa-funcao": state.filtro.funcao = ""; render(); return;
     case "marcar-todos": listaFiltrada().forEach(x => state.marcados.add(x.id)); render(); return;
     case "desmarcar": state.marcados.clear(); render(); return;
@@ -6188,6 +6214,17 @@ document.addEventListener("submit", e => {
   const up = s => String(s || "").trim().replace(/\s+/g, " ").toUpperCase();
   if (e.target.id === "form-novo") { salvarNovo(); return; }
   if (e.target.id === "form-tal") { salvarTal(); return; }
+  if (e.target.id === "form-vaga" && e.target.dataset.edit) {
+    const g = id => document.getElementById(id).value, v0 = state.vagas.get(e.target.dataset.edit);
+    if (!v0 || !podeVaga()) { toast("Esta vaga não está mais disponível."); state.editVaga = null; render(); return; }
+    if (!g("fv-funcao").trim() || !g("fv-base")) { toast("Preencha função e base."); return; }
+    if (state.role !== "sol" && up(g("fv-sol")) !== v0.solicitante && !solNaLista(g("fv-sol"))) { toast(`"${g("fv-sol")}" não está na lista de solicitantes. Escolha um nome da lista (a lista é editada em Integração RM).`); return; }
+    if ((g("fv-ct") !== v0.ct || g("fv-base") !== v0.base) && !baseValida(g("fv-ct"), g("fv-base"))) { toast(`O CT ${g("fv-ct")} não atua em ${g("fv-base")}. Escolha outra base ou outro CT.`); return; }
+    const nv = { ...v0, ct: g("fv-ct"), data: g("fv-data") || v0.data, funcao: up(g("fv-funcao")), solicitante: state.role === "sol" ? v0.solicitante : up(g("fv-sol")), setor: up(g("fv-setor")), ccusto: up(g("fv-cc")), base: g("fv-base"), motivo: g("fv-motivo"), obs: g("fv-obs").trim() };
+    if (!nv.obs) delete nv.obs;
+    if (!nv.setor) delete nv.setor; if (!nv.ccusto) delete nv.ccusto;
+    salvarVaga(nv); state.editVaga = null; toast("Vaga atualizada."); render(); return;
+  }
   if (e.target.id === "form-vaga") {
     const g = id => document.getElementById(id).value;
     const qtd = Math.max(1, Math.min(30, +g("fv-qtd") || 1));
