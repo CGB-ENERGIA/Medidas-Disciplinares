@@ -2473,7 +2473,40 @@ html[data-tema="escuro"] .mg.cur>.mg-hd b{color:#fff!important}
 html[data-tema="escuro"] .mg-sec{color:#c9788a}
 .tiind{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media (max-width:800px){.tiind{grid-template-columns:1fr!important}}
 /* ===== Fale Conosco · visão gráfica ===== */
-section.upbi[data-fctab=gestao]>.fcviz,section.upbi[data-fctab=analises]>.fcviz{display:none}
+/* Fale Conosco · painel da fila */
+section.upbi[data-fctab=gestao]>.fcfila,section.upbi[data-fctab=analises]>.fcfila{display:none}
+section.upbi[data-fctab=fila]>.fcviz,section.upbi[data-fctab=gestao]>.fcviz{display:none}
+.fcfila{margin-top:18px;padding:22px 24px}
+.fcfila .phd small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.fcf-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:10px 0 4px}
+@media (max-width:1100px){.fcf-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fcf-k{border-radius:14px;padding:12px 14px;border:1px solid var(--line,#eadfe2);background:linear-gradient(135deg,#f4f8f6,#fff);position:relative;overflow:hidden}
+.fcf-k:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#3f9d6a}
+.fcf-k.crit{background:linear-gradient(135deg,#fbecee,#fff)}.fcf-k.crit:before{background:#b3283c}
+.fcf-k.warn{background:linear-gradient(135deg,#fdf5e4,#fff)}.fcf-k.warn:before{background:#e0a32e}
+.fcf-k.blu{background:linear-gradient(135deg,#eaf0f7,#fff)}.fcf-k.blu:before{background:#3e5f86}
+.fcf-k small{display:block;font-size:12px;font-weight:700;color:var(--muted)}.fcf-k b{display:block;font-size:30px;line-height:1.1;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums}
+.fcf-k.crit b{color:#a3202f}.fcf-k.warn b{color:#9a6a14}.fcf-k.blu b{color:#3e5f86}.fcf-k.ok b{color:#2f7d54}.fcf-k span{font-size:12px;color:var(--muted)}
+.fcf-sem{display:grid;gap:8px}
+.fcf-sr{display:grid;grid-template-columns:200px 1fr 36px;gap:10px;align-items:center;border:0;background:transparent;border-radius:10px;padding:6px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.fcf-sr:hover{background:var(--accent-soft,#f6e9ec)}.fcf-sr span b{display:block;font-size:13px}.fcf-sr span small{font-size:11px;color:var(--muted)}
+.fcf-bar{display:flex;gap:2px;height:22px}.fcf-bar u{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;font-size:11px;font-weight:800;border-radius:6px;min-width:18px}
+.fcf-bar .ok{background:#3f9d6a}.fcf-bar .warn{background:#e0a32e}.fcf-bar .crit{background:#b3283c}
+.fcf-sr em,.fcf-rs em{font-style:normal;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.fcf-env{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;height:170px;align-items:end}
+.fcf-env>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}.fcf-env b{font-size:15px}.fcf-env i{display:block;width:100%;max-width:46px;border-radius:8px 8px 3px 3px;transition:height .5s}.fcf-env span{font-size:11px;font-weight:700;color:var(--muted)}
+.fcf-rs{display:grid;gap:6px}.fcf-rs>div{display:grid;grid-template-columns:140px 1fr 32px;gap:10px;align-items:center}.fcf-rs span{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fcf-rs .sem span{color:#a3202f}
+.fcf-bs{display:grid;gap:6px}.fcf-bh,.fcf-bs button{display:grid;grid-template-columns:1.2fr 1fr 1fr .7fr;gap:8px;align-items:center}.fcf-bh span{font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.fcf-bs button{border:0;background:transparent;border-radius:10px;padding:4px 6px;font:inherit;color:inherit;cursor:pointer}.fcf-bs button:hover,.fcf-bs button.on{background:var(--accent-soft,#f6e9ec)}.fcf-bs button b{text-align:left;font-size:13px}
+.fcf-h{display:block;text-align:center;border-radius:8px;padding:5px 0;font-weight:800;font-size:13px}.fcf-h.z{background:#f4f1f2;color:#bbb}.fcf-h.at{background:#b3283c;color:#fff}
+.fcf-ent{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;height:170px;align-items:end}
+.fcf-ent>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.fcf-ent b{font-size:12px;min-height:14px}.fcf-ent small{font-size:11px;color:var(--muted);font-weight:700}.fcf-ent .fds small{color:#b3283c}
+.fcf-eb{display:flex;flex-direction:column;justify-content:flex-end;width:100%;max-width:26px;flex:1;gap:2px}.fcf-eb i{display:block;border-radius:5px 5px 2px 2px;min-height:0}.fcf-eb .r{background:#1f7a70}.fcf-eb .p{background:#b3283c}
+.fcf-pv{display:grid;gap:8px}.fcf-pv>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:#fdf5e4;border-left:4px solid #e0a32e}.fcf-pv>div.hot{background:#fbecee;border-left-color:#b3283c}
+.fcf-pv b{font-size:13px}.fcf-pv small{grid-column:1;font-size:12px;color:var(--muted)}.fcf-pv em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:12px;color:#9a6a14}.fcf-pv .hot em{color:#a3202f}
+.fcv-c1.c1{border-top:4px solid #8d1d31}.fcv-c1.c2{border-top:4px solid #e0a32e}.fcv-c1.c3{border-top:4px solid #3e5f86}.fcv-c1.c4{border-top:4px solid #1f7a70}.fcv-c1.c5{border-top:4px solid #6d4a8f}.fcv-c1.c6{border-top:4px solid #b3283c}
+.fcviz .fcv-g2>.fcv-c1:nth-child(odd){border-top:4px solid #8d1d31}.fcviz .fcv-g2>.fcv-c1:nth-child(even){border-top:4px solid #1f7a70}.fcviz .fcv-full{border-top:4px solid #d39a3a}
+
 .fcviz{margin-top:18px;padding:22px 24px}
 .fcviz .phd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}.fcviz .phd small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .fcv-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
@@ -5892,6 +5925,38 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const two=b.dataset.fvz2;if(two){const [k,v]=[b.dataset.fvz.split('|')[0],b.dataset.fvz.slice(b.dataset.fvz.indexOf('|')+1)],[k2,v2]=[two.split('|')[0],two.slice(two.indexOf('|')+1)];const same=FF[k]===v&&FF[k2]===v2;FF[k]=same?'':v;FF[k2]=same?'':v2}else set(b.dataset.fvz);
   const y=window.scrollY;render();window.scrollTo(0,y)},true);
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(((location.hash||'').slice(1)||((pag()||{}).id)||'')==='fc-painel'){const sec=document.querySelector('#main > section');if(sec&&!sec.querySelector(':scope > .fcviz')){const d=document.createElement('div');d.innerHTML=fcvHtml();sec.appendChild(d.firstChild)}}}catch(err){console.warn('fcviz',err)}return x}}
+/* ===== Fale Conosco · indicadores próprios da Fila ===== */
+function fcFilaHtml(){const a=fcRows('st'),p=a.filter(r=>fcAberto(r.st));
+  if(!p.length)return '<div class="panel fcfila"><div class="phd"><div><h3>Painel da fila</h3><small>indicadores para decidir o que atender primeiro</small></div></div><p class="fcpend-ok">Nada pendente no filtro escolhido.</p></div>';
+  const lim=r=>FC_LIM[fcNormSt(r.st)]||[3,7],dias=r=>fcDiasSt(r),cl=r=>fcTmCls(r);
+  const crit=p.filter(r=>cl(r)==='crit').length,sem=p.filter(r=>!r.rs).length,v24=p.filter(r=>cl(r)!=='crit'&&lim(r)[1]-dias(r)<=1).length,velhos=p.filter(r=>dias(r)>=15).length,n7=a.filter(r=>r.d!=null&&r.d>FC_ULT-7).length;
+  const tile=(c,t,n,s)=>'<div class="fcf-k '+c+'"><small>'+t+'</small><b>'+N(n)+'</b><span>'+s+'</span></div>';
+  const kp='<div class="fcf-ks">'+tile(crit?'crit':'ok','Em atraso agora',crit,crit?'precisam de ação hoje':'nenhum atraso')+tile(v24?'warn':'ok','Vencem em até 24 h',v24,'ainda no prazo, quase estourando')+tile(sem?'warn':'ok','Sem responsável',sem,sem?'ninguém assumiu':'todos têm dono')+tile(velhos?'crit':'ok','Parados há 15 dias ou mais',velhos,'esquecidos na fila')+tile('blu','Chegaram em 7 dias',n7,'novos atendimentos')+'</div>';
+  /* semáforo por situação */
+  const ks=['NOVA','VERIFICANDO','AGUARDANDO'],mxs=Math.max(1,...ks.map(k=>p.filter(r=>fcNormSt(r.st)===k).length));
+  const sem1='<div class="fcf-sem">'+ks.map(k=>{const x=p.filter(r=>fcNormSt(r.st)===k),c={ok:0,warn:0,crit:0};x.forEach(r=>c[cl(r)]++);const L=FC_LIM[k]||[3,7],s=FC_SITK[k];
+    return '<button type="button" class="fcf-sr" data-fcst="'+k+'" title="'+esc(s.d)+'"><span><b>'+esc(s.t)+'</b><small>atenção '+L[0]+' d · atraso '+L[1]+' d</small></span><i class="fcf-bar" style="width:'+(100*x.length/mxs)+'%;min-width:'+(x.length?'36px':'0')+'">'+['ok','warn','crit'].map(q=>c[q]?'<u class="'+q+'" style="flex:'+c[q]+'">'+c[q]+'</u>':'').join('')+'</i><em>'+N(x.length)+'</em></button>'}).join('')+'</div><div class="fcv-leg"><span><i style="background:#3f9d6a"></i>No prazo</span><span><i style="background:#e0a32e"></i>Atenção</span><span><i style="background:#b3283c"></i>Atrasado</span></div>';
+  /* envelhecimento */
+  const fx=[['Hoje',0,1,'#3f9d6a'],['1–2 d',1,3,'#7fb069'],['3–4 d',3,5,'#e0a32e'],['5–7 d',5,8,'#e07b2e'],['8–14 d',8,15,'#c9402f'],['15 d +',15,1e9,'#8d1d31']].map(f=>({t:f[0],c:f[3],n:p.filter(r=>dias(r)>=f[1]&&dias(r)<f[2]).length}));const mf=Math.max(1,...fx.map(f=>f.n));
+  const env='<div class="fcf-env">'+fx.map(f=>'<div title="'+f.n+' atendimento(s) parado(s) '+f.t+'"><b>'+N(f.n)+'</b><i style="height:'+(f.n?Math.max(8,100*f.n/mf):3)+'%;background:'+f.c+'"></i><span>'+f.t+'</span></div>').join('')+'</div>';
+  /* por responsável */
+  const rs=grp(p,r=>r.rs||'Sem responsável').map(g=>{const c={ok:0,warn:0,crit:0};g.rows.forEach(r=>c[cl(r)]++);return {k:g.k,n:g.n,c}}).sort((x,y)=>(y.c.crit-x.c.crit)||(y.n-x.n)).slice(0,8),mr=Math.max(1,...rs.map(x=>x.n));
+  const resp='<div class="fcf-rs">'+rs.map(x=>'<div class="'+(x.k==='Sem responsável'?'sem':'')+'"><span title="'+esc(x.k)+'">'+esc(x.k)+'</span><i class="fcf-bar" style="width:'+(100*x.n/mr)+'%;min-width:30px">'+['ok','warn','crit'].map(q=>x.c[q]?'<u class="'+q+'" style="flex:'+x.c[q]+'">'+x.c[q]+'</u>':'').join('')+'</i><em>'+N(x.n)+'</em></div>').join('')+'</div>';
+  /* onde está a fila */
+  const bs=Object.keys(FCB).map(b=>{const x=p.filter(r=>r.b===b);return {b,n:x.length,r:x.filter(r=>fcGrupo(r.st)==='NOVA').length,i:x.filter(r=>fcGrupo(r.st)==='AND').length,at:x.filter(r=>cl(r)==='crit').length}}).filter(x=>x.n).sort((x,y)=>(y.at-x.at)||(y.n-x.n)),mb=Math.max(1,...bs.map(x=>Math.max(x.r,x.i)));
+  const heat=(n,c)=>n?'<span class="fcf-h" style="background:rgba('+c+','+(.14+.8*n/mb).toFixed(2)+');color:'+(n/mb>.5?'#fff':'#3a1520')+'">'+n+'</span>':'<span class="fcf-h z">·</span>';
+  const onde='<div class="fcf-bs"><div class="fcf-bh"><span></span><span>Aguardam resposta</span><span>Aguardam informação</span><span>Atrasados</span></div>'+bs.map(x=>'<button type="button" class="'+(FF.b===x.b?'on':'')+'" data-fvz="b|'+x.b+'"><b>'+esc(fcb(x.b))+'</b>'+heat(x.r,'141,29,49')+heat(x.i,'31,122,112')+(x.at?'<span class="fcf-h at">'+x.at+'</span>':'<span class="fcf-h z">·</span>')+'</button>').join('')+'</div>';
+  /* entradas 14 dias */
+  const dd=[];for(let i=13;i>=0;i--)dd.push(FC_ULT-i);const ent=dd.map(d=>{const x=a.filter(r=>r.d===d);return {d,n:x.length,pn:x.filter(r=>fcAberto(r.st)).length}}),me=Math.max(1,...ent.map(x=>x.n));
+  const ents='<div class="fcf-ent">'+ent.map(x=>{const dw=new Date(x.d*864e5).getUTCDay();return '<div class="'+(dw===0||dw===6?'fds':'')+'" title="'+dt(x.d)+': '+x.n+' chegaram, '+x.pn+' ainda pendentes"><b>'+(x.n||'')+'</b><span class="fcf-eb"><i class="r" style="height:'+(100*(x.n-x.pn)/me)+'%"></i><i class="p" style="height:'+(100*x.pn/me)+'%"></i></span><small>'+new Date(x.d*864e5).getUTCDate()+'</small></div>'}).join('')+'</div><div class="fcv-leg"><span><i style="background:#1f7a70"></i>Já resolvidos</span><span><i style="background:#b3283c"></i>Ainda pendentes</span></div>';
+  /* próximos a vencer */
+  const pv=p.filter(r=>cl(r)!=='crit').map(r=>({r,f:lim(r)[1]-dias(r)})).sort((x,y)=>x.f-y.f).slice(0,6);
+  const prox=pv.length?'<div class="fcf-pv">'+pv.map(x=>'<div class="'+(x.f<=1?'hot':'')+'"><b>'+esc(x.r.nm)+'</b><small>'+esc(x.r.as)+' · '+esc((FC_SITK[fcNormSt(x.r.st)]||{}).t||x.r.st)+'</small><em>vence em '+fcTxtTempo(x.f)+'</em></div>').join('')+'</div>':'<p class="fcpend-ok">Ninguém perto de vencer: o que está pendente já passou do prazo ou foi tratado.</p>';
+  return '<div class="panel fcfila"><div class="phd"><div><h3>Painel da fila</h3><small>o que fazer primeiro · clique numa situação ou base para filtrar</small></div></div>'+kp+
+   '<div class="fcv-g2"><div class="fcv-c1 c1"><h4>Semáforo por situação</h4>'+sem1+'</div><div class="fcv-c1 c2"><h4>Há quanto tempo estão parados</h4>'+env+'</div></div>'+
+   '<div class="fcv-g2"><div class="fcv-c1 c3"><h4>Com quem está a fila</h4>'+resp+'<div class="fcv-leg"><span><i style="background:#3f9d6a"></i>No prazo</span><span><i style="background:#e0a32e"></i>Atenção</span><span><i style="background:#b3283c"></i>Atrasado</span></div></div><div class="fcv-c1 c4"><h4>Onde está a fila <small>pendentes por base</small></h4>'+onde+'</div></div>'+
+   '<div class="fcv-g2"><div class="fcv-c1 c5"><h4>Chegando nos últimos 14 dias</h4>'+ents+'</div><div class="fcv-c1 c6"><h4>Próximos de estourar o prazo</h4>'+prox+'</div></div></div>'}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(((location.hash||'').slice(1)||((pag()||{}).id)||'')==='fc-painel'){const sec=document.querySelector('#main > section'),st=sec&&sec.querySelector(':scope > .fcstp');if(st&&!sec.querySelector(':scope > .fcfila')){const d=document.createElement('div');d.innerHTML=fcFilaHtml();st.after(d.firstChild)}}}catch(err){console.warn('fcfila',err)}return x}}
 /* ===== Setor de TI · contagem animada dos números ===== */
 {let _k='';const _r=render;render=function(){const x=_r.apply(this,arguments);try{
   if(document.body.dataset.area!=='Setor de TI'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return x;
