@@ -1563,6 +1563,67 @@ body.em-hub .wrap { max-width: none; padding: 0 !important; }
   .hub2 .hub-card:hover, .hub2 .hub-card:active, .hub2 .hub-card:hover:active { transform: none; }
   .hub2 .hc-busca, .hc-k, .hub2 .hub-ir { transition: none; }
 }
+/* ---------- Ambientes v3 (dez/2026): uma cena em tela cheia, sem emenda; cartões como palco ---------- */
+.hub.hub2 { position: relative; isolation: isolate; box-sizing: border-box; display: flex; flex-direction: column; min-height: calc(100vh - var(--top-h, 72px)); min-height: calc(100dvh - var(--top-h, 72px)); padding: 0; gap: 0; overflow: hidden; background: #2b0a12; color: #fff; }
+.hub2 .hcapa { display: contents; }
+.hub2 .hc-cena img, .hub2 .hc-cena svg { transform: none; filter: saturate(1.08) contrast(1.05); }
+.hub2 .hc-veu { background:
+  linear-gradient(90deg, rgba(34,6,13,.88) 0%, rgba(34,6,13,.64) 34%, rgba(34,6,13,.14) 68%, rgba(34,6,13,0) 100%),
+  linear-gradient(0deg, rgba(34,6,13,.92) 0%, rgba(34,6,13,.6) 22%, rgba(34,6,13,0) 50%),
+  linear-gradient(180deg, rgba(34,6,13,.5) 0%, rgba(34,6,13,0) 20%); }
+/* texto de abertura */
+.hub2 .hc-ct { position: relative; z-index: 2; flex: 1 1 auto; width: min(1360px, 100% - 48px); max-width: none; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(16px, 3vh, 44px) 0; }
+.hub2 .hc-ola { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.94); }
+.hub2 .hc-ola i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 800; background: linear-gradient(135deg, #a3213a, #4a0b18); color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
+.hub2 .hc-ola b { font-weight: 800; color: #fff; }
+.hub2 .hc-ola em { font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #ffd3dc; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.4); }
+.hub2 .hc-tit { color: #fff; text-align: left; font-size: clamp(40px, min(6vw, 10.5vh), 92px); line-height: 1; letter-spacing: -.035em; margin: 20px 0 14px; text-wrap: balance; }
+:root .hub2 .hc-tit span { display: block; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #ffc4d1; }
+.hub2 .hc-sub { margin: 0 0 26px; max-width: 52ch; text-align: left; font-size: clamp(16px, 1.3vw, 20px); font-weight: 600; color: rgba(255,255,255,.92); }
+.hub2 .hc-busca { width: min(560px, 100%); }
+/* legenda e indicadores das fotos: canto superior direito, fora da fileira de cartões */
+.hc-meta { top: 18px; bottom: auto; }
+.hub2 .hc-cap { background: rgba(34,6,13,.6); border-color: rgba(255,255,255,.3); }
+/* cartões */
+.hub2 .hub-corpo { position: relative; z-index: 2; flex: none; width: min(1360px, 100% - 48px); margin: 0 auto; padding: 0 0 clamp(12px, 2.2vh, 22px); gap: 12px; display: flex; flex-direction: column; }
+.hub2 .hub-grid { --n: 6; display: grid; grid-template-columns: repeat(auto-fit, minmax(188px, 1fr)); gap: 14px; max-width: calc(var(--n) * 268px + (var(--n) - 1) * 14px); }
+.hub2 .hub-card { display: flex; flex-direction: column; align-items: flex-start; justify-items: initial; text-align: left; gap: 6px; min-height: clamp(150px, 21vh, 196px); padding: 18px 18px 14px; border-radius: 18px; background: #fcfafb; border: 1px solid rgba(255,255,255,.5); box-shadow: 0 1px 2px rgba(20,4,9,.12), 0 22px 40px -22px rgba(20,4,9,.7); }
+.hub2 .hub-ico { width: 56px; height: 56px; margin: -2px 0 2px -2px; }
+.hub2 .hub-nome { font-size: 16px; line-height: 1.25; margin: 4px 0 0; color: #2a1014; }
+.hub2 .hub-desc { font-size: 13px; line-height: 1.4; color: #5a4f52; text-wrap: pretty; }
+.hub2 .hub-rodape { display: flex; width: auto; padding: 0; border: 0; margin-top: 4px; }
+.hub2 .hub-ir { position: static; align-self: flex-end; margin-top: auto; width: 32px; height: 32px; opacity: 1; transform: none; color: var(--accent); background: var(--accent-soft); border: 0; }
+.hub2 .hub-card:focus-visible .hub-ir, .hub2 .hub-card.carregando .hub-ir { background: var(--accent); color: #fff; transform: none; }
+/* destaque: último ambiente usado (ou o único) */
+.hub2 .hub-card.dest { background: linear-gradient(160deg, #8d1d31 0%, #4f0d19 100%); border-color: rgba(255,255,255,.22); }
+.hub2 .hub-card.dest .hub-nome { color: #fff; }
+.hub2 .hub-card.dest .hub-desc { color: rgba(255,255,255,.9); }
+.hub2 .hub-card.dest .hub-ico::before { background: #fcfafb; box-shadow: 0 10px 20px -10px rgba(0,0,0,.6); }
+.hub2 .hub-card.dest .hub-ico svg { color: #7a1428; }
+.hub2 .hub-card.dest .hub-ir { background: rgba(255,255,255,.2); color: #fff; }
+.hub2 .hub-card.dest .hub-papel { background: rgba(255,255,255,.18); color: #fff; }
+.hub2 .hub-ult { top: 14px; right: 14px; left: auto; color: #fff; background: rgba(255,255,255,.2); padding: 3px 10px; font-size: 12px; font-weight: 700; }
+.hub2 .hub-nota { justify-self: start; margin: 0; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.86); }
+@media (hover: hover) {
+  .hub2 .hub-card:hover { transform: translateY(-4px); box-shadow: 0 1px 2px rgba(20,4,9,.12), 0 28px 44px -20px rgba(0,0,0,.8); }
+  .hub2 .hub-card:hover .hub-ir { background: var(--accent); color: #fff; transform: translateX(3px); }
+  .hub2 .hub-card.dest:hover .hub-ir { background: #fff; color: #7a1428; }
+}
+:root[data-tema="escuro"] .hub2 .hub-card:not(.dest) { background: rgba(28,16,19,.78); border-color: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+:root[data-tema="escuro"] .hub2 .hub-card:not(.dest) .hub-nome { color: #fff; }
+:root[data-tema="escuro"] .hub2 .hub-card:not(.dest) .hub-desc { color: rgba(255,255,255,.8); }
+:root[data-tema="escuro"] .hub2 .hc-busca input::placeholder { color: rgba(255,255,255,.72); opacity: 1; }
+:root[data-tema="escuro"] .hub2 .hc-busca { background: rgba(28,16,19,.86); }
+@media (max-width: 600px) {
+  .hub.hub2 { min-height: calc(100dvh - var(--top-h, 72px)); }
+  .hub2 .hc-ct { justify-content: flex-start; padding-top: 28px; }
+  .hub2 .hc-tit { font-size: clamp(38px, 11.5vw, 50px); }
+  .hub2 .hub-corpo { width: calc(100% - 32px); padding-bottom: 20px; }
+  .hub2 .hub-grid { grid-template-columns: 1fr 1fr; gap: 12px; max-width: none; }
+  .hub2 .hub-card { min-height: 148px; padding: 14px; }
+  .hub2 .hub-ult { top: 10px; right: 10px; }
+  .hub2 .hub-ir { display: grid; }
+}
 </style>
 
   <header class="top">
@@ -2941,12 +3002,13 @@ const HUB_PADRAO = '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="
 function viewAmbientes() {
   const u = state.user, mods = modulosDoUsuario(), partes = (u.nome || "").split(" ").filter(Boolean);
   const ini = partes.slice(0, 2).map(w => w[0].toUpperCase()).join(""), primeiro = esc(nomeBonito(partes[0] || ""));
-  const cartao = (k, i) => { const M = MODULOS[k]; let ult = false; try { ult = mods.length > 1 && localStorage.getItem("cgb-modulo-" + state.user.k) === k; } catch {} return `<button type="button" class="hub-card" role="listitem" data-act="entrar-modulo" data-m="${k}" data-busca="${esc((M.nome + " " + M.desc).toLowerCase())}" style="--i:${i}">
+  const papelUnico = new Set(mods.map(acessoTxt)).size === 1;
+  const cartao = (k, i) => { const M = MODULOS[k]; let ult = false; try { ult = mods.length > 1 && localStorage.getItem("cgb-modulo-" + state.user.k) === k; } catch {} return `<button type="button" class="hub-card${ult || mods.length === 1 ? " dest" : ""}" role="listitem" data-act="entrar-modulo" data-m="${k}" data-busca="${esc((M.nome + " " + M.desc).toLowerCase())}" style="--i:${i}">
       ${ult ? `<span class="hub-ult">Último acesso</span>` : ""}
       <span class="hub-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${HUB_ICO[k] || HUB_PADRAO}</svg></span>
       <span class="hub-nome">${M.nome}</span>
       <span class="hub-desc">${M.desc}</span>
-      <span class="hub-rodape"><span class="hub-papel" title="Seu nível de acesso neste ambiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>${esc(acessoTxt(k))}</span></span>
+      ${papelUnico ? "" : `<span class="hub-rodape"><span class="hub-papel" title="Seu nível de acesso neste ambiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg><span>${esc(acessoTxt(k))}</span></span></span>`}
       <span class="hub-ir" aria-hidden="true"><svg class="seta" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg><svg class="hub-spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span></span>
     </button>`; };
   const hora = new Date().getHours(), sauda = hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
@@ -2957,16 +3019,16 @@ function viewAmbientes() {
       <div class="hc-veu"></div>
       <div class="hc-meta"><div class="hc-meta-in"><p class="hc-cap" id="hc-cap" data-nomes="${esc(CENAS.map(c => c[0]).join("|"))}"></p><div class="hc-dots" role="tablist" aria-label="Fotos da equipe">${CENAS.map((c, n) => `<button type="button" role="tab" data-hc="${n}" aria-label="${esc(c[0])}" aria-selected="${n === 0}"><i></i></button>`).join("")}</div></div></div>
       <div class="hc-ct">
-        <span class="hc-pill"><i>${esc(ini)}</i>${sauda}, <b>${primeiro}</b></span>
+        <p class="hc-ola"><i>${esc(ini)}</i><span>${sauda}, <b>${primeiro}</b></span>${papelUnico ? `<em>${esc(acessoTxt(mods[0]))}</em>` : ""}</p>
         <h2 class="hc-tit">Onde vamos <span>trabalhar hoje?</span></h2>
-        <p class="hc-sub">Tudo o que você precisa do Grupo CGB está em um só lugar.<b>Escolha um ambiente para começar.</b></p>
+        <p class="hc-sub">Escolha um ambiente para começar.</p>
         <label class="hc-busca"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="hub-busca" type="search" placeholder="Buscar ambiente" aria-label="Buscar ambiente" autocomplete="off" enterkeyhint="go" aria-keyshortcuts="/"><kbd class="hc-k" aria-hidden="true">/</kbd></label><p class="hc-sr" id="hub-status" role="status" aria-live="polite"></p>
       </div>
           </section>
     <div class="hub-corpo">
       <div class="hub-grid" role="list" style="--n:${mods.length}">${mods.map(cartao).join("")}</div>
       ${u.admin && state.pendentes ? `<button type="button" class="hub-pend" data-act="ver-pedidos"><b>${state.pendentes}</b> pedido${state.pendentes === 1 ? "" : "s"} de acesso aguardando a sua decisão<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>` : ""}
-      <p class="hub-nota"><i></i>Você pode trocar de ambiente a qualquer momento pelo menu do seu nome.</p>
+      <p class="hub-nota">Você pode trocar de ambiente a qualquer momento pelo menu do seu nome.</p>
     </div>
   </div>`;
 }
@@ -3457,7 +3519,7 @@ function render() {
     // topo: nome do módulo e seletor de ambiente (só aparece para quem tem mais de um)
     document.getElementById("marca-eyebrow").textContent = M.eyebrow; document.getElementById("marca-h1").textContent = M.titulo; document.getElementById("marca-sub-txt").textContent = M.sub;
     document.title = M.titulo;
-    if (state.hub) { document.getElementById("marca-eyebrow").textContent = "Sistema CGB"; document.getElementById("marca-h1").textContent = "Ambientes"; document.getElementById("marca-sub-txt").textContent = "Escolha onde deseja trabalhar"; document.title = "Ambientes"; }
+    if (state.hub) { document.getElementById("marca-eyebrow").textContent = "Sistema CGB"; document.getElementById("marca-h1").textContent = "Ambientes"; document.getElementById("marca-sub-txt").textContent = "Grupo CGB"; document.title = "Ambientes"; }
     const mods = modulosDoUsuario(), sel = document.getElementById("mod-sel");
     sel.hidden = mods.length < 1 || !!u.trocarSenha;
     document.getElementById("mod-pop").innerHTML = mods.map(k => `<button type="button" class="mod-op" data-act="modulo" data-m="${k}" aria-current="${k === MOD0}"><span class="mi">${icone(MODULOS[k].ico)}</span><span><b>${MODULOS[k].nome}</b><small>${MODULOS[k].desc} · ${esc(acessoTxt(k))}</small></span>${k === MOD0 ? '<svg class="mod-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : "<span></span>"}</button>`).join(""); }
