@@ -2601,6 +2601,39 @@ body[data-area="Setor de TI"] .timb:nth-child(5n+1){border-top-color:#8d1d31}bod
 body[data-area="Setor de TI"] .timb:nth-child(5n+2) .timb-h b{color:#1f7a70}body[data-area="Setor de TI"] .timb:nth-child(5n+3) .timb-h b{color:#b97a14}body[data-area="Setor de TI"] .timb:nth-child(5n+4) .timb-h b{color:#3e5f86}body[data-area="Setor de TI"] .timb:nth-child(5n+5) .timb-h b{color:#6d4a8f}
 body[data-area="Setor de TI"] .timb:nth-child(5n+2) .timb-r i{background:#1f7a70}body[data-area="Setor de TI"] .timb:nth-child(5n+3) .timb-r i{background:#b97a14}body[data-area="Setor de TI"] .timb:nth-child(5n+4) .timb-r i{background:#3e5f86}body[data-area="Setor de TI"] .timb:nth-child(5n+5) .timb-r i{background:#6d4a8f}
 body[data-area="Setor de TI"] .tihist{background-image:none!important}
+/* ===== SETOR DE TI · movimento e mais cor ===== */
+@keyframes tiUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes tiGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tiPop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.02)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){
+body[data-area="Setor de TI"] #main section.upbi>*{animation:tiUp .5s cubic-bezier(.2,.7,.2,1) both}
+body[data-area="Setor de TI"] #main section.upbi>*:nth-child(2){animation-delay:.05s}body[data-area="Setor de TI"] #main section.upbi>*:nth-child(3){animation-delay:.1s}body[data-area="Setor de TI"] #main section.upbi>*:nth-child(4){animation-delay:.15s}body[data-area="Setor de TI"] #main section.upbi>*:nth-child(5){animation-delay:.2s}body[data-area="Setor de TI"] #main section.upbi>*:nth-child(n+6){animation-delay:.25s}
+body[data-area="Setor de TI"] .timini,body[data-area="Setor de TI"] .bcard,body[data-area="Setor de TI"] .tigr-c,body[data-area="Setor de TI"] .tiind-c,body[data-area="Setor de TI"] .tikc,body[data-area="Setor de TI"] .timb,body[data-area="Setor de TI"] .tiand{animation:tiPop .5s cubic-bezier(.2,.7,.2,1) both}
+body[data-area="Setor de TI"] .timini:nth-child(2),body[data-area="Setor de TI"] .bcard:nth-child(2),body[data-area="Setor de TI"] .tigr-c:nth-child(2),body[data-area="Setor de TI"] .tiind-c:nth-child(2),body[data-area="Setor de TI"] .tikc:nth-child(2),body[data-area="Setor de TI"] .timb:nth-child(2){animation-delay:.08s}
+body[data-area="Setor de TI"] .timini:nth-child(3),body[data-area="Setor de TI"] .bcard:nth-child(3),body[data-area="Setor de TI"] .tigr-c:nth-child(3),body[data-area="Setor de TI"] .tiind-c:nth-child(3),body[data-area="Setor de TI"] .tikc:nth-child(3),body[data-area="Setor de TI"] .timb:nth-child(3){animation-delay:.16s}
+body[data-area="Setor de TI"] .bcard:nth-child(4),body[data-area="Setor de TI"] .tikc:nth-child(4),body[data-area="Setor de TI"] .timb:nth-child(4){animation-delay:.24s}body[data-area="Setor de TI"] .bcard:nth-child(5),body[data-area="Setor de TI"] .timb:nth-child(5){animation-delay:.32s}
+body[data-area="Setor de TI"] .tirank-r em,body[data-area="Setor de TI"] .tigr-bar i,body[data-area="Setor de TI"] .tihero-bar i,body[data-area="Setor de TI"] .tidb i,body[data-area="Setor de TI"] .timb-r i,body[data-area="Setor de TI"] .fcv-t u{transform-origin:left center;animation:tiGrow .9s cubic-bezier(.2,.7,.2,1) .15s both}
+body[data-area="Setor de TI"] .tikc .tik{animation:tiUp .45s ease both}
+body[data-area="Setor de TI"] .tirank-r:nth-child(2) em{animation-delay:.25s}body[data-area="Setor de TI"] .tirank-r:nth-child(3) em{animation-delay:.35s}body[data-area="Setor de TI"] .tirank-r:nth-child(4) em{animation-delay:.45s}body[data-area="Setor de TI"] .tirank-r:nth-child(n+5) em{animation-delay:.55s}
+}
+body[data-area="Setor de TI"] .timini,body[data-area="Setor de TI"] .bcard,body[data-area="Setor de TI"] .tiind-c,body[data-area="Setor de TI"] .tigr-c,body[data-area="Setor de TI"] .tikc,body[data-area="Setor de TI"] .timb,body[data-area="Setor de TI"] .tiand{transition:transform .18s,box-shadow .18s}
+body[data-area="Setor de TI"] .timini:hover,body[data-area="Setor de TI"] .bcard:hover,body[data-area="Setor de TI"] .tiind-c:hover,body[data-area="Setor de TI"] .tigr-c:hover,body[data-area="Setor de TI"] .timb:hover,body[data-area="Setor de TI"] .tiand:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(90,15,28,.16)}
+/* mais cor: cartões do painel do financeiro e dos números */
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .tifk .bcard:nth-child(1){background-image:linear-gradient(135deg,rgba(141,29,49,.16) 0,#fff 72%);border-top:4px solid #8d1d31}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .tifk .bcard:nth-child(2){background-image:linear-gradient(135deg,rgba(211,154,58,.26) 0,#fff 72%);border-top:4px solid #d39a3a}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .tifk .bcard:nth-child(3){background-image:linear-gradient(135deg,rgba(79,138,106,.24) 0,#fff 72%);border-top:4px solid #4f8a6a}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .tifk .bcard:nth-child(4){background-image:linear-gradient(135deg,rgba(62,95,134,.2) 0,#fff 72%);border-top:4px solid #3e5f86}
+html:not([data-tema="escuro"]) body[data-area="Setor de TI"] #main .tifk .bcard:nth-child(5){background-image:linear-gradient(135deg,rgba(31,122,112,.22) 0,#fff 72%);border-top:4px solid #1f7a70}
+body[data-area="Setor de TI"] .tifk .bcard:nth-child(1) b{color:#8d1d31}body[data-area="Setor de TI"] .tifk .bcard:nth-child(2) b{color:#a8701a}body[data-area="Setor de TI"] .tifk .bcard:nth-child(3) b{color:#3d7a5a}body[data-area="Setor de TI"] .tifk .bcard:nth-child(4) b{color:#3e5f86}body[data-area="Setor de TI"] .tifk .bcard:nth-child(5) b{color:#1f7a70}
+body[data-area="Setor de TI"] .timinis .timini:nth-child(1) b{color:#a8701a}body[data-area="Setor de TI"] .timinis .timini:nth-child(2) b{color:#8d1d31}body[data-area="Setor de TI"] .timinis .timini:nth-child(3) b{color:#3e5f86}
+body[data-area="Setor de TI"] .timinis .timini:nth-child(2){--c:#8d1d31}body[data-area="Setor de TI"] .timinis .timini:nth-child(1){--c:#d39a3a}
+body[data-area="Setor de TI"] .tiind-c .tiind-v{color:color-mix(in srgb,var(--c) 85%,#2a2326)}
+body[data-area="Setor de TI"] .tiind-c.ok .tiind-v{color:#3d7a5a}body[data-area="Setor de TI"] .tiind-c.nao .tiind-v{color:#a8283a}body[data-area="Setor de TI"] .tiind-c.par .tiind-v{color:#a8701a}
+body[data-area="Setor de TI"] .tirat tbody td:nth-child(2){color:#8d1d31}body[data-area="Setor de TI"] .tirat tbody td:nth-child(3){color:#1f7a70}body[data-area="Setor de TI"] .tirat tbody td:nth-child(4){color:#a8701a}body[data-area="Setor de TI"] .tirat tbody td:nth-child(5){color:#3e5f86}body[data-area="Setor de TI"] .tirat tbody td:nth-child(6){color:#6d4a8f}
+body[data-area="Setor de TI"] .tidtag{background:color-mix(in srgb,var(--accent) 10%,#fff)}
+body[data-area="Setor de TI"] .tiseg button.on{background:linear-gradient(135deg,#8d1d31,#5a0f1c)}
+body[data-area="Setor de TI"] .tiseg button:not(.on):hover{border-color:var(--accent);color:var(--accent)}
+body[data-area="Setor de TI"] .tiand-h .tst,body[data-area="Setor de TI"] .tikc-h .tst{box-shadow:0 1px 4px rgba(0,0,0,.08)}
 /* fundo animado */
 #fundoRede{position:fixed;inset:0;z-index:0;pointer-events:none}
 .wrap{position:relative;z-index:1}
@@ -5841,6 +5874,16 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const two=b.dataset.fvz2;if(two){const [k,v]=[b.dataset.fvz.split('|')[0],b.dataset.fvz.slice(b.dataset.fvz.indexOf('|')+1)],[k2,v2]=[two.split('|')[0],two.slice(two.indexOf('|')+1)];const same=FF[k]===v&&FF[k2]===v2;FF[k]=same?'':v;FF[k2]=same?'':v2}else set(b.dataset.fvz);
   const y=window.scrollY;render();window.scrollTo(0,y)},true);
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(((location.hash||'').slice(1)||((pag()||{}).id)||'')==='fc-painel'){const sec=document.querySelector('#main > section');if(sec&&!sec.querySelector(':scope > .fcviz')){const d=document.createElement('div');d.innerHTML=fcvHtml();sec.appendChild(d.firstChild)}}}catch(err){console.warn('fcviz',err)}return x}}
+/* ===== Setor de TI · contagem animada dos números ===== */
+{let _k='';const _r=render;render=function(){const x=_r.apply(this,arguments);try{
+  if(document.body.dataset.area!=='Setor de TI'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return x;
+  const k=location.hash;if(k===_k)return x;_k=k;
+  document.querySelectorAll('#main .timini b,#main .tihero b,#main .bcard b,#main .tiind-v,#main .tigr-h span').forEach(el=>{
+    if(el.children.length)return;const t=el.textContent.trim(),m=t.match(/^(R\$\s?)?(\d{1,3}(?:\.\d{3})*(?:,\d+)?|\d+(?:,\d+)?)(\s?(?:mil|mi|%|dias))?$/);if(!m)return;
+    const v=parseFloat(m[2].replace(/\./g,'').replace(',','.')),dec=(m[2].split(',')[1]||'').length;if(!isFinite(v)||v===0)return;
+    const t0=performance.now(),D=800;const f=n=>(m[1]||'')+n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+(m[3]||'');
+    const step=now=>{const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);el.textContent=f(v*e);if(p<1)requestAnimationFrame(step);else el.textContent=t};
+    el.textContent=f(0);requestAnimationFrame(step)})}catch(err){}return x}}
 PG['fc-lista']=()=>{
   const q=FF.q.trim().toUpperCase();const a=fcRows().filter(x=>!q||(x.nm+' '+x.q+' '+x.res+' '+x.as+' '+x.fn+' '+(x.rs||'')).toUpperCase().includes(q)).sort((p,r)=>(r.d||0)-(p.d||0));
   const rein=grp(fcRows(),x=>x.mat||x.nm).filter(g=>g.n>=2).sort((p,r)=>r.n-p.n);
