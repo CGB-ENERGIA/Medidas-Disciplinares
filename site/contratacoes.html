@@ -1598,7 +1598,7 @@ async function iniciar() {
   db.collection("rm").onSnapshot(s => { montarRM(s.docs); agendar(); }, erro);
   db.collection("talentos").onSnapshot(s => { montarTal(s.docs); talCache.k = ""; agendar(); }, () => {});
   db.collection("talentosEd").onSnapshot(s => { s.docs.forEach(d => { state.tal.ed[d.id] = d.data(); }); talCache.k = ""; agendar(); }, () => {});
-  db.collection("config").onSnapshot(s => { const d = s.docs.find(x => x.id === "ccustos"); state.ccNomes = (d && d.data().nomes) || {}; const sd = s.docs.find(x => x.id === "solicitantes"); state.solOficiais = (sd && sd.data().nomes) || null; const lk = s.docs.find(x => x.id === "links"); state.linkCadastro = (lk && lk.data().cadastro) || null; const tx = s.docs.find(x => x.id === "talExcl"); state.talExcl = new Set((tx && tx.data().ids) || []); talCache.k = ""; listasFeitas = ""; agendar(); }, () => {});
+  db.collection("config").onSnapshot(s => { const d = s.docs.find(x => x.id === "ccustos"); state.ccNomes = (d && d.data().nomes) || {}; const sd = s.docs.find(x => x.id === "solicitantes"); state.solOficiais = (sd && sd.data().nomes) || null; acrescentarSol(sd && sd.data()); const lk = s.docs.find(x => x.id === "links"); state.linkCadastro = (lk && lk.data().cadastro) || null; const tx = s.docs.find(x => x.id === "talExcl"); state.talExcl = new Set((tx && tx.data().ids) || []); talCache.k = ""; listasFeitas = ""; agendar(); }, () => {});
   if (user) user.canEdit().then(v => { state.podeEditar = !!v; agendar(); }).catch(() => {});
   db.collection("vagas").onSnapshot(s => {
     state.vagas = new Map(s.docs.map(d => [d.id, { id: d.id, ...d.data() }])); state.pronto.v = true; agendar();
@@ -2402,7 +2402,7 @@ async function salvarNomesCC() {
   const nomes = {};
   listaCC().forEach(([c]) => { const el = document.getElementById("cn-" + c.replace(/\./g, "_")); const v = el ? el.value.trim().toUpperCase().replace(/\s+/g, " ") : ccNome(c); if (v) nomes[c] = v; });
   state.ccNomes = nomes; listasFeitas = ""; agendar();
-  try { await db.collection("config").doc("ccustos").set({ nomes, atualizadoEm: HOJE }); toast("Nomes dos centros de custo salvos."); }
+  try { await db.collection("config").doc("ccustos").set({ nomes, atualizadoEm: HOJE, acrescentados: Object.keys(SOL_ACRESCENTADOS) }); toast("Nomes dos centros de custo salvos."); }
   catch { toast("Não foi possível salvar os nomes agora. Tente de novo em alguns segundos."); }
 }
 
@@ -2431,7 +2431,17 @@ function liderancasRM() {
 }
 // Lista oficial de solicitantes (supervisores, coordenadores e gerentes), editável em Integração RM
 const SOL_PADRAO = ["DEILTON RIBEIRO", "RAIMUNDO HERMESSON", "GUILHERME FONSECA", "LUIS FILIPE", "GABRIEL DO CARMO", "LEONARDO ESTRELA", "JOSIEL MENESES", "EDIVAN CARVALHO", "JORDEN CLEYSON", "DIEGO ALENCAR", "MESSIAS ABREU", "PABLO LOURA", "AFONSO LUCAS", "PAULO SILVA", "MARCOS SALAZAR", "RAFAELA MELO", "MARCOS ANDRADE", "LUIS CARLOS", "VALVICK GOMES"];
+// Nomes acrescentados depois: entram uma única vez na lista já salva (quem editar a lista depois pode tirar sem voltarem)
+const SOL_ACRESCENTADOS = { "2026-12-01": ["ANTONIO ALENCAR", "ANTONIO ABREU", "CAMILA ARAUJO", "EDDY MERCKX", "EVERTON PEREIRA", "GABRIELA MELO", "IGOR DIONISIO", "JAMERSON MIRANDA", "JOAO AZEVEDO", "JOCIVAN SOUSA", "LUCAS MOREIRA", "MATHEUS HELLDER", "MIKEIAS PINHEIRO", "PRYSCILLA FARIA", "RUAN VALMIR", "THIAGO FARIAS", "VALDIR RABELO", "WERBETH CARVALHO", "KLEYTON MAYKO", "CRISTOPHE DANIEL"] };
+SOL_PADRAO.push(...SOL_ACRESCENTADOS["2026-12-01"]);
 state.solOficiais = null;
+function acrescentarSol(d) {
+  if (!d || !d.nomes || !podeEscrever || state.role !== "rh") return;
+  const feitos = d.acrescentados || [], novos = Object.keys(SOL_ACRESCENTADOS).filter(k => !feitos.includes(k)); if (!novos.length) return;
+  const nomes = [...d.nomes]; novos.forEach(k => SOL_ACRESCENTADOS[k].forEach(n => { if (!nomes.some(x => norm(x) === norm(n))) nomes.push(n); }));
+  state.solOficiais = nomes; listasFeitas = "";
+  db.collection("config").doc("solicitantes").set({ ...d, nomes, acrescentados: [...feitos, ...novos] }).catch(() => {});
+}
 const solOficiais = () => (state.solOficiais && state.solOficiais.length ? state.solOficiais : SOL_PADRAO);
 const tokSol = s => norm(s).split(" ").filter(x => x && !PARTIC.has(x));
 // Quem é a pessoa no RM (cargo e base), para mostrar ao lado do nome
@@ -2487,7 +2497,7 @@ async function salvarSolLista() {
   const nomes = [...new Set(el.value.split("\n").map(x => x.trim().toUpperCase().replace(/\s+/g, " ")).filter(Boolean))];
   if (!nomes.length) { toast("A lista não pode ficar vazia."); return; }
   state.solOficiais = nomes; listasFeitas = ""; agendar();
-  try { await db.collection("config").doc("solicitantes").set({ nomes, atualizadoEm: HOJE }); toast(`Lista salva com ${nomes.length} solicitantes.`); }
+  try { await db.collection("config").doc("solicitantes").set({ nomes, atualizadoEm: HOJE, acrescentados: Object.keys(SOL_ACRESCENTADOS) }); toast(`Lista salva com ${nomes.length} solicitantes.`); }
   catch { toast("Não foi possível salvar a lista agora. Tente de novo em alguns segundos."); }
 }
 function aplicarSol(itens) {
