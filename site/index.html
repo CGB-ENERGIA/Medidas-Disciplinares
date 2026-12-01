@@ -2913,9 +2913,10 @@ const CT_TELAS = [
   ["ct:banco", "Banco de talentos", "Processos guardados para retomar", "Registro", "todos"],
   ["ct:extrair", "Banco de dados", "Extraia qualquer base, com filtros", "Registro", "gestor"],
   ["ct:rm", "Integração RM", "Conferência com o RM, padrões e planilha", "Registro", "gestor"],
+  ["ct:links", "Links de inscrição", "Gere links de cadastro e veja as inscrições", "Registro", "gestor"],
   ["ct:lixeira", "Lixeira", "Cadastros excluídos: restaurar em até 30 dias", "Registro", "vanessa"]
 ];
-const CT_ICO = { "ct:inicio": "inicio", "ct:painel": "painel", "ct:vagas": "ct-vagas", "ct:candidatos": "ct-candidatos", "ct:agenda": "ct-agenda", "ct:novo": "nova", "ct:demandas": "ct-candidatos", "ct:lixeira": "ct-lixeira", "ct:historico": "fila", "ct:banco": "ct-banco", "ct:extrair": "ct-dados", "ct:rm": "importacao", "he:analise": "painel", "he:cadastro": "ct-candidatos", "he:carga": "importacao" };
+const CT_ICO = { "ct:inicio": "inicio", "ct:painel": "painel", "ct:vagas": "ct-vagas", "ct:candidatos": "ct-candidatos", "ct:agenda": "ct-agenda", "ct:novo": "nova", "ct:demandas": "ct-candidatos", "ct:lixeira": "ct-lixeira", "ct:links": "ct-banco", "ct:historico": "fila", "ct:banco": "ct-banco", "ct:extrair": "ct-dados", "ct:rm": "importacao", "he:analise": "painel", "he:cadastro": "ct-candidatos", "he:carga": "importacao" };
 // "vanessa": telas só da responsável pelas ações restritas (excluir, encerrar, suspender...), como no contratacoes.html
 const CT_LOGIN_RESTRITO = "vanessa.oliveira";
 const ctVisivel = quem => quem === "vanessa" ? String(state.user.k || "").toLowerCase() === CT_LOGIN_RESTRITO && state.user.modulos.contratacoes.nivel === "gestor" : (state.user.modulos.contratacoes.nivel === "gestor" || quem === "todos");
@@ -2925,7 +2926,7 @@ function menuContratacoes() {
   return grupos;
 }
 // Tela do módulo → tela dentro da página do módulo (contratacoes.html)
-const CT_VIEW = { "ct:inicio": "inicio", "ct:painel": "painel", "ct:vagas": "vagas", "ct:candidatos": "candidatos", "ct:agenda": "agenda", "ct:novo": "novo", "ct:demandas": "demandas", "ct:lixeira": "lixeira", "ct:historico": "historico", "ct:banco": "banco", "ct:extrair": "extrair", "ct:rm": "dados" };
+const CT_VIEW = { "ct:inicio": "inicio", "ct:painel": "painel", "ct:vagas": "vagas", "ct:candidatos": "candidatos", "ct:agenda": "agenda", "ct:novo": "novo", "ct:demandas": "demandas", "ct:lixeira": "lixeira", "ct:links": "links", "ct:historico": "historico", "ct:banco": "banco", "ct:extrair": "extrair", "ct:rm": "dados" };
 const CT_TAB = Object.fromEntries(Object.entries(CT_VIEW).map(([k, v]) => [v, k]));
 let ctVista = "";
 const ctFrame = () => document.getElementById("ct-frame");

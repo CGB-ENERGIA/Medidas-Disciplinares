@@ -1107,6 +1107,48 @@ body.tal-aberto .wrap { z-index: 2200; }
 body.tal-aberto { overflow: hidden; }
 .tal-md-b > .panel > .det-head { display: none; }
 </style>
+<style id="lk-css">
+/* ===== Links de inscrição ===== */
+.lk-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.lk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin-top: 14px; }
+.lk-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-top: 4px solid var(--accent); }
+.lk-card h3 { margin: 0; font-size: 16px; }
+.lk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lk-tipo { font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 3px 8px; }
+.lk-url { display: flex; gap: 6px; } .lk-url input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--sunken); border-radius: 8px; padding: 6px 10px; font-size: 12px; color: var(--muted); }
+.lk-num { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lk-num > * { background: var(--sunken); border: 0; border-radius: 10px; padding: 8px; text-align: center; cursor: default; font: inherit; color: inherit; }
+.lk-num button { cursor: pointer; } .lk-num button:hover { background: var(--accent-soft); }
+.lk-num b { display: block; font-size: 20px; line-height: 1.2; } .lk-num span { font-size: 11px; color: var(--muted); } .lk-nv { color: var(--accent); }
+.lk-bt { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.lk-form { margin-top: 14px; } .lk-form fieldset { margin-top: 12px; }
+.lk-cp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.lk-cp:first-of-type { border-top: 0; }
+.lk-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.lk-seg label { display: block; margin: 0; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--muted); background: var(--surface); border-left: 1px solid var(--line); }
+.lk-seg label:first-child { border-left: 0; } .lk-seg input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lk-seg label.on { background: var(--accent-soft); color: var(--accent); }
+.lk-seg label:has(input[value="o"]).on { background: var(--accent); color: #fff; }
+.lk-sens { border-color: var(--warn); }
+.lk-curr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lk-curr label { display: grid; gap: 2px; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; background: var(--surface); }
+.lk-curr label.on { border-color: var(--accent); background: var(--accent-soft); } .lk-curr input { position: absolute; opacity: 0; } .lk-curr span { font-size: 12px; color: var(--muted); }
+@media (max-width: 900px) { .lk-curr { grid-template-columns: 1fr; } }
+.lk-bar { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 10px; }
+.lk-bar label { display: grid; gap: 3px; font-size: 12px; font-weight: 700; color: var(--muted); } .lk-q { flex: 1; min-width: 200px; } .lk-q input { width: 100%; }
+.lk-lote { display: none; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; } .lk-lote.on { display: flex; }
+.lk-tab td small, .lk-tab td b + small { display: block; } .lk-tab tr.lk-novo td:nth-child(2) { box-shadow: inset 3px 0 0 var(--accent); }
+.lk-tab tr.sel td { background: var(--accent-soft); } .lk-st { padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.lk-ac { white-space: nowrap; display: flex; gap: 6px; }
+.lk-det td { background: var(--sunken); }
+.lk-ficha { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 16px; }
+.lk-ficha span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; } .lk-ficha b { font-weight: 600; word-break: break-word; }
+.lk-obs { display: grid; gap: 3px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--muted); } .lk-obs input { max-width: 460px; }
+.lk-ov { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: grid; place-items: center; z-index: 500; padding: 16px; }
+.lk-qrbox { background: var(--surface); border-radius: 16px; padding: 22px; text-align: center; max-width: 360px; width: 100%; }
+.lk-qrbox h3 { margin: 0 0 12px; } .lk-qr { display: grid; place-items: center; min-height: 250px; background: #fff; border-radius: 12px; padding: 10px; }
+.lk-qrbox .actions { justify-content: center; margin-top: 10px; display: flex; gap: 8px; }
+</style>
 
 <div class="modo-teste" id="modo-teste" hidden><b>Modo teste</b> · os dados reais estão guardados e ocultos. Tudo o que você cadastrar agora é só para treino.</div>
 <header class="top">
@@ -1345,6 +1387,7 @@ let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
 const IC_INICIO_SVG = '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>';
 const IC = {
+  links: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   painel: '<path d="M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-3H4zM14 7h6V4h-6z"/>',
   vagas: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
   candidatos: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
@@ -3755,15 +3798,339 @@ function desfazer() {
   state.desfazer = null; mostrarDesfazer(); agendar();
 }
 
+/* ===================== Links de inscrição (captação de candidatos) ===================== */
+// O RH gera um link por finalidade (Jovem Aprendiz, Escola de Eletricista, vaga ou Banco de talentos), manda por WhatsApp
+// e as inscrições chegam aqui. Páginas e regras: site/inscricao.html, api/ct-inscricao.js (público) e api/ct-links.js (equipe).
+const LK_SIT = { nova: ["Nova", "p-info"], analise: ["Em análise", "p-warn"], chamado: ["Chamado", "p-ok"], banco: ["No banco de talentos", "p-ok"], descartado: ["Descartado", ""] };
+const LK_MSG = {
+  recebimento: ["Recebemos o currículo + etapas do processo", `Olá! 👋
+Aqui é da equipe de RH da CGB. Recebemos seu currículo e seus certificados, obrigado pelo interesse em fazer parte do nosso time!
+
+Queremos te situar sobre as etapas do processo seletivo:
+1️⃣ Análise de currículo e certificados + entrevista
+2️⃣ Avaliações (testes de conhecimento/habilidades)
+3️⃣ Envio de documentos
+4️⃣ Exame Médico (ASO)
+5️⃣ Integração CGB
+6️⃣ Treinamentos
+7️⃣ Integração Equatorial
+
+💡 É necessário que você participe de todas as etapas para avançar no processo e ter a contratação efetivada.
+
+📌 Caso não seja selecionado desta vez, seu cadastro ficará em nosso banco de talentos para futuras oportunidades. Para manter seus dados atualizados, por favor preencha o formulário neste link: {link}
+Desejamos sucesso e qualquer novidade entraremos em contato!
+
+Equipe de RH – CGB`],
+  cadastro: ["Convite para cadastro após a análise", `Olá!
+Aqui é a {rh}, tudo bem?!
+Verificamos que as instituições em que você fez os seus cursos são válidas em nossa empresa para a próxima etapa do nosso processo seletivo!
+Agradecemos a sua participação. Neste momento, estamos finalizando a análise de perfis para as vagas abertas.
+
+✅ Próximo passo:
+Realize o seu cadastro no link abaixo para seguirmos com sua participação:
+🔗 {link}
+
+📌 Importante:
+* A aprovação refere-se apenas à etapa atual do processo seletivo.
+* Caso não seja selecionado(a) agora, seu cadastro será mantido para futuras oportunidades.
+* Seus dados serão utilizados exclusivamente para o processo seletivo, conforme a LGPD.
+
+Atenciosamente,
+Equipe de RH – Grupo CGB Maranhão`],
+  aprendiz: ["Convite Jovem Aprendiz", `Olá! 👋
+Aqui é da equipe de RH da CGB. Estão abertas as inscrições para o Programa Jovem Aprendiz!
+
+✅ Para participar, faça a sua inscrição pelo link abaixo:
+🔗 {link}
+
+📌 Importante:
+* Preencha todos os campos com atenção e confira o seu telefone, pois é por ele que entraremos em contato.
+* A inscrição não garante a vaga: seguimos com a análise dos perfis.
+* Seus dados serão utilizados exclusivamente para o processo seletivo, conforme a LGPD.
+
+Equipe de RH – Grupo CGB Maranhão`],
+  escola: ["Convite Escola de Eletricista", `Olá! 👋
+Aqui é da equipe de RH da CGB. Estão abertas as inscrições para a Escola de Eletricista!
+
+✅ Para participar, faça a sua inscrição pelo link abaixo:
+🔗 {link}
+
+📌 Importante:
+* Preencha todos os campos com atenção e confira o seu telefone, pois é por ele que entraremos em contato.
+* A inscrição não garante a vaga: seguimos com a análise dos perfis.
+* Seus dados serão utilizados exclusivamente para o processo seletivo, conforme a LGPD.
+
+Equipe de RH – Grupo CGB Maranhão`],
+  vaga: ["Convite para vaga específica", `Olá! 👋
+Aqui é da equipe de RH da CGB. Temos uma oportunidade para {funcao} e gostaríamos de contar com você!
+
+✅ Para se candidatar, preencha o formulário abaixo:
+🔗 {link}
+
+📌 Importante:
+* Confira o seu telefone, pois é por ele que entraremos em contato.
+* Caso não seja selecionado(a) agora, seu cadastro será mantido para futuras oportunidades.
+* Seus dados serão utilizados exclusivamente para o processo seletivo, conforme a LGPD.
+
+Equipe de RH – Grupo CGB Maranhão`],
+};
+const LK_MSG_DE = { banco: "recebimento", vaga: "cadastro", aprendiz: "aprendiz", escola: "escola", livre: "vaga" };
+state.lk = { pronto: false, carregando: false, erro: "", lista: [], modelos: {}, catalogo: {}, grupos: [], aceite: "", podeApagar: false, aba: "links", form: null, insc: null, fq: { link: "todas", q: "", st: "" }, sel: new Set(), aberta: "" };
+
+const lkUrl = id => `${location.origin}/inscricao.html?c=${id}`;
+const lkPrimeiroNome = () => { const n = String((window.CT_ACESSO && window.CT_ACESSO.nome) || "").trim().split(/\s+/)[0] || "equipe de RH"; return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase(); };
+const lkMsgTexto = (txt, l, id) => String(txt || "").replace(/\{link\}/g, lkUrl(id)).replace(/\{rh\}/g, lkPrimeiroNome()).replace(/\{funcao\}/g, l.funcao || l.titulo || "uma vaga").replace(/\{titulo\}/g, l.titulo || "");
+async function lkApi(url, corpo) {
+  const r = await fetch(url, { cache: "no-store", ...(corpo ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corpo) } : {}) });
+  let d = {}; try { d = await r.json(); } catch {}
+  if (r.status === 401) { try { parent.postMessage({ tipo: "sessao" }, location.origin); } catch {} throw new Error("Sua sessão terminou. Entre de novo."); }
+  if (!r.ok) throw new Error(d.erro || `Erro ${r.status}`);
+  return d;
+}
+async function lkCarregar(inscr) {
+  const L = state.lk; if (L.carregando) return; L.carregando = true;
+  try {
+    const d = await lkApi("/api/ct-links"); Object.assign(L, { lista: d.links || [], modelos: d.modelos || {}, catalogo: d.catalogo || {}, grupos: d.grupos || [], aceite: d.aceite || "", podeApagar: !!d.podeApagar, pronto: true, erro: "" });
+    if (inscr || L.aba === "inscritos") L.insc = (await lkApi("/api/ct-links?inscricoes=todas")).itens || [];
+  } catch (e) { L.erro = e.message || "Não consegui abrir os links agora."; L.pronto = true; }
+  L.carregando = false; agendar();
+}
+const lkEstado = l => {
+  const d = l.dados, hoje = HOJE;
+  if (!l.ativo) return ["Encerrado", "p-warn"];
+  if (d.abre && hoje < d.abre) return [`Abre em ${brL(d.abre)}`, "p-info"];
+  if (d.encerra && hoje > d.encerra) return ["Prazo encerrado", "p-warn"];
+  if (d.limite > 0 && l.total >= d.limite) return ["Vagas preenchidas", "p-warn"];
+  return ["Aberto", "p-ok"];
+};
+function lkNovoForm(modelo, base) {
+  const L = state.lk, m = (L.modelos || {})[modelo] || { campos: {} };
+  return { id: "", modelo, titulo: m.titulo || "", funcao: m.fixa || "", abre: "", encerra: "", limite: 0, curr: "nao", intro: "", obrigado: "", campos: { ...m.campos }, msg: LK_MSG[LK_MSG_DE[modelo]] ? LK_MSG[LK_MSG_DE[modelo]][1] : "", msgSel: LK_MSG_DE[modelo] || "", ...(base || {}) };
+}
+function vLinks() {
+  if (state.role !== "rh") return `<div class="panel"><div class="empty">Só a equipe do Recrutamento acessa os links de inscrição.</div></div>`;
+  const L = state.lk;
+  if (!L.pronto && !L.carregando) lkCarregar();
+  const novas = (L.insc || []).filter(x => x.st === "nova").length || L.lista.reduce((n, l) => n + (l.novas || 0), 0);
+  const cab = `<div class="vhead"><div><h2>Links de inscrição</h2><p>Gere um link para cada finalidade, envie pelo WhatsApp e acompanhe aqui quem se inscreveu. O formulário muda conforme o tipo escolhido.</p></div><div class="lk-acoes"><button class="btn" data-lk="atualizar">Atualizar</button><button class="btn primary" data-lk="novo">${ico("novo")}Novo link</button></div></div>`;
+  const abas = `<div class="abas" role="tablist"><button role="tab" class="aba" data-lk="aba|links" aria-selected="${L.aba === "links"}">Links<span class="count">${L.lista.length}</span></button><button role="tab" class="aba" data-lk="aba|inscritos" aria-selected="${L.aba === "inscritos"}">Inscrições${novas ? `<span class="count">${novas} novas</span>` : ""}</button></div>`;
+  if (!L.pronto) return `${cab}<div class="panel"><div class="empty">Carregando os links…</div></div>`;
+  if (L.erro) return `${cab}<p class="note warn">${esc(L.erro)}</p>`;
+  return cab + (L.form ? lkForm() : "") + abas + (L.aba === "links" ? lkLista() : lkInscritos());
+}
+function lkLista() {
+  const L = state.lk;
+  if (!L.lista.length) return `<div class="panel"><div class="empty">Nenhum link criado ainda. Clique em <b>Novo link</b> e escolha o tipo: Jovem Aprendiz, Escola de Eletricista, vaga ou Banco de talentos.</div></div>`;
+  return `<div class="lk-grid">${L.lista.map(l => {
+    const d = l.dados, [et, ec] = lkEstado(l), m = (L.modelos[d.modelo] || {}).n || d.modelo;
+    return `<article class="panel lk-card"><div class="lk-top"><span class="lk-tipo">${esc(m)}</span><span class="pill ${ec}">${esc(et)}</span></div>
+      <h3>${esc(d.titulo)}</h3>${d.funcao ? `<p class="muted sm">${esc(d.funcao)}</p>` : ""}
+      <div class="lk-url"><input readonly value="${esc(lkUrl(l.id))}" aria-label="Endereço do link" onfocus="this.select()"><button class="btn sm" data-lk="copiar|${l.id}">Copiar</button></div>
+      <div class="lk-num"><button data-lk="ver|${l.id}"><b>${l.total}</b><span>inscrições</span></button><button data-lk="ver|${l.id}|nova"><b class="${l.novas ? "lk-nv" : ""}">${l.novas}</b><span>novas</span></button><div><b>${d.curr === "arquivo" ? "Arquivo" : d.curr === "link" ? "Link" : "—"}</b><span>currículo</span></div></div>
+      ${d.abre || d.encerra ? `<p class="muted sm">${d.abre ? `Abre em ${brL(d.abre)}` : ""}${d.abre && d.encerra ? " · " : ""}${d.encerra ? `encerra em ${brL(d.encerra)}` : ""}</p>` : ""}
+      <div class="lk-bt"><button class="btn sm primary" data-lk="msg|${l.id}">${ico("novo")}Copiar mensagem</button><button class="btn sm" data-lk="qr|${l.id}">QR Code</button><button class="btn sm" data-lk="abrir|${l.id}">Ver página</button><button class="btn sm" data-lk="editar|${l.id}">Editar</button><button class="btn sm ${l.ativo ? "danger" : ""}" data-lk="ativo|${l.id}">${l.ativo ? "Encerrar" : "Reabrir"}</button></div>
+    </article>`;
+  }).join("")}</div>`;
+}
+function lkForm() {
+  const L = state.lk, f = L.form, ed = !!f.id, m = L.modelos[f.modelo] || {};
+  const campos = f.campos || {};
+  const grp = L.grupos.map(g => {
+    const ks = Object.keys(L.catalogo).filter(k => L.catalogo[k].g === g); if (!ks.length) return "";
+    const sens = g === "Dados para admissão";
+    return `<fieldset class="lk-fs ${sens ? "lk-sens" : ""}"><legend>${esc(g)}</legend>${sens ? `<p class="note warn"><span><b>Atenção (LGPD):</b> só peça estes dados se forem mesmo necessários agora. O ideal é pedir CPF, RG e nome dos pais na admissão. Nenhum modelo vem com eles marcados.</span></p>` : ""}
+      ${ks.map(k => `<div class="lk-cp"><span>${esc(L.catalogo[k].r)}</span><div class="lk-seg" role="radiogroup" aria-label="${esc(L.catalogo[k].r)}">${[["", "Não pedir"], ["p", "Opcional"], ["o", "Obrigatório"]].map(([v, t]) => `<label class="${(campos[k] || "") === v ? "on" : ""}"><input type="radio" name="lkc-${k}" value="${v}" data-lkc="${k}" ${(campos[k] || "") === v ? "checked" : ""}>${t}</label>`).join("")}</div></div>`).join("")}</fieldset>`;
+  }).join("");
+  return `<section class="panel lk-form"><form id="lk-form" autocomplete="off">
+    <div class="det-head"><h2>${ed ? "Editar link" : "Novo link de inscrição"}</h2><span class="muted">${ed ? "As mudanças valem na hora para quem abrir o link. Inscrições já recebidas não mudam." : "Escolha o tipo: o formulário já vem com os campos que esse tipo costuma pedir. Você pode mudar o que quiser."}</span></div>
+    <fieldset><legend>Tipo e identificação</legend><div class="form-grid">
+      <label>Tipo do link<select id="lk-modelo" data-lkmodelo ${ed ? "disabled" : ""}>${Object.keys(L.modelos).map(k => `<option value="${k}" ${f.modelo === k ? "selected" : ""}>${esc(L.modelos[k].n)}</option>`).join("")}</select><small class="muted">${esc(m.d || "")}</small></label>
+      <label class="s2">Título (aparece no topo da página)<input type="text" id="lk-titulo" data-lkf="titulo" value="${esc(f.titulo)}" maxlength="100"></label>
+      <label class="s2">Função ou vaga <small class="muted">aparece na página e vai para o banco de talentos</small><input type="text" id="lk-funcao" data-lkf="funcao" value="${esc(f.funcao)}" maxlength="100" placeholder="Ex.: Eletricista de rede"></label>
+      <label>Limite de inscrições <small class="muted">0 = sem limite</small><input type="number" id="lk-limite" data-lkf="limite" min="0" value="${esc(f.limite)}"></label>
+      <label>Abre em <small class="muted">opcional</small><input type="date" id="lk-abre" data-lkf="abre" value="${esc(f.abre)}"></label>
+      <label>Encerra em <small class="muted">opcional</small><input type="date" id="lk-encerra" data-lkf="encerra" value="${esc(f.encerra)}"></label>
+      <label class="s3">Texto de abertura <small class="muted">opcional: o que a pessoa precisa saber antes de preencher</small><textarea id="lk-intro" data-lkf="intro" rows="3" maxlength="600">${esc(f.intro)}</textarea></label>
+      <label class="s3">Mensagem depois de enviar <small class="muted">opcional; se vazio, aparece o agradecimento padrão</small><textarea id="lk-obrig" data-lkf="obrigado" rows="2" maxlength="400">${esc(f.obrigado)}</textarea></label>
+    </div></fieldset>
+    <fieldset><legend>Currículo</legend><div class="lk-curr">
+      ${[["nao", "Não pedir", "Nada é guardado no site. Recomendado enquanto não houver espaço para arquivos."], ["link", "Pedir um link", "A pessoa cola o link do Drive ou do LinkedIn. Não ocupa espaço."], ["arquivo", "Anexar arquivo", "PDF, Word ou foto de até 3 MB. O arquivo fica guardado no banco de dados do site e ocupa espaço."]].map(([v, t, d]) => `<label class="${f.curr === v ? "on" : ""}"><input type="radio" name="lk-curr" value="${v}" data-lkcurr ${f.curr === v ? "checked" : ""}><b>${t}</b><span>${d}</span></label>`).join("")}
+    </div></fieldset>
+    ${grp}
+    <fieldset><legend>Mensagem para enviar no WhatsApp</legend><div class="form-grid">
+      <label class="s3">Modelo da mensagem<select id="lk-msgsel" data-lkmsgsel>${Object.keys(LK_MSG).map(k => `<option value="${k}" ${f.msgSel === k ? "selected" : ""}>${esc(LK_MSG[k][0])}</option>`).join("")}</select></label>
+      <label class="s3">Texto <small class="muted">{link}, {rh} (seu nome) e {funcao} são trocados ao copiar</small><textarea id="lk-msg" data-lkf="msg" rows="9" maxlength="2500">${esc(f.msg)}</textarea></label>
+    </div></fieldset>
+    <div class="actions"><button type="submit" class="btn primary" id="lk-salvar">${ed ? "Salvar alterações" : "Gerar link"}</button><button type="button" class="btn" data-lk="cancelar">Cancelar</button></div>
+  </form></section>`;
+}
+function lkFiltradas() {
+  const L = state.lk, q = norm(L.fq.q);
+  return (L.insc || []).filter(x => (L.fq.link === "todas" || x.link_id === L.fq.link) && (!L.fq.st || x.st === L.fq.st) && (!q || norm([x.dados.nome, x.dados.tel, x.dados.email, x.dados.cidade, x.dados.funcao].join(" ")).includes(q)));
+}
+function lkInscritos() {
+  const L = state.lk;
+  if (L.insc === null) { if (!L.carregando) { L.carregando = true; lkApi("/api/ct-links?inscricoes=todas").then(d => { L.insc = d.itens || []; }).catch(e => { L.insc = []; L.erro = e.message; }).finally(() => { L.carregando = false; agendar(); }); } return `<div class="panel"><div class="empty">Carregando as inscrições…</div></div>`; }
+  const lista = lkFiltradas(), nomeL = id => ((L.lista.find(l => l.id === id) || {}).dados || {}).titulo || "(link removido)";
+  const barra = `<div class="lk-bar"><label>Link<select data-lkfq="link"><option value="todas">Todos os links</option>${L.lista.map(l => `<option value="${l.id}" ${L.fq.link === l.id ? "selected" : ""}>${esc(l.dados.titulo)}</option>`).join("")}</select></label>
+    <label>Situação<select data-lkfq="st"><option value="">Todas</option>${Object.keys(LK_SIT).map(k => `<option value="${k}" ${L.fq.st === k ? "selected" : ""}>${LK_SIT[k][0]}</option>`).join("")}</select></label>
+    <label class="lk-q">Buscar<input type="search" id="lk-busca" data-lkfq="q" value="${esc(L.fq.q)}" placeholder="Nome, telefone, e-mail ou cidade"></label>
+    <div class="lk-bar-b"><button class="btn sm" data-lk="csv">Exportar Excel (CSV)</button></div></div>`;
+  const nsel = lista.filter(x => L.sel.has(x.id)).length;
+  const lote = `<div class="lk-lote ${nsel ? "on" : ""}"><b>${nsel} selecionada(s)</b><button class="btn sm primary" data-lk="banco">Enviar ao Banco de talentos</button>${["analise", "chamado", "descartado"].map(k => `<button class="btn sm" data-lk="lote|${k}">Marcar ${LK_SIT[k][0].toLowerCase()}</button>`).join("")}${L.podeApagar ? `<button class="btn sm danger" data-lk="apagar">Apagar</button>` : ""}</div>`;
+  const tab = lista.length ? `<div class="table-wrap"><table class="lk-tab"><thead><tr><th><input type="checkbox" data-lk="todas" aria-label="Selecionar todas" ${nsel && nsel === lista.length ? "checked" : ""}></th><th>Nome</th><th>Contato</th><th>Cidade</th><th>Link</th><th>Chegou em</th><th>Situação</th><th></th></tr></thead><tbody>${lista.map(x => {
+    const d = x.dados, tel = String(d.tel || "").replace(/\D/g, ""), em = new Date(x.criado_em), ab = L.aberta === x.id;
+    return `<tr class="${L.sel.has(x.id) ? "sel" : ""} ${x.st === "nova" ? "lk-novo" : ""}"><td><input type="checkbox" data-lksel="${x.id}" ${L.sel.has(x.id) ? "checked" : ""} aria-label="Selecionar ${esc(d.nome)}"></td>
+      <td><b>${esc(d.nome)}</b><small class="muted">${esc(d.funcao || d.area || d.escolaridade || "")}</small></td>
+      <td>${d.tel ? `<a href="https://wa.me/55${tel}" target="_blank" rel="noopener">${esc(d.tel)}</a>` : "—"}${d.email ? `<small class="muted">${esc(d.email)}</small>` : ""}</td>
+      <td>${esc(d.cidade || "—")}</td><td><small>${esc(nomeL(x.link_id))}</small></td><td>${isNaN(em) ? "—" : em.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</td>
+      <td><select class="lk-st" data-lkst="${x.id}">${Object.keys(LK_SIT).map(k => `<option value="${k}" ${x.st === k ? "selected" : ""}>${LK_SIT[k][0]}</option>`).join("")}</select></td>
+      <td class="lk-ac">${x.arquivo_id ? `<button class="btn sm" data-lk="cv|${x.arquivo_id}">Currículo</button>` : d.curriculo_link ? `<a class="btn sm" href="${esc(d.curriculo_link)}" target="_blank" rel="noopener">Currículo</a>` : ""}<button class="btn sm" data-lk="ficha|${x.id}">${ab ? "Fechar" : "Ver tudo"}</button></td></tr>${ab ? `<tr class="lk-det"><td></td><td colspan="7">${lkFicha(x)}</td></tr>` : ""}`;
+  }).join("")}</tbody></table></div>` : `<div class="empty">Nenhuma inscrição${L.insc.length ? " com esses filtros" : " ainda. Assim que alguém preencher o link, aparece aqui"}.</div>`;
+  return `<div class="panel">${barra}${lote}${tab}</div>`;
+}
+function lkFicha(x) {
+  const C = state.lk.catalogo, d = x.dados;
+  const lin = Object.keys(C).filter(k => d[k]).map(k => `<div><span>${esc(C[k].r)}</span><b>${esc(C[k].t === "data" ? brL(d[k]) : d[k])}</b></div>`).join("");
+  return `<div class="lk-ficha">${lin}${d.aceite_em ? `<div><span>Autorização LGPD</span><b>${esc(new Date(d.aceite_em).toLocaleString("pt-BR"))}</b></div>` : ""}</div><label class="lk-obs">Observação do RH<input type="text" id="lk-obs-${x.id}" value="${esc(x.obs)}" maxlength="500" data-lkobs="${x.id}" placeholder="Ex.: ligar na segunda"></label>`;
+}
+async function lkAcao(a, arg, extra) {
+  const L = state.lk;
+  if (a === "novo") { L.form = lkNovoForm("aprendiz"); L.aba = "links"; render(); document.getElementById("lk-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (a === "atualizar") { L.pronto = false; L.insc = null; lkCarregar(true); return; }
+  if (a === "cancelar") { L.form = null; render(); return; }
+  if (a === "aba") { L.aba = arg; if (arg === "inscritos") { L.insc = null; } render(); return; }
+  if (a === "ver") { L.aba = "inscritos"; L.fq = { link: arg, q: "", st: extra || "" }; L.insc = null; render(); return; }
+  const l = L.lista.find(x => x.id === arg);
+  if (a === "copiar" && l) { try { await navigator.clipboard.writeText(lkUrl(l.id)); toast("Link copiado."); } catch { toast("Não consegui copiar. Selecione o endereço e copie."); } return; }
+  if (a === "abrir" && l) { window.open(lkUrl(l.id), "_blank", "noopener"); return; }
+  if (a === "msg" && l) { try { await navigator.clipboard.writeText(lkMsgTexto(l.dados.msg, l.dados, l.id)); toast("Mensagem copiada. Cole no WhatsApp."); } catch { toast("Não consegui copiar a mensagem."); } return; }
+  if (a === "qr" && l) { lkQr(l); return; }
+  if (a === "editar" && l) { const d = l.dados; L.form = { id: l.id, modelo: d.modelo, titulo: d.titulo, funcao: d.funcao || "", abre: d.abre || "", encerra: d.encerra || "", limite: d.limite || 0, curr: d.curr || "nao", intro: d.intro || "", obrigado: d.obrigado || "", campos: { ...d.campos }, msg: d.msg || "", msgSel: LK_MSG_DE[d.modelo] || "" }; L.aba = "links"; render(); document.getElementById("lk-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (a === "ativo" && l) {
+    try { await lkApi("/api/ct-links", { acao: "ativo", id: l.id, ativo: !l.ativo }); l.ativo = !l.ativo; toast(l.ativo ? "Link reaberto." : "Link encerrado: a página já mostra que as inscrições acabaram."); render(); } catch (e) { toast(e.message); } return;
+  }
+  if (a === "todas") { const ids = lkFiltradas().map(x => x.id), todos = ids.every(i => L.sel.has(i)); ids.forEach(i => todos ? L.sel.delete(i) : L.sel.add(i)); render(); return; }
+  if (a === "ficha") { L.aberta = L.aberta === arg ? "" : arg; render(); return; }
+  if (a === "cv") { window.open("/api/ct-arquivos?id=" + encodeURIComponent(arg), "_blank", "noopener"); return; }
+  if (a === "csv") { lkCsv(); return; }
+  if (a === "lote") { const ids = [...L.sel]; if (!ids.length) return; await lkStatus(ids, arg); return; }
+  if (a === "banco") { await lkParaBanco(); return; }
+  if (a === "apagar") {
+    const ids = [...L.sel]; if (!ids.length) return;
+    if (!confirm(`Apagar ${ids.length} inscrição(ões) e os currículos anexados?\n\nNão dá para desfazer.`)) return;
+    try { await lkApi("/api/ct-links", { acao: "apagar", ids }); L.insc = L.insc.filter(x => !L.sel.has(x.id)); L.sel.clear(); L.pronto = false; lkCarregar(); toast("Inscrições apagadas."); } catch (e) { toast(e.message); }
+  }
+}
+async function lkStatus(ids, st, obs) {
+  const L = state.lk;
+  try { await lkApi("/api/ct-links", { acao: "st", ids, st, ...(obs != null ? { obs } : {}) }); (L.insc || []).forEach(x => { if (ids.includes(x.id)) { x.st = st; if (obs != null) x.obs = obs; } }); L.lista.forEach(l => { l.novas = (L.insc || []).filter(x => x.link_id === l.id && x.st === "nova").length; }); render(); }
+  catch (e) { toast(e.message); }
+}
+// Leva as inscrições marcadas para o Banco de talentos (sem duplicar quem já está lá, pelo mesmo nome ou telefone)
+async function lkParaBanco() {
+  const L = state.lk, sel = (L.insc || []).filter(x => L.sel.has(x.id) && x.st !== "banco");
+  if (!sel.length) { toast("Marque as inscrições que ainda não estão no banco."); return; }
+  if (!state.tal.pronto) { toast("O Banco de talentos ainda está carregando. Tente de novo em instantes."); return; }
+  const quem = (window.CT_ACESSO && window.CT_ACESSO.nome) || "", ok = [];
+  let novos = 0, ja = 0;
+  for (const x of sel) {
+    const d = x.dados, lk = (L.lista.find(l => l.id === x.link_id) || {}).dados || {};
+    const nome = UP(d.nome), tel = fmtTel(d.tel || ""), tags = [];
+    if (lk.tag) tags.push(lk.tag);
+    if (d.pcd === "Sim") tags.push("pcd");
+    const funcao = d.funcao || lk.funcao || "";
+    const obs = [`Inscrição pelo link "${lk.titulo || ""}"`, d.pcd_tipo ? `Deficiência ${d.pcd_tipo.toLowerCase()}` : "", d.escolaridade ? `Escolaridade: ${d.escolaridade}` : "", d.nasc ? `Nascimento ${brL(d.nasc)}` : "", d.horario ? `Horário: ${d.horario}` : "", d.trab_cgb === "Sim" ? "Já trabalhou na CGB" : "", d.parentes === "Sim" ? "Tem parentes/amigos na CGB" : "", d.hist ? `Histórico: ${d.hist}` : "", d.resumo ? `Experiência: ${d.resumo}` : ""].filter(Boolean).join("; ");
+    const h = { d: HOJE, fonte: "Link de inscrição", funcao, area: UP(d.area || ""), obs, resp: quem ? `Recebido pelo link, enviado ao banco por ${titulo(quem)}` : "" };
+    Object.keys(h).forEach(k => { if (!h[k]) delete h[k]; });
+    try {
+      const dup = dupTal(nome, tel);
+      if (dup) {
+        const ed = state.tal.ed[dup.id] || {}, extra = {};
+        [["tel", tel], ["email", d.email || ""], ["cidade", d.cidade ? (CID_N()[norm(d.cidade)] || titulo(d.cidade)) : ""], ["cnh", d.cnh && d.cnh !== "Não possuo" ? d.cnh : ""], ["def", d.pcd_tipo || ""]].forEach(([k, v]) => { if (v && !dup[k]) extra[k] = v; });
+        const tg = new Set(ed.tags || []); tags.forEach(t => { if (!dup.tags.has(t)) tg.add(t); });
+        await salvarEdTal(dup.id, { ...extra, tags: [...tg], hist: [h, ...(ed.hist || [])] }); ja++;
+      } else {
+        const id = novoId("c-");
+        const p = { nome, tel, email: d.email || "", cidade: d.cidade ? (CID_N()[norm(d.cidade)] || titulo(d.cidade)) : "", cnh: d.cnh && d.cnh !== "Não possuo" ? d.cnh : "", def: d.pcd_tipo || "", tags, hist: [h] };
+        await db.collection("talentos").doc(id).set({ p, em: HOJE, por: quem }); novos++;
+      }
+      ok.push(x.id);
+    } catch { /* segue com as outras */ }
+  }
+  talCache.k = "";
+  if (ok.length) await lkStatus(ok, "banco");
+  L.sel.clear(); render();
+  toast(`${novos} entrou(aram) no Banco de talentos${ja ? `; ${ja} já estava(m) no banco e ganhou(aram) um registro novo na ficha` : ""}${ok.length < sel.length ? `. ${sel.length - ok.length} não foi possível enviar.` : "."}`);
+}
+function lkCsv() {
+  const L = state.lk, lista = lkFiltradas(); if (!lista.length) { toast("Nada para exportar com esses filtros."); return; }
+  const ks = Object.keys(L.catalogo).filter(k => lista.some(x => x.dados[k]));
+  const cab = ["Chegou em", "Link", "Situação", ...ks.map(k => L.catalogo[k].r), "Link do currículo", "Tem currículo anexado", "Observação do RH"];
+  const cel = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const linhas = lista.map(x => [new Date(x.criado_em).toLocaleString("pt-BR"), ((L.lista.find(l => l.id === x.link_id) || {}).dados || {}).titulo || "", LK_SIT[x.st] ? LK_SIT[x.st][0] : x.st, ...ks.map(k => k === "nasc" ? brL(x.dados[k]) : x.dados[k] || ""), x.dados.curriculo_link || "", x.arquivo_id ? "Sim" : "", x.obs || ""].map(cel).join(";"));
+  const blob = new Blob(["﻿" + cab.map(cel).join(";") + "\n" + linhas.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `inscricoes-${HOJE}.csv`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  toast(`${lista.length} inscrição(ões) exportada(s). Abra o arquivo no Excel.`);
+}
+// QR Code: abre uma janela por cima da tela (a biblioteca vem da internet, como o XLSX e o JSZip)
+function lkQr(l) {
+  const url = lkUrl(l.id);
+  document.querySelector(".lk-ov")?.remove();
+  const ov = document.createElement("div"); ov.className = "lk-ov";
+  ov.innerHTML = `<div class="lk-qrbox" role="dialog" aria-label="QR Code"><h3>${esc(l.dados.titulo)}</h3><div id="lk-qr" class="lk-qr"><p class="muted">Gerando…</p></div><p class="muted sm">${esc(url)}</p><div class="actions"><button class="btn primary" data-lkqr="baixar">Baixar imagem</button><button class="btn" data-lkqr="fechar">Fechar</button></div></div>`;
+  document.body.appendChild(ov);
+  const gera = () => { const el = document.getElementById("lk-qr"); if (!el) return; el.innerHTML = ""; new QRCode(el, { text: url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M }); };
+  if (window.QRCode) gera(); else { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; s.onload = gera; s.onerror = () => { const el = document.getElementById("lk-qr"); if (el) el.innerHTML = `<p class="note warn">Não consegui carregar o gerador de QR Code. Confira a internet.</p>`; }; document.head.appendChild(s); }
+  ov.addEventListener("click", e => {
+    if (e.target === ov || e.target.closest("[data-lkqr=fechar]")) { ov.remove(); return; }
+    if (e.target.closest("[data-lkqr=baixar]")) { const c = ov.querySelector("canvas"), im = ov.querySelector("img"); const src = c ? c.toDataURL("image/png") : im && im.src; if (!src) return; const a = document.createElement("a"); a.href = src; a.download = `qr-${l.id}.png`; document.body.appendChild(a); a.click(); a.remove(); }
+  });
+}
+async function lkSalvar() {
+  const L = state.lk, f = L.form; if (!f) return;
+  const btn = document.getElementById("lk-salvar"); if (btn) btn.disabled = true;
+  try {
+    const r = await lkApi("/api/ct-links", { acao: "salvar", link: f });
+    toast(f.id ? "Link atualizado." : "Link criado. Copie a mensagem e envie pelo WhatsApp.");
+    L.form = null; L.pronto = false; await lkCarregar(); L.aba = "links"; render();
+    document.querySelector(`[data-lk="copiar|${r.id}"]`)?.closest(".lk-card")?.scrollIntoView({ block: "center", behavior: "smooth" });
+  } catch (e) { toast(e.message); if (btn) btn.disabled = false; }
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-lk]"); if (!b || b.tagName === "INPUT") return;
+  const [a, arg, extra] = b.dataset.lk.split("|"); lkAcao(a, arg, extra);
+});
+document.addEventListener("change", e => {
+  const t = e.target; if (!t.closest || !t.closest("#view")) return; const L = state.lk;
+  if (t.matches("[data-lk=todas]")) { lkAcao("todas"); return; }
+  if (t.matches("[data-lksel]")) { t.checked ? L.sel.add(t.dataset.lksel) : L.sel.delete(t.dataset.lksel); render(); return; }
+  if (t.matches("[data-lkst]")) { lkStatus([t.dataset.lkst], t.value); return; }
+  if (t.matches("[data-lkfq]")) { L.fq[t.dataset.lkfq] = t.value; if (t.dataset.lkfq !== "q") render(); return; }
+  if (t.matches("[data-lkobs]")) { const x = (L.insc || []).find(i => i.id === t.dataset.lkobs); if (x) lkStatus([x.id], x.st, t.value.trim()); return; }
+  if (!L.form) return;
+  if (t.matches("[data-lkmodelo]")) { const v = t.value; L.form = lkNovoForm(v, { curr: L.form.curr }); render(); return; }
+  if (t.matches("[data-lkcurr]")) { L.form.curr = t.value; render(); return; }
+  if (t.matches("[data-lkc]")) { if (t.value) L.form.campos[t.dataset.lkc] = t.value; else delete L.form.campos[t.dataset.lkc]; render(); return; }
+  if (t.matches("[data-lkmsgsel]")) { if (!L.form.msg || confirm("Trocar o texto da mensagem pelo modelo escolhido?")) { L.form.msgSel = t.value; L.form.msg = LK_MSG[t.value][1]; render(); } else render(); return; }
+});
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.closest || !t.closest("#view")) return; const L = state.lk;
+  if (t.matches("[data-lkf]") && L.form) L.form[t.dataset.lkf] = t.value;
+  if (t.matches("[data-lkfq=q]")) { clearTimeout(lkQT); lkQT = setTimeout(() => { L.fq.q = t.value; render(); }, 250); }
+});
+let lkQT;
+document.addEventListener("submit", e => { if (e.target.id === "lk-form") { e.preventDefault(); lkSalvar(); } });
+
 /* ===================== Navegação ===================== */
 // Menu suspenso na barra do topo: cada tela com ícone, nome, para que serve e contador
 const MENU = [
   ["Visão geral", [["inicio", "Início", "O que fazer hoje, por ordem de prioridade"], ["painel", "Painel", "Indicadores, gráficos e cobertura das vagas"]]],
   ["Processo", [["vagas", "Vagas", "Abrir, acompanhar e fechar vagas"], ["candidatos", "Candidatos", "Etapas de cada candidato em processo"], ["demandas", "Demandas", "Quem cuida de cada etapa e como está"], ["agenda", "Agenda", "Etapas marcadas por dia e atrasadas"], ["novo", "Cadastrar candidato", "Novo candidato com leitura do currículo"]]],
-  ["Registro", [["historico", "Histórico", "Contratados e cancelados, por mês"], ["banco", "Banco de talentos", "Processos guardados para retomar"], ["extrair", "Banco de dados", "Extraia qualquer base, com filtros"], ["dados", "Integração RM", "Conferência com o RM, padrões e planilha"], ["lixeira", "Lixeira", "Excluídos nos últimos 30 dias, com opção de restaurar"]]],
+  ["Registro", [["historico", "Histórico", "Contratados e cancelados, por mês"], ["banco", "Banco de talentos", "Processos guardados para retomar"], ["extrair", "Banco de dados", "Extraia qualquer base, com filtros"], ["dados", "Integração RM", "Conferência com o RM, padrões e planilha"], ["lixeira", "Lixeira", "Excluídos nos últimos 30 dias, com opção de restaurar"], ["links", "Links de inscrição", "Gere links de cadastro e veja as inscrições"]]],
 ];
 // O gestor solicitante não vê Integração RM (dados e configurações do RH)
-const telaPermitida = k => (k !== "novo" || pode()) && !((k === "dados" || k === "extrair") && state.role === "sol") && (k !== "demandas" || state.role === "rh") && (k !== "lixeira" || podeRestrita());
+const telaPermitida = k => (k !== "novo" || pode()) && !((k === "dados" || k === "extrair") && state.role === "sol") && (k !== "demandas" || state.role === "rh") && (k !== "lixeira" || podeRestrita()) && (k !== "links" || state.role === "rh");
 const TELA = Object.fromEntries(MENU.flatMap(([g, its]) => its.map(([k, n, d]) => [k, { n, d, g }])));
 function contadores() {
   const and = ANDAMENTO().filter(visivel);
@@ -3915,7 +4282,7 @@ function render() {
   if (!state.cand.size && !state.fin.size && !state.vagas.size && !podeEscrever) { el.innerHTML = `<div class="panel"><div class="empty">Você não tem acesso aos dados deste módulo.</div></div>`; return; }
   const ro = !podeEscrever ? `<p class="banner">Você está com acesso de leitura (Gestão): consulta tudo, sem alterar.</p>` : "";
   if (!telaPermitida(state.view)) state.view = "inicio";
-  const f = { inicio: vInicio, painel: vPainel, vagas: vVagas, candidatos: vCandidatos, demandas: vDemandas, agenda: vAgenda, novo: vNovo, historico: vHistorico, banco: vBanco, extrair: vExtrair, dados: vDados, lixeira: vLixeira }[state.view] || vPainel;
+  const f = { inicio: vInicio, painel: vPainel, vagas: vVagas, candidatos: vCandidatos, demandas: vDemandas, agenda: vAgenda, novo: vNovo, historico: vHistorico, banco: vBanco, extrair: vExtrair, dados: vDados, lixeira: vLixeira, links: vLinks }[state.view] || vPainel;
   const ae = document.activeElement;
   const foco = ae && ae.id && el.contains(ae) ? { id: ae.id, s: ae.selectionStart, v: ae.value } : null;
   // Preserva o que está sendo digitado em formulários quando chega uma atualização da base
@@ -5647,7 +6014,7 @@ document.addEventListener("submit", e => {
     state.editando = false; salvarCand(x, "Dados do candidato editados"); toast("Dados salvos.");
   }
 });
-function rota() { const h = location.hash.slice(1); if (["inicio", "painel", "vagas", "candidatos", "demandas", "agenda", "novo", "historico", "banco", "extrair", "dados", "lixeira"].includes(h)) state.view = h; }
+function rota() { const h = location.hash.slice(1); if (["inicio", "painel", "vagas", "candidatos", "demandas", "agenda", "novo", "historico", "banco", "extrair", "dados", "lixeira", "links"].includes(h)) state.view = h; }
 addEventListener("hashchange", () => { rota(); render(); });
 addEventListener("popstate", e => { const st = e.state; if (st && st.v) { state.view = st.v; state.sel = st.sel ?? null; state.passos = st.n || 0; } else { rota(); state.passos = 0; } state.cancelando = false; state.editando = false; render(); window.scrollTo({ top: 0 }); });
 function voltar() { if ((state.passos || 0) > 0) history.back(); else if (state.view !== "inicio") ir("inicio"); }
