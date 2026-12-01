@@ -1161,6 +1161,15 @@ body.tal-aberto { overflow: hidden; }
 .lk-qrbox { background: var(--surface); border-radius: 16px; padding: 22px; text-align: center; max-width: 360px; width: 100%; }
 .lk-qrbox h3 { margin: 0 0 12px; } .lk-qr { display: grid; place-items: center; min-height: 250px; background: #fff; border-radius: 12px; padding: 10px; }
 .lk-qrbox .actions { justify-content: center; margin-top: 10px; display: flex; gap: 8px; }
+/* Auditoria: botões de resultado não podem passar da largura no celular */
+@media (max-width: 560px) {
+  .et-ctl { width: 100%; justify-content: flex-start; }
+  .et-ctl .seg, .ag-item .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 100%; }
+  .et-ctl .seg button, .ag-item .seg button { border-left: 0; border-top: 1px solid var(--line); white-space: normal; min-width: 0; }
+  .et-ctl .seg button:nth-child(-n+2), .ag-item .seg button:nth-child(-n+2) { border-top: 0; }
+  .et-ctl .seg button:nth-child(even), .ag-item .seg button:nth-child(even) { border-left: 1px solid var(--line); }
+  .et-ctl .dt-l { width: 100%; }
+}
 </style>
 
 <div class="modo-teste" id="modo-teste" hidden><b>Modo teste</b> · os dados reais estão guardados e ocultos. Tudo o que você cadastrar agora é só para treino.</div>
@@ -3302,7 +3311,9 @@ const fmtTel = v => { const d = soDig(v).replace(/^55(?=\d{10,11}$)/, ""); retur
 function dupTal(nome, tel) {
   const n = norm(nome), t = soDig(tel);
   if (n.split(" ").length < 2 && t.length < 10) return null;
-  return talentos().find(p => (n.split(" ").length >= 2 && norm(p.nome) === n) || (t.length >= 10 && soDig(p.tel) === t)) || null;
+  // Telefone igual só indica a mesma pessoa se o primeiro nome também for igual (telefone de família ou de recado não junta pessoas diferentes)
+  const nt = n.split(" "), mesmaPessoa = q => { const x = norm(q).split(" "); return nt.length >= 2 && x.length >= 2 && x[0] === nt[0] && x[x.length - 1] === nt[nt.length - 1]; };
+  return talentos().find(p => (nt.length >= 2 && norm(p.nome) === n) || (t.length >= 10 && soDig(p.tel) === t && mesmaPessoa(p.nome))) || null;
 }
 function avisoDupTal() {
   const f = state.talNovo || {}; if (f.editId) return "";
@@ -3452,6 +3463,7 @@ function editarTal(id) {
   const fx = (p.ed && p.ed.fix) || {};
   state.talNovo = { editId: id, nome: p.nome, tel: p.tel || "", email: p.email || "", cidade: p.cidade ? (CID_N()[norm(p.cidade)] || titulo(p.cidade)) : "", cnh: p.cnh || "",
     funcao: p.funcao || "", area: fx.setor || "", cert: fx.cert || "", def: p.def || "", obs: fx.obs || "", tags: [...p.tags] };
+  state.selTal = null; // a janela de resumo não pode ficar por cima do formulário; volta ao salvar
   render(); document.querySelector(".tal-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); setTimeout(() => document.getElementById("tn-nome")?.focus(), 50);
 }
 async function salvarEdicaoTal(f) {
@@ -3767,7 +3779,7 @@ function tmAbrir(inp) {
   if (!tmPop) {
     tmPop = document.createElement("div"); tmPop.className = "dp-pop tm-pop"; tmPop.hidden = true; document.body.appendChild(tmPop);
     tmPop.addEventListener("mousedown", e => e.preventDefault());
-    tmPop.addEventListener("click", e => { const x = e.target.closest("button"); if (!x || !TM.inp) return; tmDefinir(TM.inp, x.dataset.h || ""); tmFechar(); });
+    tmPop.addEventListener("click", e => { e.stopPropagation(); const x = e.target.closest("button"); if (!x || !TM.inp) return; tmDefinir(TM.inp, x.dataset.h || ""); tmFechar(); });
     document.addEventListener("mousedown", e => { if (TM.inp && !tmPop.contains(e.target) && !e.target.closest(".tm-wrap")) tmFechar(); }, true);
     addEventListener("scroll", e => { if (TM.inp && !tmPop.contains(e.target)) tmPos(); }, true); addEventListener("resize", () => TM.inp && tmPos());
   }
@@ -5561,6 +5573,7 @@ async function salvarNovo() {
   lerNovo(); const n = state.novo;
   if (!n.nome.trim() || !n.funcao.trim() || !n.base) { toast("Preencha nome, função e base."); return; }
   if (!baseValida(n.ct, n.base)) { toast(`O CT ${n.ct} não atua em ${baseNome(n.base)}. Corrija o CT ou a base.`); return; }
+  if (n.cpf && n.cpf.trim() && !cpfValido(n.cpf)) { toast("O CPF não confere. Corrija os dígitos ou deixe o campo vazio."); document.getElementById("nv-cpf")?.focus(); return; }
   if (!solNaLista(n.solicitante)) {
     const sg = sugerirSol(n.solicitante), vg = n.vagaId && state.vagas.get(n.vagaId);
     if (sg && sg.conf === "unico") n.solicitante = sg.nome;
@@ -5992,7 +6005,7 @@ document.addEventListener("click", e => {
   if (d.fvvinc) { const c = getCand(d.fvvinc), v = state.vagas.get(state.vagaSel); if (!c || !v) return; salvarCand(aplicarSemCNH({ ...c, vagaId: v.id, vagaAuto: false }, v), `Vinculado à vaga de ${v.funcao} em ${baseNome(v.base)} (CT ${v.ct}, ${v.solicitante || "sem solicitante"}, aberta em ${br(v.data)})`, { atualizadoEm: c.atualizadoEm }); toast(`${c.nome} vinculado a esta vaga.`); render(); return; }
   if (d.fvdesv) { const c = getCand(d.fvdesv), v = state.vagas.get(state.vagaSel); if (!c || !confirm(`Desvincular ${c.nome} desta vaga? A pessoa continua no processo.`)) return; const x = { ...c }; delete x.vagaId; delete x.vagaAuto; salvarCand(x, `Desvinculado da vaga de ${v ? v.funcao + " em " + baseNome(v.base) : "—"}`, { atualizadoEm: c.atualizadoEm }); toast("Desvinculado."); render(); return; }
   if (d.indicar) { const v = state.vagas.get(d.indicar); state.novo = { nome: "", ct: v.ct || "127", funcao: v.funcao, base: v.base, solicitante: v.solicitante, setor: v.setor, ccusto: v.ccusto, motivo: MOTIVOS.includes(v.motivo) ? v.motivo : "SUBSTITUIÇÃO", vagaId: v.id, obs: "", data: HOJE }; return ir("novo"); }
-  if (d.fechavaga) { const v = state.vagas.get(d.fechavaga); salvarVaga({ ...v, status: "fechada", fechadaEm: HOJE, obsFech: "Fechada manualmente" }); toast("Vaga fechada."); return; }
+  if (d.fechavaga) { const v = state.vagas.get(d.fechavaga); if (!v) return; comDesfazer(`Vaga de ${v.funcao} (${baseNome(v.base)}) fechada.`, () => salvarVaga({ ...v, status: "fechada", fechadaEm: HOJE, obsFech: "Fechada manualmente" })); return; }
   if (d.reabrevaga) { const v = state.vagas.get(d.reabrevaga); const c = v.preenchidaPor && getCand(v.preenchidaPor); if (c && c.vagaId === v.id) { const x = { ...c }; delete x.vagaId; delete x.vagaAuto; salvarCand(x, `Desvinculado da vaga de ${v.funcao} (${v.solicitante}), que foi reaberta`); } reabrirVaga(v); toast("Vaga reaberta."); return; }
   if (d.fixcad) {
     const [col, id, k] = d.fixcad.split("|"), ct = document.getElementById("fx-ct-" + k).value, base = document.getElementById("fx-base-" + k).value;
@@ -6181,6 +6194,7 @@ document.addEventListener("submit", e => {
   if (e.target.id === "form-editar") {
     if (!podeRestrita()) { toast(AVISO_RESTRITA); return; }
     const c = getCand(state.sel), g = id => document.getElementById(id).value;
+    if (g("ed-cpf").trim() && !cpfValido(g("ed-cpf"))) { toast("O CPF não confere. Corrija os dígitos ou deixe o campo vazio."); document.getElementById("ed-cpf")?.focus(); return; }
     if (g("ed-ct") && g("ed-base") && !baseValida(g("ed-ct"), g("ed-base"))) { toast(`O CT ${g("ed-ct")} não atua em ${g("ed-base")}.`); return; }
     const x = { ...c, nome: up(g("ed-nome")), ct: g("ed-ct"), funcao: up(g("ed-funcao")), base: g("ed-base"), solicitante: up(g("ed-sol")), setor: up(g("ed-setor")), ccusto: up(g("ed-cc")), motivo: g("ed-motivo"), obs: g("ed-obs").trim(), cpf: g("ed-cpf").trim(), telefone: g("ed-tel").trim(), email: g("ed-email").trim(), cidade: g("ed-cidade").trim(), escolaridade: g("ed-esc").trim(), cnhCat: g("ed-cnh").trim(), certificados: g("ed-cert").trim(), experiencia: g("ed-exp").trim(), resumo: g("ed-resumo").trim() };
     state.editando = false; salvarCand(x, "Dados do candidato editados"); toast("Dados salvos.");
