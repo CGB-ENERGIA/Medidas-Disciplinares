@@ -2366,6 +2366,8 @@ section[data-pag="ti-nota"] .tw{overflow-x:auto;max-width:100%}
 .tirat td,.tirat th{white-space:nowrap}
 .tihero-a{flex-wrap:wrap;max-width:100%}@media (max-width:700px){.tihero-a{justify-content:flex-start}.tihero-a .tihbtn{white-space:normal}}
 .aqform{border-left:4px solid var(--brand,#7a1f2b)}
+.lckwh{width:84px}.lcmes .lckwh{width:100%;margin-top:4px}
+.ajmor input{width:100%;min-width:110px;box-sizing:border-box}.ajmor td:first-child{min-width:260px}.ajmor td:nth-child(3){min-width:140px}
 .lcfchips{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}.lcfchips .chip{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface,#fff);color:inherit;cursor:pointer}.lcfchips .chip[aria-pressed=true]{background:var(--brand,#7a1f2b);border-color:var(--brand,#7a1f2b);color:#fff}.lcfchips .chip b{margin-left:4px;opacity:.85}.lcsel,.lcval{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface,#fff);color:inherit}.lcval{width:96px;text-align:right}.lcmh{margin:16px 0 8px;font-size:13px}.lcmes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.lcmes>div{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:9px}.lcmes>div.on{border-color:var(--brand,#7a1f2b);box-shadow:0 0 0 2px rgba(122,31,43,.15)}.lcmes b{font-size:12px}.lcmes select,.lcmes input{font:inherit;font-size:12px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface,#fff);color:inherit;width:100%;box-sizing:border-box}@media (max-width:900px){.lcmes{grid-template-columns:repeat(2,1fr)}}
 .dbc-b{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}.dbc-b dd{overflow-wrap:anywhere}
 .vfk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 16px}.vfk .icard{cursor:default}@media (max-width:900px){.vfk{grid-template-columns:1fr 1fr}}
@@ -2892,6 +2894,7 @@ const PAGINAS=[
  {id:'loc-aluguel',nm:'Aluguel',sub:'Contratos e previsto × pago',ic:'cad',g:'Controle de Locação'},
  {id:'loc-agua',nm:'Água',sub:'Contas de água dos imóveis',ic:'agua',g:'Controle de Locação'},
  {id:'loc-energia',nm:'Energia',sub:'Contas de energia dos imóveis',ic:'raio',g:'Controle de Locação'},
+ {id:'loc-aloj',nm:'Alojamentos',sub:'Vagas, moradores e aluguel',ic:'cama',g:'Controle de Locação'},
  {id:'locacao',nm:'Controle de locação',sub:'',ic:'cad',g:'Controle de Locação',hide:1,pai:'loc-aluguel'},
  {id:'mensal',nm:'Evolução mensal',sub:'Mês a mês contra a meta',ic:'cal',g:'Hospedagem / Alimentação',hide:1,pai:'inicio'},
  {id:'gerencia',nm:'Gerência e centro de custo',sub:'Realizado × meta',ic:'moeda',g:'Hospedagem / Alimentação',hide:1,pai:'inicio'},
@@ -3379,6 +3382,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ltipo]');i
 
 
 /* ===== Contas do mês (água / energia): filtro por situação e tudo editável, como na planilha ===== */
+const nf0k=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2});
 let LCF={mes:'',st:'pend',q:'',im:'ativos'},LCE2=null;
 const L_STS={ens:['LANÇADO','LANÇAR','NÃO SAIU','PRYSCILLA','CON. PROPRIO','PG MORADOR','NÃO SE APLICA','DISTRATADO'],ags:['LANÇADO','LANÇAR','NÃO SAIU','PRYSCILLA','PAGA PELO MORADOR','POÇO ARTESIANO','NÃO SE APLICA','DISTRATADO']};
 const lMesesEd=()=>{const a=[];for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++){const k=y+'-'+String(m).padStart(2,'0');if(k<='2027-03')a.push(k)}return a};
@@ -3400,12 +3404,12 @@ function lContasHTML(at0,st,ki,nome){const sk=st==='ag'?'ags':'ens',ag=sk==='ags
   const ult=i=>{const m=Object.keys(i.cons).filter(x=>x<mes&&(i.cons[x]||[0,0])[ki]>0).sort().pop();return m?R(i.cons[m][ki])+' <small class="muted">('+lMN(m)+')</small>':'–'};
   const sel=(i)=>'<select class="lcsel" data-lcst="'+i.id+'" aria-label="Situação">'+['',...ops].map(o=>'<option value="'+esc(o)+'"'+(stOf(i)===o?' selected':'')+'>'+esc(o||'—')+'</option>').join('')+'</select>';
   const tab=tabela([{h:'Imóvel',w:1,f:i=>'<button type="button" class="vfpes" data-lced="'+i.id+'">'+esc(i.im)+'</button>'+(i.st!=='ATIVO'?' <span class="pill nao">Distratado'+(i.fim?' · '+String(i.fim).slice(0,10).split('-').reverse().join('/'):'')+'</span>':'')+'<br><small class="muted">'+esc(i.loc)+' · '+esc(i.lo||'')+'</small>'},{h:'Base',f:i=>i.b},{h:'CT',f:i=>i.ct},{h:ag?'UC água':'UC energia',f:i=>ag?esc(i.ucag||'–'):lUC2(i)},{h:'Titular',f:i=>esc(i.tit||'–')},
-    {h:'Situação · '+lMN(mes),f:i=>sel(i)},{h:'Valor · '+lMN(mes),n:1,f:i=>'<input class="lcval" type="text" inputmode="decimal" data-lcv="'+i.id+'" value="'+(vOf(i)?nf2.format(vOf(i)):'')+'" placeholder="0,00">'},{h:'Último valor',n:1,f:ult},{h:'',f:i=>'<button type="button" class="btn sm" data-lced="'+i.id+'">Editar</button>'}],L,{alto:1});
+    {h:'Situação · '+lMN(mes),f:i=>sel(i)},{h:'Valor · '+lMN(mes),n:1,f:i=>'<input class="lcval" type="text" inputmode="decimal" data-lcv="'+i.id+'" value="'+(vOf(i)?nf2.format(vOf(i)):'')+'" placeholder="0,00">'},...(ag?[]:[{h:'kWh · '+lMN(mes),n:1,f:i=>'<input class="lcval lckwh" type="text" inputmode="numeric" data-lck="'+i.id+'" value="'+(((i.kwh||{})[mes])?nf0k.format(i.kwh[mes]):'')+'" placeholder="kWh">'}]),{h:'Último valor',n:1,f:ult},{h:'',f:i=>'<button type="button" class="btn sm" data-lced="'+i.id+'">Editar</button>'}],L,{alto:1});
   let ed='';
   if(LCE2){const e=LCE2,ms=lMesesEd();const inp=(k,lab)=>'<label><small>'+lab+'</small><input type="text" data-lce2="'+k+'" value="'+esc(e[k]==null?'':String(e[k]))+'"></label>';
     ed='<div class="panel aqform lced"><div class="phd"><h3>'+esc(e.im)+' · '+esc(lbn?lbn(e.b):e.b)+' · CT '+esc(e.ct)+'</h3><small>'+esc(e.loc)+' · '+esc(e.lo||'')+'</small></div>'+
       '<div class="aqgrid">'+(ag?inp('ucag','UC água'):inp('ucn','UC energia (nova)')+inp('uca','UC antiga'))+inp('titf','Titularidade')+(ag?'':inp('cp','Consumo próprio CEMAR'))+inp('ul','Última leitura')+inp('uv','Último vencimento')+'<label class="aqw3"><small>Endereço</small><input type="text" data-lce2="end" value="'+esc(e.end||'')+'"></label><label class="aqw3"><small>Observação das contas</small><input type="text" data-lce2="obsC" value="'+esc(e.obsC||'')+'" placeholder="opcional"></label></div>'+
-      '<h4 class="lcmh">'+nome+' mês a mês</h4><div class="lcmes">'+ms.map(m=>{const s0=((e[sk]||{})[m]||''),v0=(e.cons[m]||[0,0])[ki]||0;return '<div class="'+(m===mes?'on':'')+'"><b>'+lMN(m)+'</b><select data-lcm2="'+m+'|s">'+['',...ops].map(o=>'<option value="'+esc(o)+'"'+(s0===o?' selected':'')+'>'+esc(o||'—')+'</option>').join('')+'</select><input type="text" inputmode="decimal" data-lcm2="'+m+'|v" value="'+(v0?nf2.format(v0):'')+'" placeholder="valor"></div>'}).join('')+'</div>'+
+      '<h4 class="lcmh">'+nome+' mês a mês</h4><div class="lcmes">'+ms.map(m=>{const s0=((e[sk]||{})[m]||''),v0=(e.cons[m]||[0,0])[ki]||0;return '<div class="'+(m===mes?'on':'')+'"><b>'+lMN(m)+'</b><select data-lcm2="'+m+'|s">'+['',...ops].map(o=>'<option value="'+esc(o)+'"'+(s0===o?' selected':'')+'>'+esc(o||'—')+'</option>').join('')+'</select><input type="text" inputmode="decimal" data-lcm2="'+m+'|v" value="'+(v0?nf2.format(v0):'')+'" placeholder="R$ valor">'+(ag?'':'<input type="text" inputmode="numeric" class="lckwh" data-lcm2="'+m+'|k" value="'+(((e.kwh||{})[m])?nf0k.format(e.kwh[m]):'')+'" placeholder="kWh" title="Consumo em kWh">')+'</div>'}).join('')+'</div>'+
       '<div class="aqbar"><span class="aqtot tnota">Os meses seguintes (dez, jan…) já podem ser preenchidos. Tudo é salvo no site e vale mesmo se a planilha for enviada de novo.</span><button type="button" class="btn" data-lced-x>Cancelar</button><button type="button" class="btn primary" data-lced-ok>Salvar</button></div></div>'}
   return ed+panel(nome+' · contas do mês',(LCF.st==='pend'?'pendentes':LCF.st==='todos'?'todos':LCF.st)+(LCF.im==='dist'?' · distratados':LCF.im==='todos'?' · ativos e distratados':' · ativos')+' · '+N(L.length)+' imóveis','<div class="lcbar"><label class="lsel"><small>Mês</small><select data-lcfmes>'+lMesesEd().map(m=>'<option value="'+m+'"'+(m===mes?' selected':'')+'>'+mesNome(m)+'</option>').join('')+'</select></label><label class="lsel"><small>Imóveis</small><select data-lcfim><option value="ativos"'+(LCF.im==='ativos'?' selected':'')+'>Ativos ('+N(at0.length)+')</option><option value="dist"'+(LCF.im==='dist'?' selected':'')+'>Distratados ('+N(nDist)+')</option><option value="todos"'+(LCF.im==='todos'?' selected':'')+'>Todos ('+N(LOC.imv.length)+')</option></select></label><label class="lsel lcq"><small>Buscar</small><input type="search" data-lcfq value="'+esc(LCF.q)+'" placeholder="imóvel, cidade, UC, endereço ou locador"></label></div>'+chips+
     '<p class="tnota" style="margin:4px 0 10px">Troque a situação ou digite o valor direto na linha: salva na hora. Clique no imóvel ou em <b>Editar</b> para mudar UC, titular e os outros meses.</p>'+(L.length?tab:'<div class="empty">Nenhum imóvel nesta situação.</div>'))}
@@ -3415,9 +3419,10 @@ document.addEventListener('change',async ev=>{const el=ev.target;if(!el.dataset)
   if(el.dataset.lcfmes!=null){LCF.mes=el.value;LCE2=null;render();return}
   if(el.dataset.lcfim!=null){LCF.im=el.value;if(el.value!=='ativos')LCF.st='todos';render();return}
   if(el.dataset.lcst){const i=LOC.imv.find(x=>x.id===el.dataset.lcst);if(!i)return;const o=JSON.parse(JSON.stringify(i));o[sk]=o[sk]||{};if(el.value)o[sk][LCF.mes]=el.value;else delete o[sk][LCF.mes];lSalvaImv2(o,o.im+': '+(el.value||'sem situação')+' em '+lMN(LCF.mes)+'.');return}
+  if(el.dataset.lck){const i=LOC.imv.find(x=>x.id===el.dataset.lck);if(!i)return;const o=JSON.parse(JSON.stringify(i));o.kwh=o.kwh||{};const q=lNumV(el.value);if(q>0)o.kwh[LCF.mes]=q;else delete o.kwh[LCF.mes];lSalvaImv2(o,o.im+': '+(q>0?nf0k.format(q)+' kWh':'kWh removido')+' em '+lMN(LCF.mes)+'.');return}
   if(el.dataset.lcv){const i=LOC.imv.find(x=>x.id===el.dataset.lcv);if(!i)return;const o=JSON.parse(JSON.stringify(i));const c=(o.cons[LCF.mes]||[0,0]).slice();c[ki]=lNumV(el.value);o.cons[LCF.mes]=c;
     o[sk]=o[sk]||{};if(c[ki]>0&&/^(N[ÃA]O SAIU|LAN[ÇC]AR|)$/.test((o[sk][LCF.mes]||'').trim()))o[sk][LCF.mes]='LANÇADO';lSalvaImv2(o,o.im+': '+R(c[ki])+' em '+lMN(LCF.mes)+(c[ki]>0?' (situação: '+o[sk][LCF.mes]+')':'')+'.');return}
-  if(el.dataset.lcm2&&LCE2){const [m,t]=el.dataset.lcm2.split('|');if(t==='s'){LCE2[sk]=LCE2[sk]||{};if(el.value)LCE2[sk][m]=el.value;else delete LCE2[sk][m]}else{const c=(LCE2.cons[m]||[0,0]).slice();c[ki]=lNumV(el.value);LCE2.cons[m]=c}return}});
+  if(el.dataset.lcm2&&LCE2){const [m,t]=el.dataset.lcm2.split('|');if(t==='s'){LCE2[sk]=LCE2[sk]||{};if(el.value)LCE2[sk][m]=el.value;else delete LCE2[sk][m]}else if(t==='k'){LCE2.kwh=LCE2.kwh||{};const q=lNumV(el.value);if(q>0)LCE2.kwh[m]=q;else delete LCE2.kwh[m]}else{const c=(LCE2.cons[m]||[0,0]).slice();c[ki]=lNumV(el.value);LCE2.cons[m]=c}return}});
 document.addEventListener('input',ev=>{const el=ev.target;if(!el.dataset)return;
   if(el.dataset.lcfq!=null){LCF.q=el.value;clearTimeout(window._lcfT);window._lcfT=setTimeout(()=>{render();const x=document.querySelector('[data-lcfq]');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},350);return}
   if(el.dataset.lce2&&LCE2){LCE2[el.dataset.lce2]=el.value}});
@@ -3427,6 +3432,97 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-lcfst],[
   if(b.hasAttribute('data-lced-x')){LCE2=null;render();return}
   if(b.hasAttribute('data-lced-ok')&&LCE2){const o=LCE2;['ucn','uca','ucag','titf','cp','ul','uv','end','obsC'].forEach(k=>{if(typeof o[k]==='string')o[k]=o[k].trim()});if(o.titf!=null)o.tit=/CGB/.test(o.titf.toUpperCase())?'CGB':o.titf.toUpperCase();LCE2=null;lSalvaImv2(o,o.im+' atualizado.')}});
 PG['loc-aluguel']=()=>{LTIPO='loc';return PG.locacao()};PG['loc-agua']=()=>{if(LTIPO!=='agua'){LCE2=null;LCF.mes=''}LTIPO='agua';return PG.locacao()};PG['loc-energia']=()=>{if(LTIPO!=='ener'){LCE2=null;LCF.mes=''}LTIPO='ener';return PG.locacao()};
+/* ===== Alojamentos (Controle de Locação): vagas, moradores e aluguel; o imóvel e o aluguel vêm do cadastro de imóveis ===== */
+const ALJ={lista:[],f:{q:'',b:'',cid:'',ct:'',sit:''},ed:null,novo:false,del:false,rm:0};
+const ALJ_SEED=[];
+const aljNz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+const aljSemCC=s=>String(s||'').replace(/\s+\d[\d.]*\s*$/,'').trim();
+const aljImv=a=>a&&a.imv?LOC.imv.find(x=>x.id===a.imv):null;
+const aljEf=a=>{const i=aljImv(a)||{};return {i,b:a.b||i.b||'',ct:a.ct||i.ct||'',loc:a.loc||i.loc||'',end:a.end||i.end||'',v:((i.v>0)?i.v:0)||a.v||0,pr:a.pr||i.lo||''}};
+const aljKey=m=>m.ch||aljNz(aljSemCC(m.nm));
+function aljRM(m){if(!FC_COL||!FC_COL.length)return undefined;if(m.ch){const h=FC_COL.find(x=>x.ch===m.ch);if(h)return h}return fcColAcha(aljSemCC(m.nm))||null}
+function aljDup(){const c={};ALJ.lista.forEach(a=>a.mor.forEach(m=>{const k=aljKey(m);if(k)c[k]=(c[k]||0)+1}));return c}
+function aljAl(a,dup){const e=aljEf(a),n=a.mor.length,cap=+a.cap||0,L=[];
+  if(!cap)L.push(['scap','Sem vagas informadas','nao']);
+  if(!n)L.push(['vazio','Vazio','par']);else if(cap&&n>cap)L.push(['acima','Acima da capacidade','nao']);else if(cap&&n===cap)L.push(['lotado','Lotado','nd']);
+  if(!e.b)L.push(['sbase','Sem base','nao']);if(!e.ct)L.push(['sct','Sem contrato','nao']);if(!e.v)L.push(['salug','Sem aluguel','nao']);
+  if(!e.i.id)L.push(['simv','Sem imóvel vinculado','nao']);else if(e.i.st==='DISTRATADO')L.push(['dist','Imóvel distratado','nao']);
+  if(a.mor.some(m=>dup[aljKey(m)]>1))L.push(['dup','Morador em mais de um alojamento','nao']);
+  const rm=a.mor.filter(m=>aljRM(m)===null).length;if(rm)L.push(['rm',N(rm)+(rm===1?' morador fora':' moradores fora')+' do cadastro RM','par']);
+  if(a.mor.some(m=>/\s\d[\d.]*\s*$/.test(m.nm)))L.push(['cc','Código de CC no nome','par']);
+  return L}
+const ALJ_INC=['scap','sbase','sct','salug','simv','dist'],ALJ_CONF=['dup','rm','cc'];
+function aljLinhas(){const dup=aljDup();return ALJ.lista.map(a=>{const e=aljEf(a),n=a.mor.length,cap=+a.cap||0;return {a,e,n,cap,liv:Math.max(0,cap-n),al:aljAl(a,dup)}})}
+function aljFiltra(X,sem){const f=ALJ.f,q=aljNz(f.q);return X.filter(x=>(!f.b||x.e.b===f.b)&&(!f.cid||x.e.loc===f.cid)&&(!f.ct||x.e.ct===f.ct)&&(!q||aljNz(x.e.end+' '+x.e.pr+' '+x.e.loc+' '+x.a.mor.map(m=>m.nm+' '+m.ch).join(' ')).includes(q))&&(sem||aljSit(x,f.sit)))}
+function aljSit(x,s){if(!s)return true;const k=x.al.map(y=>y[0]);
+  return s==='vazio'?!x.n:s==='vaga'?(x.n>0&&x.n<x.cap):s==='lotado'?(x.cap>0&&x.n===x.cap):s==='acima'?k.includes('acima'):s==='inc'?k.some(y=>ALJ_INC.includes(y)):s==='conf'?k.some(y=>ALJ_CONF.includes(y)):true}
+const aljUbar=(bt)=>'<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico('cama')+'</span><div class="ubar-t"><span class="ubar-tag">Controle de Locação</span><h2>Alojamentos</h2><span>Vagas, moradores e aluguel dos imóveis usados como alojamento</span></div></div><div class="ubar-r">'+(bt||'')+'</div></div>';
+const aljPill=y=>'<span class="pill '+y[2]+'">'+esc(y[1])+'</span>';
+function aljLista(){const X=aljLinhas(),vis=aljFiltra(X),sem=aljFiltra(X,1),f=ALJ.f,pode=true;
+  const un=k=>[...new Set(X.map(x=>x.e[k]).filter(Boolean))].sort();
+  const bc=(k,v,sub)=>'<div class="bcard"><span>'+k+'</span><b>'+v+'</b><small>'+sub+'</small></div>';
+  const vag=vis.reduce((s,x)=>s+x.cap,0),oc=vis.reduce((s,x)=>s+x.n,0),alu=vis.reduce((s,x)=>s+x.e.v,0),vz=vis.filter(x=>!x.n),aluVz=vz.reduce((s,x)=>s+x.e.v,0);
+  const cards='<div class="lk">'+bc('Alojamentos',N(vis.length),N(sem.length-vis.length?sem.length-vis.length:0)+' fora do filtro')+bc('Vagas',N(vag),N(oc)+' ocupadas · '+N(Math.max(0,vag-oc))+' livres')+bc('Moradores',N(oc),'colaboradores alojados')+bc('Aluguel por mês',R(alu),'soma dos alojamentos')+bc('Custo por vaga ocupada',oc?R(alu/oc):'–','aluguel ÷ moradores')+bc('Alojamentos vazios',N(vz.length),vz.length?R(aluVz)+' de aluguel parado':'nenhum')+'</div>';
+  const op=(arr,v,t)=>'<option value="">'+t+'</option>'+arr.map(x=>'<option value="'+esc(x)+'"'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+  const selB='<label class="lsel"><small>Base</small><select data-aljf="b"><option value="">Todas</option>'+un('b').map(b=>'<option value="'+b+'"'+(f.b===b?' selected':'')+'>'+esc(lbn(b))+'</option>').join('')+'</select></label>';
+  const bar='<div class="lcbar">'+selB+'<label class="lsel"><small>Cidade</small><select data-aljf="cid">'+op(un('loc'),f.cid,'Todas')+'</select></label><label class="lsel"><small>Contrato</small><select data-aljf="ct">'+op(un('ct'),f.ct,'Todos')+'</select></label><label class="lsel lcq"><small>Buscar</small><input type="search" data-aljf="q" value="'+esc(f.q)+'" placeholder="morador, chapa, endereço, cidade ou proprietário"></label></div>';
+  const cnt=s=>sem.filter(x=>aljSit(x,s)).length,chip=(k,t)=>'<button type="button" class="chip" data-alj="sit|'+k+'" aria-pressed="'+(f.sit===k)+'">'+t+' <b>'+N(cnt(k))+'</b></button>';
+  const chips='<div class="chips lcfchips">'+chip('','Todos')+chip('vazio','Vazios')+chip('vaga','Com vaga')+chip('lotado','Lotados')+chip('acima','Acima da capacidade')+chip('inc','Dados incompletos')+chip('conf','Moradores a conferir')+'</div>';
+  vis.sort((a,b)=>lbn(a.e.b).localeCompare(lbn(b.e.b))||a.e.loc.localeCompare(b.e.loc)||a.e.end.localeCompare(b.e.end));
+  const tab=tabela([{h:'Alojamento',w:1,f:x=>'<button type="button" class="vfpes" data-alj="abrir|'+x.a.id+'">'+esc(x.e.end||'(sem endereço)')+'</button><br><small class="muted">'+esc(x.e.loc||'–')+' · '+esc(x.e.pr||'sem proprietário')+'</small>'},{h:'Base',f:x=>x.e.b?esc(lbn(x.e.b)):'<span class="pill nao">Sem base</span>'},{h:'CT',f:x=>x.e.ct||'<span class="pill nao">Sem CT</span>'},{h:'Vagas',n:1,f:x=>x.cap?N(x.cap):'–'},{h:'Moradores',n:1,f:x=>N(x.n)},{h:'Livres',n:1,f:x=>x.cap?N(x.liv):'–'},{h:'Aluguel',n:1,f:x=>x.e.v?R(x.e.v):'<span class="pill nao">Sem aluguel</span>'},{h:'Custo/morador',n:1,f:x=>x.n&&x.e.v?R(x.e.v/x.n):'–'},{h:'Alertas',w:1,f:x=>x.al.length?x.al.map(aljPill).join(' '):'<span class="pill ate">Em ordem</span>'}],vis,{alto:1});
+  const vazio=!ALJ.lista.length?'<div class="panel"><div class="empty" style="padding:22px">Nenhum alojamento cadastrado ainda.<br><br>'+(lPodeCad()||!DBX?'<button type="button" class="btn primary" data-alj="importar">Carregar a base inicial da planilha ('+N(ALJ_SEED.length)+' alojamentos)</button><br><small class="muted">Os moradores e vagas vêm da planilha de controle; o aluguel vem do cadastro de imóveis. Depois disso, tudo se atualiza aqui no site.</small>':'Peça a quem edita o site para carregar a base inicial.')+'</div></div>':'';
+  return aljUbar('<button type="button" class="btn" data-alj="excel">Baixar Excel</button> <button type="button" class="btn primary" data-alj="novo">+ Novo alojamento</button>')+(ALJ.lista.length?cards+bar+chips+panel('Alojamentos',N(vis.length)+' de '+N(X.length)+' · clique no endereço para abrir a ficha',tab)+'<p class="tnota">O aluguel, a base e o contrato vêm do imóvel vinculado no Controle de Locação; só aparecem alertas quando falta nos dois. Moradores são conferidos com o cadastro de colaboradores (RM).</p>':vazio)}
+function aljFicha(){const a=ALJ.ed,e=aljEf(a),dup=aljDup(),al=aljAl(a,dup),i=e.i;
+  const inp=(k,lab,t,extra)=>'<label><small>'+lab+'</small><input type="'+(t||'text')+'" data-alje="'+k+'" value="'+esc(a[k]==null?'':String(a[k]))+'"'+(extra||'')+'></label>';
+  const imvs=LOC.imv.slice().sort((x,y)=>(lbn(x.b)+(x.end||x.im)).localeCompare(lbn(y.b)+(y.end||y.im)));
+  const selI='<label class="aqw3"><small>Imóvel no Controle de Locação (aluguel, base e contrato vêm dele)</small><select data-alje="imv"><option value="">— sem vínculo —</option>'+imvs.map(x=>'<option value="'+x.id+'"'+(a.imv===x.id?' selected':'')+'>'+esc(lbn(x.b)+' · '+(x.end||x.im)+(x.st!=='ATIVO'?' · DISTRATADO':''))+'</option>').join('')+'</select></label>';
+  const bases=Object.keys(LBASE),selBase='<label><small>Base'+(i.id?' (do imóvel: '+esc(lbn(i.b))+')':'')+'</small><select data-alje="b"><option value="">'+(i.id?'Usar a do imóvel':'—')+'</option>'+bases.map(b=>'<option value="'+b+'"'+(a.b===b?' selected':'')+'>'+esc(lbn(b))+'</option>').join('')+'</select></label>';
+  const selCt='<label><small>Contrato'+(i.id?' (do imóvel: '+esc(i.ct||'–')+')':'')+'</small><select data-alje="ct"><option value="">'+(i.id?'Usar o do imóvel':'—')+'</option>'+['127','169','170'].map(c=>'<option value="'+c+'"'+(a.ct===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label>';
+  const rows=a.mor.map((m,k)=>{const h=aljRM(m);const st=h===undefined?'':h?'<span class="pill ate" title="'+esc(h.fn+' · '+(h.b?lbn(h.b):''))+'">RM '+esc(h.ch)+'</span>':'<span class="pill par">Fora do RM</span>';const dp=dup[aljKey(m)]>1?' <span class="pill nao">Repetido</span>':'';
+    return '<tr><td><input list="alj-dl" data-aljm="'+k+'|nm" value="'+esc(m.nm)+'" placeholder="Nome do colaborador">'+'</td><td>'+st+dp+'</td><td><input data-aljm="'+k+'|st" value="'+esc(m.st||'')+'" placeholder="Setor / CC"></td><td><input type="date" data-aljm="'+k+'|en" value="'+esc(m.en||'')+'"></td><td><input type="date" data-aljm="'+k+'|sa" value="'+esc(m.sa||'')+'"></td><td><button type="button" class="btn sm" data-alj="rem|'+k+'" aria-label="Remover morador">Remover</button></td></tr>'}).join('');
+  const dl='<datalist id="alj-dl">'+(FC_COL?FC_COL.map(x=>'<option value="'+esc(x.nm)+'" label="'+esc([x.ch,x.fn].filter(Boolean).join(' · '))+'">').join(''):'')+'</datalist>';
+  let cons='';if(i.id){const ms=Object.keys(i.cons||{}).sort().reverse(),m=ms.find(k=>(i.cons[k]||[0,0]).some(v=>v>0));if(m){const c=i.cons[m];cons='<p class="tnota" style="margin:8px 0 0">Último lançamento de contas ('+lMN(m)+'): água '+(c[0]?R(c[0]):'–')+' · energia '+(c[1]?R(c[1]):'–')+((i.kwh||{})[m]?' · '+nf0k.format(i.kwh[m])+' kWh':'')+'</p>'}}
+  return aljUbar()+'<div class="panel aqform lced"><div class="phd"><h3>'+esc(e.end||'Novo alojamento')+'</h3><small>'+esc(e.loc||'')+(e.pr?' · '+esc(e.pr):'')+'</small></div>'+
+   (al.length?'<div class="chips" style="margin:6px 0 2px">'+al.map(aljPill).join(' ')+'</div>':'')+
+   '<div class="aqgrid">'+selI+inp('end','Endereço')+inp('loc','Cidade')+inp('pr','Proprietário')+selBase+selCt+inp('cap','Vagas (capacidade)','number',' min="0"')+(i.id?'<label><small>Aluguel (do imóvel)</small><input value="'+esc(e.v?R(e.v):'')+'" disabled></label>':inp('v','Aluguel por mês (R$)','number',' min="0" step="0.01"'))+'<label class="aqw3"><small>Observação</small><input type="text" data-alje="obs" value="'+esc(a.obs||'')+'" placeholder="opcional"></label></div>'+cons+
+   '<h4 class="lcmh">Moradores · '+N(a.mor.length)+' de '+N(+a.cap||0)+' vagas</h4><div class="tw ajmor"><table class="utab"><thead><tr><th>Colaborador</th><th>Cadastro RM</th><th>Setor / CC</th><th>Entrada</th><th>Previsão de saída</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="6"><div class="empty">Ninguém alojado.</div></td></tr>')+'</tbody></table></div>'+dl+
+   '<div class="aqbar"><button type="button" class="btn" data-alj="add">+ Adicionar morador</button><span class="aqtot tnota"></span>'+(ALJ.novo?'':'<button type="button" class="btn" data-alj="del">'+(ALJ.del?'Confirmar exclusão':'Excluir alojamento')+'</button>')+'<button type="button" class="btn" data-alj="x">Cancelar</button><button type="button" class="btn primary" data-alj="ok">Salvar</button></div></div>'}
+PG['loc-aloj']=()=>{if(!ALJ.rm&&FC_COL===null){ALJ.rm=1;try{fcColCarregar().then(()=>{try{if(pag().id==='loc-aloj')render()}catch(e){}})}catch(e){}}return ALJ.ed?aljFicha():aljLista()};
+function aljAplica(o){const k=ALJ.lista.findIndex(x=>x.id===o.id);if(o.del){if(k>=0)ALJ.lista.splice(k,1)}else{o.mor=o.mor||[];if(k>=0)ALJ.lista[k]=o;else ALJ.lista.push(o)}}
+async function aljGrava(o){aljAplica(o);if(lPodeCad()){try{await DBX.doc('loc_aloj/'+o.id).set({j:JSON.stringify(o),em:new Date().toISOString()});return 'ok'}catch(x){toast('Não foi possível salvar para todos ('+(x.message||x.code)+').');return 'erro'}}return 'teste'}
+async function aljCarregar(db){let m=false;try{const s=await db.collection('loc_aloj').get();const docs=s.docs||s;(docs||[]).forEach(d=>{const v=d.data?d.data():d;if(v&&v.j){aljAplica(JSON.parse(v.j));m=true}})}catch(e){DIAG.imv=DIAG.imv||'não consegui ler os alojamentos do banco ('+(e.message||e)+')'}return m}
+async function aljImportar(){if(ALJ.lista.length)return;let ok=0,er=0;const L=ALJ_SEED.slice();while(L.length){const lote=L.splice(0,8);const rs=await Promise.all(lote.map(s=>{const o=JSON.parse(JSON.stringify(s));o.em=new Date().toISOString();return aljGrava(o)}));rs.forEach(r=>{if(r==='erro')er++;else ok++});toast('Carregando… '+ok+' de '+ALJ_SEED.length)}toast(er?'Carregados '+ok+'; '+er+' não salvaram para todos.':'Base inicial carregada: '+ok+' alojamentos.');render()}
+async function aljExcel(){const X=aljFiltra(aljLinhas());X.sort((a,b)=>lbn(a.e.b).localeCompare(lbn(b.e.b))||a.e.loc.localeCompare(b.e.loc)||a.e.end.localeCompare(b.e.end));
+  const H1=['BASE','CIDADE','ALOJAMENTO (ENDEREÇO)','PROPRIETÁRIO','CONTRATO','VAGAS','MORADORES','LIVRES','ALUGUEL (R$)','CUSTO POR MORADOR (R$)','ALERTAS'];
+  const R1=X.map(x=>[lbn(x.e.b),x.e.loc,x.e.end,x.e.pr,x.e.ct,x.cap,x.n,x.liv,x.e.v,x.n&&x.e.v?Math.round(x.e.v/x.n*100)/100:'',x.al.map(y=>y[1]).join('; ')]);
+  R1.push(['TOTAL','','','','',X.reduce((s,x)=>s+x.cap,0),X.reduce((s,x)=>s+x.n,0),X.reduce((s,x)=>s+x.liv,0),X.reduce((s,x)=>s+x.e.v,0),'','']);
+  const H2=['BASE','CIDADE','ALOJAMENTO','CHAPA','COLABORADOR','SETOR / CC','ENTRADA','PREVISÃO DE SAÍDA','NO CADASTRO RM'];
+  const R2=[];X.forEach(x=>x.a.mor.forEach(m=>{const h=aljRM(m);R2.push([lbn(x.e.b),x.e.loc,x.e.end,(h&&h.ch)||m.ch||'',m.nm,m.st||'',m.en?tiD(m.en):'',m.sa?tiD(m.sa):'',h===undefined?'':h?'Sim':'Não'])}));
+  await xSalvar('Alojamentos_'+new Date().toISOString().slice(0,10)+'.xlsx',[['Resumo',[H1,...R1]],['Moradores',[H2,...(R2.length?R2:[[]])]]]);toast('Excel gerado com '+N(X.length)+' alojamentos e '+N(R2.length)+' moradores.')}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-alj]');if(!b)return;const [ac,arg]=b.dataset.alj.split('|');
+  if(ac==='sit'){ALJ.f.sit=arg;render();return}
+  if(ac==='abrir'){const a=ALJ.lista.find(x=>x.id===arg);if(!a)return;ALJ.ed=JSON.parse(JSON.stringify(a));ALJ.novo=false;ALJ.del=false;render();window.scrollTo(0,0);return}
+  if(ac==='novo'){ALJ.ed={id:'AJ'+Date.now().toString(36),imv:'',pr:'',b:'',loc:'',end:'',ct:'',v:0,cap:0,mor:[],obs:''};ALJ.novo=true;ALJ.del=false;render();return}
+  if(ac==='importar'){b.disabled=true;aljImportar();return}
+  if(ac==='excel'){aljExcel();return}
+  if(!ALJ.ed)return;
+  if(ac==='x'){ALJ.ed=null;render();return}
+  if(ac==='add'){ALJ.ed.mor.push({nm:'',st:'',en:'',sa:'',ch:''});render();const t=document.querySelectorAll('[data-aljm$="|nm"]');t.length&&t[t.length-1].focus();return}
+  if(ac==='rem'){ALJ.ed.mor.splice(+arg,1);render();return}
+  if(ac==='del'){if(!ALJ.del){ALJ.del=true;render();return}const o={id:ALJ.ed.id,del:true};ALJ.ed=null;ALJ.del=false;const r=await aljGrava(o);toast('Alojamento excluído.'+(r==='teste'?' (modo de teste: só nesta tela)':''));render();return}
+  if(ac==='ok'){const o=JSON.parse(JSON.stringify(ALJ.ed));['pr','loc','end','obs'].forEach(k=>{o[k]=String(o[k]||'').trim()});o.cap=Math.max(0,Math.round(+o.cap||0));o.v=+o.v||0;
+    o.mor=o.mor.filter(m=>String(m.nm||'').trim()).map(m=>{m.nm=String(m.nm).replace(/\s+/g,' ').trim().toUpperCase();const h=aljRM(m);if(h)m.ch=h.ch;return m});
+    if(!o.end){toast('Informe o endereço do alojamento.');return}
+    o.em=new Date().toISOString();const r=await aljGrava(o);ALJ.ed=null;toast(o.end+': salvo.'+(r==='teste'?' (modo de teste: só nesta tela)':r==='erro'?' Não ficou salvo para todos.':''));render()}});
+document.addEventListener('change',ev=>{const el=ev.target;if(!el.dataset)return;
+  if(el.dataset.aljf&&el.dataset.aljf!=='q'){ALJ.f[el.dataset.aljf]=el.value;render();return}
+  if(el.dataset.alje&&ALJ.ed){ALJ.ed[el.dataset.alje]=el.value;if(['imv','b','ct'].includes(el.dataset.alje)||el.dataset.alje==='cap')render();return}
+  if(el.dataset.aljm&&ALJ.ed){const [k,c]=el.dataset.aljm.split('|'),m=ALJ.ed.mor[+k];if(!m)return;m[c]=el.value;if(c==='nm'){const h=aljRM({nm:el.value});m.ch=h?h.ch:'';if(h&&h.nm!==el.value.toUpperCase()){m.nm=h.nm}render()}}});
+document.addEventListener('input',ev=>{const el=ev.target;if(!el.dataset)return;
+  if(el.dataset.aljf==='q'){ALJ.f.q=el.value;clearTimeout(aljTq);aljTq=setTimeout(()=>{render();const n=document.querySelector('[data-aljf="q"]');if(n){n.focus();const l=n.value.length;try{n.setSelectionRange(l,l)}catch(e){}}},300);return}
+  if(el.dataset.alje&&ALJ.ed&&!['imv','b','ct'].includes(el.dataset.alje))ALJ.ed[el.dataset.alje]=el.value;
+  if(el.dataset.aljm&&ALJ.ed){const [k,c]=el.dataset.aljm.split('|'),m=ALJ.ed.mor[+k];if(m&&c!=='nm')m[c]=el.value;else if(m)m.nm=el.value}});
+let aljTq=0;
 
 /* ---- Consultar imóvel (por UC, locador, endereço ou imóvel) ---- */
 let LQ='',LSEL=null;
@@ -3443,8 +3539,8 @@ function lFicha(id){const C=lCalc(),i=C.I.find(x=>x.id===id);if(!i)return '';con
   const li=(k,v)=>'<div><dt>'+k+'</dt><dd>'+(v||'<span class="muted">–</span>')+'</dd></div>';
   const stT=(arr)=>lM3Lab().map((m,j)=>'<span class="tidtag">'+m+': '+esc(arr[j]||'–')+'</span>').join(' ');
   const totE=ms.reduce((s,m)=>s+((i.cons[m]||[0,0])[1]),0),totA=ms.reduce((s,m)=>s+((i.cons[m]||[0,0])[0]),0);
-  const tab='<div class="tw"><table class="utab"><thead><tr><th>Mês</th><th class="n">Aluguel previsto</th><th class="n">Aluguel pago</th><th>Situação do aluguel</th><th class="n">Energia</th><th class="n">Água</th></tr></thead><tbody>'+
-    ms.map(m=>{const s=i.sm[m],p=i.pm[m]||[0,0],c=i.cons[m]||[0,0];return '<tr><td><b>'+mesNome(m)+'</b></td><td class="n">'+(s==='fora'?'–':R(i.v))+'</td><td class="n">'+(p[0]?R(p[0]):'–')+'</td><td>'+(s==='fora'?'<span class="muted">fora do contrato</span>':lPillSt(s))+'</td><td class="n">'+(c[1]?R(c[1]):'–')+'</td><td class="n">'+(c[0]?R(c[0]):'–')+'</td></tr>'}).join('')+
+  const tab='<div class="tw"><table class="utab"><thead><tr><th>Mês</th><th class="n">Aluguel previsto</th><th class="n">Aluguel pago</th><th>Situação do aluguel</th><th class="n">Energia</th><th class="n">kWh</th><th class="n">Água</th></tr></thead><tbody>'+
+    ms.map(m=>{const s=i.sm[m],p=i.pm[m]||[0,0],c=i.cons[m]||[0,0];return '<tr><td><b>'+mesNome(m)+'</b></td><td class="n">'+(s==='fora'?'–':R(i.v))+'</td><td class="n">'+(p[0]?R(p[0]):'–')+'</td><td>'+(s==='fora'?'<span class="muted">fora do contrato</span>':lPillSt(s))+'</td><td class="n">'+(c[1]?R(c[1]):'–')+'</td><td class="n">'+(((i.kwh||{})[m])?nf0k.format(i.kwh[m]):'–')+'</td><td class="n">'+(c[0]?R(c[0]):'–')+'</td></tr>'}).join('')+
     '<tr class="tot"><td>Total</td><td></td><td class="n">'+R(ms.reduce((s,m)=>s+((i.pm[m]||[0])[0]),0))+'</td><td></td><td class="n">'+R(totE)+'</td><td class="n">'+R(totA)+'</td></tr></tbody></table></div>';
   return '<div class="lfi">'+
    '<div class="lfi-h"><div><span class="ubar-tag">'+lbn(i.b)+' · '+esc(i.loc)+'</span><h3>'+esc(i.im)+'</h3><p>'+esc(i.end||'Endereço não informado')+'</p></div><div class="lfi-st">'+(i.st==='ATIVO'?'<span class="pill ate">Ativo</span>':'<span class="pill nao">'+esc(i.st||'–')+'</span>')+'</div></div>'+
@@ -3684,8 +3780,8 @@ function xLinhas(m,base,mes){const FL=m==='alim'?FLAGS_A:FLAGS_H,pd=r=>FL.filter
   return xRows(m).filter(r=>(!base||r.b===base)&&(!mes||r.mes===mes)).map(r=>m==='alim'?({BASE:r.b,'MÊS':r.mes,DATA:dt(r.ent),HORA:r.hr,CIDADE:r.cid,ESTABELECIMENTO:r.est,COLABORADOR:r.col,'TIPO':r.tipo,VALOR:r.tot,'SOLICITAÇÃO':r.sol,AUTORIZADO:r.aut,'CÓDIGO GERENCIAL':r.cod,'GERÊNCIA':r.ger,'CENTRO DE CUSTO':r.area,MOTIVO:r.mot,NF:r.nf,'PENDÊNCIAS':pd(r)}):({BASE:r.b,'MÊS':r.mes,CIDADE:r.cid,ESTABELECIMENTO:r.est,COLABORADOR:r.col,'SOLICITAÇÃO':r.sol,AUTORIZADO:r.aut,'CÓDIGO GERENCIAL':r.cod,'GERÊNCIA':r.ger,'CENTRO DE CUSTO':r.area,MOTIVO:r.mot,ENTRADA:dt(r.ent),'SAÍDA':dt(r.sai),'DIÁRIAS':r.dia,'DIÁRIA (R$)':r.pr,TOTAL:r.tot,'NOTA FISCAL':r.nf,STATUS:r.st,CONFERENTE:r.conf,'PENDÊNCIAS':pd(r)}))}
 function xConta(k){const I=lCalc().I,ag=k==='agua',ix=ag?1:0,sk=ag?'ags':'ens',mmx=m=>m.slice(5)+'/'+m.slice(0,4),tem=(i,m)=>i.cons&&i.cons[m]&&i.cons[m][ix];
   const ms=[...new Set(I.flatMap(i=>Object.keys(i[sk]||{}).concat(Object.keys(i.cons||{}).filter(m=>tem(i,m)))))].sort(),nm=ag?'ÁGUA':'ENERGIA';
-  const H=['BASE','LOCALIDADE','IMÓVEL','LOCADOR',ag?'UC (ÁGUA)':'UC (ENERGIA)'].concat(ag?[]:['UC ANTIGA'],['TITULARIDADE','SITUAÇÃO DO IMÓVEL']);ms.forEach(m=>H.push(nm+' '+mmx(m)+' (R$)','SITUAÇÃO '+mmx(m)));H.push('TOTAL (R$)');
-  const R=I.map(i=>{const r=[lbn(i.b),i.loc||'',i.im||'',i.lo||'',ag?(i.ucag||''):(i.ucn||'')].concat(ag?[]:[i.uca||''],[i.titf||i.tit||'',i.st||'']);let t=0;ms.forEach(m=>{const v=tem(i,m)||'';if(v)t+=v;r.push(v,(i[sk]||{})[m]||'')});r.push(Math.round(t*100)/100);return r});
+  const H=['BASE','LOCALIDADE','IMÓVEL','LOCADOR',ag?'UC (ÁGUA)':'UC (ENERGIA)'].concat(ag?[]:['UC ANTIGA'],['TITULARIDADE','SITUAÇÃO DO IMÓVEL']);ms.forEach(m=>{H.push(nm+' '+mmx(m)+' (R$)');if(!ag)H.push('KWH '+mmx(m));H.push('SITUAÇÃO '+mmx(m))});H.push('TOTAL (R$)');if(!ag)H.push('TOTAL (KWH)');
+  const R=I.map(i=>{const r=[lbn(i.b),i.loc||'',i.im||'',i.lo||'',ag?(i.ucag||''):(i.ucn||'')].concat(ag?[]:[i.uca||''],[i.titf||i.tit||'',i.st||'']);let t=0,tk=0;ms.forEach(m=>{const v=tem(i,m)||'';if(v)t+=v;r.push(v);if(!ag){const q=(i.kwh||{})[m]||'';if(q)tk+=q;r.push(q)}r.push((i[sk]||{})[m]||'')});r.push(Math.round(t*100)/100);if(!ag)r.push(Math.round(tk*100)/100);return r});
   return {H,R,ult:ms.length?mmx(ms[ms.length-1]):'–',n:I.filter(i=>ms.some(m=>tem(i,m))).length}}
 async function xSalvar(nome,abas){try{await lib(XLSX_URL);const wb=XLSX.utils.book_new();abas.forEach(([n,a])=>XLSX.utils.book_append_sheet(wb,Array.isArray(a[0])?XLSX.utils.aoa_to_sheet(a):XLSX.utils.json_to_sheet(a),n));const buf=XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true});await salvarArquivo(nome,new Blob([buf]))}
   catch(e){console.warn('xSalvar',e);const a=abas[0][1],aoa=Array.isArray(a[0])?a:[Object.keys(a[0]||{BASE:1})].concat(a.map(r=>Object.values(r)));await salvarArquivo(nome.replace('.xlsx','.csv'),'﻿'+aoa.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(';')).join('\n'))}}
@@ -5448,6 +5544,7 @@ const AJ={
     lancar:['Lançar no sistema','Registrar hospedagens ou refeições sem precisar de planilha.','Preencha os campos e salve; o lançamento entra nos painéis na hora.','Em modo de teste nada é gravado.'],
     controle:['Pendências da base','Lançamentos com erro, sem nota ou a revisar.','Cada linha mostra o problema encontrado e o valor envolvido.','Corrija na planilha da base e envie de novo em Banco de dados.'],
     'loc-cad':['Cadastro de imóveis','Incluir e editar imóveis e lançar as contas do mês.','Os meses aparecem a partir do mês atual; dá para editar qualquer informação.','Ao salvar, aluguel, água e energia se atualizam sozinhos.'],
+    'loc-aloj':['Alojamentos','Vagas, moradores e aluguel de cada alojamento.','Cada alojamento está ligado a um imóvel do Controle de Locação, de onde vêm aluguel, base e contrato.','Os moradores são conferidos com o cadastro de colaboradores (RM).'],
     'loc-busca':['Consultar imóvel','Achar um imóvel pela UC, locador ou endereço.','Digite parte do texto e escolha o imóvel na lista.','A ficha mostra contrato, contas e pagamentos.'],
     'loc-aluguel':['Aluguel','Previsto × pago, pendências e contratos a vencer.','A linha do tempo mostra os contratos que vencem primeiro; a grade mostra a situação de cada mês.','Use o filtro de mês de referência para ver meses anteriores.'],
     'loc-agua':['Água','Contas de água dos imóveis, por base e por imóvel.','Cada quadro é uma base; a última coluna é o último mês fechado (vermelha se subiu).','Clique numa base para ver os imóveis dela.'],
@@ -5474,7 +5571,7 @@ const AJ={
   GLOSS:[['Meta até hoje','Parte da meta do ano que corresponde aos meses já passados (o mês atual entra proporcional aos dias).'],['Consumo da meta','Gasto realizado ÷ meta até hoje. Até 90% verde, 90–100% amarelo, acima de 100% vermelho.'],['Diária','Uma noite de hospedagem de um colaborador.'],['Ritmo do orçamento','Comparação do gasto acumulado com o tracejado da meta: abaixo do tracejado = dentro do planejado.'],['Último mês fechado','Mês completo mais recente. O mês atual não entra nas comparações porque ainda não terminou.'],['p.p. (pontos percentuais)','Diferença entre dois percentuais. De 80% para 81% = +1 p.p.'],['Conformidade','Bens encontrados e em ordem ÷ bens conferidos no inventário.'],['Não conforme','Bem encontrado, mas com algum problema (local, placa, responsável, estado).'],['Não encontrado','Bem do cadastro que não foi localizado no inventário.'],['UC','Unidade consumidora: o número da conta de água ou energia.'],['Distratado','Contrato de aluguel encerrado.'],['Previsto × pago','Valor de aluguel esperado no mês comparado com o que saiu no Contas a Pagar.'],['Rateio','Divisão do valor de uma nota entre bases, setores e contratos.'],['Modo de teste','Quando o site está aberto sem permissão de edição: dá para usar, mas nada é gravado.']]
 };
 
-const AJ_AREAS=[['cama','Hospedagem / Alimentação',['inicio','onde','lancar','verif','controle']],['chave','Controle de Locação',['loc-cad','loc-busca','loc-aluguel','loc-agua','loc-energia']],['equipe','Produtividade da equipe',['eqp']],['caixa','Patrimônio',['pat-painel','pat-crono','pat-nc','pat-bens','pat-banco']],['chat','Fale Conosco',['fc-painel','fc-lista','fc-novo','fc-site','fc-faq']],['pc','Setor de TI',['ti-custos','ti-fin','ti-notas','ti-aquis']],['db','Banco de dados',['dados']]];
+const AJ_AREAS=[['cama','Hospedagem / Alimentação',['inicio','onde','lancar','verif','controle']],['chave','Controle de Locação',['loc-cad','loc-busca','loc-aluguel','loc-agua','loc-energia','loc-aloj']],['equipe','Produtividade da equipe',['eqp']],['caixa','Patrimônio',['pat-painel','pat-crono','pat-nc','pat-bens','pat-banco']],['chat','Fale Conosco',['fc-painel','fc-lista','fc-novo','fc-site','fc-faq']],['pc','Setor de TI',['ti-custos','ti-fin','ti-notas','ti-aquis']],['db','Banco de dados',['dados']]];
 const ajTem=id=>PAGINAS.some(p=>p.id===id&&(p.id!=='eqp'||caEqp()));
 const ajArea=()=>{try{return AREA}catch(e){return null}};
 /* termo do glossário -> área (sem área = vale para todas) */
@@ -5931,7 +6028,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const y=window.scrollY;render();window.scrollTo(0,y)},true);
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(((location.hash||'').slice(1)||((pag()||{}).id)||'')==='fc-painel'){const sec=document.querySelector('#main > section');if(sec&&!sec.querySelector(':scope > .fcviz')){const d=document.createElement('div');d.innerHTML=fcvHtml();sec.appendChild(d.firstChild)}}}catch(err){console.warn('fcviz',err)}return x}}
 /* ===== Fale Conosco · calendário de calor ===== */
-function fcCalHtml(a){const cnt={};a.forEach(x=>{if(x.d!=null)cnt[x.d]=(cnt[x.d]||0)+1});const W=4,dw=new Date(FC_ULT*864e5).getUTCDay(),fimSem=FC_ULT+((7-dw)%7),ini=fimSem-W*7+1;let mx=1,top=null;
+function fcCalHtml(a){const cnt={};a.forEach(x=>{if(x.d!=null)cnt[x.d]=(cnt[x.d]||0)+1});const W=5,dw=new Date(FC_ULT*864e5).getUTCDay(),fimSem=FC_ULT+((7-dw)%7),ini=fimSem-W*7+1;let mx=1,top=null;
   for(let d=ini;d<=FC_ULT;d++){const n=cnt[d]||0;if(n>mx)mx=n;if(n&&(!top||n>cnt[top]))top=d}
   const sm=[];for(let w=0;w<W;w++){const r=[];for(let i=0;i<7;i++)r.push(ini+w*7+i);sm.push(r)}
   const tot=sm.flat().filter(d=>d<=FC_ULT).reduce((s,d)=>s+(cnt[d]||0),0);
@@ -7166,6 +7263,7 @@ render();
   try{if(await tiCarregar(db))mud=true}catch(e){}
   try{if(await locCarregar(db))mud=true}catch(e){}
   try{if(await locCarregarImv(db))mud=true}catch(e){}
+  try{if(await aljCarregar(db))mud=true}catch(e){}
   try{if(await fcCarregar(db))mud=true}catch(e){}
   try{if(await fcsCarregar(db))mud=true}catch(e){}
   try{if(FCS_OK&&(!AREA||AREA.id==='atendimento'))setTimeout(fcnInicia,1500)}catch(e){}
