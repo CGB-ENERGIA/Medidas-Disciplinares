@@ -3690,8 +3690,8 @@ function dpAbrir(inp) {
   if (!dpPop) { dpPop = document.createElement("div"); dpPop.className = "dp-pop"; dpPop.hidden = true; document.body.appendChild(dpPop);
     dpPop.addEventListener("mousedown", e => e.preventDefault());
     dpPop.addEventListener("click", e => {
-      const x = e.target.closest("button"); if (!x || !DP.inp) return;
-      if (x.dataset.nav) { DP.mes += +x.dataset.nav; if (DP.mes < 0) { DP.mes = 11; DP.ano--; } if (DP.mes > 11) { DP.mes = 0; DP.ano++; } dpDesenhar(); }
+      e.stopPropagation(); const x = e.target.closest("button"); if (!x || !DP.inp) return;
+      if (x.dataset.dpnav) { DP.mes += +x.dataset.dpnav; if (DP.mes < 0) { DP.mes = 11; DP.ano--; } if (DP.mes > 11) { DP.mes = 0; DP.ano++; } dpDesenhar(); }
       else if (x.dataset.dia) { dpDefinir(DP.inp, x.dataset.dia); dpFechar(); }
       else if (x.dataset.hoje) { dpDefinir(DP.inp, HOJE); dpFechar(); }
       else if (x.dataset.limpar) { dpDefinir(DP.inp, ""); dpFechar(); }
@@ -3717,7 +3717,7 @@ function dpDesenhar() {
   const ini = new Date(a, m, 1).getDay(), n = new Date(a, m + 1, 0).getDate();
   let cel = ""; for (let i = 0; i < ini; i++) cel += `<span></span>`;
   for (let d = 1; d <= n; d++) { const iso = dpIso(a, m + 1, d); cel += `<button type="button" data-dia="${iso}" class="${iso === sel ? "sel" : ""} ${iso === HOJE ? "hoje" : ""}" aria-label="${d} de ${DP_MES[m]} de ${a}" ${iso === sel ? 'aria-pressed="true"' : ""}>${d}</button>`; }
-  dpPop.innerHTML = `<div class="dp-cab"><button type="button" data-nav="-1" aria-label="Mês anterior">‹</button><b>${DP_MES[m]} ${a}</b><button type="button" data-nav="1" aria-label="Próximo mês">›</button></div>
+  dpPop.innerHTML = `<div class="dp-cab"><button type="button" data-dpnav="-1" aria-label="Mês anterior">‹</button><b>${DP_MES[m]} ${a}</b><button type="button" data-dpnav="1" aria-label="Próximo mês">›</button></div>
     <div class="dp-sem">${["D", "S", "T", "Q", "Q", "S", "S"].map(x => `<span>${x}</span>`).join("")}</div>
     <div class="dp-grade">${cel}</div>
     <div class="dp-rod"><button type="button" data-limpar="1">Limpar</button><button type="button" data-hoje="1">Hoje</button></div>`;
