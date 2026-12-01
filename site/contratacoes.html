@@ -877,6 +877,9 @@ details.sem > .empty { margin: var(--s3); }
 .visor-cab > div { display: grid; min-width: 0; } .visor-cab small { color: var(--muted); font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .visor-corpo { flex: 1; overflow: auto; background: var(--sunken); padding: var(--s3); display: grid; justify-items: center; align-content: start; gap: var(--s3); }
 .visor-pg { max-width: 100%; height: auto; background: #fff; box-shadow: var(--sh-1); border-radius: 4px; }
+.visor-doc { background: #fff; color: #222; padding: var(--s5); border-radius: var(--r-md); max-width: 820px; width: 100%; font: 14px/1.6 var(--body); overflow-wrap: anywhere; }
+.visor-doc img { max-width: 100%; height: auto; }
+.visor-doc table { border-collapse: collapse; } .visor-doc td, .visor-doc th { border: 1px solid #ddd; padding: 4px 8px; }
 .visor-txt { white-space: pre-wrap; background: #fff; padding: var(--s4); border-radius: var(--r-md); max-width: 820px; width: 100%; font: 13px/1.6 var(--body); margin: 0; }
 
 /* ===== Fundo com a marca CGB (losangos), igual ao sistema de Gestão Administrativa ===== */
@@ -2669,10 +2672,11 @@ async function verCV(c, arq) {
   const cv = arq || c.curriculo;
   document.getElementById("visor")?.remove();
   const f = document.createElement("div"); f.className = "visor-fundo"; f.id = "visor";
-  f.innerHTML = `<div class="visor" role="dialog" aria-label="${arq ? "Documento" : "Currículo"} de ${esc(c.nome)}"><div class="visor-cab"><div><b>${esc(c.nome)}</b><small>${esc(cv.nome || "currículo")}</small></div><span class="actions">${downloads ? `<button class="btn sm" data-acao="cv-baixar">Baixar</button>` : ""}<button class="btn sm" data-visor-x>Fechar</button></span></div><div class="visor-corpo" id="visor-corpo"><div class="cv-st lendo"><span class="spin" aria-hidden="true"></span><div><span class="msg">Abrindo o currículo…</span></div></div></div></div>`;
+  f.innerHTML = `<div class="visor" role="dialog" aria-label="${arq ? "Documento" : "Currículo"} de ${esc(c.nome)}"><div class="visor-cab"><div><b>${esc(c.nome)}</b><small>${esc(cv.nome || "currículo")}</small></div><span class="actions">${downloads ? `<button class="btn sm" data-visor-dl>Baixar</button>` : ""}<button class="btn sm" data-visor-x>Fechar</button></span></div><div class="visor-corpo" id="visor-corpo"><div class="cv-st lendo"><span class="spin" aria-hidden="true"></span><div><span class="msg">Abrindo o currículo…</span></div></div></div></div>`;
   document.body.appendChild(f);
   f.addEventListener("click", e => { if (e.target === f || e.target.closest("[data-visor-x]")) f.remove(); });
   const corpo = f.querySelector("#visor-corpo");
+  f.querySelector("[data-visor-dl]")?.addEventListener("click", () => baixarArq(cv));
   try {
     const resp = await fetch("/api/ct-arquivos?id=" + cv.id); if (!resp.ok) throw new Error("http " + resp.status);
     const blob = await resp.blob(), tipo = cv.tipo || blob.type || "", nome = (cv.nome || "").toLowerCase();
@@ -2692,6 +2696,16 @@ async function verCV(c, arq) {
       if (pdf.numPages > 15) corpo.insertAdjacentHTML("beforeend", `<p class="muted sm">Mostrando 15 de ${pdf.numPages} páginas. Baixe o arquivo para ver tudo.</p>`);
     } else if (/^image\//.test(tipo)) {
       corpo.innerHTML = `<img class="visor-pg" alt="Currículo de ${esc(c.nome)}" src="${URL.createObjectURL(blob)}">`;
+    } else if (nome.endsWith(".docx") || /wordprocessingml/.test(tipo)) {
+      let r; try { await carregar(LIB.docx); r = await window.mammoth.convertToHtml({ arrayBuffer: await blob.arrayBuffer() }); }
+      catch { corpo.innerHTML = `<div class="note info"><span>Não consegui mostrar este documento Word aqui. Use o botão Baixar para abrir no computador.</span></div>`; return; }
+      const t = document.createElement("template"); t.innerHTML = r.value || "";
+      t.content.querySelectorAll("script,style,iframe,object,embed,form").forEach(x => x.remove());
+      t.content.querySelectorAll("*").forEach(x => { [...x.attributes].forEach(at => { if (/^on/i.test(at.name)) x.removeAttribute(at.name); }); if (x.tagName === "A") { const h = x.getAttribute("href") || ""; if (!/^(https?:|mailto:)/i.test(h)) x.removeAttribute("href"); else { x.setAttribute("target", "_blank"); x.setAttribute("rel", "noopener"); } } });
+      const d = document.createElement("div"); d.className = "visor-doc"; d.appendChild(t.content); corpo.innerHTML = ""; corpo.appendChild(d);
+      if (!d.textContent.trim() && !d.querySelector("img")) d.innerHTML = `<p class="muted">O documento não tem texto para mostrar aqui. Use Baixar para abrir no computador.</p>`;
+    } else if (nome.endsWith(".doc") || /msword/.test(tipo)) {
+      corpo.innerHTML = `<div class="note info"><span>Este é um arquivo Word antigo (.doc) e não abre aqui dentro. Use o botão Baixar para abrir no computador.</span></div>`;
     } else {
       corpo.innerHTML = `<pre class="visor-txt">${esc(await blob.text())}</pre>`;
     }
@@ -3048,6 +3062,7 @@ function detalheTal(p) {
     <dl class="kv">${[["Telefone", p.tel], ["E-mail", p.email], ["CNH", p.cnh], ["Deficiência", p.def], ["Certificado", p.ed.fix && p.ed.fix.cert], ["Setor", p.ed.fix && p.ed.fix.setor]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${p.ed.fix && p.ed.fix.obs ? `<div class="note info"><span><b>Observação do RH:</b> ${esc(p.ed.fix.obs)}</span></div>` : ""}
     ${p.ed.fix && p.ed.fix.em ? `<p class="muted sm" style="margin:0">Dados corrigidos pelo site em ${br(p.ed.fix.em)}${p.ed.fix.por ? ` por ${esc(titulo(p.ed.fix.por))}` : ""}.</p>` : ""}
+    ${blocoCvTal(p, edita)}
     ${p.escola ? `<div class="note info"><span><b>Sugerido para a Escola de Eletricista:</b> quer trabalhar como eletricista e ainda não tem certificação válida.</span>${edita ? `<button class="btn sm" data-taltag="escola">Incluir na Escola</button>` : ""}</div>` : ""}
     <div class="sub-form"><h3>Programas</h3><div class="chips">${PROGRAMAS.map(x => `<button class="chip" ${edita ? `data-taltag="${x.k}"` : "disabled"} aria-pressed="${p.tags.has(x.k)}" title="${esc(x.d)}">${x.n}</button>`).join("")}</div><p class="muted sm" style="margin:0">Clique para incluir ou tirar a pessoa de um programa.</p></div>
     ${edita ? `<div class="actions"><button class="btn primary" data-talchamar="${p.id}">${ico("novo")}Chamar para processo</button><button class="btn" data-taledit="${p.id}">Editar dados</button><button class="btn danger" data-talexcl="${p.id}" title="Tira a pessoa da lista do Banco de talentos">Excluir do banco</button></div>
@@ -3240,6 +3255,59 @@ function avisoDupTal() {
   if (!p) return "";
   return `<div class="note warn"><span><b>${esc(p.nome)} já está no banco</b> (${esc(p.funcao || "função não informada")}${p.cidade ? ` · ${esc(titulo(p.cidade))}` : ""}${p.tel ? ` · ${esc(p.tel)}` : ""}). Ao salvar, este cadastro entra como um registro novo na ficha dessa pessoa, sem criar outra.</span><button type="button" class="btn sm" data-seltal="${p.id}">Abrir ficha</button></div>`;
 }
+/* ===== Currículo do banco de talentos (PDF ou Word, opcional) ===== */
+const TAL_CV_EXT = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+const TAL_CV_MAX = 4_000_000; // o servidor aceita até 4 MB por arquivo
+const fmtTam = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB";
+// Confere tipo e tamanho; devolve { file, tipo } ou { erro }
+function talCvValida(file) {
+  if (!file) return { erro: "Nenhum arquivo escolhido." };
+  const ext = (String(file.name || "").split(".").pop() || "").toLowerCase(), tipo = TAL_CV_EXT[ext];
+  if (!tipo) return { erro: "Formato não aceito. Envie o currículo em PDF ou Word (.doc, .docx)." };
+  if (!file.size) return { erro: "O arquivo está vazio." };
+  if (file.size > TAL_CV_MAX) return { erro: `O arquivo tem ${fmtTam(file.size)} e passa de 4 MB. Reduza o tamanho e tente de novo.` };
+  return { file, tipo };
+}
+// Envia o arquivo para o mesmo armazenamento dos currículos de candidatos e devolve o registro { id, nome, tipo, tamanho, em }
+async function talCvEnviar(file) {
+  const v = talCvValida(file); if (v.erro) throw new Error(v.erro);
+  const r = await assets.upload(file, { type: v.tipo });
+  return { id: r.id, nome: file.name || "curriculo", tipo: r.contentType || v.tipo, tamanho: r.sizeBytes || file.size, em: HOJE };
+}
+const talCvDe = p => { const ed = p.ed || {}; return "cv" in ed ? ed.cv : p.cv; };
+async function baixarArq(cv) {
+  if (!cv || !downloads) return;
+  try { const b = await (await fetch("/api/ct-arquivos?id=" + cv.id)).blob(); await downloads.save({ filename: cv.nome || "curriculo", data: b }); }
+  catch { toast("Não consegui baixar o currículo agora. Tente de novo."); }
+}
+// Caixa do currículo no formulário de cadastro: sem arquivo mostra a área de soltar; com arquivo mostra o nome e Substituir / Remover
+function cvTalBox() {
+  const f = state.talNovo || {}, a = f.cvFile;
+  if (!a) return `<label class="drop" data-drop="tal-cv" for="tn-cvf"><span class="drop-ic">${ico("clip")}</span><span><b>Anexar currículo <small>opcional</small></b><small>Arraste o arquivo aqui ou clique para escolher. PDF ou Word, até 4 MB.</small></span></label><input type="file" id="tn-cvf" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>${f.cvErro ? `<div class="note warn"><span>${esc(f.cvErro)}</span></div>` : ""}`;
+  return `<div class="cv-st ok" data-drop="tal-cv"><span class="drop-ic">${ico("doc")}</span><div><b>${esc(a.name)}</b><span class="msg sm">${fmtTam(a.size)} · será guardado junto com o cadastro</span></div><span class="actions"><label class="btn sm" for="tn-cvf">Substituir</label><button type="button" class="btn sm" data-talcvx="1">Remover</button></span></div><input type="file" id="tn-cvf" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>${f.cvErro ? `<div class="note warn"><span>${esc(f.cvErro)}</span></div>` : ""}`;
+}
+function talCvEscolher(file) {
+  const f = state.talNovo; if (!f) return;
+  const v = talCvValida(file);
+  if (v.erro) { f.cvErro = v.erro; } else { f.cvFile = file; f.cvErro = ""; }
+  const box = document.getElementById("tn-cv"); if (box) box.innerHTML = cvTalBox();   // só a caixa muda: o que já foi digitado fica
+}
+function talCvRemover() { const f = state.talNovo; if (!f) return; f.cvFile = null; f.cvErro = ""; const box = document.getElementById("tn-cv"); if (box) box.innerHTML = cvTalBox(); }
+// Bloco do currículo na ficha da pessoa
+function blocoCvTal(p, edita) {
+  const cv = talCvDe(p), inp = `<input type="file" data-talcvup="${p.id}" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>`;
+  const sub = state.talCvSub === p.id;
+  if (cv) return `<div class="cv-box"><div class="phd"><h3>Currículo</h3><span class="actions"><button class="btn sm" data-talcv="ver|${p.id}">${ico("doc")}Abrir</button>${downloads ? `<button class="btn sm" data-talcv="baixar|${p.id}">Baixar</button>` : ""}${edita && assets ? `<label class="btn sm">${sub ? "Enviando…" : "Substituir"}${inp}</label>` : ""}</span></div><span class="muted sm">${esc(cv.nome)}${cv.tamanho ? ` · ${fmtTam(cv.tamanho)}` : ""}${cv.em ? ` · anexado em ${br(cv.em)}` : ""}</span></div>`;
+  if (edita && assets) return `<div class="cv-box"><div class="phd"><h3>Currículo</h3></div><label class="drop" data-drop="tal-cv-det" data-talid="${p.id}"><span class="drop-ic">${ico("clip")}</span><span><b>${sub ? "Enviando…" : "Anexar currículo"}</b><small>Arraste o arquivo aqui ou clique para escolher. PDF ou Word, até 4 MB.</small></span>${inp}</label></div>`;
+  return "";
+}
+async function talCvSalvarFicha(id, file) {
+  const p = talentos().find(x => x.id === id); if (!p) return;
+  const v = talCvValida(file); if (v.erro) { toast(v.erro); return; }
+  state.talCvSub = id; render();
+  try { const meta = await talCvEnviar(file); state.talCvSub = null; await salvarEdTal(id, { cv: meta }); toast(`Currículo de ${p.nome} guardado.`); }
+  catch (e) { state.talCvSub = null; render(); toast(e && e.message && !/^Erro \d/.test(e.message) ? e.message : "Não consegui guardar o currículo agora. Tente de novo."); }
+}
 function formTal() {
   const f = state.talNovo, ed = !!f.editId;
   const opt = (l, v) => l.map(x => `<option value="${esc(x)}" ${x === v ? "selected" : ""}>${esc(x || "—")}</option>`).join("");
@@ -3262,6 +3330,7 @@ function formTal() {
         ${ed ? "" : `<div class="s3"><span class="muted sm">Programas</span><div class="progs">${PROGRAMAS.map(x => `<label><input type="checkbox" data-tnprog="${x.k}" ${(f.tags || []).includes(x.k) ? "checked" : ""}>${esc(x.n)}</label>`).join("")}</div></div>`}
         <label>Tipo de deficiência <small>se PCD</small><select id="tn-def">${opt(TAL_DEF, f.def)}</select></label>
       </div></fieldset>
+      ${ed ? "" : `<fieldset><legend>Currículo <small class="muted">opcional</small></legend><div id="tn-cv">${cvTalBox()}</div></fieldset>`}
       ${ed ? `<fieldset><legend>Observação do RH</legend><div class="form-grid">
         <label class="s3">Aparece em destaque na ficha<textarea id="tn-obs" rows="3">${esc(f.obs)}</textarea></label>
       </div></fieldset>` : `<fieldset><legend>Origem</legend><div class="form-grid">
@@ -3297,17 +3366,24 @@ async function salvarTal() {
   Object.keys(h).forEach(k => { if (!h[k]) delete h[k]; });
   const dup = dupTal(nome, tel);
   const btn = document.getElementById("tn-salvar"); if (btn) btn.disabled = true;
+  let cvMeta = null;
+  if (f.cvFile) {
+    if (btn) btn.textContent = "Enviando o currículo…";
+    try { cvMeta = await talCvEnviar(f.cvFile); }
+    catch (e) { toast((e && e.message && !/^Erro \d/.test(e.message) ? e.message : "Não consegui enviar o currículo agora") + ". Tente de novo ou remova o anexo para cadastrar sem ele."); if (btn) { btn.disabled = false; btn.innerHTML = `${ico("novo")}Salvar no banco`; } return; }
+  }
   try {
     if (dup) {
       const ed = state.tal.ed[dup.id] || {};
       const extra = {}; [["tel", tel], ["email", f.email.trim().toLowerCase()], ["cidade", cid], ["cnh", f.cnh], ["def", f.def]].forEach(([k, v]) => { if (v && !dup[k]) extra[k] = v; });
       const tags = new Set(ed.tags || []); f.tags.forEach(t => { if (!dup.tags.has(t)) tags.add(t); });
-      await salvarEdTal(dup.id, { ...extra, tags: [...tags], hist: [h, ...(ed.hist || [])] });
+      const temCv = !!talCvDe(dup);
+      await salvarEdTal(dup.id, { ...extra, tags: [...tags], hist: [h, ...(ed.hist || [])], ...(cvMeta ? { cv: cvMeta } : {}) });
       state.talNovo = null; state.selTal = dup.id; render();
-      toast(`${dup.nome} já estava no banco: o cadastro entrou como registro novo na ficha.`);
+      toast(`${dup.nome} já estava no banco: o cadastro entrou como registro novo na ficha.${cvMeta ? (temCv ? " O currículo novo substituiu o anterior." : " O currículo ficou guardado na ficha.") : ""}`);
     } else {
       const id = novoId("c-");
-      const p = { nome, tel, email: f.email.trim().toLowerCase(), cidade: cid, cnh: f.cnh, def: f.def, tags: f.tags, hist: [h] };
+      const p = { nome, tel, email: f.email.trim().toLowerCase(), cidade: cid, cnh: f.cnh, def: f.def, tags: f.tags, hist: [h], ...(cvMeta ? { cv: cvMeta } : {}) };
       await db.collection("talentos").doc(id).set({ p, em: HOJE, por: quem });
       state.talNovo = null; state.selTal = id; state.tf = { ...state.tf, prog: "", area: "", sit: "", base: "", ano: "", et: "", q: "" }; talCache.k = ""; render();
       toast(`${nome} entrou no banco de talentos.`);
@@ -5959,18 +6035,26 @@ document.addEventListener("click", e => {
     case "cv-ver": verCV(getCand(state.sel)); return;
   }
 });
-document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest(".drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
-document.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest(".drop"); if (d) d.classList.remove("over"); });
+document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest(".drop, [data-drop]"); if (d) { e.preventDefault(); d.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest(".drop, [data-drop]"); if (d) d.classList.remove("over"); });
 document.addEventListener("drop", e => {
-  const d = e.target.closest && e.target.closest(".drop"); if (!d) return;
+  const d = e.target.closest && e.target.closest(".drop, [data-drop]"); if (!d) return;
   e.preventDefault(); d.classList.remove("over");
   const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])];
+  if (d.dataset.drop === "tal-cv") { if (fs.length) talCvEscolher(fs[0]); return; }
+  if (d.dataset.drop === "tal-cv-det") { if (fs.length && d.dataset.talid) talCvSalvarFicha(d.dataset.talid, fs[0]); return; }
   if (d.dataset.drop === "anx-novo") { if (fs.length) addAnexosNovo(fs); return; }
   if (d.dataset.drop === "anx-det") { const c = getCand(state.sel); if (fs.length && c) anexarDocs(c, fs); return; }
   const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
   if (d.dataset.drop === "novo") lerCurriculo(f);
   else if (d.dataset.drop === "rm") importarRM(f);
   else { const c = getCand(state.sel); if (c) anexarExistente(c, f); }
+});
+document.addEventListener("click", e => {
+  const x = e.target.closest && e.target.closest("[data-talcvx]"); if (x) { e.preventDefault(); talCvRemover(); return; }
+  const b = e.target.closest && e.target.closest("[data-talcv]"); if (!b) return;
+  const [acao, id] = b.dataset.talcv.split("|"), p = talentos().find(y => y.id === id), cv = p && talCvDe(p); if (!cv) return;
+  if (acao === "ver") verCV({ nome: p.nome }, cv); else if (acao === "baixar") baixarArq(cv);
 });
 document.addEventListener("click", e => { if (e.target.dataset && e.target.dataset.ov && state.sel) { state.sel = null; render(); } });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && state.view === "candidatos" && state.sel && document.querySelector(".cd-ov") && !document.querySelector(".fdrawer[open], .ex-fp.on")) { state.sel = null; render(); } });
@@ -5998,6 +6082,8 @@ document.addEventListener("change", e => {
   if (t.id === "det-anx") { const fs = [...(t.files || [])]; t.value = ""; const c = getCand(state.sel); if (fs.length && c) anexarDocs(c, fs); return; }
   if (d.anxtipo != null) { const a = state.anexosNovo[+d.anxtipo]; if (a) a.tipo = t.value; return; }
   if (d.anxdt != null) { const c = getCand(state.sel); if (c && c.anexos?.[+d.anxdt]) { const n = JSON.parse(JSON.stringify(c)); const ant = n.anexos[+d.anxdt].cat; n.anexos[+d.anxdt].cat = t.value; salvarCand(n, `Tipo do documento ${n.anexos[+d.anxdt].nome}: ${ant || "-"} → ${t.value}`); } return; }
+  if (t.id === "tn-cvf") { const f = t.files && t.files[0]; t.value = ""; if (f) talCvEscolher(f); return; }
+  if (d.talcvup) { const f = t.files && t.files[0]; t.value = ""; if (f) talCvSalvarFicha(d.talcvup, f); return; }
   if (t.id === "nv-cv") { const f = t.files && t.files[0]; t.value = ""; if (f) lerCurriculo(f); return; }
   if (t.id === "rm-arq") { const f = t.files && t.files[0]; t.value = ""; if (f) importarRM(f); return; }
   if (t.id === "det-cv") { const f = t.files && t.files[0]; t.value = ""; const c = getCand(state.sel); if (f && c) anexarExistente(c, f); return; }
