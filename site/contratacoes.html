@@ -1015,7 +1015,7 @@ html.emb[data-tema="escuro"] {
 .ex-pn.on{transform:none}.ex-pnh{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}.ex-pnh b{font-size:17px;display:block}.ex-pnh small{color:var(--muted);font-size:12.5px}
 .ex-pn .ex-fil{flex:1;overflow:auto;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;align-content:start}
 .ex-fil label{display:grid;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
-.ex-fil input,.ex-fil select{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+.ex-fil input:not([type=checkbox]),.ex-fil select{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
 .ex-fil label:not(:nth-child(-n+2)){grid-column:1/-1}
 .ex-pnf{display:flex;gap:10px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line)}.ex-pnf .primary{flex:1}
 @media (prefers-reduced-motion:reduce){.ex-pn,.ex-ov{transition:none}}
@@ -1106,6 +1106,11 @@ body.larga .wrap { max-width: none; }
 body.tal-aberto .wrap { z-index: 2200; }
 body.tal-aberto { overflow: hidden; }
 .tal-md-b > .panel > .det-head { display: none; }
+.cf-solw { grid-column: 1 / -1; width: 100%; display: grid; gap: 6px; font-size: 13px; font-weight: 700; } .cf-solw > span { display: flex; justify-content: space-between; align-items: center; }
+.cf-sol { display: grid; gap: 2px; max-height: 190px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px; background: var(--surface); }
+.cf-sol label { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-weight: 600; cursor: pointer; } .cf-sol label:hover { background: var(--accent-soft); }
+.cf-sol label span { flex: 1; } .cf-sol small { color: var(--muted); font-weight: 700; }
+.cf-solw .cf-sol { width: 100%; box-sizing: border-box; } .cf-solw .cf-sol label { display: flex; flex-direction: row; align-items: center; gap: 10px; } .cf-solw .cf-sol input[type=checkbox] { width: 16px; height: 16px; min-width: 16px; padding: 0; margin: 0; flex: none; accent-color: var(--accent); } .cf-solw .cf-sol small { flex: none; }
 </style>
 <style id="lk-css">
 /* ===== Links de inscrição ===== */
@@ -1232,7 +1237,7 @@ const BASES_CT = { "127": BASES, "169": BASES, "170": ["SANTA INÊS", "BARRA DO 
 const baseValida = (ct, b) => BASES.includes(b) && (!BASES_CT[ct] || BASES_CT[ct].includes(b));
 /* ===== Padrão de filtros: botão "Filtros" no topo, etiquetas dos filtros ativos e gaveta lateral (igual em todas as telas) ===== */
 const FILTRO_NS = {
-  c: { tela: "candidatos", st: () => state.filtro, vazio: { q: "", chip: "todos", base: "", etapa: "", funcao: "", fase: "" }, foco: "cf-q", un: "candidatos" },
+  c: { tela: "candidatos", st: () => state.filtro, vazio: { q: "", chip: "todos", base: "", etapa: "", funcao: "", fase: "", sol: [] }, foco: "cf-q", un: "candidatos" },
   v: { tela: "vagas", st: () => state.vf, vazio: { st: "", base: "", q: "" }, foco: "vf-q", un: "vagas" },
   h: { tela: "historico", st: () => state.hf, vazio: { q: "", sit: "", base: "", funcao: "", mes: "" }, foco: "hf-q", un: "registros" },
   d: { tela: "demandas", st: () => DMV(), vazio: { chip: "todas", resp: "", q: "" }, foco: "dm-q", un: "demandas" },
@@ -3429,18 +3434,20 @@ function addAnexosNovo(files) {
   if (ruim) toast(`${ruim} arquivo(s) ignorado(s): envie PDF ou foto.`);
   lerNovo(); pularRasc = true; render();
 }
+let ultimoErroDoc = "";
 async function subirDoc(f) {
-  if (!assets) return null;
+  ultimoErroDoc = "";
+  if (!assets) { ultimoErroDoc = "o envio de arquivos não está disponível agora"; return null; }
   let blob = f, type = f.type;
-  if (/\.pdf$/i.test(f.name || "")) type = "application/pdf";
-  else if (!["image/jpeg", "image/png", "image/webp"].includes(type) || f.size > 3 * 1024 * 1024) { try { blob = await reduzirImg(f, 2400); type = "image/jpeg"; } catch { return null; } }
+  if (/\.pdf$/i.test(f.name || "")) { type = "application/pdf"; if (f.size > 4_000_000) { ultimoErroDoc = `PDF com ${(f.size / 1048576).toFixed(1).replace(".", ",")} MB (o limite é 4 MB): comprima o PDF ou envie como foto`; return null; } }
+  else if (!["image/jpeg", "image/png", "image/webp"].includes(type) || f.size > 3 * 1024 * 1024) { try { blob = await reduzirImg(f, 2400); type = "image/jpeg"; } catch { ultimoErroDoc = "não consegui ler a imagem"; return null; } }
   try { const r = await assets.upload(blob, { type }); return { id: r.id, nome: f.name, tipo: r.contentType, tamanho: r.sizeBytes, em: HOJE }; }
-  catch { return null; }
+  catch (e) { ultimoErroDoc = (e && e.message) || "falha no envio"; return null; }
 }
 async function subirVarios(lista) {
-  const out = [];
-  for (const a of lista) { const m = await subirDoc(a.f); if (m) out.push({ ...m, cat: a.tipo }); }
-  if (out.length < lista.length) toast(`${lista.length - out.length} documento(s) não foram guardados. Tente anexar de novo na etapa Currículo e certificados.`);
+  const out = [], falhas = [];
+  for (const a of lista) { const m = await subirDoc(a.f); if (m) out.push({ ...m, cat: a.tipo }); else falhas.push(`${a.f.name}: ${ultimoErroDoc || "não foi possível guardar"}`); }
+  if (falhas.length) toast(`Não guardei ${falhas.length} documento(s) — ${falhas.join("; ").slice(0, 260)}`);
   return out;
 }
 function blocoAnexosNovo() {
@@ -4291,11 +4298,14 @@ function render() {
   document.body.classList.toggle("larga", state.view === "banco");
   document.body.classList.toggle("tal-aberto", state.view === "banco" && (state.bancoAba === "inscritos" ? !!state.selTal : !!(state.sel && state.cand.get(state.sel)?.situacao === "banco")));
   const rol = document.scrollingElement, sy = rol ? rol.scrollTop : 0, mesmaTela = state._telaAnt === state.view;
+  // A ficha é redesenhada a cada atualização: guarda a rolagem dela e devolve ao mesmo ponto (se for o mesmo candidato)
+  const gav0 = document.querySelector("body > .cd-ov .cd-gav"), gy = gav0 ? gav0.scrollTop : 0, gid = gav0 ? gav0.dataset.cid : "";
   document.querySelectorAll("body > .cd-ov").forEach(n => n.remove());
   el.innerHTML = migalha() + ro + f();
   el.querySelectorAll(".cd-ov").forEach(n => document.body.appendChild(n));
   document.body.classList.toggle("cd-modal", !!document.querySelector("body > .cd-ov"));
   if (rol && mesmaTela && sy) rol.scrollTop = sy;
+  if (gy && gid) { const g1 = document.querySelector("body > .cd-ov .cd-gav"); if (g1 && g1.dataset.cid === gid) g1.scrollTop = gy; }
   state._telaAnt = state.view;
   // Depois de ler o currículo os campos vêm preenchidos pelo leitor: aí não se devolve o que estava na tela
   const limpo = pularRasc; pularRasc = false;
@@ -4728,6 +4738,8 @@ function formVaga() {
 /* ===================== Candidatos ===================== */
 const EXP = {};
 function faseCand(c) { const a = etapaAtual(c); return a.tipo === "pronto" ? "pronto" : (faseDe(a.k) || {}).k || ""; }
+// Um candidato pode ter mais de um solicitante ("A/B"): cada nome conta
+const solsCand = c => String(c.solicitante || "").split("/").map(x => norm(x)).filter(Boolean);
 function listaCand(f) {
   let cs = [...state.cand.values()].filter(visivel);
   if (f.chip === "todos") cs = cs.filter(c => c.situacao === "andamento");
@@ -4740,6 +4752,7 @@ function listaCand(f) {
   if (f.funcao) cs = cs.filter(c => norm(c.funcao) === norm(f.funcao));
   if (f.etapa) cs = cs.filter(c => { const a = etapaAtual(c); return f.etapa === "nok" ? a.tipo === "nok" : f.etapa === "pronto" ? a.tipo === "pronto" : a.k === f.etapa && a.tipo !== "nok"; });
   if (f.fase) cs = cs.filter(c => faseCand(c) === f.fase);
+  if (f.sol && f.sol.length) cs = cs.filter(c => solsCand(c).some(x => f.sol.includes(x)));
   if (f.q) cs = cs.filter(c => norm(`${c.nome} ${c.funcao} ${baseNome(c.base)} ${c.solicitante}`).includes(norm(f.q)));
   return f.chip === "parados" ? cs.sort((a, b) => (paradoHa(b) ?? 0) - (paradoHa(a) ?? 0)) : cs.sort((a, b) => (a.data || "").localeCompare(b.data || "") || a.nome.localeCompare(b.nome));
 }
@@ -4758,11 +4771,15 @@ function vCandidatos() {
   const nBase = {}, nEt = {}, nFun = {}; BASES.forEach(b => { nBase[b] = listaCand({ ...f, base: b }).length; });
   [...ETAPAS.filter(e => !e.opc).map(e => e.k), "nok", "pronto"].forEach(k => { nEt[k] = listaCand({ ...f, etapa: k }).length; });
   listaCand({ ...f, funcao: "" }).forEach(c => { if (c.funcao) nFun[c.funcao] = (nFun[c.funcao] || 0) + 1; });
+  const nSol = {}; listaCand({ ...f, sol: [] }).forEach(c => solsCand(c).forEach(x => { nSol[x] = (nSol[x] || 0) + 1; }));
+  const selSol = f.sol || [], nomesSol = [...new Set([...solOficiais().map(norm), ...selSol])].filter(x => nSol[x] || selSol.includes(x)).sort();
+  const nomeSol = k => solOficiais().find(o => norm(o) === k) || k;
   const camposC = `<label>Buscar<input type="search" id="cf-q" placeholder="Nome, função, base" value="${esc(f.q)}"></label>
     <label>Etapa atual<select id="cf-etapa"><option value="">Qualquer etapa (${listaCand({ ...f, etapa: "" }).length})</option>${ETAPAS.filter(e => !e.opc).map(e => optF(e.k, e.n, nEt[e.k], f.etapa)).join("")}${optF("nok", "Com reprovação", nEt.nok, f.etapa)}${optF("pronto", "Pronto para admissão", nEt.pronto, f.etapa)}</select></label>
     <label>Base<select id="cf-base"><option value="">Todas (${listaCand({ ...f, base: "" }).length})</option>${BASES.map(b => optF(b, baseNome(b), nBase[b], f.base)).join("")}</select></label>
-    <label>Função<select id="cf-funcao"><option value="">Todas (${listaCand({ ...f, funcao: "" }).length})</option>${Object.keys(nFun).sort().map(x => optF(x, x, nFun[x], f.funcao)).join("")}</select></label>`;
-  const ativosC = [f.etapa && ["etapa", "Etapa: " + (f.etapa === "nok" ? "com reprovação" : f.etapa === "pronto" ? "pronto para admissão" : ENOME[f.etapa])], f.base && ["base", "Base: " + baseNome(f.base)], f.funcao && ["funcao", "Função: " + f.funcao], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
+    <label>Função<select id="cf-funcao"><option value="">Todas (${listaCand({ ...f, funcao: "" }).length})</option>${Object.keys(nFun).sort().map(x => optF(x, x, nFun[x], f.funcao)).join("")}</select></label>
+    <div class="cf-solw"><span>Solicitante${selSol.length ? ` <button type="button" class="ex-lk" data-cfsol="">limpar (${selSol.length})</button>` : ""}</span><div class="cf-sol" role="group" aria-label="Solicitante">${nomesSol.map(k => `<label><input type="checkbox" data-cfsol="${esc(k)}" ${selSol.includes(k) ? "checked" : ""}><span>${esc(nomeSol(k))}</span><small>${nSol[k] || 0}</small></label>`).join("") || `<small class="muted">Nenhum solicitante nesta visão.</small>`}</div></div>`;
+  const ativosC = [f.etapa && ["etapa", "Etapa: " + (f.etapa === "nok" ? "com reprovação" : f.etapa === "pronto" ? "pronto para admissão" : ENOME[f.etapa])], f.base && ["base", "Base: " + baseNome(f.base)], f.funcao && ["funcao", "Função: " + f.funcao], selSol.length && ["sol", "Solicitante: " + selSol.map(nomeSol).join(", ")], f.q && ["q", `Busca: “${f.q}”`]].filter(Boolean);
   const cs = listaFiltrada();
   EXP.c = { B: "cand", titulo: "Candidatos em processo", linhas: cs, total: todos.length, filtros: [`Situação: ${CH[f.chip]}`, f.fase && `Fase: ${f.fase === "pronto" ? "Prontos para admissão" : FASES.find(x => x.k === f.fase).n}`, ...ativosC.map(a => a[1])].filter(Boolean) };
   [...state.marcados].forEach(id => { if (!state.cand.has(id)) state.marcados.delete(id); });
@@ -4773,7 +4790,7 @@ function vCandidatos() {
   ${avisoBanco()}
   <div class="cd-esteira" role="group" aria-label="Fases do processo seletivo">${blocosF}</div>
   <div class="cd-chips" role="group" aria-label="Situação dos processos">${chipsC}</div>
-  ${barraFiltros("c", ativosC, camposC, cs.length, listaCand({ q: "", chip: f.chip, base: "", etapa: "", funcao: "", fase: "" }).length, "Candidatos em processo")}
+  ${barraFiltros("c", ativosC, camposC, cs.length, listaCand({ q: "", chip: f.chip, base: "", etapa: "", funcao: "", fase: "", sol: [] }).length, "Candidatos em processo")}
   <div class="cd-main">
     <section class="panel">
       <div class="cd-th"><h3>${tituloFase}</h3><span class="muted sm">${cs.length} candidato${cs.length === 1 ? "" : "s"}, os mais parados primeiro</span>
@@ -4782,7 +4799,7 @@ function vCandidatos() {
       ${cs.length ? tabelaCand(cs) : `<div class="empty">Nenhum candidato com esses filtros.</div>`}
     </section>
   </div>
-  ${sel ? `<div class="cd-ov" data-ov="1"><aside class="cd-gav" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(sel.nome)}"><div class="cd-gav-t"><span class="muted sm">Ficha do candidato</span><button type="button" class="btn sm" data-acao="fecha-ficha">Fechar</button></div>${detalhe(sel)}</aside></div>` : ""}`;
+  ${sel ? `<div class="cd-ov" data-ov="1"><aside class="cd-gav" data-cid="${esc(sel.id)}" role="dialog" aria-modal="true" aria-label="Ficha de ${esc(sel.nome)}"><div class="cd-gav-t"><span class="muted sm">Ficha do candidato</span><button type="button" class="btn sm" data-acao="fecha-ficha">Fechar</button></div>${detalhe(sel)}</aside></div>` : ""}`;
 }
 function miniBar(c) {
   const a = etapaAtual(c);
@@ -5419,6 +5436,7 @@ async function salvarNovo() {
   else if (n.cnhCat) etapas.cnh = { s: "pend", t: n.cnhCat === "NÃO POSSUI" ? "Currículo diz que não possui CNH: conferir" : `Currículo: ${n.cnhCat}. Conferir documento` };
   if (semCNHSetor(n.funcao, n.setor)) etapas.cnh = { s: "na", t: TXT_SEM_CNH };
   if (n.certificados || anexos.length) etapas.cv = { s: "pend", t: [n.certificados ? `Currículo: ${n.certificados}` : "", anexos.length ? `${anexos.length} documento(s) enviado(s)` : ""].filter(Boolean).join(" · ").slice(0, 180) };
+  etapas.bern = { s: "na", d: HOJE }; // Análise Bernhoeft começa como "Não se aplica" (só em processo novo; depois muda à mão)
   const id = novoId("c");
   const c = { id, nome: UP(n.nome), ct: n.ct, data: n.data, situacao: "andamento", funcao: UP(n.funcao), solicitante: UP(n.solicitante), setor: UP(n.setor), ccusto: UP(n.ccusto), base: n.base, motivo: n.motivo, etapas, obs: (n.obs || "").trim(), vagaId: n.vagaId || "", origem: "site",
     cpf: (n.cpf || "").trim(), telefone: (n.telefone || "").trim(), email: (n.email || "").trim(), cidade: (n.cidade || "").trim(), escolaridade: (n.escolaridade || "").trim(), cnhCat: (n.cnhCat || "").trim(), certificados: (n.certificados || "").trim(), experiencia: (n.experiencia || "").trim(), resumo: (n.resumo || "").trim(), alertasCV: [...new Set([...conferencias(n), ...conferenciasRM(n), ...(n.alertasCV || [])])] };
@@ -5826,6 +5844,7 @@ document.addEventListener("click", e => {
   if (d.vst !== undefined) { state.vf.st = d.vst; render(); return; }
   if (d.hsit !== undefined) { state.hf.sit = d.hsit; render(); return; }
   if (d.fp) { const [ns, a] = d.fp.split("|"), N = FILTRO_NS[ns]; if (!N) return; const st = N.st(); if (a === "limpar") Object.assign(st, N.vazio); else st.painel = a === "1"; render(); if (a === "1") setTimeout(() => document.getElementById(N.foco)?.focus(), 60); else if (a === "0") document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; }
+  if (d.cfsol === "") { const rol = document.querySelector(".ex-pn.on .ex-fil"), y = rol ? rol.scrollTop : 0; state.filtro = { ...state.filtro, sol: [] }; render(); const r2 = document.querySelector(".ex-pn.on .ex-fil"); if (r2) r2.scrollTop = y; return; }
   if (d.frm) { const [ns, k] = d.frm.split("|"), N = FILTRO_NS[ns]; if (!N) return; N.st()[k] = FILTRO_NS[ns].vazio[k]; render(); return; }
   if (d.fvabre) { state.vagaSel = d.fvabre; render(); setTimeout(() => document.getElementById("fichavaga")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50); return; }
   if (d.fvvinc) { const c = getCand(d.fvvinc), v = state.vagas.get(state.vagaSel); if (!c || !v) return; salvarCand(aplicarSemCNH({ ...c, vagaId: v.id, vagaAuto: false }, v), `Vinculado à vaga de ${v.funcao} em ${baseNome(v.base)} (CT ${v.ct}, ${v.solicitante || "sem solicitante"}, aberta em ${br(v.data)})`, { atualizadoEm: c.atualizadoEm }); toast(`${c.nome} vinculado a esta vaga.`); render(); return; }
@@ -5960,6 +5979,7 @@ document.addEventListener("change", e => {
   if (d.agenda) { const c = getCand(state.sel); if (!c) return; const cs0 = c.etapas?.[d.agenda], cs = cs0?.s; if (cs && cs !== "ag" && !(ETAPAS.find(x => x.k === d.agenda)?.ag && cs === "pend" && !cs0.mot && t.value)) { if ((c.etapas[d.agenda].d || "") !== t.value) setEtapa(c, d.agenda, { d: t.value }); return; } if (t.value && !ETAPAS.find(x => x.k === d.agenda)?.ag) { setEtapa(c, d.agenda, { s: "pend", d: t.value, sol: true }); return; } if (t.value) setEtapa(c, d.agenda, { s: "ag", d: t.value }); else if (c.etapas?.[d.agenda]?.s === "ag") setEtapa(c, d.agenda, null); return; }
   if (d.pendmot) { const c = getCand(state.sel); if (!c) return; const v = t.value.trim(); const cur = c.etapas?.[d.pendmot]; if ((cur?.mot || "") === v) return; setEtapa(c, d.pendmot, { s: "pend", mot: v }); return; }
   if (d.obs) { const c = getCand(state.sel); if (!c) return; const v = t.value.trim(); const cur = c.etapas?.[d.obs]; if ((cur?.t || "") === v) return; setEtapa(c, d.obs, cur ? { t: v } : { s: "pend", t: v }); return; }
+  if (t.dataset && t.dataset.cfsol !== undefined && t.type === "checkbox") { const k = t.dataset.cfsol, a = state.filtro.sol || []; const rol = document.querySelector(".ex-pn.on .ex-fil"), y = rol ? rol.scrollTop : 0; state.filtro = { ...state.filtro, sol: t.checked ? [...a, k] : a.filter(x => x !== k) }; render(); const r2 = document.querySelector(".ex-pn.on .ex-fil"); if (r2) r2.scrollTop = y; return; }
   const map = { "vf-st": ["vf", "st"], "cf-funcao": ["filtro", "funcao"], "tf-base": ["tf", "base"], "tf-sit": ["tf", "sit"], "tf-prog": ["tf", "prog"], "tf-area": ["tf", "area"], "tf-ano": ["tf", "ano"], "tf-et": ["tf", "et"], "bf-funcao": ["bf", "funcao"], "bf-base": ["bf", "base"], "bf-fase": ["bf", "fase"], "cf-etapa": ["filtro", "etapa"], "cf-base": ["filtro", "base"], "vf-base": ["vf", "base"], "hf-sit": ["hf", "sit"], "hf-base": ["hf", "base"], "hf-mes": ["hf", "mes"] };
   if (map[t.id]) { state[map[t.id][0]][map[t.id][1]] = t.value; render(); return; }
   if (t.id === "nv-vaga") { const v = state.vagas.get(t.value); lerNovo(); if (v) Object.assign(state.novo, { vagaId: v.id, funcao: v.funcao, base: v.base, solicitante: v.solicitante, setor: v.setor, ccusto: v.ccusto, ct: v.ct || state.novo.ct }); else state.novo.vagaId = ""; render(); return; }
