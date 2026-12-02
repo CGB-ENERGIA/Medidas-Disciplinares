@@ -32,3 +32,12 @@
 Módulo Contratações: `ct_docs` (documentos em JSON: candidatos, vagas, rm, config, talentos, talentosEd), `ct_arquivos` e `ct_log`.
 
 Na tabela `medidas`, `origem = 'sistema'` são as medidas criadas no site, que contam para sugestão e reincidência. `planilha` e `ponto` são o histórico antigo, só para consulta.
+
+## Gestão de usuários e permissões (painel Usuários)
+
+Tabelas novas (criadas por `npm run db:schema`, sem apagar nada): `perfis_acesso`, `usuario_permissoes`, `auditoria` e `acessos_log`, mais colunas em `usuarios` (`principal`, `suspenso`, `suspenso_em`, `suspenso_ate`, `suspenso_motivo`, `perfil_acesso`). `auditoria` e `acessos_log` só aceitam inclusão: o próprio banco recusa alterar ou apagar.
+
+- **Ordem para publicar:** `npm run db:schema` → subir o código → `npm run usuario:principal -- --usuario <login>` (uma vez). Se o código subir antes do schema, o site continua funcionando como antes; o painel só mostra aviso nas abas novas.
+- **Administrador principal:** `npm run usuario:principal -- --usuario <login>`. Enquanto ninguém estiver marcado, vale a regra antiga. Depois de marcado, só ele cria, altera, suspende, desativa ou exclui outros administradores, e ninguém altera a conta dele.
+- **Como a permissão funciona:** é condição necessária, nunca suficiente. O nível de cada módulo (Supervisor, Coordenador, DP, Solicitante, Gestor...) continua dando as ações de sempre; perfil personalizado e exceção por pessoa podem somar ou retirar, mas as regras do fluxo (etapas da medida, ações restritas da Vanessa, dono da solicitação) valem por cima. "Retirar" sempre vale; "liberar" só vale em módulo que a pessoa já tem.
+- **Limite conhecido:** "Exportar" roda no navegador, então é controlado só na tela.

@@ -1,3 +1,4 @@
+import { negado } from "./permissoes.js";
 // Apoio da Central Administrativa: as 4 áreas (ambientes) e a regra de quem lê e grava cada coleção.
 export const AREAS_CA = ["financeiro", "patrimonio", "atendimento", "ti"];
 
@@ -11,6 +12,10 @@ const DONO = {
 };
 export const colecaoValida = col => Object.prototype.hasOwnProperty.call(DONO, col);
 
+// Área dona da coleção (financeiro, patrimonio, atendimento, ti), ou null para as comuns e as que dependem de chave (cfg, partes, eqp).
+const CHAVES = new Set(["cfg", "partes", "eqp"]);
+export const areaDaColecao = col => (AREAS_CA.includes(DONO[col]) && !CHAVES.has(col) ? DONO[col] : null);
+
 // Tem acesso a pelo menos uma área da Central?
 export const temCentral = u => !!u.admin || AREAS_CA.some(a => u.modulos[a]);
 
@@ -18,6 +23,7 @@ export const temCentral = u => !!u.admin || AREAS_CA.some(a => u.modulos[a]);
 export function podeLer(u, col) {
   const d = DONO[col];
   if (u.admin) return true;
+  if (areaDaColecao(col) && negado(u, areaDaColecao(col) + ".ver")) return false;   // o administrador retirou "Ver" desta área
   if (d === "admin") return false;
   if (col === "eqp") return !!u.eqp;
   if (d === "comum") return temCentral(u);

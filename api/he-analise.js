@@ -184,4 +184,4 @@ export const POST = rota(comLogin(async (request, _q, _u) => {
     return ok({ colabs: r.colabs, sem: r.sem, dow: r.dow });
   }
   return erro("Ação inválida.", 400);
-}, { modulo: "horas" }));
+}, { modulo: "horas", perm: "horas.ver" }));

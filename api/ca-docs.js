@@ -9,7 +9,8 @@
 // Sugestões (sug): cada pessoa lê e grava só a sua; o administrador lê e responde todas. Produtividade (eqp): o administrador e quem tem a chave "Ver Produtividade da equipe" em Usuários.
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
-import { colecaoValida, podeLer, erroGravar, temCentral } from "./_lib/ca.js";
+import { colecaoValida, podeLer, erroGravar, temCentral, areaDaColecao } from "./_lib/ca.js";
+import { decide, negado, MSG_NEGADO } from "./_lib/permissoes.js";
 
 const MAX_DOC = 3_500_000;
 const idValido = id => typeof id === "string" && id.length > 0 && id.length <= 200;
@@ -44,7 +45,17 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   const { col, id } = c;
   if (!colecaoValida(col) || !idValido(id)) return erro("Coleção ou id inválido.", 400);
   if (col === "ti_notas" && c.receber === true) return receberNotaTI(u, id);
-  const e = erroGravar(u, col, id); if (e) return erro(e, 403);
+  let e = erroGravar(u, col, id);
+  // Permissões por área (Incluir / Editar / Excluir). Negar vale sempre; permitir só vale para quem já tem a área. Coleções que dependem
+  // de chave (cfg, partes, eqp), sugestões e dúvidas frequentes seguem só as regras de sempre.
+  const area = areaDaColecao(col);
+  if (area && !u.admin) {
+    const [ja] = c.remover ? [true] : await consulta("select 1 from ca_docs where colecao = $1 and id = $2", [col, id]);
+    const pid = c.remover ? area + ".excluir" : ja ? area + ".editar" : area + ".incluir";
+    if (negado(u, pid)) return erro(MSG_NEGADO, 403);
+    if (e && u.modulos[area] && decide(u, pid, false)) e = null;
+  }
+  if (e) return erro(e, 403);
   if (c.remover) {
     await consulta("delete from ca_docs where colecao = $1 and id = $2", [col, id]);
     return ok({ removido: true });

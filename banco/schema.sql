@@ -521,3 +521,72 @@ create table if not exists ca_arquivos (
   enviado_por uuid references usuarios (id),
   criado_em   timestamptz not null default now()
 );
+
+-- ---------- Gestão de usuários: administrador principal, suspensão, perfis de acesso, permissões por pessoa e auditoria
+-- Tudo aqui é acréscimo: nenhuma coluna ou regra anterior muda. Pode rodar de novo sem problema.
+-- Perfis personalizados (conjuntos de permissões "modulo.acao" que somam ao nível que a pessoa já tem em cada módulo)
+create table if not exists perfis_acesso (
+  chave         text primary key,
+  nome          text not null,
+  descricao     text,
+  permissoes    jsonb not null default '[]'::jsonb,
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now()
+);
+alter table usuarios add column if not exists principal boolean not null default false;   -- administrador principal (no máximo um)
+create unique index if not exists usuarios_principal_idx on usuarios (principal) where principal;
+alter table usuarios add column if not exists suspenso boolean not null default false;
+alter table usuarios add column if not exists suspenso_em timestamptz;
+alter table usuarios add column if not exists suspenso_ate timestamptz;   -- vazio = até o administrador reativar
+alter table usuarios add column if not exists suspenso_motivo text;
+alter table usuarios add column if not exists perfil_acesso text references perfis_acesso (chave) on update cascade;
+-- Exceções por pessoa: "permitir" soma ao que ela já tem; "negar" tira. Valem por cima do nível e do perfil.
+create table if not exists usuario_permissoes (
+  usuario_id uuid not null references usuarios (id) on delete cascade,
+  permissao  text not null,
+  efeito     text not null check (efeito in ('permitir', 'negar')),
+  por        uuid references usuarios (id),
+  em         timestamptz not null default now(),
+  primary key (usuario_id, permissao)
+);
+-- Auditoria da administração: quem fez, quando, o quê e o que mudou. Não aceita alteração nem exclusão.
+create table if not exists auditoria (
+  id          bigint generated always as identity primary key,
+  em          timestamptz not null default now(),
+  ator_id     uuid,
+  ator_nome   text,
+  ator_usuario text,
+  acao        text not null,
+  alvo_tipo   text,
+  alvo_id     text,
+  alvo_nome   text,
+  antes       jsonb,
+  depois      jsonb,
+  detalhe     text,
+  ip          text,
+  agente      text
+);
+create index if not exists auditoria_em_idx on auditoria (em desc);
+create index if not exists auditoria_alvo_idx on auditoria (alvo_id, em desc);
+-- Histórico de acessos: entradas, saídas, senhas erradas e bloqueios
+create table if not exists acessos_log (
+  id         bigint generated always as identity primary key,
+  em         timestamptz not null default now(),
+  usuario_id uuid,
+  usuario    text,
+  evento     text not null,
+  ip         text,
+  agente     text
+);
+create index if not exists acessos_log_em_idx on acessos_log (em desc);
+create index if not exists acessos_log_usuario_idx on acessos_log (usuario_id, em desc);
+create or replace function bloquear_alteracao_auditoria() returns trigger language plpgsql as $$
+begin
+  raise exception 'O registro de auditoria não pode ser alterado nem apagado.';
+end $$;
+drop trigger if exists auditoria_somente_insercao on auditoria;
+create trigger auditoria_somente_insercao before update or delete on auditoria
+  for each row execute function bloquear_alteracao_auditoria();
+drop trigger if exists acessos_log_somente_insercao on acessos_log;
+create trigger acessos_log_somente_insercao before update or delete on acessos_log
+  for each row execute function bloquear_alteracao_auditoria();

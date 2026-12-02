@@ -32,4 +32,4 @@ export const GET = rota(comLogin(async (_req, _q, u) => {
     solicitacoes: sols,
     historico: hist.map(h => [h.chapa, h.data, h.item, h.item_texto, h.medida, h.dias, h.origem, h.doc_assinado_pendente, h.conta_reincidencia, h.relato])
   });
-}));
+}, { perm: "medidas.ver" }));

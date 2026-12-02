@@ -14,6 +14,7 @@
 // e Editar dados (corrigir dado já preenchido) só a Vanessa Oliveira Ventura Mendes (@vanessa.oliveira). Vale para os demais, inclusive administradores.
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
+import { negado, MSG_NEGADO } from "./_lib/permissoes.js";
 import { COLECOES, norm, visivelPara, mesmoConteudo } from "./_lib/ct.js";
 
 const MAX_PAGINA = 3_000_000;   // a resposta da Vercel aceita até 4,5 MB: a tela busca por páginas
@@ -78,7 +79,7 @@ export const GET = rota(comLogin(async (_req, q, u) => {
   }
   const desde = /^\d{1,18}$/.test(q.get("desde") || "0") ? q.get("desde") || "0" : "0";
   return ok(await listar(u, col, desde));
-}, { modulo: "contratacoes" }));
+}, { modulo: "contratacoes", perm: "contratacoes.ver" }));
 
 // Regras de escrita do usuário fim (solicitante). Devolve o motivo da recusa, ou null se pode.
 function erroUsuario(u, op, atual) {
@@ -121,6 +122,8 @@ async function gravarOp(u, op) {
   if (!COLECOES.includes(col) || !id || typeof id !== "string" || id.length > 200) return "Coleção ou id inválido.";
   const nivel = nivelDe(u);
   const [atual] = await consulta("select dados, removido, solicitante_norm, criado_por::text as criado_por from ct_docs where colecao = $1 and id = $2", [col, id]);
+  // O administrador pode ter retirado "Incluir" ou "Editar" desta pessoa. Retirar vale; as regras abaixo (posse, ações restritas) continuam valendo.
+  if (!op.remover && !op.restaurar && negado(u, atual && !atual.removido ? "contratacoes.editar" : "contratacoes.incluir")) return "Seu acesso não permite isto: " + MSG_NEGADO.charAt(0).toLowerCase() + MSG_NEGADO.slice(1);
   if (nivel === "usuario") { const e = erroUsuario(u, op, atual); if (e) return e; }
   else if (col === "candidatos" && !podeAcoesRestritas(u)) { const e = erroRestrito(op, atual); if (e) return e; }
   if (op.restaurar) {

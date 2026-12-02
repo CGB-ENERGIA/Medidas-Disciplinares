@@ -20,7 +20,7 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   const [a] = await consulta("insert into ct_arquivos (nome, tipo, tamanho, conteudo, enviado_por) values ($1, $2, $3, $4, $5) returning id",
     [nome.slice(0, 200), tipo, buf.length, buf, u.id]);
   return ok({ id: a.id, contentType: tipo, sizeBytes: buf.length }, 201);
-}, { modulo: "contratacoes" }));
+}, { modulo: "contratacoes", perm: "contratacoes.incluir" }));
 
 export const GET = rota(comLogin(async (_req, q, u) => {
   const id = q.get("id") || "";
@@ -32,4 +32,4 @@ export const GET = rota(comLogin(async (_req, q, u) => {
     "content-type": a.tipo, "cache-control": "private, no-store",
     "content-disposition": `attachment; filename*=UTF-8''${nome}`,
     "x-content-type-options": "nosniff", "content-security-policy": "sandbox" } });
-}, { modulo: "contratacoes" }));
+}, { modulo: "contratacoes", perm: "contratacoes.ver" }));

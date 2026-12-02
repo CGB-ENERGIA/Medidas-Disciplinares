@@ -31,4 +31,4 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   await consulta("insert into he_cadastro_log (chapa, usuario, campos, antes, depois) values ($1, $2, $3, $4::jsonb, $5::jsonb)",
     [chapa, u.nome, mudou, JSON.stringify(antes), JSON.stringify(novo)]);
   return ok({ ok: true, campos: mudou });
-}, { modulo: "horas", nivel: ["gestor"] }));
+}, { modulo: "horas", nivel: ["gestor"], perm: "horas.editar" }));

@@ -83,4 +83,4 @@ export const GET = rota(comLogin(async (_req, q) => {
   }
 
   return erro("Tipo inválido.", 400);
-}, { modulo: "horas" }));
+}, { modulo: "horas", perm: "horas.ver" }));

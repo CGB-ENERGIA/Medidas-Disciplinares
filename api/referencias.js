@@ -13,4 +13,4 @@ export const GET = rota(comLogin(async () => {
     consulta("select placa, modelo, tipo, base, prefixo from frota where ativo order by placa")
   ]);
   return ok({ bases, gestores, desvios, modelos, municipios: municipios.map(m => m.nome), frota });
-}));
+}, { perm: "medidas.ver" }));

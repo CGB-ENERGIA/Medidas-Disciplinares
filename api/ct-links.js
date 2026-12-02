@@ -45,7 +45,7 @@ export const GET = rota(comLogin(async (_req, q, u) => {
       (select count(*)::int from ct_inscricoes i where i.link_id = l.id and i.st = 'nova') as novas
     from ct_links l order by l.criado_em desc`);
   return ok({ links, modelos: MODELOS, catalogo: CAMPOS, grupos: GRUPOS, aceite: ACEITE, podeApagar: String(u.usuario || "").toLowerCase() === RESP });
-}, { modulo: "contratacoes" }));
+}, { modulo: "contratacoes", perm: "contratacoes.ver" }));
 
 export const POST = rota(comLogin(async (request, _q, u) => {
   if (!gestor(u)) return erro("Só a equipe do Recrutamento acessa os links de inscrição.", 403);
@@ -88,4 +88,4 @@ export const POST = rota(comLogin(async (request, _q, u) => {
     return ok({ apagadas: ids.length });
   }
   return erro("Ação inválida.", 400);
-}, { modulo: "contratacoes" }));
+}, { modulo: "contratacoes", perm: "contratacoes.editar" }));

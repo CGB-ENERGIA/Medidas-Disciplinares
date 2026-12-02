@@ -8,6 +8,7 @@
     "db:schema": "node --env-file=.env banco/rodar.mjs schema",
     "db:importar": "node --env-file=.env banco/rodar.mjs importar",
     "usuario:criar": "node --env-file=.env --no-warnings banco/criar-usuario.mjs",
+    "usuario:principal": "node --env-file=.env --no-warnings banco/definir-principal.mjs",
     "usuario:redefinir": "node --env-file=.env --no-warnings banco/redefinir-senha.mjs",
     "horas:liberar": "node --env-file=.env --no-warnings banco/liberar-horas.mjs",
     "teste": "node testes/teste_api.mjs",

@@ -17,4 +17,4 @@ export const GET = rota(comLogin(async (_req, q, u) => {
   return new Response(Buffer.from(m[2], "base64"), { headers: {
     "content-type": m[1], "cache-control": "private, no-store",
     "content-disposition": `attachment; filename*=UTF-8''${nome}`, "x-content-type-options": "nosniff" } });
-}));
+}, { perm: "medidas.ver" }));

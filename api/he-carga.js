@@ -340,4 +340,4 @@ export const POST = rota(comLogin(async (request, _q, u) => {
     return ok(r);
   }
   return erro("Ação inválida.", 400);
-}, { modulo: "horas", nivel: ["gestor"] }));
+}, { modulo: "horas", nivel: ["gestor"], perm: "horas.incluir" }));

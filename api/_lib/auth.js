@@ -3,6 +3,7 @@
 // o banco guarda o hash desse código. Sair apaga a sessão no banco.
 import { randomBytes, createHash } from "node:crypto";
 import { consulta, ok, erro } from "./db.js";
+import { excecoesEmVigor, negado, concedido, MSG_NEGADO } from "./permissoes.js";
 
 export const COOKIE = "md_sessao";
 const DURACAO_H = 10; // uma jornada de trabalho; depois pede login de novo
@@ -41,15 +42,33 @@ export async function encerrarSessao(request) {
 export const ipDe = request => (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || null;
 
 // Usuário da sessão atual (ou null)
+const CAMPOS_BASE = `u.id, u.usuario, u.nome, u.perfil, u.admin, u.contratacoes, u.horas_extras, u.ca_financeiro, u.ca_patrimonio, u.ca_atendimento, u.ca_ti, u.ca_eqp, u.ca_upd, u.chave_pessoa, u.trocar_senha`;
+// Colunas da gestão de usuários (perfis, exceções, suspensão). Se o banco ainda não tiver as tabelas novas, cai na consulta antiga
+// e o site continua funcionando como antes; tenta de novo a cada minuto.
+const CAMPOS_NOVOS = `, u.principal, u.perfil_acesso,
+       (u.suspenso and (u.suspenso_ate is null or u.suspenso_ate > now())) as suspenso_ativo,
+       coalesce((select jsonb_object_agg(p.permissao, p.efeito) from usuario_permissoes p where p.usuario_id = u.id), '{}'::jsonb) as excecoes,
+       coalesce((select pa.permissoes from perfis_acesso pa where pa.chave = u.perfil_acesso), '[]'::jsonb) as perfil_perms`;
+let _novoQuebrouEm = 0;
+const DONDE = `from sessoes s join usuarios u on u.id = s.usuario_id
+     where s.token_hash = $1 and s.expira_em > now() and u.ativo and u.excluido_em is null`;
+async function buscarSessao(hash) {
+  if (Date.now() - _novoQuebrouEm > 60_000) {
+    try { return (await consulta(`select ${CAMPOS_BASE}${CAMPOS_NOVOS} ${DONDE}`, [hash]))[0]; }
+    catch (e) { _novoQuebrouEm = Date.now(); console.error("sessão sem as colunas novas (rode npm run db:schema):", e && e.message); }
+  }
+  return (await consulta(`select ${CAMPOS_BASE} ${DONDE}`, [hash]))[0];
+}
+
 export async function usuarioDaSessao(request) {
   const t = lerCookie(request, COOKIE);
   if (!t) return null;
-  const [u] = await consulta(`
-    select u.id, u.usuario, u.nome, u.perfil, u.admin, u.contratacoes, u.horas_extras, u.ca_financeiro, u.ca_patrimonio, u.ca_atendimento, u.ca_ti, u.ca_eqp, u.ca_upd, u.chave_pessoa, u.trocar_senha
-      from sessoes s join usuarios u on u.id = s.usuario_id
-     where s.token_hash = $1 and s.expira_em > now() and u.ativo and u.excluido_em is null`, [hashToken(t)]);
+  const u = await buscarSessao(hashToken(t));
   if (!u) return null;
+  if (u.suspenso_ativo) return null;   // suspenso: a sessão não vale até o administrador reativar (ou a data de fim passar)
   u.modulos = modulosDe(u);
+  // Exceções em vigor (perfil personalizado + exceções da pessoa). O administrador não recebe exceções.
+  u.perm = excecoesEmVigor({ admin: u.admin, perfilPerms: u.perfil_perms, excecoes: u.excecoes });
   // Produtividade da equipe (Financeiro): o administrador, ou quem tem Financeiro e a chave "Ver Produtividade da equipe" ligada
   u.eqp = !!(u.admin || (u.ca_eqp && u.modulos.financeiro));
   // Banco de atualizações (envio das bases de hospedagem, alimentação e contas a pagar): o administrador, ou quem tem Financeiro e a chave "Atualizar as bases"
@@ -85,19 +104,23 @@ export function modulosDe(u) {
 //   opcoes.nivel    níveis aceitos naquele módulo (ex.: ["gestor"])
 //   opcoes.perfis   perfis aceitos em Gestão Administrativa (ex.: ["dp"]); o administrador conta como DP
 //   opcoes.admin    só o administrador
+//   opcoes.perm     permissão "modulo.acao" desta rota: se o administrador RETIROU dela, recusa; se CONCEDEU, aceita quem tem o módulo
+//                   mesmo sem o nível (a rota continua aplicando as próprias regras de negócio por dentro)
 // Enquanto a pessoa estiver com senha temporária, só pode trocar a senha (opcoes.liberaTrocaSenha).
 export const comLogin = (fn, opcoes = {}) => async (request, params) => {
   const u = await usuarioDaSessao(request);
   if (!u) return erro("Faça login para continuar.", 401);
   if (u.trocar_senha && !opcoes.liberaTrocaSenha) return erro("Troque a sua senha temporária para continuar.", 403);
   if (opcoes.admin && !u.admin) return erro("Só o administrador tem acesso a isto.", 403);
+  if (opcoes.perm && negado(u, opcoes.perm)) return erro(MSG_NEGADO, 403);
+  const extra = !!(opcoes.perm && concedido(u, opcoes.perm));
   const modulo = opcoes.modulo === undefined ? "medidas" : opcoes.modulo;
   if (modulo) {
     const m = u.modulos[modulo];
     if (!m) return erro("Seu acesso não inclui este módulo.", 403);
-    if (opcoes.nivel && !opcoes.nivel.includes(m.nivel)) return erro("Seu nível de acesso não permite isto.", 403);
+    if (opcoes.nivel && !opcoes.nivel.includes(m.nivel) && !extra) return erro("Seu nível de acesso não permite isto.", 403);
   }
-  if (opcoes.perfis && !opcoes.perfis.includes(u.perfil)) return erro("Seu perfil não tem acesso a isto.", 403);
+  if (opcoes.perfis && !opcoes.perfis.includes(u.perfil) && !extra) return erro("Seu perfil não tem acesso a isto.", 403);
   return fn(request, params, u);
 };
 

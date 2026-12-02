@@ -5,12 +5,14 @@
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, erro } from "./_lib/auth.js";
 import { AREAS_CA, temCentral } from "./_lib/ca.js";
+import { negado, MSG_NEGADO } from "./_lib/permissoes.js";
 
 export const GET = rota(comLogin(async (_req, q, u) => {
   const pedida = (q.get("area") || "").toLowerCase();
   let area;
   if (AREAS_CA.includes(pedida)) {
     if (!u.modulos[pedida]) return erro("Seu acesso não inclui esta área da Central.", 403);
+    if (negado(u, pedida + ".ver")) return erro(MSG_NEGADO, 403);
     area = pedida;
   } else if (!pedida && u.admin) area = "admin";
   else return erro(temCentral(u) ? "Área inválida." : "Seu acesso não inclui a Central Administrativa.", 403);

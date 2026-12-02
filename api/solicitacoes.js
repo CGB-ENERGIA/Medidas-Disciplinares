@@ -7,6 +7,7 @@
 // e se a solicitação ainda está na etapa que a tela viu (de); se outra pessoa já mexeu, devolve 409.
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, escopoEquipe, lerJSON, ok, erro } from "./_lib/auth.js";
+import { decide, negado, MSG_NEGADO } from "./_lib/permissoes.js";
 
 const MAX_DADOS = 4_000_000;   // a Vercel aceita até 4,5 MB por requisição
 const MAX_ARQUIVO = 4_000_000; // documento assinado em base64 (cerca de 3 MB de arquivo)
@@ -24,6 +25,10 @@ const ACOES = {
                            || (u.perfil === m.solicitante_perfil && ["coord", "dp"].includes(m.status)) },
   editar:   { de: ["dp", "aplicacao"], para: null, pode: u => u.perfil === "dp" }
 };
+
+// Permissão (modulo.acao) de cada ação do fluxo. A etapa e as regras de quem pode continuam valendo por cima.
+const PERMISSAO = { aprovar: "medidas.aprovar", recusar: "medidas.aprovar", concluir: "medidas.aprovar", devolver: "medidas.aprovar",
+  cancelar: "medidas.excluir", gerar: "medidas.editar", aplicar: "medidas.editar", editar: "medidas.editar" };
 
 const dataISO = s => (/^\d{4}-\d{2}-\d{2}$/.test(s || "") ? s : null);
 const texto = s => (s === undefined || s === null || s === "" ? null : String(s));
@@ -92,7 +97,7 @@ export const GET = rota(comLogin(async (_req, q, u) => {
   const id = parseInt(q.get("id"), 10); if (!id) return erro("id inválido.", 400);
   const m = await buscar(u, id, true); if (!m) return erro("Solicitação não encontrada.", 404);
   return ok({ id: m.id, chapa: m.chapa, dados: m.dados });
-}));
+}, { perm: "medidas.ver" }));
 
 export const POST = rota(comLogin(async (request, _q, u) => {
   const c = await lerJSON(request); const d = c && c.dados;
@@ -111,7 +116,7 @@ export const POST = rota(comLogin(async (request, _q, u) => {
     [...colunas(d), status, u.perfil, u.id, JSON.stringify(dados)]);
   await registrar(m.id, u, c.descricao || "Solicitou");
   return ok({ id: m.id, status }, 201);
-}));
+}, { perm: "medidas.incluir" }));
 
 export const PATCH = rota(comLogin(async (request, _q, u) => {
   const c = await lerJSON(request); if (!c || !c.id) return erro("Dados inválidos.", 400);
@@ -120,7 +125,8 @@ export const PATCH = rota(comLogin(async (request, _q, u) => {
   const m = await buscar(u, +c.id, false); if (!m) return erro("Solicitação não encontrada.", 404);
   if (m.status !== c.de) return erro("Esta solicitação foi alterada por outra pessoa. Recarregue a página para ver como ela está agora.", 409);
   if (!regra.de.includes(m.status)) return erro("Esta ação não vale para a etapa atual da solicitação.", 409);
-  if (!regra.pode(u, m)) return erro("Seu perfil não pode fazer isto nesta solicitação.", 403);
+  if (negado(u, PERMISSAO[c.acao])) return erro(MSG_NEGADO, 403);
+  if (!decide(u, PERMISSAO[c.acao], regra.pode(u, m))) return erro("Seu perfil não pode fazer isto nesta solicitação.", 403);
   if (String(d.chapa) !== m.chapa && !(await colaboradorNoEscopo(u, String(d.chapa)))) return erro("Este colaborador não é da sua equipe.", 403);
 
   const status = regra.para || m.status;

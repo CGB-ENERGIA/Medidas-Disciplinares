@@ -19,7 +19,7 @@ export const GET = rota(comLogin(async (_req, q, u) => {
      where ${onde.join(" and ")}
      order by c.nome`, p);
   return ok({ total: linhas.length, colaboradores: linhas });
-}));
+}, { perm: "medidas.ver" }));
 
 export const PATCH = rota(comLogin(async request => {
   const c = await lerJSON(request);
@@ -27,4 +27,4 @@ export const PATCH = rota(comLogin(async request => {
   const [r] = await consulta("update colaboradores set sexo = $2, sexo_origem = 'dp', atualizado_em = now() where chapa = $1 returning chapa", [String(c.chapa), c.sexo]);
   if (!r) return erro("Colaborador não encontrado.", 404);
   return ok({ salvo: true });
-}, { perfis: ["dp"], nivel: ["gestor"] }));
+}, { perfis: ["dp"], nivel: ["gestor"], perm: "medidas.editar" }));
