@@ -49,11 +49,11 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   // Permissões por área (Incluir / Editar / Excluir). Negar vale sempre; permitir só vale para quem já tem a área. Coleções que dependem
   // de chave (cfg, partes, eqp), sugestões e dúvidas frequentes seguem só as regras de sempre.
   const area = areaDaColecao(col);
-  if (area && !u.admin) {
+  if (area && (!u.admin || negado(u, area + ".incluir") || negado(u, area + ".editar") || negado(u, area + ".excluir"))) {
     const [ja] = c.remover ? [true] : await consulta("select 1 from ca_docs where colecao = $1 and id = $2", [col, id]);
     const pid = c.remover ? area + ".excluir" : ja ? area + ".editar" : area + ".incluir";
     if (negado(u, pid)) return erro(MSG_NEGADO, 403);
-    if (e && u.modulos[area] && decide(u, pid, false)) e = null;
+    if (!u.admin && e && u.modulos[area] && decide(u, pid, false)) e = null;
   }
   if (e) return erro(e, 403);
   if (c.remover) {

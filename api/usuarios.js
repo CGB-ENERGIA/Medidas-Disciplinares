@@ -194,7 +194,7 @@ export const PATCH = rota(comLogin(async (request, _q, eu) => {
       if (ef !== null && ef !== "" && ef !== "permitir" && ef !== "negar") return erro(`Valor inválido para ${id}.`, 400);
       mudancasPerm[id] = ef === "" ? null : ef;
     }
-    if (novoAdmin && Object.values(mudancasPerm).some(v => v)) return erro("Administrador tem acesso total: exceções de permissão não se aplicam a ele.", 400);
+    if (novoAdmin && Object.values(mudancasPerm).some(v => v === "permitir")) return erro("Administrador já tem acesso total: só dá para retirar ações dele, não liberar.", 400);
   }
 
   const sets = [], p = [u.id];

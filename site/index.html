@@ -3426,7 +3426,7 @@ function guMatriz(cat, cel) {
 }
 function guCelulaPessoa(m, a, d, F) {
   const id = `${m.k}.${a.k}`, e = F.efetivas[id] || { ativo: false, origem: "nenhuma" }, ex = F.excecoes[id];
-  const trava = e.origem === "fixa" || e.origem === "total" || e.origem === "sem-modulo" || F.usuario.pendente;
+  const trava = e.origem === "fixa" || e.origem === "sem-modulo" || F.usuario.pendente;
   const tit = `${m.nome} · ${a.nome}: ${e.ativo ? "pode" : "não pode"}. ${GU_ORIGEM[e.origem] || ""}.${d.soTela ? " Controlado só na tela." : ""}${e.origem === "fixa" ? " " + (d.fixa || "") : ""}${!trava ? (ex ? " Clique para voltar ao padrão." : e.ativo ? " Clique para retirar só desta pessoa." : " Clique para liberar só para esta pessoa.") : ""}`;
   const cls = `gu-cel ${e.ativo ? "sim" : "nao"} o-${e.origem}`;
   const ic = e.origem === "fixa" ? GU_I.trava : e.ativo ? GU_I.check : GU_I.nao;
@@ -3520,7 +3520,7 @@ function guFicha() {
         <select id="gf-perfil" data-gu-perfil="${u.id}" ${u.admin ? "disabled" : ""} aria-label="Perfil de acesso"><option value="">Nenhum (vale só o nível de cada módulo)</option>${perfis.map(p => `<option value="${esc(p.chave)}" ${u.perfil_acesso === p.chave ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select>
         <p class="muted gu-nota">O perfil soma permissões ao nível que a pessoa já tem. Nunca tira o que o nível dá e nunca pula as regras do fluxo.</p></section>
       <section class="gu-sec"><h4>Permissões desta pessoa</h4>
-        ${u.admin ? `<p class="muted gu-nota">Administrador tem acesso total: não há exceções a ajustar.</p>` : ""}
+        ${u.admin ? `<p class="muted gu-nota">Administrador tem tudo liberado por padrão. Aqui você pode <b>retirar</b> ações específicas dele; clique de novo para devolver.</p>` : ""}
         ${cat && cat.modulos.length ? guMatriz(cat, (m, a, d) => guCelulaPessoa(m, a, d, F)) + guLegenda() : `<p class="muted">Carregando o catálogo…</p>`}
         ${Object.keys(F.excecoes || {}).length ? `<div class="actions"><button class="btn" data-act="gu-limpar-perm" data-id="${u.id}">Voltar tudo ao padrão</button></div>` : ""}
         <p class="muted gu-nota">Clique numa célula para liberar ou retirar uma ação só desta pessoa. Retirar sempre vale; liberar só vale dentro de um módulo que a pessoa já tem, e as regras do fluxo continuam valendo por cima.</p></section>

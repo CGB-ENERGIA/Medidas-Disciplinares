@@ -22,8 +22,8 @@ export const temCentral = u => !!u.admin || AREAS_CA.some(a => u.modulos[a]);
 // Pode LER a coleção? (sug: cada um lê só a sua; isso é filtrado na rota)
 export function podeLer(u, col) {
   const d = DONO[col];
-  if (u.admin) return true;
   if (areaDaColecao(col) && negado(u, areaDaColecao(col) + ".ver")) return false;   // o administrador retirou "Ver" desta área
+  if (u.admin) return true;
   if (d === "admin") return false;
   if (col === "eqp") return !!u.eqp;
   if (d === "comum") return temCentral(u);

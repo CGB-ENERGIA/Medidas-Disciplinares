@@ -8,7 +8,7 @@
 //   3. Permissão é condição NECESSÁRIA, nunca suficiente: as regras de negócio continuam valendo por cima (etapas do fluxo das
 //      medidas, posse do solicitante em Contratações, ações restritas da Vanessa, escopo de cada coleção da Central...).
 //      Liberar "Aprovar" para alguém não pula a etapa; "permitir" só funciona em módulo que a pessoa já tem.
-//   4. O administrador tem acesso total e não recebe exceções. Células "fixas" são regras do sistema e não podem ser mexidas.
+//   4. O administrador tem acesso total; só se pode RETIRAR ações dele (nunca liberar). Células "fixas" são regras do sistema e não podem ser mexidas.
 //   5. "Exportar" roda no navegador (Excel/Word saem da própria tela com dados que a pessoa já pode ler): o servidor não vê a
 //      exportação, então ela é controlada só na tela.
 
@@ -77,9 +77,9 @@ export function baseDe(modulos) {
   return s;
 }
 
-// ---- Exceções em vigor para uma pessoa: perfil soma, exceção individual manda mais. Administrador não recebe exceções.
+// ---- Exceções em vigor para uma pessoa: perfil soma, exceção individual manda mais. Administrador só pode ter "retirar" (já tem tudo).
 export function excecoesEmVigor({ admin, perfilPerms, excecoes }) {
-  if (admin) return {};
+  if (admin) { const a = {}; for (const [id, ef] of Object.entries(excecoes || {})) if (idEditavel(id) && ef === "negar") a[id] = "negar"; return a; }   // administrador: só "retirar" vale
   const r = {};
   for (const id of Array.isArray(perfilPerms) ? perfilPerms : []) if (idEditavel(id)) r[id] = "permitir";
   for (const [id, ef] of Object.entries(excecoes || {})) if (idEditavel(id) && (ef === "permitir" || ef === "negar")) r[id] = ef;
@@ -104,7 +104,7 @@ export function efetivas({ admin, usuario, modulos, perfilPerms, excecoes }) {
       const id = `${m.k}.${a}`;
       if (def.fixa) { const eh = String(usuario || "").toLowerCase() === RESPONSAVEL_ACOES && tem; out[id] = { ativo: eh, origem: "fixa" }; continue; }
       if (!tem) { out[id] = { ativo: false, origem: ex[id] ? "excecao-" + ex[id] : "sem-modulo" }; continue; }
-      if (admin) { out[id] = { ativo: true, origem: "total" }; continue; }
+      if (admin) { out[id] = excecoes && excecoes[id] === "negar" ? { ativo: false, origem: "excecao-negar" } : { ativo: true, origem: "total" }; continue; }
       if (ex[id] === "negar") out[id] = { ativo: false, origem: "excecao-negar" };
       else if (excecoes && excecoes[id] === "permitir") out[id] = { ativo: true, origem: "excecao-permitir" };
       else if (perfil.has(id)) out[id] = { ativo: true, origem: "perfil" };
