@@ -10,9 +10,25 @@
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 import { colecaoValida, podeLer, erroGravar, temCentral, areaDaColecao } from "./_lib/ca.js";
+import { auditar } from "./_lib/auditoria.js";
+import { mesmoConteudo } from "./_lib/ct.js";
+import { msgsDe } from "./fc-publico.js";
 import { decide, negado, MSG_NEGADO } from "./_lib/permissoes.js";
 
 const MAX_DOC = 3_500_000;
+// Registro de alterações e exclusões: guarda como estava antes (documentos grandes, como as partes das bases, entram só com o tamanho)
+const COM_REGISTRO = new Set(["hlan", "loc_imv", "loc_aloj", "loc_link", "fc_at", "fc_sol", "fc_faq", "ti_notas", "ti_cfg", "ti_aquis", "cfg"]);
+const resumo = d => { const t = JSON.stringify(d ?? null); return t.length > 20000 ? { tamanho: t.length } : d; };
+// Conversa do Fale Conosco: mensagem do colaborador que chegou enquanto a tela do atendimento estava aberta não se perde ao salvar
+function juntarMensagens(salvo, novo) {
+  if (!salvo || !Array.isArray(salvo.msgs)) return novo;
+  const tem = new Set(msgsDe(novo).map(m => m.de + "|" + m.em + "|" + m.t));
+  const faltam = salvo.msgs.filter(m => m.de === "c" && !tem.has(m.de + "|" + m.em + "|" + m.t));
+  if (!faltam.length) return novo;
+  const msgs = msgsDe(novo).concat(faltam).sort((a, b) => String(a.em || "").localeCompare(String(b.em || "")));
+  const ultimaDoColab = msgs[msgs.length - 1].de === "c";
+  return { ...novo, msgs, ...(salvo.ult_col ? { ult_col: salvo.ult_col } : {}), ...(ultimaDoColab && novo.st === "RESOLVIDO" ? { st: "NOVA" } : {}) };
+}
 const idValido = id => typeof id === "string" && id.length > 0 && id.length <= 200;
 
 export const GET = rota(comLogin(async (_req, q, u) => {
@@ -57,16 +73,21 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   }
   if (e) return erro(e, 403);
   if (c.remover) {
+    const [antes] = COM_REGISTRO.has(col) ? await consulta("select dados from ca_docs where colecao = $1 and id = $2", [col, id]) : [];
     await consulta("delete from ca_docs where colecao = $1 and id = $2", [col, id]);
+    if (antes) await auditar(request, u, "central.excluir", { tipo: "central", id: col + "/" + id, nome: col }, resumo(antes.dados), null);
     return ok({ removido: true });
   }
-  const d = c.dados;
+  let d = c.dados;
   if (!d || typeof d !== "object" || Array.isArray(d)) return erro("Dados inválidos.", 400);
+  const [antes] = COM_REGISTRO.has(col) ? await consulta("select dados from ca_docs where colecao = $1 and id = $2", [col, id]) : [];
+  if (col === "fc_sol" && antes) d = juntarMensagens(antes.dados, d);
   const txt = JSON.stringify(d);
   if (txt.length > MAX_DOC) return erro("O registro ficou grande demais para guardar.", 413);
   await consulta(`insert into ca_docs (colecao, id, dados, atualizado_por) values ($1, $2, $3::jsonb, $4)
                   on conflict (colecao, id) do update set dados = excluded.dados, atualizado_por = excluded.atualizado_por, atualizado_em = now()`,
     [col, id, txt, u.id]);
+  if (antes && !mesmoConteudo(antes.dados, d)) await auditar(request, u, "central.editar", { tipo: "central", id: col + "/" + id, nome: col }, resumo(antes.dados), resumo(d));
   return ok({ salvo: true });
 }, { modulo: null }));
 
@@ -74,6 +95,7 @@ export const POST = rota(comLogin(async (request, _q, u) => {
 // O servidor muda só a situação; o resto da nota fica como Compras cadastrou.
 async function receberNotaTI(u, id) {
   if (!u.admin && !(u.modulos && u.modulos.ti)) return erro("Seu acesso não inclui o Setor de TI.", 403);
+  if (negado(u, "ti.ver")) return erro(MSG_NEGADO, 403);
   const [r] = await consulta("select dados from ca_docs where colecao = 'ti_notas' and id = $1", [id]);
   let n = null; try { n = r && r.dados && r.dados.j ? JSON.parse(r.dados.j) : null; } catch { n = null; }
   if (!n || n.del) return erro("Esta nota ainda não está registrada no sistema pelo setor de compras.", 404);

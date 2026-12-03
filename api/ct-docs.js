@@ -117,7 +117,8 @@ function erroRestrito(op, atual) {
   return null;
 }
 
-async function gravarOp(u, op) {
+// soConferir: roda todas as regras e não grava (o lote é conferido inteiro antes da primeira gravação)
+async function gravarOp(u, op, soConferir = false) {
   const { col, id } = op || {};
   if (!COLECOES.includes(col) || !id || typeof id !== "string" || id.length > 200) return "Coleção ou id inválido.";
   const nivel = nivelDe(u);
@@ -129,11 +130,13 @@ async function gravarOp(u, op) {
   if (op.restaurar) {
     if (col !== "candidatos" || !podeAcoesRestritas(u)) return "Seu acesso não permite restaurar da lixeira.";
     if (!atual || !atual.removido) return "Este cadastro não está na lixeira.";
+    if (soConferir) return null;
     await consulta("update ct_docs set removido = false, atualizado_por = $3, atualizado_em = now(), versao = nextval('ct_versao_seq') where colecao = $1 and id = $2", [col, id, u.id]);
     await registrar(u, col, id, "restaurou");
     return null;
   }
   if (op.remover) {
+    if (soConferir) return null;
     if (atual && !atual.removido) {
       await consulta("update ct_docs set removido = true, atualizado_por = $3, atualizado_em = now(), versao = nextval('ct_versao_seq') where colecao = $1 and id = $2", [col, id, u.id]);
       await registrar(u, col, id, "removeu");
@@ -144,6 +147,7 @@ async function gravarOp(u, op) {
   if (!d || typeof d !== "object" || Array.isArray(d)) return "Dados inválidos.";
   const txt = JSON.stringify(d);
   if (txt.length > MAX_DOC) return "O registro ficou grande demais para guardar.";
+  if (soConferir) return null;
   const sol = COM_SOLICITANTE.includes(col) ? norm(d.solicitante) || null : null;
   await consulta(`insert into ct_docs (colecao, id, dados, solicitante_norm, criado_por, atualizado_por)
                   values ($1, $2, $3::jsonb, $4, $5, $5)
@@ -159,6 +163,7 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   const c = await lerJSON(request); if (!c) return erro("Dados inválidos.", 400);
   const ops = Array.isArray(c.ops) ? c.ops : [c];
   if (!ops.length || ops.length > MAX_OPS) return erro(`Envie de 1 a ${MAX_OPS} operações por vez.`, 400);
+  if (ops.length > 1) for (const op of ops) { const e = await gravarOp(u, op, true); if (e) return erro(e, e.startsWith("Seu acesso") || e.startsWith("Você só") ? 403 : 400); }
   for (const op of ops) { const e = await gravarOp(u, op); if (e) return erro(e, e.startsWith("Seu acesso") || e.startsWith("Você só") ? 403 : 400); }
   return ok({ salvo: ops.length });
 }, { modulo: "contratacoes" }));

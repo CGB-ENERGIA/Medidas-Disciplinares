@@ -9,6 +9,7 @@
 //   linha igual          → não muda nada
 //   linha que não veio   → é mantida
 // Cada lote roda num único comando SQL (tudo ou nada). Reenviar o mesmo lote é seguro: vira "iguais".
+import { dataReal } from "./_lib/datas.js";
 import { createHash } from "node:crypto";
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
@@ -16,7 +17,7 @@ import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 const MAX_LOTE = 1500;
 const txt = (v, n) => String(v ?? "").trim().slice(0, n);
 const inteiro = (v, min, max) => (Number.isInteger(v) && v >= min && v <= max ? v : null);
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const ISO = { test: s => !!dataReal(s) };   // só datas que existem no calendário
 
 // Uma linha de batidas: minutos desde 00:00. Devolve null se a linha não serve.
 function normalizarBatida(r) {

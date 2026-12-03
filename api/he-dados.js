@@ -5,11 +5,12 @@
 //   GET /api/he-dados?tipo=batidas&de=&ate=&apos=       → uma página de batidas; "proximo" leva à página seguinte (null = acabou)
 //   GET /api/he-dados?tipo=ajustes                      → os últimos ajustes (antes/depois)
 // Linhas de batidas vão em formato compacto: [chapa, data, batidas, previsto, htrab, hbase, xent, xalm, xsai, xent2, xsai2].
+import { dataReal } from "./_lib/datas.js";
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, ok, erro } from "./_lib/auth.js";
 
 const PAGINA = 6000;   // ~1 MB por página, bem abaixo do limite de 4,5 MB da Vercel
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const ISO = { test: s => !!dataReal(s) };   // só datas que existem no calendário
 
 export const GET = rota(comLogin(async (_req, q) => {
   const tipo = q.get("tipo");

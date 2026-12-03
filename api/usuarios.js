@@ -61,6 +61,7 @@ const erroAcesso = (medidas, contratacoes, horas = null) => {
   return null;
 };
 // Quantos administradores ativos existem, sem contar o usuário informado
+const ID_OK = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const outrosAdmins = async id => (await consulta("select count(*)::int as n from usuarios where admin and ativo and excluido_em is null and id <> $1", [id]))[0].n;
 
 export const GET = rota(comLogin(async (_req, q, eu) => {
@@ -138,6 +139,7 @@ const outrosAdminsAtivos = async id => {
 
 export const PATCH = rota(comLogin(async (request, _q, eu) => {
   const c = await lerJSON(request); if (!c || !c.id) return erro("Dados inválidos.", 400);
+  if (!ID_OK.test(c.id)) return erro("Usuário não encontrado.", 404);
   const [u] = await comNovas(() => consulta(SELECT_U(X_NOVO), [c.id]), () => consulta(SELECT_U(X_VELHO), [c.id]));
   if (!u) return erro("Usuário não encontrado.", 404);
   if (u.pendente && !c.aprovar && c.ativo === true) return erro("Este pedido de acesso ainda não foi aprovado. Aprove escolhendo o nível em cada ambiente.", 400);
@@ -271,6 +273,7 @@ export const PATCH = rota(comLogin(async (request, _q, eu) => {
 
 export const DELETE = rota(comLogin(async (request, _q, eu) => {
   const c = await lerJSON(request); if (!c || !c.id) return erro("Dados inválidos.", 400);
+  if (!ID_OK.test(c.id)) return erro("Usuário não encontrado.", 404);
   if (c.id === eu.id) return erro("Você não pode excluir o próprio usuário.", 400);
   const [u] = await comNovas(() => consulta(SELECT_U(X_NOVO), [c.id]), () => consulta(SELECT_U(X_VELHO), [c.id]));
   if (!u) return erro("Usuário não encontrado.", 404);
@@ -286,10 +289,16 @@ export const DELETE = rota(comLogin(async (request, _q, eu) => {
                                           or exists (select 1 from ct_log where usuario_id = $1)
                                           or exists (select 1 from ca_docs where atualizado_por = $1)
                                           or exists (select 1 from ca_arquivos where enviado_por = $1) as usado`, [u.id]);
+  // Outros lugares que apontam para a pessoa (tabelas criadas depois). Sem a tabela no banco, não há o que conferir.
+  let preso = usado;
+  for (const onde of ["he_cargas where usuario_id = $1", "ct_links where criado_por = $1", "usuario_permissoes where por = $1"]) {
+    if (preso) break;
+    try { const [x] = await consulta(`select exists (select 1 from ${onde}) as sim`, [u.id]); preso = x.sim; } catch (e) { if (!/does not exist/.test(String(e && e.message))) throw e; }
+  }
   await consulta("delete from sessoes where usuario_id = $1", [u.id]);
   const alvo = { tipo: "usuario", id: u.id, nome: `${u.nome} (@${u.usuario})` };
   const resumo = { usuario: u.usuario, nome: u.nome, admin: u.admin, medidas: u.perfil, contratacoes: u.contratacoes, horas: u.horas_extras };
-  if (!usado) { await consulta("delete from usuarios where id = $1", [u.id]); await auditar(request, ator(eu), u.pendente ? "usuario.recusar" : "usuario.excluir", alvo, resumo, null, "Apagado de vez (sem histórico de uso)"); return ok({ excluido: true, definitivo: true }); }
+  if (!preso) { await consulta("delete from usuarios where id = $1", [u.id]); await auditar(request, ator(eu), u.pendente ? "usuario.recusar" : "usuario.excluir", alvo, resumo, null, "Apagado de vez (sem histórico de uso)"); return ok({ excluido: true, definitivo: true }); }
   // Já participou de medidas: não dá para apagar sem perder quem fez cada passo. Sai da lista, perde o acesso e libera o login.
   await consulta(`update usuarios set ativo = false, excluido_em = now(),
                          usuario = usuario || '.excluido.' || to_char(now(), 'YYYYMMDDHH24MISS') where id = $1`, [u.id]);

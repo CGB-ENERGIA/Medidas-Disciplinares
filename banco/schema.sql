@@ -365,7 +365,7 @@ create table if not exists he_cadastro (
 -- ============================================================
 -- A carga passa a aceitar também o banco de horas e as premissas
 alter table he_cargas drop constraint if exists he_cargas_tipo_check;
-alter table he_cargas add constraint he_cargas_tipo_check check (tipo in ('batidas', 'cadastro', 'banco', 'premissas'));
+alter table he_cargas add constraint he_cargas_tipo_check check (tipo in ('batidas', 'cadastro', 'banco', 'premissas', 'bancodin'));
 
 -- Fechamento do banco de horas por chapa e centro de custo. periodo = data de fechamento. Tempos em minutos (o saldo pode ser negativo).
 create table if not exists he_banco (
@@ -589,4 +589,39 @@ create trigger auditoria_somente_insercao before update or delete on auditoria
   for each row execute function bloquear_alteracao_auditoria();
 drop trigger if exists acessos_log_somente_insercao on acessos_log;
 create trigger acessos_log_somente_insercao before update or delete on acessos_log
+  for each row execute function bloquear_alteracao_auditoria();
+
+-- ---------- Auditoria e Testes: registro dos testes do site (só o administrador). Nada é apagado; o histórico não aceita alteração.
+create table if not exists testes_itens (
+  id            bigint generated always as identity primary key,
+  codigo        text unique,                       -- só os que vieram prontos da auditoria (evita importar duas vezes)
+  modulo        text not null,
+  indicador     text not null default '',
+  item          text not null,
+  esperado      text not null default '',
+  obtido        text not null default '',
+  status        text not null default 'pendente' check (status in ('aprovado', 'reprovado', 'pendente', 'na')),
+  problema      text not null default '',
+  correcao      text not null default '',
+  evidencia     text not null default '',
+  responsavel   text not null default '',
+  data_teste    date,
+  versao        int not null default 1,
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now(),
+  atualizado_por_nome text
+);
+create table if not exists testes_log (
+  id           bigint generated always as identity primary key,
+  item_id      bigint not null references testes_itens (id),
+  em           timestamptz not null default now(),
+  usuario_id   uuid,
+  usuario_nome text,
+  acao         text not null,
+  antes        jsonb,
+  depois       jsonb
+);
+create index if not exists testes_log_item_idx on testes_log (item_id, id desc);
+drop trigger if exists testes_log_somente_insercao on testes_log;
+create trigger testes_log_somente_insercao before update or delete on testes_log
   for each row execute function bloquear_alteracao_auditoria();

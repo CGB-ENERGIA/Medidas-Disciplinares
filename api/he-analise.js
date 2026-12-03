@@ -3,10 +3,11 @@
 //   POST /api/he-analise { acao: "dias", chapa, de, ate, tol }     → o detalhe dia a dia de um colaborador
 // "chapas" (opcional) é a lista de colaboradores que passaram nos filtros de filiação e na busca; sem ela vale a base toda.
 // As regras da HE do dia ficam todas na consulta DIA_SQL abaixo (uma só fonte para o resumo e para o detalhe).
+import { dataReal } from "./_lib/datas.js";
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const ISO = { test: s => !!dataReal(s) };   // só datas que existem no calendário
 const LIM_HE_DIA = 120;   // minutos: acima disso o dia conta em "dias com mais de 2 h de HE"
 
 /* Regras da HE do dia (mesmas da planilha de controle, com as correções combinadas). Parâmetros: $1 de, $2 até, $3 tolerância (min), $4 chapas (ou null).
@@ -131,6 +132,7 @@ const inicioPeriodo = ref => { const [a, m, d] = ref.split("-").map(Number); con
 export const POST = rota(comLogin(async (request, _q, _u) => {
   const c = await lerJSON(request);
   if (!c) return erro("Envie os dados em JSON.", 400);
+  if ((c.de && !ISO.test(c.de)) || (c.ate && !ISO.test(c.ate))) return erro("Período inválido: confira as datas.", 400);
   const de = ISO.test(c.de || "") ? c.de : null, ate = ISO.test(c.ate || "") ? c.ate : null;
   const tol = Number.isInteger(c.tol) && c.tol >= 0 && c.tol <= 1440 ? c.tol : 10;
 

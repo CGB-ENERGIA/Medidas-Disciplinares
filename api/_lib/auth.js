@@ -14,7 +14,7 @@ function lerCookie(request, nome) {
   const c = request.headers.get("cookie") || "";
   for (const parte of c.split(";")) {
     const i = parte.indexOf("=");
-    if (i > 0 && parte.slice(0, i).trim() === nome) return decodeURIComponent(parte.slice(i + 1).trim());
+    if (i > 0 && parte.slice(0, i).trim() === nome) { try { return decodeURIComponent(parte.slice(i + 1).trim()); } catch { return null; } }
   }
   return null;
 }

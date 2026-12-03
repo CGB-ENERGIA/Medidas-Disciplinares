@@ -14,7 +14,11 @@ export const GET = rota(comLogin(async (_req, q, u) => {
     if (!u.modulos[pedida]) return erro("Seu acesso não inclui esta área da Central.", 403);
     if (negado(u, pedida + ".ver")) return erro(MSG_NEGADO, 403);
     area = pedida;
-  } else if (!pedida && u.admin) area = "admin";
+  } else if (!pedida && u.admin) {
+    // A Central completa traz as quatro áreas: quem teve "Ver" retirado em alguma abre só as áreas que pode, uma por uma
+    if (AREAS_CA.some(a => negado(u, a + ".ver"))) return erro("O administrador retirou o seu acesso a uma das áreas. Abra cada área pelo menu.", 403);
+    area = "admin";
+  }
   else return erro(temCentral(u) ? "Área inválida." : "Seu acesso não inclui a Central Administrativa.", 403);
 
   const [c] = await consulta("select conteudo from ca_carga where area = $1", [area]);
