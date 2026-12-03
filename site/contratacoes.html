@@ -2768,8 +2768,8 @@ async function verCV(c, arq) {
     const resp = await fetch("/api/ct-arquivos?id=" + cv.id); if (!resp.ok) throw new Error("http " + resp.status);
     const blob = await resp.blob(), tipo = cv.tipo || blob.type || "", nome = (cv.nome || "").toLowerCase();
     if (/pdf/.test(tipo) || nome.endsWith(".pdf")) {
-      await Promise.all([carregar(LIB.pdfw), carregar(LIB.pdf)]);
-      const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = LIB.pdfw;
+      const [wsrc] = await Promise.all([carregar(LIB.pdfw), carregar(LIB.pdf)]);
+      const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = wsrc;
       const pdf = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
       corpo.innerHTML = "";
       const larg = Math.min(corpo.clientWidth - 24, 900);
@@ -5308,12 +5308,26 @@ const LIB = {
   docx: "https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js",
 };
 const libsCarregadas = {};
-function carregar(src) {
-  return libsCarregadas[src] || (libsCarregadas[src] = new Promise((ok, erro) => {
-    const s = document.createElement("script"); s.src = src; s.onload = ok;
-    s.onerror = () => { delete libsCarregadas[src]; erro(new Error("lib")); };
+// Cada biblioteca tem espelhos: se o primeiro endereço estiver bloqueado na rede, tenta o próximo
+const LIB_ESP = {
+  [LIB.pdf]: [LIB.pdf, "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"],
+  [LIB.pdfw]: [LIB.pdfw, "https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"],
+  [LIB.docx]: [LIB.docx, "https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js", "https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"],
+};
+function carregarUm(src, ms = 20000) {
+  return new Promise((ok, erro) => {
+    const s = document.createElement("script"); s.src = src; s.async = true;
+    const t = setTimeout(() => { s.remove(); erro(new Error("lib")); }, ms);
+    s.onload = () => { clearTimeout(t); ok(src); };
+    s.onerror = () => { clearTimeout(t); s.remove(); erro(new Error("lib")); };
     document.head.appendChild(s);
-  }));
+  });
+}
+function carregar(src) {
+  return libsCarregadas[src] || (libsCarregadas[src] = (async () => {
+    for (const u of LIB_ESP[src] || [src]) { try { return await carregarUm(u); } catch {} }
+    delete libsCarregadas[src]; throw { code: "lib" };
+  })());
 }
 function reduzirImg(file, max = 1800) {
   return new Promise((ok, erro) => {
@@ -5332,8 +5346,8 @@ function reduzirImg(file, max = 1800) {
 async function extrair(file) {
   const nome = (file.name || "").toLowerCase(), tipo = file.type || "";
   if (tipo === "application/pdf" || nome.endsWith(".pdf")) {
-    await Promise.all([carregar(LIB.pdfw), carregar(LIB.pdf)]);
-    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = LIB.pdfw;
+    const [wsrc] = await Promise.all([carregar(LIB.pdfw), carregar(LIB.pdf)]);
+    const lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = wsrc;
     const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
     let txt = "";
     for (let i = 1; i <= Math.min(pdf.numPages, 6); i++) {
@@ -5430,7 +5444,7 @@ async function lerCurriculo(file) {
   let cont;
   try { cont = await extrair(file); }
   catch (e) {
-    state.cv = { ...state.cv, status: "erro", arquivo: e && e.code === "tipo" ? null : file, msg: e && e.code === "tipo" ? "Formato não aceito. Use PDF, Word (.docx), foto (JPG ou PNG) ou texto." : "Não consegui abrir o arquivo. Se for PDF protegido por senha, salve outra cópia sem senha." };
+    state.cv = { ...state.cv, status: "erro", arquivo: e && e.code === "tipo" ? null : file, msg: e && e.code === "tipo" ? "Formato não aceito. Use PDF, Word (.docx), foto (JPG ou PNG) ou texto." : e && e.code === "lib" ? "Não consegui carregar o leitor de currículos (a rede pode estar bloqueando). O arquivo será guardado: preencha os dados à mão ou tente de novo." : "Não consegui abrir o arquivo. Se for PDF protegido por senha, salve outra cópia sem senha." };
     render(); return;
   }
   state.cv.cont = cont; state.cv.texto = cont.texto || "";
