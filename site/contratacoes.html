@@ -343,7 +343,7 @@ legend { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transfor
 .pk-combo input.pk-fora { border-color: #e2b56b; background: var(--warn-soft); }
 .pk-dica { display: block; position: absolute; left: 2px; right: 2px; top: calc(100% + 2px); line-height: 14px; pointer-events: none; font-size:12px; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-dica.aviso { color: var(--warn); }
-.pk-pop { position: fixed; z-index: 1000; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 44px rgba(43,42,42,.18), 0 2px 6px rgba(43,42,42,.08); display: flex; flex-direction: column; overflow: hidden; animation: pkIn .12s ease-out; font-size: 13.5px; }
+.pk-pop { position: fixed; z-index: 2400; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 44px rgba(43,42,42,.18), 0 2px 6px rgba(43,42,42,.08); display: flex; flex-direction: column; overflow: hidden; animation: pkIn .12s ease-out; font-size: 13.5px; }
 @keyframes pkIn { from { opacity: 0; transform: translateY(-4px); } }
 .pk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 8px; font-weight: 700; }
 .pk-head button { border: 0; background: var(--sunken); border-radius: 999px; padding: 4px 12px; font-weight: 600; color: var(--muted); }
@@ -368,7 +368,7 @@ legend { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transfor
 .pk-vazio { padding: 18px 14px; color: var(--muted); text-align: center; font-size: 13px; }
 .pk-rod { border-top: 1px solid var(--line); padding: 8px 12px; font-size: 12px; color: var(--muted); background: var(--sunken); }
 .pk-rod.aviso { color: var(--warn); background: var(--warn-soft); }
-.pk-fundo { position: fixed; inset: 0; z-index: 999; background: rgba(43,42,42,.38); }
+.pk-fundo { position: fixed; inset: 0; z-index: 2399; background: rgba(43,42,42,.38); }
 .pk-pop.pk-sheet { left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto !important; max-height: 74vh !important; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); animation: pkUp .18s ease-out; }
 .pk-sheet .pk-op { padding: 11px 12px; }
 @keyframes pkUp { from { transform: translateY(40px); opacity: 0; } }
@@ -943,7 +943,7 @@ input.cc-auto { background: var(--info-soft); border-color: var(--info-line); }
 .dp-wrap.tem .dp-txt { border-color: var(--info); background: var(--info-soft); color: var(--info); font-weight: 700; }
 .et-ctl .dp-wrap { width: 150px; }
 .et-ctl .dp-txt { min-height: 34px; padding: 5px 36px 5px 8px; font-size: 12.5px; }
-.dp-pop { position: fixed; z-index: 1000; width: 280px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--sh-2); padding: var(--s3); display: grid; gap: var(--s2); }
+.dp-pop { position: fixed; z-index: 2400; width: 280px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--sh-2); padding: var(--s3); display: grid; gap: var(--s2); }
 .dp-pop[hidden] { display: none; }
 .dp-cab { display: flex; align-items: center; justify-content: space-between; }
 .dp-cab b { font-size: var(--t-md); }
@@ -4474,11 +4474,16 @@ function render() {
   document.body.classList.toggle("larga", state.view === "banco");
   document.body.classList.toggle("tal-aberto", state.view === "banco" && (state.bancoAba === "inscritos" ? !!state.selTal : !!(state.sel && state.cand.get(state.sel)?.situacao === "banco")));
   const rol = document.scrollingElement, sy = rol ? rol.scrollTop : 0, mesmaTela = state._telaAnt === state.view;
+  // Acordeões (<details>) abertos: guarda pelo título e reabre depois de redesenhar, para não fechar ao lançar um resultado
+  const detKey = d => { const t = d.querySelector(":scope > summary b, :scope > summary"); return (d.closest("section[id]")?.id || "") + "|" + (t ? t.textContent.trim().slice(0, 80) : ""); };
+  const detAbertos = mesmaTela ? new Set([...el.querySelectorAll("details.sem[open]")].map(detKey)) : new Set();
+  const detFechados = mesmaTela ? new Set([...el.querySelectorAll("details.sem:not([open])")].map(detKey)) : new Set();
   // A ficha é redesenhada a cada atualização: guarda a rolagem dela e devolve ao mesmo ponto (se for o mesmo candidato)
   const gav0 = document.querySelector("body > .cd-ov .cd-gav"), gy = gav0 ? gav0.scrollTop : 0, gid = gav0 ? gav0.dataset.cid : "";
   document.querySelectorAll("body > .cd-ov").forEach(n => n.remove());
   el.innerHTML = migalha() + ro + f();
   el.querySelectorAll(".cd-ov").forEach(n => document.body.appendChild(n));
+  if (mesmaTela) el.querySelectorAll("details.sem").forEach(d => { const k = detKey(d); if (detAbertos.has(k)) d.open = true; else if (detFechados.has(k)) d.open = false; });
   document.body.classList.toggle("cd-modal", !!document.querySelector("body > .cd-ov"));
   if (rol && mesmaTela && sy) rol.scrollTop = sy;
   if (gy && gid) { const g1 = document.querySelector("body > .cd-ov .cd-gav"); if (g1 && g1.dataset.cid === gid) g1.scrollTop = gy; }
