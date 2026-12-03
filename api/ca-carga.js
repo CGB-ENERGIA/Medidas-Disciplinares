@@ -4,6 +4,8 @@
 // O cabeçalho x-ca-acesso diz à tela quem é a pessoa e o nível dela na área.
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, erro } from "./_lib/auth.js";
+import { gunzipSync, gzipSync } from "node:zlib";
+import { cargaDaArea } from "./_lib/ca-area.js";
 import { AREAS_CA, temCentral } from "./_lib/ca.js";
 import { negado, MSG_NEGADO } from "./_lib/permissoes.js";
 
@@ -25,7 +27,9 @@ export const GET = rota(comLogin(async (_req, q, u) => {
   if (!c) return erro("Os dados da Central ainda não foram carregados no banco (npm run central:banco).", 404);
   const nivel = u.admin ? "gestor" : u.modulos[area].nivel;
   const acesso = encodeURIComponent(JSON.stringify({ id: u.id, nome: u.nome, admin: !!u.admin, area, nivel, eqp: !!u.eqp, upd: !!u.upd }));
-  return new Response(c.conteudo, { headers: {
+  // A carga gravada antes de 03/12 ainda trazia alguns nomes de outras áreas: limpa de novo antes de entregar
+  const corpo = area === "admin" ? c.conteudo : gzipSync(JSON.stringify(cargaDaArea(JSON.parse(gunzipSync(c.conteudo)), area)));
+  return new Response(corpo, { headers: {
     "content-type": "application/json; charset=utf-8", "content-encoding": "gzip",
     "cache-control": "private, no-store", "x-ca-acesso": acesso } });
 }, { modulo: null }));

@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cargaDaArea } from "../api/_lib/ca-area.js";
 
 const AQUI = dirname(fileURLToPath(import.meta.url)), RAIZ = join(AQUI, "..");
 const ENTRADA = join(AQUI, "site", "central.html");
@@ -30,22 +31,7 @@ function lerCentral() {
 }
 
 // ---------- Dados por área ----------
-// Os indicadores gerais cruzam as áreas (ex.: o catálogo calcula todos), então cada área recebe a estrutura completa,
-// mas os dados pessoais das OUTRAS áreas vão em branco (nomes, matrículas, endereços, UCs, perguntas do Fale Conosco).
-const branco = l => (l || []).map(() => "");
-const tira = (lista, campos) => (lista || []).map(x => { const y = { ...x }; for (const c of campos) if (c in y) y[c] = ""; return y; });
-function cargaDaArea(D, area) {
-  if (area === "admin") return D;
-  const x = { ...D };
-  if (area !== "financeiro") {
-    x.d = { ...D.d, col: branco(D.d.col), sol: branco(D.d.sol), aut: branco(D.d.aut), mot: branco(D.d.mot) };
-    x.alim = { ...D.alim, d: { ...D.alim.d, col: branco(D.alim.d.col), sol: branco(D.alim.d.sol), aut: branco(D.alim.d.aut), mot: branco(D.alim.d.mot) } };
-    x.loc = { ...D.loc, imv: tira(D.loc.imv, ["lo", "end", "uca", "ucn", "ucag"]) };
-  }
-  if (area !== "patrimonio") x.pat = { ...D.pat, inv: tira(D.pat.inv, ["nm", "mat"]), cad: tira(D.pat.cad, ["nm", "mat", "nm2", "mat2"]), cron: tira(D.pat.cron, ["obs"]) };
-  if (area !== "atendimento") x.fc = { ...D.fc, at: tira(D.fc.at, ["nm", "mat", "q", "res"]) };
-  return x;
-}
+// A regra do que cada área recebe fica em api/_lib/ca-area.js (a mesma usada ao servir).
 export const AREAS = ["financeiro", "patrimonio", "atendimento", "ti", "admin"];
 
 if (acao === "site") {
@@ -53,6 +39,12 @@ if (acao === "site") {
   let s = html.slice(0, i + ABRE.length) + "{}" + html.slice(j);
   s = s.replace(LE_RAW, "RAW=(window.CA_CARGA||JSON.parse($('dados').textContent))");
   s = s.replace("<head>", '<head><script src="/ca-adaptador.js"></script>');
+  // Trava: o site/central.html passou a ser editado direto. Uma origem mais antiga (menos linhas) apagaria esse trabalho.
+  const linhas = t => t.split("\n").length;
+  if (existsSync(SAIDA) && linhas(readFileSync(SAIDA, "utf8")) > linhas(s) && !process.argv.includes("--forcar")) {
+    console.error("Parado: site/central.html atual é mais novo que a origem (central-administrativa/site/central.html). Gravar por cima apagaria trabalho recente.\nSe for isso mesmo: node central-administrativa/publicar.mjs site --forcar");
+    process.exit(1);
+  }
   writeFileSync(SAIDA, s);
   console.log(`site/central.html gerado sem dados (${(s.length / 1e6).toFixed(1)} MB).`);
 } else if (acao === "testar-areas") {          // só para conferência local: grava a carga de cada área em arquivos
@@ -76,6 +68,12 @@ if (acao === "site") {
   await db.connect();
   try {
     const { dados } = lerCentral();
+    // Trava: não troca os dados do banco por uma carga igual ou mais antiga
+    const { rows: [atual] } = await db.query("select max(gerado)::text as gerado from ca_carga");
+    if (atual && atual.gerado && String(dados.gerado || "") <= atual.gerado && !process.argv.includes("--forcar")) {
+      console.error(`Parado: o banco já tem a carga de ${atual.gerado} e a origem é de ${dados.gerado || "data desconhecida"}.\nSe for isso mesmo: node central-administrativa/publicar.mjs banco --forcar`);
+      process.exitCode = 1;
+    } else {
     for (const a of AREAS) {
       const gz = gzipSync(Buffer.from(JSON.stringify(cargaDaArea(dados, a))), { level: 9 });
       await db.query(`insert into ca_carga (area, conteudo, gerado) values ($1, $2, $3)
@@ -93,6 +91,7 @@ if (acao === "site") {
       console.log(`Lançamentos do Artifact importados: ${n} novo(s) de ${Object.keys(docs).length}.`);
     }
     console.log("Pronto: dados da Central no banco.");
+    }
   } finally { await db.end(); }
 } else {
   console.error("Use: node central-administrativa/publicar.mjs site | banco");

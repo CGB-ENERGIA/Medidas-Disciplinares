@@ -716,6 +716,7 @@ function lerPremissas(wb){
 }
 const lerArq=f=>new Promise((ok,err)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>err(fr.error);fr.readAsArrayBuffer(f)});
 async function lerArquivos(files){
+  UP.batidas=UP.cadastro=UP.banco=UP.premissas=null;   // só vale o que está na tela: arquivo escolhido antes e não aplicado não fica escondido na fila
   $('#prev').hidden=false;$('#prevtxt').textContent='Lendo os arquivos… (planilhas grandes levam alguns segundos)';$('#envmsg').textContent='';$('#resul').classList.add('hidden');
   const msgs=[];
   for(const f of files){

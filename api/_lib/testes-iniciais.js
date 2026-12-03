@@ -1,7 +1,7 @@
 // Testes da auditoria de 03/12/2026, feitos em ambiente isolado com uma cópia do banco. Sem nome, CPF ou chapa de ninguém.
 // A tela "Auditoria e Testes" mostra esta lista só para leitura enquanto o banco não tem as tabelas, e permite trazê-la depois.
 export const DATA_AUDITORIA = "2026-12-03", RESPONSAVEL = "Auditoria Claude";
-const A = "aprovado", R = "reprovado", P = "pendente", C = "Corrigido no código e retestado no ambiente de testes. Falta publicar o site.";
+const A = "aprovado", R = "reprovado", P = "pendente", C = "Corrigido, retestado no ambiente de testes e publicado em 03/12.", C2 = "Corrigido, retestado no ambiente de testes e publicado em 03/12.";
 const GA = "Gestão Administrativa", SEG = "Segurança e acesso", CT = "Contratações", HE = "Horas Extras", FIN = "Financeiro", PAT = "Patrimônio", AT = "Atendimento", TI = "Tecnologia (TI)", USU = "Usuários", ADM = "Infraestrutura";
 // [módulo, indicador, item, esperado, encontrado, situação, problema, correção, evidência]
 const L = [
@@ -48,7 +48,7 @@ const L = [
   [HE, "Carga", "Lote com data inexistente", "Recusa a linha", "Devolve 400", A, "Dava erro 500", C],
   [HE, "Análise", "Período com data inválida", "Recusa", "Devolve 400", A, "Dava erro 500", C],
   [HE, "Banco de horas", "Fórmulas do banco dinâmico", "Saldos coerentes", "Fórmulas conferem", A],
-  [HE, "Banco de horas", "Comparação com a planilha BANCO DE HORAS127", "Valores iguais", "Não comparado linha a linha", P, "", "Conferir com a planilha atual"],
+  [HE, "Banco de horas", "Importar BANCO DE HORAS127 e comparar linha a linha", "Valores iguais", "593 linhas, 8 colunas de horas, nenhuma diferença; reenviar não duplica", A, "", "", "Na cópia local. A planilha é de outubro; a do período que está no site não foi localizada"],
   [HE, "Dados", "Batidas atualizadas", "Até a data atual", "Param em 19/11; 1.103 dias com número ímpar de batidas; 55 chapas sem cadastro", R, "Base desatualizada e incompleta", "Carregar a base nova e completar o cadastro"],
   [HE, "Premissas", "Premissas de processo e base", "Preenchidas", "Tabela vazia", P, "O alerta de banco sai sem processo e base", "Carregar as premissas"],
   [HE, "Cadastro", "Sigla PDT e PDS", "PDT Presidente Dutra, PDS Pedreiras", "A padronização usa o inverso", P, "A tabela de Horas Extras contradiz o restante do site", "Confirmar qual vale nas planilhas de Horas Extras", "Decisão administrativa"],
@@ -57,24 +57,40 @@ const L = [
   [FIN, "Alimentação", "Linhas e valor contra a planilha de 19/11", "Iguais", "67.374 = 67.019 + 355 repetidas; R$ 1.795.403,26", A],
   [FIN, "Alimentação", "Base enviada em 30/11", "Publicada", "69.190 linhas no banco", P, "Planilha de 29/11 tem 69.545 linhas; falta confirmar se a diferença são repetidas", "Conferir a próxima carga"],
   [FIN, "Locação", "Imóveis, ativos e valor mensal", "Iguais", "127 imóveis, 116 ativos e R$ 242.204,44: iguais", A],
-  [FIN, "Abertura da tela", "Total de hospedagem nos primeiros segundos", "Total final desde o início", "Até cerca de 4 segundos aparece R$ 2.698.500,28; depois R$ 2.843.925,21", R, "O total aparece antes de os lançamentos manuais entrarem", "Mostrar \"Carregando\" até terminar"],
+  [FIN, "Abertura da tela", "Total de hospedagem nos primeiros segundos", "Total final desde o início", "Mostra aviso de carregamento até o total final", A, "Aparecia um total menor antes de os lançamentos manuais entrarem", C2, "Também com falha de rede"],
   [FIN, "Dados", "Diárias fora do padrão", "Valores coerentes", "Duas diárias com vírgula errada (R$ 11.250 e R$ 1.500 onde o total é R$ 112,50 e R$ 150)", R, "Erro de digitação. Os totais estão certos; distorce a maior diária", "Corrigir os dois lançamentos (NF 3097 e NF 2992)"],
-  [FIN, "Lançamentos", "Alteração e exclusão ficam registradas", "Registro de antes e depois", "Fica na auditoria", A, "Não havia registro", C + " Depende das tabelas de auditoria."],
+  [FIN, "Lançamentos", "Alteração e exclusão ficam registradas", "Registro de antes e depois", "Fica na auditoria", A, "Não havia registro", C],
   [PAT, "Inventário", "Resultado mensal contra a planilha", "Igual", "3.160 conformes, 556 não conformes e 194 não encontrados: iguais", A],
   [PAT, "Filtros", "Base e mês", "A soma das partes dá o total", "3.911 + 4 sem base = 3.915", A],
   [PAT, "Dados", "Valores e placas", "Coerentes", "88 de 976 valores em R$ 0,01; 1 placa repetida; 3 linhas sem situação", R, "Dados de origem incompletos", "Completar no cadastro"],
   [AT, "Fale Conosco", "Resposta do colaborador enquanto o atendimento salva", "Nenhuma mensagem se perde", "Mensagem preservada e protocolo reaberto", A, "A mensagem era perdida", C],
-  [AT, "Fale Conosco", "Excluir protocolo", "Fica registro", "Fica na auditoria", A, "Excluía sem registro", C + " Depende das tabelas de auditoria."],
+  [AT, "Fale Conosco", "Excluir protocolo", "Fica registro", "Fica na auditoria", A, "Excluía sem registro", C],
   [AT, "Filtros", "Base, coordenador, assunto, área e supervisor", "A soma das partes dá o total", "74; um registro sem coordenador, área e supervisor", A],
   [AT, "Dados", "Atendimentos contra a planilha de 18/11", "Iguais", "74 na tela e 74 na planilha; a carga inicial tem 68", A],
   [TI, "Arquivos", "Outra área baixa nota do TI", "Recusa", "Devolve 403", A, "Patrimônio, Atendimento e Financeiro baixavam pelo identificador", C],
   [TI, "Notas", "Confirmar recebimento com \"Ver\" retirado", "Recusa", "Devolve 403", A, "Ignorava a restrição", C],
   [ADM, "Páginas", "Varredura de todas as páginas em computador e celular", "Sem erro", "Sem erro de script, sem valor inválido e sem página quebrada", A, "", "", "1366 e 390 px"],
-  [ADM, "Páginas", "Financeiro, Início em 1366 px", "Sem rolagem lateral", "Passa 6 px", R, "Detalhe visual", "Ajustar a largura"],
-  [ADM, "Central", "Comandos central:site e central:banco", "Não desfazem trabalho recente", "A cópia de origem está mais antiga que o site publicado", R, "Rodar os comandos sobrescreve a tela atual e os dados com a versão velha", "Não rodar até igualar a origem", "Exige autorização"],
-  [ADM, "Central", "Separação de dados entre áreas na carga", "Cada área só recebe o seu", "Restam campos de nomes de outras áreas", R, "A preparação da carga deixa nomes residuais", "Ajustar publicar.mjs e republicar a carga", "Exige autorização"],
-  [ADM, "Importações", "Envio de planilhas novas pelas telas de atualização", "Grava e confere", "Não executado até o fim em todas as bases", P, "", "Testar com planilha de exemplo de cada base"],
-  [ADM, "Exportações", "Word, PDF e PowerPoint", "Conteúdo igual à tela", "Conteúdo não conferido", P, "", "Conferir um arquivo de cada tipo"],
+  [ADM, "Páginas", "Financeiro, Início sem rolagem lateral", "Sem rolagem lateral", "Sem rolagem em 390, 1151, 1280, 1366 e 1920 px", A, "Passava 6 px", C2],
+  [ADM, "Central", "Comandos central:site e central:banco", "Não desfazem trabalho recente", "Param quando a origem é mais antiga que o site ou o banco", A, "Rodar os comandos sobrescrevia a versão nova pela velha", C2],
+  [ADM, "Central", "Separação de dados entre áreas na carga", "Cada área só recebe o seu", "Nenhum nome de outra área nas 4 áreas", A, "Restavam campos com nomes de outras áreas", C2, "A limpeza é feita na entrega dos dados; a carga não foi alterada"],
+  [FIN, "Importação", "Hospedagem: enviar planilha, recarregar e ver em outro usuário", "Grava e confere", "Itapecuru: 1.762 linhas = 1.738 + 24 repetidas; igual para outro usuário", A, "A tela não dizia quantas repetidas ficaram de fora", C2],
+  [ADM, "Exportações", "Excel, CSV, Word, PDF e PowerPoint", "Conteúdo igual à tela", "Medidas 2.295, contratações 664 + 155 + 63, vagas 60, hospedagem e alimentação iguais até os centavos; Word, PDF e PowerPoint iguais", A],
+  [FIN, "Importação", "Hospedagem: mesma pessoa e datas em hotéis diferentes", "A definir", "A regra atual trata como repetida e descarta (3 casos em Bacabal e 1 em Pedreiras)", P, "Pode descartar uma despesa verdadeira", "Definir se hotel diferente conta como repetida", "Decisão administrativa"],
+  [FIN, "Importação", "Metas, alimentação e contas a pagar", "Grava, recarrega e recusa arquivo errado", "Metas iguais à planilha (diferença de 7 centavos por arredondamento); repetida de alimentação descartada; arquivo errado recusado", A],
+  [FIN, "Produtividade", "Documentos da equipe contra a planilha", "Iguais", "11.461 e 10.000 em dois arquivos: iguais", A],
+  [FIN, "Importação", "Contas a pagar com arquivo vazio", "Mensagem clara", "Avisa que a planilha está vazia", A, "Mostrava um erro técnico em inglês", C2],
+  [FIN, "Importação", "Contas a pagar com planilha antiga", "A definir", "Uma planilha mais velha substitui a atual sem avisar", P, "Pode reduzir os números por engano", "Definir se deve avisar antes de substituir", "Decisão administrativa"],
+  [HE, "Importação", "Trocar o arquivo antes de aplicar", "Só vale o arquivo da tela", "Fica só o último escolhido; dois juntos continuam aceitos", A, "O arquivo anterior continuava na fila sem aparecer e seria gravado junto", C2],
+  [HE, "Importação", "Prévia, modelos e arquivo errado", "A prévia não grava e o modelo é aceito", "Nada gravado na prévia; os 2 modelos são aceitos; arquivo errado é recusado", A],
+  [HE, "Cadastro", "Editar pela tela", "Grava, registra e permanece", "Gravou, ficou no histórico e permaneceu; consulta não vê o botão", A],
+  [CT, "Importação", "Planilha de vagas", "Não duplica", "60 vagas na planilha, 60 já abertas, 0 novas", A],
+  [CT, "Candidatos", "Cadastro pela tela", "Recusa vazio, CPF inválido e repetido; grava o correto", "Recusou os 3 e gravou o correto", A],
+  [GA, "Solicitação", "Assistente de 5 passos, campo a campo", "Não avança incompleto; envia ao coordenador", "Bloqueou sem colaborador, sem desvio e sem confirmar o texto; enviou com a medida certa", A],
+  [FIN, "Cadastros", "Hospedagem, imóvel e alojamento pelas telas", "Recusa vazio, grava e permanece", "Gravou, recalculou a edição e registrou na auditoria", A],
+  [AT, "Cadastros", "Atendimento pelas telas", "Recusa vazio, grava e permanece", "Gravou e mudou a situação", A],
+  [TI, "Cadastros", "Aquisição pelas telas", "Recusa vazio, grava e permanece", "Gravou; consulta não vê o botão", A],
+  [SEG, "Perfis", "Consulta tenta salvar no Financeiro e no Atendimento", "Não salva e avisa", "Avisa que o acesso é só de consulta", A, "A tela fingia salvar; nada ia para o banco", C2],
+  [ADM, "Exclusões", "Botões Excluir das telas", "Pede confirmação e exclui", "Não acionados nesta auditoria", P, "", "Testar com um registro de teste"],
 ];
 export const INICIAIS = L.map(([modulo, indicador, item, esperado, obtido, status, problema = "", correcao = "", evidencia = ""], k) =>
   ({ codigo: "AUD-0312-" + String(k + 1).padStart(3, "0"), modulo, indicador, item, esperado, obtido, status, problema, correcao, evidencia }));

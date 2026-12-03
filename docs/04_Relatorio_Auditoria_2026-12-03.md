@@ -1,8 +1,8 @@
 # Auditoria e correções de 03/12/2026
 
-Testes feitos em ambiente isolado, com uma cópia do banco. Nenhum dado real foi alterado e o site não foi publicado. Depois, com autorização, o npm run db:schema criou as tabelas novas em produção.
+Testes feitos em ambiente isolado, com uma cópia do banco. Nenhum dado real foi alterado. Com autorização, o npm run db:schema criou as tabelas novas em produção e as correções foram publicadas.
 
-Resultado: 70 itens, 46 aprovados, 10 reprovados e 14 pendentes.
+Resultado: 86 itens, 66 aprovados, 6 reprovados e 14 pendentes.
 
 ## 1. Problemas encontrados
 - **Segurança e acesso · Cookie de sessão malformado**: Dava erro 500.
@@ -37,7 +37,7 @@ Resultado: 70 itens, 46 aprovados, 10 reprovados e 14 pendentes.
 - **Horas Extras · Premissas de processo e base**: O alerta de banco sai sem processo e base.
 - **Horas Extras · Sigla PDT e PDS**: A tabela de Horas Extras contradiz o restante do site.
 - **Financeiro · Base enviada em 30/11**: Planilha de 29/11 tem 69.545 linhas; falta confirmar se a diferença são repetidas.
-- **Financeiro · Total de hospedagem nos primeiros segundos**: O total aparece antes de os lançamentos manuais entrarem.
+- **Financeiro · Total de hospedagem nos primeiros segundos**: Aparecia um total menor antes de os lançamentos manuais entrarem.
 - **Financeiro · Diárias fora do padrão**: Erro de digitação. Os totais estão certos; distorce a maior diária.
 - **Financeiro · Alteração e exclusão ficam registradas**: Não havia registro.
 - **Patrimônio · Valores e placas**: Dados de origem incompletos.
@@ -45,12 +45,18 @@ Resultado: 70 itens, 46 aprovados, 10 reprovados e 14 pendentes.
 - **Atendimento · Excluir protocolo**: Excluía sem registro.
 - **Tecnologia (TI) · Outra área baixa nota do TI**: Patrimônio, Atendimento e Financeiro baixavam pelo identificador.
 - **Tecnologia (TI) · Confirmar recebimento com "Ver" retirado**: Ignorava a restrição.
-- **Infraestrutura · Financeiro, Início em 1366 px**: Detalhe visual.
-- **Infraestrutura · Comandos central:site e central:banco**: Rodar os comandos sobrescreve a tela atual e os dados com a versão velha.
-- **Infraestrutura · Separação de dados entre áreas na carga**: A preparação da carga deixa nomes residuais.
+- **Infraestrutura · Financeiro, Início sem rolagem lateral**: Passava 6 px.
+- **Infraestrutura · Comandos central:site e central:banco**: Rodar os comandos sobrescrevia a versão nova pela velha.
+- **Infraestrutura · Separação de dados entre áreas na carga**: Restavam campos com nomes de outras áreas.
+- **Financeiro · Hospedagem: enviar planilha, recarregar e ver em outro usuário**: A tela não dizia quantas repetidas ficaram de fora.
+- **Financeiro · Hospedagem: mesma pessoa e datas em hotéis diferentes**: Pode descartar uma despesa verdadeira.
+- **Financeiro · Contas a pagar com arquivo vazio**: Mostrava um erro técnico em inglês.
+- **Financeiro · Contas a pagar com planilha antiga**: Pode reduzir os números por engano.
+- **Horas Extras · Trocar o arquivo antes de aplicar**: O arquivo anterior continuava na fila sem aparecer e seria gravado junto.
+- **Segurança e acesso · Consulta tenta salvar no Financeiro e no Atendimento**: A tela fingia salvar; nada ia para o banco.
 
 ## 2. Correções realizadas
-Corrigidas no código e retestadas no ambiente de testes. Falta publicar.
+Corrigidas e retestadas no ambiente de testes.
 - **Segurança e acesso · Cookie de sessão malformado**: Devolve 401.
 - **Segurança e acesso · Tabelas de auditoria, acessos, permissões e perfis no banco de produção**: Criadas em 03/12, sem mudança nas 32 tabelas anteriores.
 - **Segurança e acesso · Administrador com "Ver" retirado abre a Central completa**: Devolve 403.
@@ -68,11 +74,19 @@ Corrigidas no código e retestadas no ambiente de testes. Falta publicar.
 - **Contratações · Lote com uma operação recusada**: Nada foi gravado.
 - **Horas Extras · Lote com data inexistente**: Devolve 400.
 - **Horas Extras · Período com data inválida**: Devolve 400.
+- **Financeiro · Total de hospedagem nos primeiros segundos**: Mostra aviso de carregamento até o total final.
 - **Financeiro · Alteração e exclusão ficam registradas**: Fica na auditoria.
 - **Atendimento · Resposta do colaborador enquanto o atendimento salva**: Mensagem preservada e protocolo reaberto.
 - **Atendimento · Excluir protocolo**: Fica na auditoria.
 - **Tecnologia (TI) · Outra área baixa nota do TI**: Devolve 403.
 - **Tecnologia (TI) · Confirmar recebimento com "Ver" retirado**: Devolve 403.
+- **Infraestrutura · Financeiro, Início sem rolagem lateral**: Sem rolagem em 390, 1151, 1280, 1366 e 1920 px.
+- **Infraestrutura · Comandos central:site e central:banco**: Param quando a origem é mais antiga que o site ou o banco.
+- **Infraestrutura · Separação de dados entre áreas na carga**: Nenhum nome de outra área nas 4 áreas.
+- **Financeiro · Hospedagem: enviar planilha, recarregar e ver em outro usuário**: Itapecuru: 1.762 linhas = 1.738 + 24 repetidas; igual para outro usuário.
+- **Financeiro · Contas a pagar com arquivo vazio**: Avisa que a planilha está vazia.
+- **Horas Extras · Trocar o arquivo antes de aplicar**: Fica só o último escolhido; dois juntos continuam aceitos.
+- **Segurança e acesso · Consulta tenta salvar no Financeiro e no Atendimento**: Avisa que o acesso é só de consulta.
 
 ## 3. Testes aprovados
 - Segurança e acesso · Acesso sem login às rotas: Todas devolveram 401.
@@ -107,10 +121,12 @@ Corrigidas no código e retestadas no ambiente de testes. Falta publicar.
 - Horas Extras · Lote com data inexistente: Devolve 400.
 - Horas Extras · Período com data inválida: Devolve 400.
 - Horas Extras · Fórmulas do banco dinâmico: Fórmulas conferem.
+- Horas Extras · Importar BANCO DE HORAS127 e comparar linha a linha: 593 linhas, 8 colunas de horas, nenhuma diferença; reenviar não duplica.
 - Financeiro · Linhas e valor contra a planilha: 11.256 linhas = 11.124 + 131 repetidas + 1 vazia; valor igual até os centavos.
 - Financeiro · Base, mês, gerência e centro de custo: Iguais nos 4 filtros, combinado e limpo.
 - Financeiro · Linhas e valor contra a planilha de 19/11: 67.374 = 67.019 + 355 repetidas; R$ 1.795.403,26.
 - Financeiro · Imóveis, ativos e valor mensal: 127 imóveis, 116 ativos e R$ 242.204,44: iguais.
+- Financeiro · Total de hospedagem nos primeiros segundos: Mostra aviso de carregamento até o total final.
 - Financeiro · Alteração e exclusão ficam registradas: Fica na auditoria.
 - Patrimônio · Resultado mensal contra a planilha: 3.160 conformes, 556 não conformes e 194 não encontrados: iguais.
 - Patrimônio · Base e mês: 3.911 + 4 sem base = 3.915.
@@ -121,18 +137,32 @@ Corrigidas no código e retestadas no ambiente de testes. Falta publicar.
 - Tecnologia (TI) · Outra área baixa nota do TI: Devolve 403.
 - Tecnologia (TI) · Confirmar recebimento com "Ver" retirado: Devolve 403.
 - Infraestrutura · Varredura de todas as páginas em computador e celular: Sem erro de script, sem valor inválido e sem página quebrada.
+- Infraestrutura · Financeiro, Início sem rolagem lateral: Sem rolagem em 390, 1151, 1280, 1366 e 1920 px.
+- Infraestrutura · Comandos central:site e central:banco: Param quando a origem é mais antiga que o site ou o banco.
+- Infraestrutura · Separação de dados entre áreas na carga: Nenhum nome de outra área nas 4 áreas.
+- Financeiro · Hospedagem: enviar planilha, recarregar e ver em outro usuário: Itapecuru: 1.762 linhas = 1.738 + 24 repetidas; igual para outro usuário.
+- Infraestrutura · Excel, CSV, Word, PDF e PowerPoint: Medidas 2.295, contratações 664 + 155 + 63, vagas 60, hospedagem e alimentação iguais até os centavos; Word, PDF e PowerPoint iguais.
+- Financeiro · Metas, alimentação e contas a pagar: Metas iguais à planilha (diferença de 7 centavos por arredondamento); repetida de alimentação descartada; arquivo errado recusado.
+- Financeiro · Documentos da equipe contra a planilha: 11.461 e 10.000 em dois arquivos: iguais.
+- Financeiro · Contas a pagar com arquivo vazio: Avisa que a planilha está vazia.
+- Horas Extras · Trocar o arquivo antes de aplicar: Fica só o último escolhido; dois juntos continuam aceitos.
+- Horas Extras · Prévia, modelos e arquivo errado: Nada gravado na prévia; os 2 modelos são aceitos; arquivo errado é recusado.
+- Horas Extras · Editar pela tela: Gravou, ficou no histórico e permaneceu; consulta não vê o botão.
+- Contratações · Planilha de vagas: 60 vagas na planilha, 60 já abertas, 0 novas.
+- Contratações · Cadastro pela tela: Recusou os 3 e gravou o correto.
+- Gestão Administrativa · Assistente de 5 passos, campo a campo: Bloqueou sem colaborador, sem desvio e sem confirmar o texto; enviou com a medida certa.
+- Financeiro · Hospedagem, imóvel e alojamento pelas telas: Gravou, recalculou a edição e registrou na auditoria.
+- Atendimento · Atendimento pelas telas: Gravou e mudou a situação.
+- Tecnologia (TI) · Aquisição pelas telas: Gravou; consulta não vê o botão.
+- Segurança e acesso · Consulta tenta salvar no Financeiro e no Atendimento: Avisa que o acesso é só de consulta.
 
 ## 4. Pendências não resolvidas
 - Reprovado · **Segurança e acesso · Arquivo .env fora de pasta compartilhada**: O arquivo está em pasta sincronizada do OneDrive. Como resolver: Mover o .env e trocar a senha do banco. (Decisão administrativa)
 - Reprovado · **Gestão Administrativa · Qualidade do histórico importado**: 14 suspensões sem dias, 639 registros sem item e 4 linhas repetidas. Como resolver: Corrigir na planilha de origem.
 - Reprovado · **Contratações · Candidatos repetidos**: 27 nomes repetidos e 2 arquivos sem vínculo. Como resolver: Conferir com o Recrutamento.
 - Reprovado · **Horas Extras · Batidas atualizadas**: Param em 19/11; 1.103 dias com número ímpar de batidas; 55 chapas sem cadastro. Como resolver: Carregar a base nova e completar o cadastro.
-- Reprovado · **Financeiro · Total de hospedagem nos primeiros segundos**: Até cerca de 4 segundos aparece R$ 2.698.500,28; depois R$ 2.843.925,21. Como resolver: Mostrar "Carregando" até terminar.
 - Reprovado · **Financeiro · Diárias fora do padrão**: Duas diárias com vírgula errada (R$ 11.250 e R$ 1.500 onde o total é R$ 112,50 e R$ 150). Como resolver: Corrigir os dois lançamentos (NF 3097 e NF 2992).
 - Reprovado · **Patrimônio · Valores e placas**: 88 de 976 valores em R$ 0,01; 1 placa repetida; 3 linhas sem situação. Como resolver: Completar no cadastro.
-- Reprovado · **Infraestrutura · Financeiro, Início em 1366 px**: Passa 6 px. Como resolver: Ajustar a largura.
-- Reprovado · **Infraestrutura · Comandos central:site e central:banco**: A cópia de origem está mais antiga que o site publicado. Como resolver: Não rodar até igualar a origem. (Exige autorização)
-- Reprovado · **Infraestrutura · Separação de dados entre áreas na carga**: Restam campos de nomes de outras áreas. Como resolver: Ajustar publicar.mjs e republicar a carga. (Exige autorização)
 - Pendente · **Segurança e acesso · Administrador desfaz a própria restrição**: Consegue desfazer enquanto não há administrador principal. Como resolver: Definir o administrador principal. (Decisão administrativa)
 - Pendente · **Segurança e acesso · Pedido com usuário já existente**: A resposta revela que o login existe. Como resolver: Trocar por mensagem neutra, se desejado. (Decisão administrativa)
 - Pendente · **Gestão Administrativa · Outro supervisor cancela ou aplica solicitação alheia**: É permitido. Como resolver: Definir se só quem solicitou pode. (Decisão administrativa)
@@ -141,12 +171,12 @@ Corrigidas no código e retestadas no ambiente de testes. Falta publicar.
 - Pendente · **Contratações · Gestor cria candidato já concluído ou no banco**: É permitido pela API. Como resolver: Definir se deve bloquear. (Decisão administrativa)
 - Pendente · **Contratações · Gestor de Recrutamento remove vaga**: É permitido. Como resolver: Definir a regra. (Decisão administrativa)
 - Pendente · **Contratações · Vínculo da vaga com a pessoa**: Compara parte do nome. Como resolver: Vincular pelo usuário. (Decisão administrativa)
-- Pendente · **Horas Extras · Comparação com a planilha BANCO DE HORAS127**: Não comparado linha a linha. Como resolver: Conferir com a planilha atual.
 - Pendente · **Horas Extras · Premissas de processo e base**: Tabela vazia. Como resolver: Carregar as premissas.
 - Pendente · **Horas Extras · Sigla PDT e PDS**: A padronização usa o inverso. Como resolver: Confirmar qual vale nas planilhas de Horas Extras. (Decisão administrativa)
 - Pendente · **Financeiro · Base enviada em 30/11**: 69.190 linhas no banco. Como resolver: Conferir a próxima carga.
-- Pendente · **Infraestrutura · Envio de planilhas novas pelas telas de atualização**: Não executado até o fim em todas as bases. Como resolver: Testar com planilha de exemplo de cada base.
-- Pendente · **Infraestrutura · Word, PDF e PowerPoint**: Conteúdo não conferido. Como resolver: Conferir um arquivo de cada tipo.
+- Pendente · **Financeiro · Hospedagem: mesma pessoa e datas em hotéis diferentes**: A regra atual trata como repetida e descarta (3 casos em Bacabal e 1 em Pedreiras). Como resolver: Definir se hotel diferente conta como repetida. (Decisão administrativa)
+- Pendente · **Financeiro · Contas a pagar com planilha antiga**: Uma planilha mais velha substitui a atual sem avisar. Como resolver: Definir se deve avisar antes de substituir. (Decisão administrativa)
+- Pendente · **Infraestrutura · Botões Excluir das telas**: Não acionados nesta auditoria. Como resolver: Testar com um registro de teste.
 
 ## 5. Indicadores validados
 - Gestão Administrativa · Indicadores do Painel, Medidas, suspensões, advertências, pessoas, dias, reincidentes e bases: 1.130 medidas, 150 suspensões, 980 advertências, 555 pessoas, 467 dias e 183 reincidentes: iguais.
@@ -154,6 +184,7 @@ Corrigidas no código e retestadas no ambiente de testes. Falta publicar.
 - Gestão Administrativa · Bases, Desvios, municípios, frota, gestores, modelos, colaboradores e histórico contra os CSV: 47, 217, 317, 15, 21, 1.136 ativos e 2.314: iguais.
 - Contratações · Indicadores do Painel, Candidatos por situação: 102 em andamento, 45 no banco, 367 cancelados, 297 concluídos e 6 suspensos: iguais.
 - Horas Extras · Banco de horas, Fórmulas do banco dinâmico: Fórmulas conferem.
+- Horas Extras · Banco de horas, Importar BANCO DE HORAS127 e comparar linha a linha: 593 linhas, 8 colunas de horas, nenhuma diferença; reenviar não duplica.
 - Financeiro · Hospedagem, Linhas e valor contra a planilha: 11.256 linhas = 11.124 + 131 repetidas + 1 vazia; valor igual até os centavos.
 - Financeiro · Filtros, Base, mês, gerência e centro de custo: Iguais nos 4 filtros, combinado e limpo.
 - Financeiro · Alimentação, Linhas e valor contra a planilha de 19/11: 67.374 = 67.019 + 355 repetidas; R$ 1.795.403,26.
@@ -163,8 +194,7 @@ Corrigidas no código e retestadas no ambiente de testes. Falta publicar.
 - Atendimento · Filtros, Base, coordenador, assunto, área e supervisor: 74; um registro sem coordenador, área e supervisor.
 
 ## 6. Funcionalidades que ainda precisam de atenção
-- Publicação das correções do site e definição do administrador principal.
-- Importações de planilhas e conteúdo de Word, PDF e PowerPoint: não testados até o fim.
-- Banco de horas contra a planilha BANCO DE HORAS127: não comparado linha a linha.
-- Abertura do Financeiro: total parcial nos primeiros segundos.
-- Comandos central:site e central:banco: não rodar, a origem está mais antiga que o site.
+- Definição do administrador principal.
+- Botões Excluir: não acionados nesta auditoria.
+- Batidas de Horas Extras paradas em 19/11 e premissas vazias.
+- Planilhas antigas de Contas a Pagar substituem as novas sem aviso.
