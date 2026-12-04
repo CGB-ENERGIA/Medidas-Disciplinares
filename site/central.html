@@ -2970,7 +2970,7 @@ const PAGINAS=[
  {id:'lancar',nm:'Lançar no sistema',sub:'Cadastro sem planilha',ic:'mais',g:'Hospedagem / Alimentação'},
  {id:'verif',nm:'Verificação de notas',sub:'Conferir a nota quando chegar',ic:'cad',g:'Hospedagem / Alimentação'},
  {id:'controle',nm:'Pendências da base',sub:'Correções e lançamentos a revisar',ic:'alerta',g:'Hospedagem / Alimentação'},
- {id:'ger-ir',nm:'Painel gerencial',sub:'O que coordenadores e supervisores veem',ic:'gasto',g:'Controle de Locação'},{id:'loc-painel',nm:'Painel financeiro',sub:'Aluguel, água, energia e alojamentos · Operação e Visão gerencial',ic:'cad',g:'Controle de Locação'},{id:'loc-venc',nm:'Vencimentos',sub:'Dias que faltam: aluguel, luz, água e contratos',ic:'cal',g:'Controle de Locação'},{id:'loc-cad',nm:'Imóveis e alojamentos',sub:'Cadastro, alojamentos, contas do mês e histórico',ic:'chave',g:'Controle de Locação'},
+ {id:'ger-ir',nm:'Painel gerencial',sub:'Hospedagem e alojamentos de todas as equipes',ic:'gasto',g:'Controle de Locação'},{id:'loc-painel',nm:'Painel financeiro',sub:'Aluguel, água, energia e alojamentos · Operação e Visão gerencial',ic:'cad',g:'Controle de Locação'},{id:'loc-venc',nm:'Vencimentos',sub:'Dias que faltam: aluguel, luz, água e contratos',ic:'cal',g:'Controle de Locação'},{id:'loc-cad',nm:'Imóveis e alojamentos',sub:'Cadastro, alojamentos, contas do mês e histórico',ic:'chave',g:'Controle de Locação'},
  {id:'loc-busca',nm:'Histórico do imóvel',sub:'Tudo de um imóvel: contrato, contas e prazos',ic:'relogio',g:'Controle de Locação',hide:1,pai:'loc-cad'},
  
  {id:'loc-aluguel',nm:'Aluguel',sub:'Contratos e previsto × pago',ic:'cad',g:'Controle de Locação',hide:1,pai:'loc-painel'},
@@ -3586,7 +3586,11 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-lvis]');
   if(v){LVIS=v.dataset.lvis;try{localStorage.setItem('gaLocVis',LVIS)}catch(x){}const d=LVIS==='ger'?'loc-ger':LOPT;if(location.hash!=='#'+d)location.hash=d;else render();return}
   const g=e.target.closest('[data-lgo]');if(g){const [p,sec]=g.dataset.lgo.split('|');if(sec)LSEC=sec;if(p==='loc-agua'||p==='loc-energia'){LCF.st='pend'}if(location.hash!=='#'+p)location.hash=p;else render();scrollTo({top:0});return}
   const b=e.target.closest('[data-lgb]');if(b){LG.b=b.dataset.lgb;render()}});
-PG['ger-ir']=()=>{location.href='central.html?area=gerencial#onde';return '<div class="panel"><div class="empty" style="padding:22px">Abrindo o Painel gerencial…</div></div>'};
+/* Painel gerencial dentro do Financeiro (pedido do usuário, 04/12/2026): tudo, sem filtro de coordenador ou supervisor.
+   Mostra as mesmas telas do painel dos coordenadores (Onde se gasta e Alojamentos) com os dados completos do Financeiro. */
+let GSUB='onde';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gsub]');if(!b)return;GSUB=b.dataset.gsub;render()});
+PG['ger-ir']=()=>'<div class="ger-seg">'+hSeg('data-gsub',GSUB,[['onde','Hospedagem · Onde se gasta'],['aloj','Alojamentos']])+'</div>'+(GSUB==='aloj'?PG['ger-aloj']():tx(PG.onde()));
 PG['loc-painel']=()=>{location.replace('#'+(lVis()==='ger'?'loc-ger':LOPT));return ''};
 PG['loc-alojp']=()=>{LOPT='loc-alojp';if(!ALJ.rm&&FC_COL===null){ALJ.rm=1;try{fcColCarregar().then(()=>{try{if(pag().id==='loc-alojp')render()}catch(e){}})}catch(e){}}
   const X=aljLinhas();let cm='';try{const ok=new Set(aljFiltra(X).map(x=>x.a.id));cm=gerCustoMes(gerAlojLocal().filter(a=>ok.has(a.id)))}catch(e){}
