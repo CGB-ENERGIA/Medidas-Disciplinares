@@ -2248,6 +2248,7 @@ const ICON = {
   'mod-medidas': '<path d="M12 3v18M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/><path d="M8 21h8"/>',
   'mod-contratacoes': '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 13h18"/>',
   'mod-horas': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  'mod-gerencial': '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><circle cx="20" cy="8" r="1"/>',
   'mod-baixada': '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
   'mod-financeiro': '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
   'mod-patrimonio': '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -3068,19 +3069,23 @@ const MODULOS = {
   financeiro: { nome: "Financeiro", desc: "Hospedagem, alimentação, locação e produtividade", eyebrow: "Central Administrativa", titulo: "Financeiro", sub: "Hospedagem · Alimentação · Locação", ico: "mod-financeiro", inicio: "ca:", ca: true },
   patrimonio: { nome: "Patrimônio", desc: "Inventário, cronograma e bens", eyebrow: "Central Administrativa", titulo: "Patrimônio", sub: "Inventário 2026", ico: "mod-patrimonio", inicio: "ca:", ca: true },
   atendimento: { nome: "Atendimento", desc: "Fale Conosco: atendimentos aos colaboradores", eyebrow: "Central Administrativa", titulo: "Atendimento", sub: "Fale Conosco", ico: "mod-atendimento", inicio: "ca:", ca: true },
+  // Painel gerencial: as telas do Financeiro (central.html?area=gerencial) só com os dados da equipe. Aparece como ambiente
+  // só para quem NÃO tem o Financeiro (coordenador, supervisor e gerente liberados em Usuários).
+  gerencial: { nome: "Painel Gerencial", desc: "Hospedagem e alojamentos da sua equipe", eyebrow: "Financeiro", titulo: "Painel Gerencial", sub: "Hospedagem · Lotação · Luz e aluguel", ico: "mod-gerencial", inicio: "ca:", ca: true },
   ti: { nome: "Tecnologia (TI)", desc: "Custos, notas e aquisições do Setor de TI", eyebrow: "Central Administrativa", titulo: "Tecnologia (TI)", sub: "Controle de custos", ico: "mod-ti", inicio: "ca:", ca: true }
 };
 const NIVEL_CA = { usuario: "Consulta", gestor: "Gestor" };
 const ehCentral = m => !!(MODULOS[m] && MODULOS[m].ca);
 const NIVEL_CT = { usuario: "Solicitante", gestor: "Recrutamento" };
 const NIVEL_HE = { usuario: "Analista", gestor: "Carga e análise" };
-const modulosDoUsuario = () => Object.keys((state.user && state.user.modulos) || {}).filter(k => MODULOS[k]);
+const modulosDoUsuario = () => { const m = (state.user && state.user.modulos) || {}; return Object.keys(m).filter(k => MODULOS[k] && !(k === "gerencial" && (state.user.admin || m.financeiro))); };
 function moduloAtual() { const l = modulosDoUsuario(); return l.includes(state.modulo) ? state.modulo : l[0]; }
 // Como a pessoa é chamada em cada módulo (administrador em qualquer um)
 function acessoTxt(m) {
   const u = state.user; if (!u) return "";
   if (u.admin) return "Administrador";
   const a = u.modulos[m]; if (!a) return "";
+  if (m === "gerencial") return ({ supervisor: "Supervisor", coordenador: "Coordenador", gerente: "Gerente" })[a.papel] || "";
   return m === "medidas" || m === "baixada" ? ROLE_NOME[a.perfil] : m === "horas" ? NIVEL_HE[a.nivel] : ehCentral(m) ? NIVEL_CA[a.nivel] : NIVEL_CT[a.nivel];
 }
 // Ícones Lucide (SVG embutido) da tela de ambientes. Ambiente novo sem ícone aqui usa o quadrado de apps.
@@ -3088,6 +3093,7 @@ const HUB_ICO = {
   medidas: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
   contratacoes: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
   horas: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  gerencial: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><circle cx="20" cy="8" r="1"/>',
   baixada: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
   financeiro: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
   patrimonio: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
@@ -3440,7 +3446,7 @@ const iniciaisDe = n => String(n || "").split(" ").filter(Boolean).slice(0, 2).m
 // ====== Gestão de usuários: Pessoas | Perfis | Auditoria | Acessos ======
 // Tudo o que o painel faz passa por /api/usuarios, /api/perfis e /api/auditoria (o servidor é quem decide; a tela só mostra).
 const GU_ABAS = [["pessoas", "Pessoas"], ["perfis", "Perfis e permissões"], ["auditoria", "Auditoria"], ["acessos", "Acessos"]];
-const GU_ACAO = { "usuario.criar": "Cadastrou usuário", "usuario.dados": "Alterou dados", "usuario.admin": "Mudou administrador", "usuario.acessos": "Mudou acessos", "usuario.ativar": "Ativou", "usuario.desativar": "Desativou", "usuario.perfil": "Mudou perfil de acesso", "usuario.suspender": "Suspendeu", "usuario.reativar": "Reativou após suspensão", "usuario.senha": "Redefiniu senha", "usuario.permissoes": "Mudou permissões", "usuario.aprovar": "Aprovou pedido", "usuario.recusar": "Recusou pedido", "usuario.excluir": "Excluiu usuário", "perfil.criar": "Criou perfil", "perfil.editar": "Editou perfil", "perfil.excluir": "Excluiu perfil", "admin.principal": "Definiu administrador principal", "central.editar": "Alterou registro da Central", "central.excluir": "Excluiu registro da Central", "colaborador.sexo": "Corrigiu tratamento do colaborador" };
+const GU_ACAO = { "usuario.gerencial": "Mudou o Painel gerencial", "usuario.criar": "Cadastrou usuário", "usuario.dados": "Alterou dados", "usuario.admin": "Mudou administrador", "usuario.acessos": "Mudou acessos", "usuario.ativar": "Ativou", "usuario.desativar": "Desativou", "usuario.perfil": "Mudou perfil de acesso", "usuario.suspender": "Suspendeu", "usuario.reativar": "Reativou após suspensão", "usuario.senha": "Redefiniu senha", "usuario.permissoes": "Mudou permissões", "usuario.aprovar": "Aprovou pedido", "usuario.recusar": "Recusou pedido", "usuario.excluir": "Excluiu usuário", "perfil.criar": "Criou perfil", "perfil.editar": "Editou perfil", "perfil.excluir": "Excluiu perfil", "admin.principal": "Definiu administrador principal", "central.editar": "Alterou registro da Central", "central.excluir": "Excluiu registro da Central", "colaborador.sexo": "Corrigiu tratamento do colaborador" };
 const GU_EVENTO = { entrou: ["Entrou", "ok"], saiu: ["Saiu", ""], falhou: ["Senha errada", "warn"], bloqueado: ["Bloqueado", "warn"], suspenso: ["Suspenso", "warn"], inativo: ["Desativado", "off"], pendente: ["Pedido pendente", ""] };
 const GU_ORIGEM = { total: "Administrador: acesso total", base: "Vem do nível que a pessoa já tem", perfil: "Vem do perfil de acesso", "excecao-permitir": "Liberado só para esta pessoa", "excecao-negar": "Retirado só para esta pessoa", fixa: "Regra fixa do sistema", "sem-modulo": "A pessoa não tem este módulo", nenhuma: "Não faz parte do nível atual" };
 const gu = () => state.gu || (state.gu = { aba: "pessoas", q: "", fMod: "", fSit: "", fPerfil: "" });
@@ -3455,6 +3461,29 @@ async function carregarPerfis() { try { state.perfis = await api("/api/perfis");
 async function carregarFicha(id) {
   try { state.ficha = { id, ...(await api("/api/usuarios?id=" + encodeURIComponent(id))) }; } catch (e) { state.ficha = { id, erro: e.message }; }
   if (state.tab === "usuarios") render();
+  carregarGer(id);
+}
+// Painel gerencial: papel da pessoa (supervisor, coordenador ou gerente), nomes dela nos lançamentos de hospedagem e a equipe
+async function carregarGer(id) {
+  try {
+    const [g, op] = await Promise.all([api("/api/ca-gerencial?usuario=" + encodeURIComponent(id)), state.gerOp ? state.gerOp : api("/api/ca-gerencial?opcoes=1")]);
+    state.gerOp = op; if (state.ficha && state.ficha.id === id) { state.ficha.ger = g; if (state.tab === "usuarios") render(); }
+  } catch (e) { if (state.ficha && state.ficha.id === id) { state.ficha.ger = { erro: e.message }; if (state.tab === "usuarios") render(); } }
+}
+function guGer(u, F) {
+  const g = F.ger, op = state.gerOp;
+  if (!g) return `<p class="muted gu-nota">Carregando…</p>`;
+  if (g.erro) return `<p class="note warn">${esc(g.erro)}</p>`;
+  if (u.admin || u.financeiro) return `<p class="muted gu-nota">Quem tem o Financeiro (e o administrador) já vê o painel de todas as bases, dentro do Financeiro.</p>`;
+  const ed = F.gerEd || (F.gerEd = { papel: g.papel || "", nomes: (g.nomes || []).slice(), equipe: g.equipe || "" });
+  const lista = ed.papel === "coordenador" ? op.autorizadores : op.solicitantes, eqs = ed.papel === "coordenador" ? op.coordenadores : op.supervisores;
+  const nomes = ed.nomes.length ? ed.nomes : [""];
+  return `<div class="gu-dados"><label>Papel no painel<select id="gg-papel"><option value="">Sem painel</option>${[["supervisor", "Supervisor"], ["coordenador", "Coordenador"], ["gerente", "Gerente (vê tudo)"]].map(([k, t]) => `<option value="${k}" ${ed.papel === k ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    ${ed.papel && ed.papel !== "gerente" ? `${nomes.map((n, i) => `<label>${i ? "Outro jeito de escrever o nome" : `Nome nos lançamentos <small>como ${ed.papel === "coordenador" ? "autorizador" : "solicitante"}</small>`}<input type="text" class="gg-nome" list="gg-nomes" value="${esc(n)}" autocomplete="off" placeholder="Comece a digitar o nome"></label>`).join("")}
+      <label>Equipe no organograma <small>para os alojamentos</small><select id="gg-equipe"><option value="">Nenhuma</option>${eqs.map(e => `<option value="${esc(e.n)}" ${ed.equipe === e.n ? "selected" : ""}>${esc(e.n)} · ${e.p} pessoas</option>`).join("")}</select></label>
+      <datalist id="gg-nomes">${lista.map(x => `<option value="${esc(x.n)}">${x.l} lançamentos</option>`).join("")}</datalist>` : ""}</div>
+    <div class="actions">${ed.papel && ed.papel !== "gerente" ? `<button class="btn" data-act="gg-mais">+ Outro jeito de escrever o nome</button>` : ""}<button class="btn primary" data-act="gg-salvar" data-id="${u.id}">Salvar painel</button></div>
+    <p class="muted gu-nota">Supervisor vê a hospedagem que pediu; coordenador, a que autorizou ou pediu; gerente vê tudo. Os alojamentos vêm dos moradores da equipe escolhida no organograma.</p>`;
 }
 async function carregarAud(mais) {
   const g = gu(), f = g.fAud || (g.fAud = {}), a = state.aud = state.aud || { itens: [] };
@@ -3570,6 +3599,7 @@ function guFicha() {
         <label class="sw sw-adm gu-adm-sw" title="Controle total dos módulos e das pessoas"><input type="checkbox" data-adm="1" data-id="${u.id}" ${u.admin ? "checked" : ""} ${travaAdm ? "disabled" : ""}><i></i><b>Administrador</b></label>
         ${travaAdm && !eu ? `<p class="muted gu-nota">${u.principal ? "A conta do administrador principal só ele altera." : "Só o administrador principal mexe em administradores."}</p>` : ""}
         <div class="usu-ambs gu-ambs">${AMB_ACESSO.map(linhaAmb2).join("")}</div></section>
+      <section class="gu-sec"><h4>Painel gerencial</h4>${guGer({ ...lu, ...u }, F)}</section>
       <section class="gu-sec"><h4>Perfil de acesso</h4>
         <select id="gf-perfil" data-gu-perfil="${u.id}" ${u.admin ? "disabled" : ""} aria-label="Perfil de acesso"><option value="">Nenhum (vale só o nível de cada módulo)</option>${perfis.map(p => `<option value="${esc(p.chave)}" ${u.perfil_acesso === p.chave ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select>
         <p class="muted gu-nota">O perfil soma permissões ao nível que a pessoa já tem. Nunca tira o que o nível dá e nunca pula as regras do fluxo.</p></section>
@@ -3689,6 +3719,7 @@ document.addEventListener("change", e => {
   if (t.dataset.sw) { const a = AMB_ACESSO.find(x => x.k === t.dataset.sw); salvarAcesso(t.dataset.id, { [a.k]: t.checked ? a.padrao : "" }, t.checked ? `${a.nome}: acesso liberado como ${a.niveis[a.padrao]}.` : `${a.nome}: acesso removido.`); }
   else if (t.dataset.nv) salvarAcesso(t.dataset.id, { [t.dataset.nv]: t.value });
   else if (t.dataset.upd) salvarAcesso(t.dataset.id, { upd: t.checked }, t.checked ? "Pode atualizar as bases no Banco de atualizações." : "Não atualiza mais as bases.");
+  else if (t.id === "gg-papel" && state.ficha && state.ficha.gerEd) { const ed = state.ficha.gerEd; ed.papel = t.value; ed.nomes = [...document.querySelectorAll(".gg-nome")].map(i => i.value.trim()).filter(Boolean); render(); }
   else if (t.dataset.eqp) salvarAcesso(t.dataset.id, { eqp: t.checked }, t.checked ? "Produtividade da equipe liberada." : "Produtividade da equipe bloqueada.");
   else if (t.dataset.adm) {
     const u = state.usu.usuarios.find(x => x.id === t.dataset.id); if (!u) return;
@@ -3819,6 +3850,16 @@ document.addEventListener("click", async e => {
   if (act === "gu-ficha") { state.ficha = { id: b.dataset.id }; render(); carregarFicha(b.dataset.id); return; }
   if (act === "gu-fechar") { state.ficha = null; render(); return; }
   if (act === "gu-novo") { state.usuEdit = null; state.usuForm = null; state.usuNovoAberto = true; render(); const i = document.getElementById("nu-usuario"); if (i) i.focus(); return; }
+  if (act === "gg-mais" || act === "gg-salvar") {
+    const F = state.ficha; if (!F || !F.gerEd) return; const ed = F.gerEd;
+    ed.nomes = [...document.querySelectorAll(".gg-nome")].map(i => i.value.trim()).filter(Boolean);
+    const eq = document.getElementById("gg-equipe"); if (eq) ed.equipe = eq.value;
+    if (act === "gg-mais") { ed.nomes.push(""); render(); return; }
+    api("/api/ca-gerencial", "PATCH", { id: b.dataset.id, papel: ed.papel, nomes: ed.nomes, equipe: ed.equipe })
+      .then(r => { F.ger = { papel: r.papel, nomes: r.nomes, equipe: r.equipe }; F.gerEd = null; render(); toast(r.papel ? "Painel gerencial salvo. Vale no próximo login da pessoa." : "Painel gerencial retirado."); })
+      .catch(e => toast(e.message));
+    return;
+  }
   if (act === "gu-salvar-dados") { guPatch(b.dataset.id, { nome: document.getElementById("gf-nome").value, usuario: document.getElementById("gf-usuario").value }, "Dados atualizados."); return; }
   if (act === "gu-perm") { const id = state.ficha.id; try { await api("/api/usuarios", "PATCH", { id, permissoes: { [b.dataset.p]: b.dataset.ef } }); toast(b.dataset.ef ? "Exceção aplicada só a esta pessoa." : "Voltou ao padrão."); state.usu = null; render(); } catch (err) { toast(err.message); } return; }
   if (act === "gu-limpar-perm") { if (!confirm("Remover todas as exceções desta pessoa? Ela volta ao que o nível e o perfil dão.")) return; const m = {}; Object.keys(state.ficha.excecoes || {}).forEach(k => { m[k] = ""; }); guPatch(b.dataset.id, { permissoes: m }, "Exceções removidas."); return; }
@@ -3872,6 +3913,7 @@ function render() {
     document.getElementById("perfil-nome").textContent = nomeBonito(u.nome);
     document.getElementById("perfil-av").textContent = u.nome.split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
     document.getElementById("perfil-nota").textContent = u.admin ? "Administrador: controle total dos dois módulos e dos usuários."
+      : MOD0 === "gerencial" ? ({ supervisor: "Você vê a hospedagem que pediu e os alojamentos da sua equipe.", coordenador: "Você vê a hospedagem que autorizou ou pediu e os alojamentos da sua equipe.", gerente: "Você vê o painel de todas as bases." })[u.modulos.gerencial.papel] || ""
       : ehCentral(MOD0) ? ({ usuario: "Você consulta os indicadores desta área.", gestor: "Você consulta, lança e atualiza os dados desta área." })[u.modulos[MOD0].nivel]
       : MOD0 === "baixada" ? (u.role === "dp" ? "Você vê e lança para todos os colaboradores, muda escalas e importa a planilha." : "Você vê e lança para todos os colaboradores.")
       : MOD0 === "horas" ? ({ usuario: "Você analisa as horas extras de todas as bases.", gestor: "Você analisa, carrega a base de batidas e edita o cadastro." })[u.modulos.horas.nivel]

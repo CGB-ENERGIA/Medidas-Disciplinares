@@ -8,9 +8,12 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { cargaDaArea } from "./_lib/ca-area.js";
 import { AREAS_CA, temCentral } from "./_lib/ca.js";
 import { negado, MSG_NEGADO } from "./_lib/permissoes.js";
+import { cargaDoPainel } from "./ca-gerencial.js";
 
 export const GET = rota(comLogin(async (_req, q, u) => {
   const pedida = (q.get("area") || "").toLowerCase();
+  // Painel gerencial: as telas do Financeiro com só os dados da equipe da pessoa (montado em api/ca-gerencial.js)
+  if (pedida === "gerencial") return cargaDoPainel(q, u);
   let area;
   if (AREAS_CA.includes(pedida)) {
     if (!u.modulos[pedida]) return erro("Seu acesso não inclui esta área da Central.", 403);

@@ -1113,6 +1113,7 @@ html[data-tema="escuro"] .lleg{background:rgba(30,20,24,.94);border-color:rgba(2
 .tirank-r em[style*="--bc"]{background:var(--bc)!important;background-image:none!important;opacity:1!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.1)}
 
 /* Contas por base: cada base na sua cor (fc26) */
+body.area-gerencial .modo,body.area-gerencial #b-vis{display:none!important}
 html:not([data-tema="escuro"]) body.area-financeiro .vx-minis .vx-mini{border:1px solid rgba(60,20,30,.10);border-top:4px solid var(--bc,#8d1d31);border-radius:16px;background-color:#fff;background-image:linear-gradient(180deg,color-mix(in srgb,var(--bc,#8d1d31) 9%,#fff) 0,#fff 62%);padding:12px 14px 8px;transition:transform .15s,box-shadow .15s}
 html:not([data-tema="escuro"]) body.area-financeiro .vx-minis .vx-mini:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--bc,#8d1d31) 22%,transparent)}
 .vx-mini .vx-bd{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bc,#8d1d31);margin-right:6px;vertical-align:0}
@@ -2948,7 +2949,7 @@ const PAGINAS=[
  {id:'catalogo',nm:'Catálogo de indicadores',sub:'Fórmula, meta e fonte de cada um',ic:'lista',g:'Administrativo',hide:1,pai:'entrada'},
  {id:'ficha',nm:'Ficha do indicador',sub:'',ic:'painel',g:'Administrativo',hide:1,pai:'entrada'},
  {id:'inicio',nm:'Painel geral',sub:'Gasto, meta e evolução mês a mês',ic:'home',g:'Hospedagem / Alimentação'},
- {id:'onde',nm:'Onde se gasta',sub:'Bases, hotéis e colaboradores',ic:'pin',g:'Hospedagem / Alimentação'},
+ {id:'onde',nm:'Onde se gasta',sub:'Bases, hotéis e colaboradores',ic:'pin',g:'Hospedagem / Alimentação'},{id:'ger-aloj',nm:'Alojamentos da equipe',sub:'Lotação, aluguel, luz e água',ic:'cama',g:'Painel gerencial'},
  {id:'lancar',nm:'Lançar no sistema',sub:'Cadastro sem planilha',ic:'mais',g:'Hospedagem / Alimentação'},
  {id:'verif',nm:'Verificação de notas',sub:'Conferir a nota quando chegar',ic:'cad',g:'Hospedagem / Alimentação'},
  {id:'controle',nm:'Pendências da base',sub:'Correções e lançamentos a revisar',ic:'alerta',g:'Hospedagem / Alimentação'},
@@ -3325,6 +3326,31 @@ PG.bases=hVai('onde',()=>{H_DET='base'});PG.hoteis=hVai('onde',()=>{H_DET='hotei
 PG.qualidade=hVai('controle',()=>{H_CTL='pend'});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hdet],[data-hctl]');if(!b)return;if(b.dataset.hdet)H_DET=b.dataset.hdet;else H_CTL=b.dataset.hctl;render()});
 
+/* ===== PAINEL GERENCIAL · alojamentos da equipe (só na área gerencial; os números vêm prontos do servidor em RAW.loc.ger) ===== */
+/* No Financeiro a lista é montada aqui, com todos os alojamentos (mesma conta de api/_lib/gerencial.js); no Painel gerencial vem pronta do servidor */
+function gerAlojLocal(){const d=new Date(),hoje=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const I=new Map(((typeof LOC!=='undefined'&&LOC.imv)||[]).map(i=>[i.id,i])),L=[];
+  for(const a of (typeof ALJ!=='undefined'?ALJ.lista:[])){if(!a||a.del)continue;const i=I.get(a.imv)||null;if(i&&i.st&&i.st!=='ATIVO')continue;
+    const mor=(a.mor||[]).filter(m=>m&&m.nm&&(!m.sa||m.sa>hoje)),cap=+a.cap||0,alug=i?+i.v||0:+a.v||0,ms=i&&i.cons?Object.keys(i.cons).sort():[],ult=ms[ms.length-1],c=ult?i.cons[ult].map(x=>+x||0):[0,0];
+    L.push({id:a.id,nome:(i&&i.im)||a.id,b:a.b||(i&&i.b)||'',cidade:a.loc||(i&&i.loc)||'',vagas:cap,moradores:mor.length,daEquipe:null,vazias:Math.max(cap-mor.length,0),aluguel:alug,agua:c[0],luz:c[1],mesContas:ult||null})}
+  return L}
+PG['ger-aloj']=()=>{const G=(RAW.loc&&RAW.loc.ger)||{papel:'gerente',alojamentos:{lista:gerAlojLocal()}},L=(G.alojamentos.lista||[]).filter(a=>!F.base||a.b===F.base);
+  const soma=(xs,k)=>xs.reduce((t,x)=>t+(+x[k]||0),0),custo=a=>(a.aluguel||0)+(a.luz||0)+(a.agua||0),parado=a=>a.vagas?a.aluguel/a.vagas*a.vazias:0;
+  const bs=Object.keys(BASES).map(b=>{const x=L.filter(a=>a.b===b);return {b,n:x.length,vagas:soma(x,'vagas'),mor:soma(x,'moradores'),c:x.reduce((t,a)=>t+custo(a),0)}}).filter(x=>x.n);
+  const vagas=soma(L,'vagas'),mor=soma(L,'moradores'),tot=L.reduce((t,a)=>t+custo(a),0),par=L.reduce((t,a)=>t+parado(a),0);
+  const mes=(L.find(a=>a.mesContas)||{}).mesContas,mesTx=mes?mesNome(mes):'último mês com conta';
+  const tit=G.papel==='gerente'?'Painel dos alojamentos':'Alojamentos da equipe',quem=G.papel==='gerente'?'todas as bases':G.papel==='coordenador'?'alojamentos onde moram pessoas da sua coordenação':'alojamentos onde moram pessoas da sua equipe';
+  if(!L.length)return ubar(tit,quem,'pin')+chips()+'<div class="panel"><div class="empty" style="padding:22px">Nenhum alojamento com pessoas da sua equipe hoje.</div></div>';
+  return ubar(tit,esc(quem)+' · moradores de hoje · contas de '+esc(mesTx),'pin')+chips()+
+   '<div class="ubases">'+bs.map(x=>'<div class="bk" data-setbase="'+x.b+'" role="button" tabindex="0" style="cursor:pointer'+(F.base&&F.base!==x.b?';opacity:.55':'')+'"><span>'+x.b+'</span><b>'+Rk(x.c)+'</b><small>'+N(x.mor)+' de '+N(x.vagas)+' vagas · '+P(x.vagas?x.mor/x.vagas:0)+'</small></div>').join('')+
+   '<div class="bk geral"><span>Total</span><b>'+Rk(tot)+'</b><small>'+N(mor)+' de '+N(vagas)+' vagas · '+P(vagas?mor/vagas:0)+'</small></div></div>'+
+   '<div class="xg2">'+panel('Ocupação por alojamento','moradores ÷ vagas',metaBars(L.slice().sort((x,y)=>(x.vagas?x.moradores/x.vagas:1)-(y.vagas?y.moradores/y.vagas:1)).map(a=>({k:a.nome,sub:bnome(a.b)+' · '+a.cidade,v:a.vagas?a.moradores/a.vagas:0,rt:N(a.moradores)+' de '+N(a.vagas)+' vagas',tip:(a.daEquipe!=null?N(a.daEquipe)+' da sua equipe · ':'')+N(a.vazias)+' vagas vazias'})),{fmt:P}))+
+   panel('Quanto custam as vagas vazias','aluguel ÷ vagas × vagas vazias · '+Rk(par)+' por mês',metaBars(L.filter(a=>parado(a)>0).sort((x,y)=>parado(y)-parado(x)).map(a=>({k:a.nome,sub:bnome(a.b)+' · '+a.cidade,v:parado(a),rt:N(a.vazias)+' vaga'+(a.vazias>1?'s':'')+' vazia'+(a.vazias>1?'s':''),tip:'Aluguel '+R(a.aluguel)+' · '+N(a.vagas)+' vagas'}))))+'</div>'+
+   '<div class="xg2">'+panel('Custo do mês por alojamento','aluguel + luz + água · '+esc(mesTx),metaBars(L.slice().sort((x,y)=>custo(y)-custo(x)).map(a=>({k:a.nome,sub:bnome(a.b)+' · '+a.cidade,v:custo(a),rt:a.moradores?R(custo(a)/a.moradores)+' por morador':'sem moradores',tip:'Aluguel '+R(a.aluguel)+' · Luz '+R(a.luz)+' · Água '+R(a.agua)}))))+
+   panel('Conta de luz por alojamento',esc(mesTx),metaBars(L.filter(a=>a.luz>0).sort((x,y)=>y.luz-x.luz).map(a=>({k:a.nome,sub:bnome(a.b)+' · '+a.cidade,v:a.luz,rt:a.moradores?R(a.luz/a.moradores)+' por morador':'sem moradores'}))))+'</div>'+
+   panel('Todos os alojamentos',N(L.length)+' alojamentos',tabela([{h:'Alojamento',f:a=>'<b>'+esc(a.nome)+'</b>'},{h:'Base',f:a=>bnome(a.b)},{h:'Cidade',f:a=>esc(a.cidade)},
+     {h:'Vagas',n:1,f:a=>N(a.vagas),t:()=>N(vagas)},{h:'Moradores',n:1,f:a=>N(a.moradores),t:()=>N(mor)},{h:'Vazias',n:1,f:a=>N(a.vazias),t:()=>N(soma(L,'vazias'))},{h:'Ocupação',n:1,f:a=>P(a.vagas?a.moradores/a.vagas:0),t:()=>P(vagas?mor/vagas:0)},
+     {h:'Aluguel',n:1,f:a=>R(a.aluguel),t:()=>R(soma(L,'aluguel'))},{h:'Luz',n:1,f:a=>R(a.luz),t:()=>R(soma(L,'luz'))},{h:'Água',n:1,f:a=>R(a.agua),t:()=>R(soma(L,'agua'))},{h:'Por morador',n:1,f:a=>a.moradores?R(custo(a)/a.moradores):'–',t:()=>mor?R(tot/mor):'–'}],L,{tot:1}))};
 /* ===== CONTROLE DE LOCAÇÃO ===== */
 const LOC=RAW.loc||{imv:[],ren:[],grp:{},tot:{}};
 const LBASE={BCB:'Bacabal',PDT:'Presidente Dutra',STI:'Santa Inês',BDC:'Barra do Corda',ITM:'Itapecuru',PDS:'Pedreiras'};
@@ -6163,7 +6189,7 @@ SUG.carregar=async function(){if(!DBX)return;try{
   if(SUG.adm){try{const s=await DBX.collection('sug').get();const d=s.docs||s;SUG.todos=(d||[]).map(x=>({uid:x.id,...(x.data?x.data():x)}))}catch(e){SUG.todos=null}}
   SUG.pronto=true;sugBadge();const id=pag().id;if(id==='sugestoes'||id==='ajuda')render();
 }catch(e){console.warn('sug',e)}};
-setTimeout(function esperar(n){n=n||0;let ok=false;try{ok=!!DBX}catch(e){}if(ok)return SUG.carregar();if(n>40){SUG.pronto=true;return}setTimeout(()=>esperar(n+1),500)},300);
+setTimeout(function esperar(n){n=n||0;try{if(AREA&&AREA.id==='gerencial'){SUG.pronto=true;return}}catch(e){}let ok=false;try{ok=!!DBX}catch(e){}if(ok)return SUG.carregar();if(n>40){SUG.pronto=true;return}setTimeout(()=>esperar(n+1),500)},300);
 SUG.novas=()=>SUG.adm&&SUG.todos?SUG.todos.reduce((a,d)=>a+(d.itens||[]).filter(i=>i.st==='nova').length,0):0;
 function sugBadge(){try{renderRail()}catch(e){}}
 
@@ -6273,17 +6299,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ajxFechar()});
 /* ===== ÁREA: abrir a Central já filtrada por cartão (central.html?area=financeiro|patrimonio|ti|atendimento) ===== */
 const AREA=(()=>{let a='';try{a=(new URLSearchParams(location.search).get('area')||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}catch(e){}
   const M={
-    financeiro:{nm:'Financeiro',sub:'Hospedagem, alimentação, locação e produtividade',gs:['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'],ini:'inicio'},
+    financeiro:{nm:'Financeiro',sub:'Hospedagem, alimentação, locação e produtividade',gs:['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'],mais:['ger-aloj'],ini:'inicio'},
     patrimonio:{nm:'Patrimônio',sub:'Inventário, cronograma e bens',gs:['Patrimônio'],ini:'pat-painel'},
     ti:{nm:'Tecnologia (TI)',sub:'Custos, notas e aquisições',gs:['Setor de TI'],ini:'ti-custos'},
-    atendimento:{nm:'Atendimento',sub:'Fale Conosco',gs:['Fale Conosco'],ini:'fc-painel'}};
+    atendimento:{nm:'Atendimento',sub:'Fale Conosco',gs:['Fale Conosco'],ini:'fc-painel'},
+    /* Painel gerencial (coordenador, supervisor e gerente): as mesmas telas do Financeiro, com os dados só da equipe (o servidor já manda filtrado) */
+    gerencial:{nm:'Painel gerencial',sub:'Hospedagem e alojamentos da sua equipe',gs:[],ids:['onde','ger-aloj'],ini:'onde'}};
   return M[a]?Object.assign({id:a},M[a]):null})();
+/* fora do Painel gerencial a aba mostra todas as bases */
+if(!AREA||AREA.id!=='gerencial'){const g=PAGINAS.find(p=>p.id==='ger-aloj');if(g){g.nm='Painel dos alojamentos';g.sub='Lotação, aluguel, luz e água de todas as bases'}}
 if(AREA){
   /* fica só o que é da área, mais Ajuda; as páginas ocultas do Administrativo (ficha do indicador) continuam acessíveis pelos cliques */
-  const fica=PAGINAS.filter(p=>AREA.gs.includes(p.g)||p.g==='Ajuda'||(p.g==='Administrativo'&&p.id!=='entrada'&&p.hide)||p.id==='ti-nota');
+  const fica=PAGINAS.filter(p=>(AREA.ids?AREA.ids.includes(p.id):AREA.gs.includes(p.g))||(AREA.mais||[]).includes(p.id)||(p.g==='Ajuda'&&AREA.id!=='gerencial')||(p.g==='Administrativo'&&p.id!=='entrada'&&p.hide)||p.id==='ti-nota');
   const i0=fica.findIndex(p=>p.id===AREA.ini);if(i0>0)fica.unshift(fica.splice(i0,1)[0]);
   PAGINAS.splice(0,PAGINAS.length,...fica);
-  document.body.classList.add('area-'+AREA.id);
+  document.body.classList.add('area-'+AREA.id);if(AREA.id==='gerencial')document.body.classList.add('area-financeiro');
   try{if(AREA.id==='atendimento'&&!location.hash)history.replaceState(null,'','#fc-painel')}catch(e){}
   try{document.title=AREA.nm+' · Central Administrativa CGB'}catch(e){}
 }
@@ -7548,10 +7578,10 @@ function render(){document.body.classList.toggle('ti-aba',/^#ti-/.test(location.
   document.body.dataset.area=p.g;const ehPat=p.g!=='Hospedagem / Alimentação';document.body.classList.toggle('portal',p.g==='Administrativo');document.body.classList.toggle('pat',ehPat);
   {const fin=document.body.classList.contains('area-financeiro')||['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'].includes(p.g);if(VISAO==='ah'&&(!fin||location.hash!==VIS_H))VISAO='fin';const ah=fin&&VISAO==='ah';document.body.classList.toggle('vis-ah',ah);
   $('main').innerHTML=(ah?'<section data-pag="ah" class="upbi">'+PG.ahv()+'</section>':'<section data-pag="'+p.id+'" class="upbi">'+(ehPat?PG[p.id]():tx(PG[p.id]()))+'</section>');if(ah)[...$('main').firstElementChild.children].forEach(c=>c.classList.add('ahn'));document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',!ah&&b.dataset.modo===MODO));const bv=$('b-vis');if(bv){bv.hidden=!fin;bv.setAttribute('aria-pressed',ah)}}
-  $('tituloTop').textContent=p.g==='Equipe'?'Produtividade da equipe':p.g==='Ajuda'?(p.id==='sugestoes'?'Sugestões e dúvidas':'Como usar'):p.g==='Banco de dados'?'Banco de dados':p.g==='Controle de Locação'?'Controle de Locação':p.g==='Setor de TI'?'Setor de TI':p.g==='Administrativo'?'Administrativo':p.g==='Fale Conosco'?'Central do Fale Conosco':ehPat?'Central de Patrimônio':isA()?'Central de Alimentação':'Central de Hospedagem';document.title=$('tituloTop').textContent+' · CGB';
+  $('tituloTop').textContent=p.g==='Equipe'?'Produtividade da equipe':p.g==='Ajuda'?(p.id==='sugestoes'?'Sugestões e dúvidas':'Como usar'):p.g==='Banco de dados'?'Banco de dados':p.g==='Controle de Locação'?'Controle de Locação':p.g==='Setor de TI'?'Setor de TI':p.g==='Administrativo'?'Administrativo':p.g==='Fale Conosco'?'Central do Fale Conosco':p.g==='Painel gerencial'?'Painel gerencial':ehPat?'Central de Patrimônio':isA()?'Central de Alimentação':'Central de Hospedagem';document.title=$('tituloTop').textContent+' · CGB';
   document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===MODO&&VISAO!=='ah'));
   $('periodoTxt').textContent=VISAO==='ah'?ahPer():periodoTxt();const n=VISAO==='ah'?ahN():nFiltros();$('filtrosN').hidden=!n;$('filtrosN').textContent=n;
-  $('topAte').textContent=p.g==='Banco de dados'||p.g==='Controle de Locação'?dt(Math.floor(CUT/864e5)):p.g==='Setor de TI'?tiD((tiNotas()[0]||{}).emissao):p.g==='Administrativo'?dt(Math.floor(GER0/864e5)):p.g==='Fale Conosco'?dt(FC_ULT):ehPat?MES3[PAT_ULT-1]+'/2026':dt(Math.floor(CUT/864e5));
+  $('topAte').textContent=p.g==='Banco de dados'||p.g==='Controle de Locação'?dt(Math.floor(CUT/864e5)):p.g==='Setor de TI'?tiD((tiNotas()[0]||{}).emissao):p.g==='Administrativo'?dt(Math.floor(GER0/864e5)):p.g==='Fale Conosco'?dt(FC_ULT):p.g==='Painel gerencial'?dt(Math.floor(CUT/864e5)):ehPat?MES3[PAT_ULT-1]+'/2026':dt(Math.floor(CUT/864e5));
   ligar();ligarPortal();ligarTI();renderRail();popularFiltros();renderNav(p);
 }
 function setF(k,v){F[k]=F[k]===v?'':v;if(k==='ger'&&F.area&&AREA_GER[F.area]!==F.ger)F.area='';render()}

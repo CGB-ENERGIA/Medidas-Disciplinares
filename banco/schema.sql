@@ -708,3 +708,14 @@ create table if not exists bx_vinculo (
   por        text,
   em         timestamptz not null default now()
 );
+
+-- ---------- Painel gerencial (dez/2026)
+-- Quem vê o painel gerencial e de quem (escolhido pelo administrador em Usuários):
+--   ger_papel  supervisor | coordenador | gerente (gerente vê tudo; vazio = sem painel). Quem tem o Financeiro e o administrador veem tudo.
+--   ger_nomes  como o nome da pessoa aparece nos lançamentos de hospedagem (solicitante/autorizador)
+--   ger_equipe chave da pessoa na tabela equipes (coluna supervisor ou coordenador), para os moradores dos alojamentos
+alter table usuarios add column if not exists ger_papel text;
+alter table usuarios add column if not exists ger_nomes text[];
+alter table usuarios add column if not exists ger_equipe text;
+alter table usuarios drop constraint if exists usuarios_ger_check;
+alter table usuarios add constraint usuarios_ger_check check (ger_papel is null or ger_papel in ('supervisor', 'coordenador', 'gerente'));
