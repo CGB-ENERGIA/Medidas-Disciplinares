@@ -78,7 +78,7 @@ export function montarPainel({ linhas, alojamentos = [], imoveis = new Map(), es
     const cap = +a.cap || 0, ocup = mor.length, aluguel = i ? +i.v || 0 : +a.v || 0;
     const ms = i && i.cons ? Object.keys(i.cons).sort() : [], ult = ms[ms.length - 1];
     const [agua, luz] = ult ? i.cons[ult].map(x => +x || 0) : [0, 0];
-    aloj.push({ id: a.id, nome: (i && i.im) || a.id, b, cidade: a.loc || (i && i.loc) || "", vagas: cap, moradores: ocup, daEquipe,
+    aloj.push({ id: a.id, imv: a.imv || null, nome: (i && i.im) || a.id, b, cidade: a.loc || (i && i.loc) || "", vagas: cap, moradores: ocup, daEquipe,
       vazias: Math.max(cap - ocup, 0), aluguel, luz, agua, mesContas: ult || null,
       custoVaga: ocup ? Math.round((aluguel + luz + agua) / ocup * 100) / 100 : null });
   }
