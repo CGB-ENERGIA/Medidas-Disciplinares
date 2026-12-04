@@ -90,7 +90,7 @@ export async function cargaDoPainel(q, u) {
   const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const x = cargaGerencial({ carga, hlan: await docs("hlan"), alojamentos: (await docs("loc_aloj")).filter(a => !a.del), imoveis,
     escopo: { papel: escopo.papel, nomes: escopo.nomes, equipe }, hoje });
-  const acesso = encodeURIComponent(JSON.stringify({ id: u.id, nome: u.nome, admin: false, area: "gerencial", nivel: "usuario", papel: escopo.papel, eqp: false, upd: false }));
+  const acesso = encodeURIComponent(JSON.stringify({ id: u.id, nome: u.nome, admin: false, area: "gerencial", nivel: "usuario", papel: escopo.papel, tudo: !!quem.tudo, como: quem.tudo && escopo.papel !== "gerente" ? { papel: escopo.papel, equipe: escopo.chave, nomes: escopo.nomes } : null, eqp: false, upd: false }));
   return new Response(gzipSync(JSON.stringify(x)), { headers: { "content-type": "application/json; charset=utf-8", "content-encoding": "gzip", "cache-control": "private, no-store", "x-ca-acesso": acesso } });
 }
 

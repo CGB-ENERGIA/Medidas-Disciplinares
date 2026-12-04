@@ -1114,6 +1114,9 @@ html[data-tema="escuro"] .lleg{background:rgba(30,20,24,.94);border-color:rgba(2
 
 /* Contas por base: cada base na sua cor (fc26) */
 body.area-gerencial .modo,body.area-gerencial #b-vis{display:none!important}
+.ger-como{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line)}
+.ger-como label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}.ger-como select{min-width:280px;max-width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit}
+.ger-como small{color:var(--muted);font-size:12.5px}
 /* Painel dos alojamentos: números para cobrar e vagas em quadradinhos */
 .gks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 16px}
 .gk{background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
@@ -2967,12 +2970,12 @@ const PAGINAS=[
  {id:'lancar',nm:'Lançar no sistema',sub:'Cadastro sem planilha',ic:'mais',g:'Hospedagem / Alimentação'},
  {id:'verif',nm:'Verificação de notas',sub:'Conferir a nota quando chegar',ic:'cad',g:'Hospedagem / Alimentação'},
  {id:'controle',nm:'Pendências da base',sub:'Correções e lançamentos a revisar',ic:'alerta',g:'Hospedagem / Alimentação'},
- {id:'loc-painel',nm:'Painel da locação',sub:'Aluguel, água, energia e alojamentos · Operação e Visão gerencial',ic:'cad',g:'Controle de Locação'},{id:'loc-venc',nm:'Vencimentos',sub:'Dias que faltam: aluguel, luz, água e contratos',ic:'cal',g:'Controle de Locação'},{id:'loc-cad',nm:'Imóveis e alojamentos',sub:'Cadastro, alojamentos, contas do mês e histórico',ic:'chave',g:'Controle de Locação'},
+ {id:'ger-ir',nm:'Painel gerencial',sub:'O que coordenadores e supervisores veem',ic:'gasto',g:'Controle de Locação'},{id:'loc-painel',nm:'Painel financeiro',sub:'Aluguel, água, energia e alojamentos · Operação e Visão gerencial',ic:'cad',g:'Controle de Locação'},{id:'loc-venc',nm:'Vencimentos',sub:'Dias que faltam: aluguel, luz, água e contratos',ic:'cal',g:'Controle de Locação'},{id:'loc-cad',nm:'Imóveis e alojamentos',sub:'Cadastro, alojamentos, contas do mês e histórico',ic:'chave',g:'Controle de Locação'},
  {id:'loc-busca',nm:'Histórico do imóvel',sub:'Tudo de um imóvel: contrato, contas e prazos',ic:'relogio',g:'Controle de Locação',hide:1,pai:'loc-cad'},
  
  {id:'loc-aluguel',nm:'Aluguel',sub:'Contratos e previsto × pago',ic:'cad',g:'Controle de Locação',hide:1,pai:'loc-painel'},
- {id:'loc-ger',nm:'Painel da locação · Visão gerencial',sub:'',ic:'gasto',g:'Controle de Locação',hide:1,pai:'loc-painel'},
- {id:'loc-alojp',nm:'Painel da locação · Alojamentos',sub:'',ic:'cama',g:'Controle de Locação',hide:1,pai:'loc-painel'},
+ {id:'loc-ger',nm:'Painel financeiro · Visão gerencial',sub:'',ic:'gasto',g:'Controle de Locação',hide:1,pai:'loc-painel'},
+ {id:'loc-alojp',nm:'Painel financeiro · Alojamentos',sub:'',ic:'cama',g:'Controle de Locação',hide:1,pai:'loc-painel'},
  {id:'loc-agua',nm:'Água',sub:'Contas de água dos imóveis',ic:'agua',g:'Controle de Locação',hide:1,pai:'loc-painel'},
  {id:'loc-energia',nm:'Energia',sub:'Contas de energia dos imóveis',ic:'raio',g:'Controle de Locação',hide:1,pai:'loc-painel'},
  {id:'loc-aloj',nm:'Alojamentos',sub:'Vagas, moradores e aluguel',ic:'cama',g:'Controle de Locação',hide:1,pai:'loc-cad'},
@@ -3576,13 +3579,14 @@ function lFazer(){const C=lCalc(),at=C.I.filter(i=>i.st==='ATIVO'),ref=lMesRef0(
   if(!it.length)return '<div class="note">Nada pendente agora: aluguéis, contas e vencimentos em dia.</div>';
   return '<div class="lfz"><span class="lfz-t">Para fazer agora</span><div class="lfz-g">'+it.map(([p,sec,ic,t,s,c])=>'<button type="button" class="lfz-i '+c+'" data-lgo="'+p+'|'+sec+'">'+ico(ic)+'<span><b>'+t+'</b><small>'+s+'</small></span></button>').join('')+'</div></div>'}
 function lPainelTop(at,sub){const v=at==='loc-ger'?'ger':'op';
-  return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico(v==='ger'?'gasto':'cad')+'</span><div class="ubar-t"><span class="ubar-tag">Controle de Locação</span><h2>Painel da locação</h2><span>'+sub+'</span></div></div>'+
+  return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico(v==='ger'?'gasto':'cad')+'</span><div class="ubar-t"><span class="ubar-tag">Controle de Locação</span><h2>Painel financeiro</h2><span>'+sub+'</span></div></div>'+
    '<div class="ubar-r"><div class="lvis" role="radiogroup" aria-label="Escolha a visão"><button type="button" role="radio" aria-checked="'+(v==='op')+'" data-lvis="op" class="'+(v==='op'?'on':'')+'">'+ico('lista')+' Operação</button><button type="button" role="radio" aria-checked="'+(v==='ger')+'" data-lvis="ger" class="'+(v==='ger'?'on':'')+'">'+ico('gasto')+' Visão gerencial</button></div></div></div>'+
    (v==='op'?'<div class="tiseg hseg luni" role="tablist" aria-label="Contas da locação">'+L_OPT.map(([p,t,ic])=>'<button type="button" role="tab" aria-selected="'+(at===p)+'" data-lgo="'+p+'|" class="'+(at===p?'on':'')+'">'+ico(ic)+' '+t+'</button>').join('')+'</div>'+lFazer():'')}
 document.addEventListener('click',e=>{const v=e.target.closest('[data-lvis]');
   if(v){LVIS=v.dataset.lvis;try{localStorage.setItem('gaLocVis',LVIS)}catch(x){}const d=LVIS==='ger'?'loc-ger':LOPT;if(location.hash!=='#'+d)location.hash=d;else render();return}
   const g=e.target.closest('[data-lgo]');if(g){const [p,sec]=g.dataset.lgo.split('|');if(sec)LSEC=sec;if(p==='loc-agua'||p==='loc-energia'){LCF.st='pend'}if(location.hash!=='#'+p)location.hash=p;else render();scrollTo({top:0});return}
   const b=e.target.closest('[data-lgb]');if(b){LG.b=b.dataset.lgb;render()}});
+PG['ger-ir']=()=>{location.href='central.html?area=gerencial#onde';return '<div class="panel"><div class="empty" style="padding:22px">Abrindo o Painel gerencial…</div></div>'};
 PG['loc-painel']=()=>{location.replace('#'+(lVis()==='ger'?'loc-ger':LOPT));return ''};
 PG['loc-alojp']=()=>{LOPT='loc-alojp';if(!ALJ.rm&&FC_COL===null){ALJ.rm=1;try{fcColCarregar().then(()=>{try{if(pag().id==='loc-alojp')render()}catch(e){}})}catch(e){}}
   const X=aljLinhas();let cm='';try{const ok=new Set(aljFiltra(X).map(x=>x.a.id));cm=gerCustoMes(gerAlojLocal().filter(a=>ok.has(a.id)))}catch(e){}
@@ -3850,7 +3854,7 @@ function aljLista(){const X=aljLinhas(1),vis=aljFiltra(X);
 function aljPagina(){const X=aljLinhas(1);
   const vazio='<div class="panel"><div class="empty" style="padding:22px">Nenhum alojamento cadastrado ainda.<br><br>'+(ALJ_SEED.length&&(lPodeCad()||!DBX)?'<button type="button" class="btn primary" data-alj="importar">Carregar a base inicial da planilha ('+N(ALJ_SEED.length)+' alojamentos)</button><br><small class="muted">Os moradores e vagas vêm da planilha de controle; o aluguel vem do cadastro de imóveis. Depois disso, tudo se atualiza aqui no site.</small>':'Peça a quem edita o site para cadastrar os alojamentos.')+'</div></div>';
   if(!ALJ.lista.length)return aljUbar('', 0)+vazio;
-  return aljUbar('<button type="button" class="btn" data-alj="excel">Baixar Excel</button> <button type="button" class="btn primary" data-alj="novo">+ Novo alojamento</button>',1)+aljChips()+'<p class="tnota">Aqui é o cadastro: vagas, moradores e ficha de cada alojamento. Os gráficos ficam em <a class="tidtag" href="#loc-alojp">Painel da locação · Alojamentos</a>.</p>'+aljLista()}
+  return aljUbar('<button type="button" class="btn" data-alj="excel">Baixar Excel</button> <button type="button" class="btn primary" data-alj="novo">+ Novo alojamento</button>',1)+aljChips()+'<p class="tnota">Aqui é o cadastro: vagas, moradores e ficha de cada alojamento. Os gráficos ficam em <a class="tidtag" href="#loc-alojp">Painel financeiro · Alojamentos</a>.</p>'+aljLista()}
 function aljFicha(){const a=ALJ.ed,e=aljEf(a),dup=aljDup(),al=aljAl(a,dup),i=e.i;
   const inp=(k,lab,t,extra)=>'<label><small>'+lab+'</small><input type="'+(t||'text')+'" data-alje="'+k+'" value="'+esc(a[k]==null?'':String(a[k]))+'"'+(extra||'')+'></label>';
   const imvs=LOC.imv.slice().sort((x,y)=>(lbn(x.b)+(x.end||x.im)).localeCompare(lbn(y.b)+(y.end||y.im)));
@@ -6081,7 +6085,7 @@ const AJ={
     'loc-cad':['Imóveis e alojamentos','Cadastro dos imóveis, alojamentos e moradores, contas do mês e histórico, em abas no topo da página.','Os meses aparecem a partir do mês atual; dá para editar qualquer informação.','Ao salvar, aluguel, água e energia se atualizam sozinhos.'],
     'loc-aloj':['Imóveis e alojamentos · Alojamentos','Vagas, moradores e aluguel de cada alojamento.','Cada alojamento está ligado a um imóvel do Controle de Locação, de onde vêm aluguel, base e contrato.','Os moradores são conferidos com o cadastro de colaboradores (RM).'],
     'loc-venc':['Vencimentos','Ver quantos dias faltam para pagar aluguel, luz e água e para acabar os contratos.','Filtre pela base ou pelo tipo de conta. Clique na conta para abrir o histórico do imóvel.','As contas contam 2 dias antes do vencimento. Onde aparece "Sem dia definido", informe o dia em Imóveis e alojamentos.'],
-    'loc-painel':['Painel da locação','Aluguel, água, energia e alojamentos num lugar só.','No alto, troque entre Operação (para quem lança e paga) e Visão gerencial (os indicadores para a coordenação).','A escolha fica guardada neste computador.'],
+    'loc-painel':['Painel financeiro','Aluguel, água, energia e alojamentos num lugar só.','No alto, troque entre Operação (para quem lança e paga) e Visão gerencial (os indicadores para a coordenação).','A escolha fica guardada neste computador.'],
     'loc-busca':['Imóveis e alojamentos · Histórico do imóvel','Ver tudo de um imóvel num lugar só.','Busque pela UC, locador ou endereço, ou clique no imóvel na lista.','A ficha mostra prazos, quanto custou mês a mês, o que mudou no ano, locação, luz, água e alojamento.'],
     'loc-aluguel':['Aluguel','Previsto × pago, pendências e contratos a vencer.','A linha do tempo mostra os contratos que vencem primeiro; a grade mostra a situação de cada mês.','Use o filtro de mês de referência para ver meses anteriores.'],
     'loc-agua':['Água','Contas de água dos imóveis, por base e por imóvel.','Cada quadro é uma base; a última coluna é o último mês fechado (vermelha se subiu).','Clique numa base para ver os imóveis dela.'],
@@ -6353,6 +6357,17 @@ const AREA=(()=>{let a='';try{a=(new URLSearchParams(location.search).get('area'
     /* Painel gerencial (coordenador, supervisor e gerente): as mesmas telas do Financeiro, com os dados só da equipe (o servidor já manda filtrado) */
     gerencial:{nm:'Painel gerencial',sub:'Hospedagem e alojamentos da sua equipe',gs:[],ids:['onde','ger-aloj'],ini:'onde'}};
   return M[a]?Object.assign({id:a},M[a]):null})();
+/* Painel gerencial aberto por quem vê tudo (administrador e Financeiro): voltar ao Financeiro e "ver como" um coordenador ou supervisor */
+async function gerBarra(){const m=document.getElementById('main');if(!m||document.getElementById('gerComo'))return;const c=(window.CA_ACESSO||{}).como;
+  const d=document.createElement('div');d.id='gerComo';d.className='ger-como';
+  d.innerHTML='<a class="btn sm" href="central.html?area=financeiro#loc-painel">← Voltar ao Financeiro</a><label><span>Ver como</span><select id="gerComoSel"><option value="">Todas as equipes (visão do gerente)</option></select></label><small>'+(c?'Você está vendo o que '+esc(c.papel)+' da equipe '+esc(c.equipe||'–')+' vê'+(c.nomes&&c.nomes.length?' ('+esc(c.nomes.join(', '))+')':'')+'.':'Você está vendo todas as equipes.')+'</small>';
+  m.parentNode.insertBefore(d,m);const sel=d.querySelector('select');
+  try{const o=await (await fetch('/api/ca-gerencial?opcoes=1')).json(),todos=(o.autorizadores||[]).concat(o.solicitantes||[]);
+    const nomeDe=(k,L)=>{const K=k.toUpperCase(),x=L.find(n=>(n.n+' ').startsWith(K+' '))||L.find(n=>(' '+n.n+' ').includes(' '+K+' '));return x?x.n:''};   /* palpite pelo nome; o nome certo de cada pessoa fica na ficha do usuário */
+    const grupo=(rot,papel,eqs,L)=>'<optgroup label="'+rot+'">'+(eqs||[]).map(e=>{const nm=nomeDe(e.n,L),v=papel+'|'+e.n+'|'+nm;return '<option value="'+esc(v)+'"'+(c&&c.papel===papel&&c.equipe===e.n?' selected':'')+'>'+esc(e.n+(nm&&nm!==e.n?' · '+nm:'')+' · '+e.p+' pessoas')+'</option>'}).join('')+'</optgroup>';
+    sel.insertAdjacentHTML('beforeend',grupo('Coordenadores','coordenador',o.coordenadores,(o.autorizadores||[]).concat(o.solicitantes||[]))+grupo('Supervisores','supervisor',o.supervisores,(o.solicitantes||[]).concat(o.autorizadores||[])))}catch(e){}
+  sel.onchange=()=>{const [p,e,n]=sel.value.split('|'),u=new URLSearchParams({area:'gerencial'});if(p){u.set('como',p);u.set('equipe',e);if(n)u.set('nome',n)}location.href='central.html?'+u+location.hash}}
+if(AREA&&AREA.id==='gerencial'&&(window.CA_ACESSO||{}).tudo)setTimeout(gerBarra,0);
 /* fora do Painel gerencial a aba não aparece: os alojamentos do Financeiro ficam no Painel da locação · Alojamentos */
 if(!AREA||AREA.id!=='gerencial'){const k=PAGINAS.findIndex(p=>p.id==='ger-aloj');if(k>=0)PAGINAS.splice(k,1)}
 if(AREA){

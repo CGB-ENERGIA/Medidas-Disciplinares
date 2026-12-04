@@ -51,7 +51,9 @@
   // ---------- carga da área (síncrona: a Central lê os dados logo ao abrir) ----------
   try {
     const x = new XMLHttpRequest();
-    x.open("GET", "/api/ca-carga?area=" + encodeURIComponent(area), false);
+    let extra = "";   // Painel gerencial: "ver como" (só vale para quem vê tudo; o servidor confere)
+    if (area === "gerencial") { const q = new URLSearchParams(location.search); ["como", "equipe"].forEach(k => { if (q.get(k)) extra += "&" + k + "=" + encodeURIComponent(q.get(k)); }); q.getAll("nome").forEach(n => { extra += "&nome=" + encodeURIComponent(n); }); }
+    x.open("GET", "/api/ca-carga?area=" + encodeURIComponent(area) + extra, false);
     x.send();
     if (x.status === 200) {
       window.CA_CARGA = JSON.parse(x.responseText);
