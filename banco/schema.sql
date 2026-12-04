@@ -625,3 +625,87 @@ create index if not exists testes_log_item_idx on testes_log (item_id, id desc);
 drop trigger if exists testes_log_somente_insercao on testes_log;
 create trigger testes_log_somente_insercao before update or delete on testes_log
   for each row execute function bloquear_alteracao_auditoria();
+
+-- ---------- Controle de Baixada (dez/2026)
+-- Baixada = folga depois de um ciclo de dias corridos (padrão 60 trabalhados → 7 de folga; pode haver escala individual).
+-- Colaborador, função, base, supervisor e coordenador vêm do cadastro que já existe (colaboradores + equipes): aqui fica só o que falta.
+-- Status, vencimento, dias e ação NÃO são gravados: são calculados a cada leitura (api/_lib/baixada.js).
+-- Tudo aqui é acréscimo; pode rodar de novo sem problema. Só este bloco: npm run db:baixada
+create table if not exists bx_parametros (
+  id              int primary key default 1 check (id = 1),
+  ciclo_padrao    int not null default 60 check (ciclo_padrao between 1 and 365),
+  folga_padrao    int not null default 7  check (folga_padrao between 1 and 365),
+  limite_critico  int not null default 15 check (limite_critico between 0 and 365),
+  limite_atencao  int not null default 30 check (limite_atencao between 0 and 365),
+  limite_planejar int not null default 45 check (limite_planejar between 0 and 365),
+  atualizado_por  text,
+  atualizado_em   timestamptz not null default now()
+);
+insert into bx_parametros (id) values (1) on conflict (id) do nothing;
+
+-- Escala individual e início do 1º ciclo (só de quem tem; os demais usam o padrão)
+create table if not exists bx_colaborador (
+  chapa             text primary key references colaboradores (chapa) on delete cascade,
+  data_inicio_ciclo date,
+  ciclo_dias        int check (ciclo_dias between 1 and 365),
+  folga_dias        int check (folga_dias between 1 and 365),
+  obs               text,
+  atualizado_por    text,
+  atualizado_em     timestamptz not null default now()
+);
+
+-- Uma linha por baixada realizada. Retorno vazio = está de folga e a volta ainda não foi confirmada.
+create table if not exists bx_historico (
+  id             bigint generated always as identity primary key,
+  chapa          text not null references colaboradores (chapa) on delete cascade,
+  data_saida     date not null,
+  data_retorno   date,
+  obs            text,
+  criado_por     text,
+  criado_em      timestamptz not null default now(),
+  atualizado_por text,
+  atualizado_em  timestamptz,
+  check (data_retorno is null or data_retorno >= data_saida)
+);
+create index if not exists bx_historico_chapa_idx on bx_historico (chapa, data_saida);
+
+-- Programação da próxima saída: no máximo uma ativa por colaborador
+create table if not exists bx_programacao (
+  id             bigint generated always as identity primary key,
+  chapa          text not null references colaboradores (chapa) on delete cascade,
+  data_saida     date not null,
+  status         text not null default 'ativa' check (status in ('ativa', 'realizada', 'cancelada')),
+  obs            text,
+  historico_id   bigint references bx_historico (id) on delete set null,
+  criado_por     text,
+  criado_em      timestamptz not null default now(),
+  atualizado_por text,
+  atualizado_em  timestamptz
+);
+create unique index if not exists bx_programacao_ativa_idx on bx_programacao (chapa) where status = 'ativa';
+
+-- Quem criou, alterou ou excluiu histórico, programação, escala e parâmetros. Não aceita alteração nem exclusão.
+create table if not exists bx_log (
+  id         bigint generated always as identity primary key,
+  em         timestamptz not null default now(),
+  usuario_id uuid,
+  usuario    text,
+  acao       text not null,
+  chapa      text,
+  alvo_id    text,
+  antes      jsonb,
+  depois     jsonb
+);
+create index if not exists bx_log_chapa_idx on bx_log (chapa, em desc);
+drop trigger if exists bx_log_somente_insercao on bx_log;
+create trigger bx_log_somente_insercao before update or delete on bx_log
+  for each row execute function bloquear_alteracao_auditoria();
+
+-- Ligação de cada supervisor/coordenador à chave dele no cadastro de equipes (o administrador faz em Controle de Baixada > Parâmetros).
+-- Sem ligação aqui, o sistema tenta usuarios.chave_pessoa e depois o nome da pessoa.
+create table if not exists bx_vinculo (
+  usuario_id uuid primary key references usuarios (id) on delete cascade,
+  chave      text not null,
+  por        text,
+  em         timestamptz not null default now()
+);

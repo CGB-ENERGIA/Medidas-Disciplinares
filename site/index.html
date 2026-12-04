@@ -1756,6 +1756,7 @@ button.gu-cel:not(:disabled):hover { border-color: var(--accent); }
     <div class="ct-host" id="ct-host" hidden></div>
     <div class="ct-host" id="he-host" hidden></div>
     <div class="ct-host" id="ca-host" hidden></div>
+    <div class="ct-host" id="bx-host" hidden></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -2247,6 +2248,7 @@ const ICON = {
   'mod-medidas': '<path d="M12 3v18M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/><path d="M8 21h8"/>',
   'mod-contratacoes': '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 13h18"/>',
   'mod-horas': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  'mod-baixada': '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
   'mod-financeiro': '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
   'mod-patrimonio': '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   'mod-atendimento': '<path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
@@ -3060,6 +3062,8 @@ const MODULOS = {
   contratacoes: { nome: "Contratações", desc: "Recrutamento e seleção de pessoal", eyebrow: "Sistema de Recrutamento e Seleção", titulo: "Contratações CGB", sub: "Contratos CT 127 · 169 · 170", ico: "mod-contratacoes", inicio: "ct:inicio" },
   // Só aparece para quem foi liberado na aba Usuários (usuarios.horas_extras); o administrador não ganha sozinho
   horas: { nome: "Horas Extras", desc: "Análise e carga da base de batidas", eyebrow: "Controle de Horas Extras", titulo: "Horas Extras CGB", sub: "Análise de batidas e banco de horas", ico: "mod-horas", inicio: "he:analise" },
+  // Controle de Baixada: quem tem a Gestão Administrativa tem acesso (supervisor vê a equipe dele; coordenador, as dele; DP e administrador, tudo)
+  baixada: { nome: "Controle de Baixada", desc: "Ciclos de trabalho, folgas e vencimentos", eyebrow: "Gestão Administrativa", titulo: "Controle de Baixada", sub: "Ciclo de trabalho e folga · programação e histórico", ico: "mod-baixada", inicio: "bx:painel" },
   // Central Administrativa: uma página só (central.html), aberta já filtrada na área (central.html?area=...)
   financeiro: { nome: "Financeiro", desc: "Hospedagem, alimentação, locação e produtividade", eyebrow: "Central Administrativa", titulo: "Financeiro", sub: "Hospedagem · Alimentação · Locação", ico: "mod-financeiro", inicio: "ca:", ca: true },
   patrimonio: { nome: "Patrimônio", desc: "Inventário, cronograma e bens", eyebrow: "Central Administrativa", titulo: "Patrimônio", sub: "Inventário 2026", ico: "mod-patrimonio", inicio: "ca:", ca: true },
@@ -3077,13 +3081,14 @@ function acessoTxt(m) {
   const u = state.user; if (!u) return "";
   if (u.admin) return "Administrador";
   const a = u.modulos[m]; if (!a) return "";
-  return m === "medidas" ? ROLE_NOME[a.perfil] : m === "horas" ? NIVEL_HE[a.nivel] : ehCentral(m) ? NIVEL_CA[a.nivel] : NIVEL_CT[a.nivel];
+  return m === "medidas" || m === "baixada" ? ROLE_NOME[a.perfil] : m === "horas" ? NIVEL_HE[a.nivel] : ehCentral(m) ? NIVEL_CA[a.nivel] : NIVEL_CT[a.nivel];
 }
 // Ícones Lucide (SVG embutido) da tela de ambientes. Ambiente novo sem ícone aqui usa o quadrado de apps.
 const HUB_ICO = {
   medidas: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
   contratacoes: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
   horas: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  baixada: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
   financeiro: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
   patrimonio: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
   atendimento: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
@@ -3165,7 +3170,7 @@ const CT_TELAS = [
   ["ct:links", "Links de inscrição", "Gere links de cadastro e veja as inscrições", "Registro", "gestor"],
   ["ct:lixeira", "Lixeira", "Cadastros excluídos: restaurar em até 30 dias", "Registro", "vanessa"]
 ];
-const CT_ICO = { "ct:inicio": "inicio", "ct:painel": "painel", "ct:vagas": "ct-vagas", "ct:candidatos": "ct-candidatos", "ct:agenda": "ct-agenda", "ct:novo": "nova", "ct:demandas": "ct-candidatos", "ct:lixeira": "ct-lixeira", "ct:links": "ct-banco", "ct:historico": "fila", "ct:banco": "ct-banco", "ct:extrair": "ct-dados", "ct:rm": "importacao", "he:analise": "painel", "he:cadastro": "ct-candidatos", "he:carga": "importacao" };
+const CT_ICO = { "ct:inicio": "inicio", "ct:painel": "painel", "ct:vagas": "ct-vagas", "ct:candidatos": "ct-candidatos", "ct:agenda": "ct-agenda", "ct:novo": "nova", "ct:demandas": "ct-candidatos", "ct:lixeira": "ct-lixeira", "ct:links": "ct-banco", "ct:historico": "fila", "ct:banco": "ct-banco", "ct:extrair": "ct-dados", "ct:rm": "importacao", "he:analise": "painel", "he:cadastro": "ct-candidatos", "he:carga": "importacao", "bx:painel": "painel", "bx:lista": "fila", "bx:lancar": "ct-agenda", "bx:importar": "importacao", "bx:parametros": "regras" };
 // "vanessa": telas só da responsável pelas ações restritas (excluir, encerrar, suspender...), como no contratacoes.html
 const CT_LOGIN_RESTRITO = "vanessa.oliveira";
 const ctVisivel = quem => quem === "vanessa" ? String(state.user.k || "").toLowerCase() === CT_LOGIN_RESTRITO && state.user.modulos.contratacoes.nivel === "gestor" : (state.user.modulos.contratacoes.nivel === "gestor" || quem === "todos");
@@ -3227,6 +3232,43 @@ function heMostrar() {
     f.addEventListener("load", () => { heEnviar({ tipo: "tema", tema: document.documentElement.getAttribute("data-tema") }); });
   } else if (view !== heVista) { heVista = view; heEnviar({ tipo: "ir", view }); }
 }
+
+// Telas do módulo Controle de Baixada: página própria (baixada.html), aberta num quadro como Horas Extras
+//   quem vê: "todos" | "rh" (DP e administrador)
+const BX_TELAS = [
+  ["bx:painel", "Painel de alertas", "Vencidos, críticos e o que fazer", "Controle de Baixada", "todos"],
+  ["bx:lista", "Lista de controle", "Todos os colaboradores, filtros e exportação", "Controle de Baixada", "todos"],
+  ["bx:lancar", "Lançamentos", "Registrar baixada e programar saída", "Controle de Baixada", "todos"],
+  ["bx:importar", "Importação", "Planilha inicial de colaboradores e histórico", "Configuração", "rh"],
+  ["bx:parametros", "Parâmetros", "Ciclo, folga e limites de alerta", "Configuração", "todos"]
+];
+function menuBaixada() {
+  const rh = state.user.admin || (state.user.modulos.baixada && state.user.modulos.baixada.perfil === "dp"), grupos = [];
+  BX_TELAS.filter(t => rh || t[4] === "todos").forEach(([k, n, d, g]) => { let x = grupos.find(y => y[0] === g); if (!x) grupos.push(x = [g, []]); x[1].push([k, n, d]); });
+  if (state.user.admin) grupos.push(["Administração", [["usuarios", "Usuários", "Pedidos de acesso e níveis de cada pessoa", state.pendentes || 0], ["auditoria-testes", "Auditoria e Testes", "Testes do site, resultados e pendências"]]]);
+  return grupos;
+}
+let bxVista = "";
+const bxFrame = () => document.getElementById("bx-frame");
+function bxEnviar(msg) { const f = bxFrame(); if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin); }
+function bxMostrar() {
+  const host = document.getElementById("bx-host"), view = state.tab.slice(3) || "painel";
+  let f = bxFrame();
+  if (!f) {
+    f = document.createElement("iframe"); f.id = "bx-frame"; f.title = "Controle de Baixada"; f.src = "baixada.html#" + view; bxVista = view;
+    host.appendChild(f);
+    f.addEventListener("load", () => { bxEnviar({ tipo: "tema", tema: document.documentElement.getAttribute("data-tema") }); });
+  } else if (view !== bxVista) { bxVista = view; bxEnviar({ tipo: "ir", view }); }
+}
+// A página avisa a tela aberta (links internos, como "Ver quem são"), para o menu destacar o item certo
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || !bxFrame() || e.source !== bxFrame().contentWindow) return;
+  const m = e.data || {};
+  if (m.tipo === "bx-view" && m.view && state.user && moduloAtual() === "baixada") {
+    bxVista = m.view;
+    if (state.tab !== "bx:" + m.view && BX_TELAS.some(t => t[0] === "bx:" + m.view)) { state.tab = "bx:" + m.view; render(); }
+  }
+});
 
 // Central Administrativa (Financeiro, Patrimônio, Atendimento e TI): a página central.html tem o próprio menu
 // com as telas da área; aqui fica só o item de entrada (e Usuários, para o administrador).
@@ -3831,6 +3873,7 @@ function render() {
     document.getElementById("perfil-av").textContent = u.nome.split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
     document.getElementById("perfil-nota").textContent = u.admin ? "Administrador: controle total dos dois módulos e dos usuários."
       : ehCentral(MOD0) ? ({ usuario: "Você consulta os indicadores desta área.", gestor: "Você consulta, lança e atualiza os dados desta área." })[u.modulos[MOD0].nivel]
+      : MOD0 === "baixada" ? (u.role === "dp" ? "Você vê e lança para todos os colaboradores, muda escalas e importa a planilha." : u.role === "coordenador" ? "Você vê e lança para as equipes dos seus supervisores." : "Você vê e lança para a sua equipe.")
       : MOD0 === "horas" ? ({ usuario: "Você analisa as horas extras de todas as bases.", gestor: "Você analisa, carrega a base de batidas e edita o cadastro." })[u.modulos.horas.nivel]
       : MOD0 === "contratacoes" ? ({ usuario: "Você abre vagas e acompanha as suas solicitações.", gestor: "Você gerencia o módulo Contratações." })[u.modulos.contratacoes.nivel]
       : u.role === "dp" ? "O DP vê todas as bases e equipes e gerencia o módulo." : u.role === "coordenador" ? "Você vê todas as equipes e autoriza as solicitações." : "Você vê todas as equipes e abre as solicitações.";
@@ -3844,13 +3887,13 @@ function render() {
   if (!state.user) { ses.hidden = true; nav.hidden = true; v0.innerHTML = viewLogin(); return; }
   if (state.user.trocarSenha) { ses.hidden = true; nav.hidden = true; v0.innerHTML = viewTrocarSenha(true); return; }
   if (state.hub && modulosDoUsuario().length > 0) { // tela de ambientes: sem menu lateral, só os cartões
-    ses.hidden = true; nav.hidden = true; v0.hidden = false; document.getElementById("ct-host").hidden = true; document.getElementById("he-host").hidden = true; document.getElementById("ca-host").hidden = true;
+    ses.hidden = true; nav.hidden = true; v0.hidden = false; document.getElementById("ct-host").hidden = true; document.getElementById("he-host").hidden = true; document.getElementById("ca-host").hidden = true; document.getElementById("bx-host").hidden = true;
     ctEnviar({ tipo: "visivel", v: false }); v0.innerHTML = viewAmbientes(); return;
   }
   ses.hidden = true; nav.hidden = false;
   if (LOGIN_ATIVO) ses.innerHTML = `<h3>Conectado como</h3><div class="sessao-box"><div><strong>${esc(state.user.nome)}</strong><span>${ROLE_NOME[state.role]} · ${nomeBases(state.user)}</span></div><button class="btn sair" data-act="sair">Sair</button></div>`;
   const MOD = moduloAtual();
-  const MENU = ehCentral(MOD) ? menuCentral(MOD) : MOD === "horas" ? menuHoras() : MOD === "contratacoes" ? menuContratacoes() : menuMedidas();
+  const MENU = ehCentral(MOD) ? menuCentral(MOD) : MOD === "horas" ? menuHoras() : MOD === "baixada" ? menuBaixada() : MOD === "contratacoes" ? menuContratacoes() : menuMedidas();
   const tabs = MENU.flatMap(([, its]) => its);
   // "Minha senha" fica só no menu do perfil (canto superior direito), não no menu lateral
   if (!tabs.some(t => t[0] === state.tab) && !(LOGIN_ATIVO && state.tab === "senha")) state.tab = MODULOS[MOD].inicio;
@@ -3864,7 +3907,9 @@ function render() {
   const emCt = MOD === "contratacoes" && state.tab.startsWith("ct:");
   const emHe = MOD === "horas" && state.tab.startsWith("he:");
   const emCa = ehCentral(MOD) && state.tab.startsWith("ca:");
-  v.hidden = emCt || emHe || emCa; document.getElementById("ct-host").hidden = !emCt; document.getElementById("he-host").hidden = !emHe; document.getElementById("ca-host").hidden = !emCa;
+  const emBx = MOD === "baixada" && state.tab.startsWith("bx:");
+  v.hidden = emCt || emHe || emCa || emBx; document.getElementById("ct-host").hidden = !emCt; document.getElementById("he-host").hidden = !emHe; document.getElementById("ca-host").hidden = !emCa; document.getElementById("bx-host").hidden = !emBx;
+  if (emBx) { ctEnviar({ tipo: "visivel", v: false }); bxMostrar(); return; }
   if (emCa) { ctEnviar({ tipo: "visivel", v: false }); caMostrar(MOD); return; }
   if (emHe) { ctEnviar({ tipo: "visivel", v: false }); heMostrar(); return; }
   if (emCt) { ctMostrar(); return; }
@@ -5216,7 +5261,7 @@ document.addEventListener("input", e => { if (e.target.id === "ajuda-busca") fil
 
 // ---------- Tema claro/escuro (lembrado neste navegador) ----------
 function aplicarTema(t) {
-  document.documentElement.setAttribute("data-tema", t); ctEnviar({ tipo: "tema", tema: t }); heEnviar({ tipo: "tema", tema: t }); caEnviar({ tipo: "tema", tema: t });
+  document.documentElement.setAttribute("data-tema", t); ctEnviar({ tipo: "tema", tema: t }); heEnviar({ tipo: "tema", tema: t }); caEnviar({ tipo: "tema", tema: t }); bxEnviar({ tipo: "tema", tema: t });
   const b = document.getElementById("tema-btn");
   if (b) { const esc = t === "escuro"; b.setAttribute("aria-label", esc ? "Mudar para o tema claro" : "Mudar para o tema escuro"); b.title = esc ? "Tema claro" : "Tema escuro"; }
 }

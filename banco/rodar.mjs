@@ -2,8 +2,10 @@
 //   npm run db:testar     → confere a conexão com o Neon
 //   npm run db:schema     → cria as tabelas
 //   npm run db:importar   → importa os CSVs da pasta dados/
+//   npm run db:baixada    → cria só as tabelas do Controle de Baixada (o último bloco do schema.sql)
 // A conexão vem de DATABASE_URL, no arquivo .env (nunca coloque a senha aqui no código).
 import pg from "pg";
+import { readFileSync } from "node:fs";
 import { criarTabelas, importar, contar } from "./importar-core.mjs";
 
 const acao = process.argv[2];
@@ -23,13 +25,18 @@ try {
   } else if (acao === "schema") {
     await criarTabelas(db);
     console.log("Tabelas criadas (ou já existiam).");
+  } else if (acao === "baixada") {
+    const sch = readFileSync(new URL("./schema.sql", import.meta.url), "utf8"), i = sch.indexOf("-- ---------- Controle de Baixada");
+    if (i < 0) throw new Error("Bloco do Controle de Baixada não encontrado no schema.sql.");
+    await db.query(sch.slice(i));
+    console.log("Tabelas do Controle de Baixada criadas (ou já existiam).");
   } else if (acao === "importar") {
     console.log("Importando…");
     await importar(db);
     console.log("\nTotal no banco:");
     for (const [t, n] of Object.entries(await contar(db))) console.log(`  ${t.padEnd(22)} ${String(n).padStart(5)}`);
   } else {
-    console.error("Ação desconhecida. Use: testar, schema ou importar.");
+    console.error("Ação desconhecida. Use: testar, schema, baixada ou importar.");
     process.exitCode = 1;
   }
 } catch (e) {

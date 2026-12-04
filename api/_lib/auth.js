@@ -92,6 +92,8 @@ export function modulosDe(u) {
     if (u.contratacoes) m.contratacoes = { nivel: u.contratacoes };
   }
   if (u.horas_extras) m.horas = { nivel: u.horas_extras };
+  // Controle de Baixada: vem junto com a Gestão Administrativa, com o mesmo papel (supervisor, coordenador ou DP; administrador = DP)
+  if (m.medidas) m.baixada = { nivel: m.medidas.nivel, perfil: m.medidas.perfil };
   // Central Administrativa: 4 áreas (Financeiro, Patrimônio, Atendimento, Tecnologia). O administrador é gestor em todas.
   for (const a of ["financeiro", "patrimonio", "atendimento", "ti"]) {
     if (u.admin) m[a] = { nivel: "gestor" }; else if (u["ca_" + a]) m[a] = { nivel: u["ca_" + a] };
