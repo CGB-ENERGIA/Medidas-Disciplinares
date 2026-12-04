@@ -20,6 +20,8 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   const novo = {}; for (const k of CAMPOS) novo[k] = txt(k === "base" ? padronizarBase(c[k]) : c[k], k === "grupo" || k === "teq" || k === "tf" ? 80 : 120);
   const [antigo] = await consulta("select grupo, base, setor, coord, sup, eq, teq, tf from he_cadastro where chapa = $1", [chapa]);
   const antes = antigo || Object.fromEntries(CAMPOS.map(k => [k, null]));
+  // A tela mostra "—" (vazio vindo da carga) como campo em branco: em branco continua "—", sem contar como alteração.
+  for (const k of CAMPOS) if (novo[k] === "" && antes[k] === "—") novo[k] = "—";
   const mudou = CAMPOS.filter(k => (antes[k] ?? "") !== novo[k]);
   if (!mudou.length) return ok({ ok: true, campos: [] });
 
