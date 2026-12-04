@@ -18,6 +18,8 @@ import { decide, negado, MSG_NEGADO } from "./_lib/permissoes.js";
 const MAX_DOC = 3_500_000;
 // Registro de alterações e exclusões: guarda como estava antes (documentos grandes, como as partes das bases, entram só com o tamanho)
 const COM_REGISTRO = new Set(["hlan", "loc_imv", "loc_aloj", "loc_link", "fc_at", "fc_sol", "fc_faq", "ti_notas", "ti_cfg", "ti_aquis", "cfg"]);
+// A tela grava { j: "<registro em texto>", em }; excluir grava o registro { id, del: true }.
+const marcadoExcluido = d => { if (d.del === true) return true; if (typeof d.j !== "string") return false; try { return JSON.parse(d.j)?.del === true; } catch { return false; } };
 const resumo = d => { const t = JSON.stringify(d ?? null); return t.length > 20000 ? { tamanho: t.length } : d; };
 // Conversa do Fale Conosco: mensagem do colaborador que chegou enquanto a tela do atendimento estava aberta não se perde ao salvar
 function juntarMensagens(salvo, novo) {
@@ -87,7 +89,9 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   await consulta(`insert into ca_docs (colecao, id, dados, atualizado_por) values ($1, $2, $3::jsonb, $4)
                   on conflict (colecao, id) do update set dados = excluded.dados, atualizado_por = excluded.atualizado_por, atualizado_em = now()`,
     [col, id, txt, u.id]);
-  if (antes && !mesmoConteudo(antes.dados, d)) await auditar(request, u, "central.editar", { tipo: "central", id: col + "/" + id, nome: col }, resumo(antes.dados), resumo(d));
+  // Item que veio da planilha e é excluído pela primeira vez: a exclusão chega como registro novo { del: true } e também fica registrada.
+  if (!antes && COM_REGISTRO.has(col) && marcadoExcluido(d)) await auditar(request, u, "central.excluir", { tipo: "central", id: col + "/" + id, nome: col }, null, resumo(d));
+  if (antes && !mesmoConteudo(antes.dados, d)) await auditar(request, u, marcadoExcluido(d) ? "central.excluir" : "central.editar", { tipo: "central", id: col + "/" + id, nome: col }, resumo(antes.dados), resumo(d));
   return ok({ salvo: true });
 }, { modulo: null }));
 

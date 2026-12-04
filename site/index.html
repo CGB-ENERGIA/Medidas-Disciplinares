@@ -4439,7 +4439,7 @@ function viewDetalhe(r) {
       ${(r.fotos || []).length ? `<dt>Fotos</dt><dd><div class="fotos-mini">${r.fotos.map((x, k) => `<button type="button" class="foto-th" data-act="foto-ver" data-fonte="${r.id}" data-k="${k}"><img src="${x.url}" alt="Foto ${k + 1} da ocorrência"></button>`).join("")}</div></dd>` : ""}
       <dt>Texto formal</dt><dd>${esc(r.texto)}</dd>
       <dt>Medida</dt><dd><strong>${esc(r.medida)}</strong>${r.base ? ` <span class="tag">${esc(r.base)}</span>` : ""}${r.politica && r.politica !== r.medida ? ` <span class="muted">(política: ${esc(r.politica)})</span>` : ""}${r.medida !== r.sugerida ? ` <span class="muted">(sugerida: ${esc(r.sugerida)})</span>` : ""}</dd>
-      <dt>CLT</dt><dd>art. 482, alínea "${r.al}" · ${esc(enquadra(principalDe(r.desvios).n, r.al).ato.toLowerCase())}</dd>
+      <dt>CLT</dt><dd>art. 482, alínea "${r.al || alineaPadrao(principalDe(r.desvios).n)}" · ${esc(enquadra(principalDe(r.desvios).n, r.al || alineaPadrao(principalDe(r.desvios).n)).ato.toLowerCase())}</dd>
       ${r.anexo ? `<dt>Assinado</dt><dd><span class="mono">${esc(r.anexo)}</span>${r.recusa ? " · colaborador recusou, assinado por 2 testemunhas (5.4)" : ""}${r.anexoArq || r.anexoId ? ` <button class="link" data-act="baixar-assinado" data-id="${r.id}">Baixar</button>` : ""}</dd>` : ""}
       ${r.motivoRecusa ? `<dt>Motivo da recusa</dt><dd>${esc(r.motivoRecusa)}</dd>` : ""}
       ${r.motivoCancel ? `<dt>Cancelamento</dt><dd><strong>Cancelada pelo ${esc(ROLE_NOME[r.canceladoPor] || "")}</strong> em ${fmt(r.dataCancel)}${r.statusAntes ? ` <span class="muted">(estava em: ${esc(STATUS[r.statusAntes].label.toLowerCase())})</span>` : ""}<br>${esc(r.motivoCancel)}</dd>` : ""}

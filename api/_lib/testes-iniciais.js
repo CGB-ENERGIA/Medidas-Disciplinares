@@ -1,7 +1,7 @@
 // Testes da auditoria de 03/12/2026, feitos em ambiente isolado com uma cópia do banco. Sem nome, CPF ou chapa de ninguém.
 // A tela "Auditoria e Testes" mostra esta lista só para leitura enquanto o banco não tem as tabelas, e permite trazê-la depois.
 export const DATA_AUDITORIA = "2026-12-03", RESPONSAVEL = "Auditoria Claude";
-const A = "aprovado", R = "reprovado", P = "pendente", C = "Corrigido, retestado no ambiente de testes e publicado em 03/12.", C2 = "Corrigido, retestado no ambiente de testes e publicado em 03/12.";
+const A = "aprovado", R = "reprovado", P = "pendente", C = "Corrigido, retestado no ambiente de testes e publicado em 03/12.", C2 = "Corrigido, retestado no ambiente de testes e publicado em 03/12.", C3 = "Corrigido e retestado no ambiente de testes em 04/12. Falta publicar.";
 const GA = "Gestão Administrativa", SEG = "Segurança e acesso", CT = "Contratações", HE = "Horas Extras", FIN = "Financeiro", PAT = "Patrimônio", AT = "Atendimento", TI = "Tecnologia (TI)", USU = "Usuários", ADM = "Infraestrutura";
 // [módulo, indicador, item, esperado, encontrado, situação, problema, correção, evidência]
 const L = [
@@ -90,7 +90,9 @@ const L = [
   [AT, "Cadastros", "Atendimento pelas telas", "Recusa vazio, grava e permanece", "Gravou e mudou a situação", A],
   [TI, "Cadastros", "Aquisição pelas telas", "Recusa vazio, grava e permanece", "Gravou; consulta não vê o botão", A],
   [SEG, "Perfis", "Consulta tenta salvar no Financeiro e no Atendimento", "Não salva e avisa", "Avisa que o acesso é só de consulta", A, "A tela fingia salvar; nada ia para o banco", C2],
-  [ADM, "Exclusões", "Botões Excluir das telas", "Pede confirmação e exclui", "Não acionados nesta auditoria", P, "", "Testar com um registro de teste"],
+  [ADM, "Exclusões", "Botões Excluir das telas", "Pede confirmação e exclui", "Em 04/12, na cópia: imóvel, atendimento, protocolo do site, aquisição e compra de TI, usuário e vaga. Cancelar mantém; confirmar exclui, some para outro usuário e fica registrado. Lixeira de Contratações restaura", A, "", "", "Não testados: excluir processo e Banco de talentos (só um login pode), dúvidas frequentes, perfis e lançamentos para conferir"],
+  [FIN, "Exclusões", "Excluir imóvel ou outro item que veio da planilha", "Fica registrado na auditoria", "Fica registrado", A, "A primeira exclusão de um item da planilha não ficava registrada", C3],
+  [GA, "Fila", "Abrir a Fila com uma solicitação sem a alínea da CLT", "A tela abre", "Abre para supervisor, coordenador, DP e administrador", A, "Uma solicitação assim, gravada direto no servidor, travava a Fila de todos (nenhuma no site hoje)", C3],
 ];
 export const INICIAIS = L.map(([modulo, indicador, item, esperado, obtido, status, problema = "", correcao = "", evidencia = ""], k) =>
   ({ codigo: "AUD-0312-" + String(k + 1).padStart(3, "0"), modulo, indicador, item, esperado, obtido, status, problema, correcao, evidencia }));
