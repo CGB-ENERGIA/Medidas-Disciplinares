@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Controle de Baixada</title>
+<title>Controle de Folgas</title>
 <style>
-/* Módulo Controle de Baixada. Aberto dentro do index.html, como Horas Extras e Contratações. Mesma identidade visual. */
+/* Módulo Controle de Folgas. Aberto dentro do index.html, como Horas Extras e Contratações. Mesma identidade visual. */
 @font-face{font-family:'Inter';src:url(fonts/inter-variable.woff2) format('woff2');font-weight:400 800;font-display:swap}
 @font-face{font-family:'Barlow Semi Condensed';src:url(fonts/barlow-semi-condensed-600.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Barlow Semi Condensed';src:url(fonts/barlow-semi-condensed-700.woff2) format('woff2');font-weight:700;font-display:swap}
@@ -55,6 +55,7 @@ td.quebra{white-space:normal;min-width:180px}
 .st{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .st-VENCIDO{background:#C00000;color:#fff}.st-CRITICO{background:#FF6B6B;color:#fff}.st-ATENCAO{background:#FFC000;color:#000}
 .st-PLANEJAR{background:#FFF2CC;color:#000}.st-EMDIA{background:#C6EFCE;color:#006100}.st-EMFOLGA{background:#BDD7EE;color:#1F3864}
+.st-NAOCADASTRADO{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
 .st-SEMDADOS{background:color-mix(in srgb,var(--mut) 18%,var(--card));color:var(--ink)}
 .pg{font-size:11.5px;font-weight:700;white-space:nowrap}
 .pg.alerta{color:var(--bad)}.pg.cinza{color:var(--mut);font-weight:600}.pg.ok{color:var(--pos)}.pg.warn{color:#9a5b00}
@@ -98,8 +99,6 @@ td.quebra{white-space:normal;min-width:180px}
 .forms{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
 .log{font-size:12px;color:var(--mut)}.log div{padding:4px 0;border-bottom:1px dashed var(--line)}
 #pUrg .pg{white-space:normal}
-#drop{border:2px dashed var(--line);border-radius:var(--raio);cursor:pointer;text-align:center;color:var(--mut);padding:22px 16px}
-#drop.over{border-color:var(--acc);color:var(--acc)}#drop b{color:var(--ink);font-size:15px}
 @media (max-width:640px){.barra{grid-template-columns:86px 1fr 60px}.kc .v{font-size:22px}select{max-width:100%}.row>label{flex:1 1 140px}#ficha .pn{padding:12px}}
 </style>
 </head>
@@ -107,7 +106,7 @@ td.quebra{white-space:normal;min-width:180px}
 <div class="wrap">
   <div class="row hidden" id="abas" style="margin-bottom:14px">
     <button data-ir="painel">Painel</button><button data-ir="lista">Lista de controle</button><button data-ir="lancar">Lançamentos</button>
-    <button data-ir="importar" data-so="importar">Importação</button><button data-ir="parametros">Parâmetros</button>
+    <button data-ir="parametros">Parâmetros</button>
   </div>
   <div id="aviso" class="card hidden"></div>
 
@@ -137,7 +136,7 @@ td.quebra{white-space:normal;min-width:180px}
   <section id="vLista" class="hidden">
     <div class="card">
       <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Lista de controle</h2>
-        <div class="row"><button id="lXlsx">Exportar Excel</button><button id="lCsv">Exportar CSV</button></div></div>
+        <div class="row"><button id="lModelo" title="Planilha com o que precisa ser informado para cadastrar um colaborador, com exemplo">Baixar modelo de cadastro</button><button id="lXlsx">Exportar Excel</button><button id="lCsv">Exportar CSV</button></div></div>
       <div class="row" style="margin-top:10px">
         <label style="flex:1 1 200px">Buscar<input id="fQ" placeholder="nome ou matrícula"></label>
         <label>Status<select id="fSt"></select></label>
@@ -158,6 +157,12 @@ td.quebra{white-space:normal;min-width:180px}
       <label>Saída programada<input type="date" id="lSelData"></label>
       <label style="flex:1 1 200px">Observação<input id="lSelObs" maxlength="300"></label>
       <button class="pri" id="lSelOk">Programar</button><button id="lSelLimpa">Desmarcar</button>
+      <div class="row hidden" id="lSelCad" style="flex-basis:100%">
+        <label>Início do 1º ciclo (opcional)<input type="date" id="lSelIni"></label>
+        <label>Ciclo (opcional)<input type="number" id="lSelCiclo" min="1" max="365"></label>
+        <label>Folga (opcional)<input type="number" id="lSelFolga" min="1" max="365"></label>
+        <button class="pri" id="lSelCadOk">Cadastrar na regra</button>
+      </div>
       <div class="msg" id="lSelMsg" style="flex-basis:100%"></div>
     </div>
   </section>
@@ -166,8 +171,8 @@ td.quebra{white-space:normal;min-width:180px}
   <section id="vLancar" class="hidden">
     <div class="two">
       <div class="card">
-        <h2>Registrar baixada realizada</h2>
-        <div class="sub">Para baixadas que já aconteceram (pode ser retroativa). O retorno vem como saída + dias de folga da escala do colaborador.</div>
+        <h2>Registrar folga realizada</h2>
+        <div class="sub">Para folgas que já aconteceram (pode ser retroativa). Para quem está cadastrado na regra, o retorno vem como saída + dias de folga da escala.</div>
         <div class="forms">
           <label style="flex:1 1 260px">Colaborador<input id="rCol" list="dlCol" placeholder="nome ou matrícula"></label>
           <label>Saída<input type="date" id="rSai"></label>
@@ -190,20 +195,6 @@ td.quebra{white-space:normal;min-width:180px}
       </div>
     </div>
     <datalist id="dlCol"></datalist>
-  </section>
-
-  <!-- ================= IMPORTAÇÃO ================= -->
-  <section id="vImportar" class="hidden">
-    <div class="card">
-      <h2>Importação inicial</h2>
-      <div class="sub">Planilha (.xlsx ou .csv) com duas abas: <b>Colaboradores</b> (matrícula, nome, função, supervisor, coordenador, base, início do 1º ciclo, ciclo, folga) e <b>Histórico</b> (matrícula, data de saída, data de retorno, observação). Pode ser também um arquivo para cada.
-        Nome, função, supervisor, coordenador e base continuam vindo do cadastro do sistema; da planilha entram o início do 1º ciclo, a escala individual (se houver) e o histórico.
-        Nada é gravado antes de você ver a prévia.</div>
-      <div class="row" style="margin:10px 0"><button id="iModelo">Baixar modelo da planilha</button></div>
-      <div id="drop"><b>Clique aqui ou arraste a planilha</b><br>.xlsx, .xls ou .csv</div>
-      <input type="file" id="iArq" accept=".xlsx,.xls,.xlsm,.csv" multiple class="hidden">
-      <div id="iRes" style="margin-top:12px"></div>
-    </div>
   </section>
 
   <!-- ================= PARÂMETROS ================= -->
@@ -241,8 +232,8 @@ const pct=(a,b)=>b?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'
 const quando=t=>t?new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—';
 const LIGA=new Set(['DE','DA','DO','DAS','DOS','E']);
 const titulo=s=>String(s||'').toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
-const STATUS=['VENCIDO','CRÍTICO','ATENÇÃO','PLANEJAR','EM DIA','EM FOLGA','SEM DADOS'];
-const STC={'VENCIDO':'#C00000','CRÍTICO':'#FF6B6B','ATENÇÃO':'#FFC000','PLANEJAR':'#FFF2CC','EM DIA':'#C6EFCE','EM FOLGA':'#BDD7EE','SEM DADOS':'#cfc6c8'};
+const STATUS=['VENCIDO','CRÍTICO','ATENÇÃO','PLANEJAR','EM DIA','EM FOLGA','SEM DADOS','NÃO CADASTRADO'];
+const STC={'VENCIDO':'#C00000','CRÍTICO':'#FF6B6B','ATENÇÃO':'#FFC000','PLANEJAR':'#FFF2CC','EM DIA':'#C6EFCE','EM FOLGA':'#BDD7EE','SEM DADOS':'#cfc6c8','NÃO CADASTRADO':'#e6e0e2'};
 const PROG={SEM:'SEM PROGRAMAÇÃO',VENCIDA:'PROGRAMAÇÃO VENCIDA',NO_PRAZO:'PROGRAMADA NO PRAZO',APOS:'PROGRAMADA APÓS VENCIMENTO'};
 const stCls=s=>'st st-'+norm(s).replace(/ /g,'');
 const badge=s=>`<span class="${stCls(s)}">${esc(s)}</span>`;
@@ -277,7 +268,6 @@ async function carregar(){
   D=await api('/api/baixada'+(INATIVOS?'?inativos=1':''));
   D.porChapa=new Map(D.lista.map(r=>[r.chapa,r]));
   $('#dlCol').innerHTML=D.lista.filter(r=>r.ativo).map(r=>`<option value="${esc(r.nome)} · ${esc(r.chapa)}">`).join('');
-  $$('[data-so="importar"]').forEach(b=>b.classList.toggle('hidden',!D.pode.importar));
   $('#aviso').classList.add('hidden');
 }
 function opcoes(sel,vals,rot,todos='Todos'){const v=sel.value;sel.innerHTML=`<option value="">${todos}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(rot?rot(x):x)}</option>`).join('');if(vals.includes(v))sel.value=v}
@@ -285,21 +275,21 @@ const unicos=(k,ls)=>[...new Set(ls.map(r=>r[k]).filter(Boolean))].sort((a,b)=>S
 
 /* ===== PAINEL ===== */
 function painel(){
-  const base=D.lista.filter(r=>r.ativo&&(!PF.sup||r.supervisor===PF.sup)&&(!PF.coord||r.coordenador===PF.coord)&&(!PF.base||r.base===PF.base));
+  const todos=D.lista.filter(r=>r.ativo&&(!PF.sup||r.supervisor===PF.sup)&&(!PF.coord||r.coordenador===PF.coord)&&(!PF.base||r.base===PF.base)),base=todos.filter(r=>r.cadastrado),fora=todos.length-base.length;
   opcoes($('#pSup'),unicos('supervisor',D.lista),gNome);opcoes($('#pCoord'),unicos('coordenador',D.lista),gNome);opcoes($('#pBase'),unicos('base',D.lista));
-  $('#pRef').textContent=`Data de referência: ${br(D.data_ref)} · ${N(base.length)} colaboradores ativos`;
+  $('#pRef').textContent=`Data de referência: ${br(D.data_ref)} · ${N(base.length)} cadastrados na regra, de ${N(todos.length)} colaboradores ativos`;
   const tot=base.length,cnt=s=>base.filter(r=>r.status===s).length;
-  $('#pCards').innerHTML=STATUS.map(s=>`<button class="kc" data-st="${esc(s)}" style="border-left-color:${STC[s]}" title="Abrir a lista com ${esc(s)}"><span class="l">${esc(s)}</span><span class="v">${N(cnt(s))}</span><span class="p">${pct(cnt(s),tot)} do total</span></button>`).join('');
+  $('#pCards').innerHTML=STATUS.filter(s=>s!=='NÃO CADASTRADO').map(s=>`<button class="kc" data-st="${esc(s)}" style="border-left-color:${STC[s]}" title="Abrir a lista com ${esc(s)}"><span class="l">${esc(s)}</span><span class="v">${N(cnt(s))}</span><span class="p">${pct(cnt(s),tot)} do total</span></button>`).join('');
   const alerta=base.filter(r=>(r.status==='VENCIDO'||r.status==='CRÍTICO')&&r.prog_sit==='SEM').length;
   $('#pAlerta').innerHTML=`<div class="alerta-box${alerta?'':' zero'}"><b class="n">${N(alerta)}</b><span><b>Vencidos ou críticos SEM programação</b><br><span class="sub">${alerta?'Precisam de programação agora.':'Nenhum: todos os vencidos e críticos têm saída programada.'}</span></span>${alerta?'<button class="mini" id="pAlertaVer">Ver quem são</button>':''}</div>`;
   const comProg=base.filter(r=>r.prog_sit);
   $('#pProg').innerHTML=Object.entries(PROG).map(([k,t])=>{const n=comProg.filter(r=>r.prog_sit===k).length,cor=k==='SEM'?'#9a8f92':k==='NO_PRAZO'?'#1b6b45':k==='APOS'?'#FFC000':'#C00000';
     return `<button class="kc" data-pg="${k}" style="border-left-color:${cor}"><span class="l">${t}</span><span class="v">${N(n)}</span><span class="p">${pct(n,comProg.length)}</span></button>`}).join('');
-  const ST6=STATUS.filter(s=>s!=='SEM DADOS'),mx=Math.max(1,...ST6.map(cnt)),sd=cnt('SEM DADOS');
-  $('#pBarras').innerHTML=ST6.map(s=>{const n=cnt(s);return `<div class="barra" data-st="${esc(s)}" style="cursor:pointer" title="${esc(s)}: ${N(n)} (${pct(n,tot)})"><span>${esc(s)}</span><div class="t"><i style="width:${n/mx*100}%;background:${STC[s]};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)"></i></div><span class="n">${N(n)}</span></div>`}).join('')+(sd?`<div class="note" style="margin-top:4px">Fora do gráfico: <b>${N(sd)}</b> sem dados (falta o início do ciclo ou o histórico). <button class="lnk" data-st="SEM DADOS">Ver quem são</button></div>`:'');
+  const ST6=STATUS.filter(s=>s!=='SEM DADOS'&&s!=='NÃO CADASTRADO'),mx=Math.max(1,...ST6.map(cnt)),sd=cnt('SEM DADOS');
+  $('#pBarras').innerHTML=ST6.map(s=>{const n=cnt(s);return `<div class="barra" data-st="${esc(s)}" style="cursor:pointer" title="${esc(s)}: ${N(n)} (${pct(n,tot)})"><span>${esc(s)}</span><div class="t"><i style="width:${n/mx*100}%;background:${STC[s]};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)"></i></div><span class="n">${N(n)}</span></div>`}).join('')+(sd?`<div class="note" style="margin-top:4px">Fora do gráfico: <b>${N(sd)}</b> sem dados (falta o início do ciclo ou o histórico). <button class="lnk" data-st="SEM DADOS">Ver quem são</button></div>`:'')+(fora?`<div class="note" style="margin-top:4px"><b>${N(fora)}</b> não cadastrados: a regra não se aplica a eles. <button class="lnk" data-st="NÃO CADASTRADO">Ver e cadastrar</button></div>`:'');
   const urg=base.filter(r=>r.dias_para_vencer!=null&&r.status!=='EM FOLGA').sort((a,b)=>a.dias_para_vencer-b.dias_para_vencer).slice(0,20);
   $('#pUrg').innerHTML='<thead><tr><th>Colaborador</th><th class="num">Dias</th><th>Status</th><th>Programação</th><th>Ação sugerida</th></tr></thead><tbody>'+
-    (urg.map(r=>`<tr data-ch="${esc(r.chapa)}"><td>${esc(r.nome)}<div class="sub">${esc(r.chapa)} · ${esc(gNome(r.supervisor))}</div></td><td class="num">${diasTxt(r.dias_para_vencer)}</td><td>${badge(r.status)}</td><td>${pgHtml(r)}</td><td class="quebra">${esc(r.acao)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">Ninguém com vencimento calculado ainda. Lance o histórico ou o início do ciclo.</td></tr>')+'</tbody>';
+    (urg.map(r=>`<tr data-ch="${esc(r.chapa)}"><td>${esc(r.nome)}<div class="sub">${esc(r.chapa)} · ${esc(gNome(r.supervisor))}</div></td><td class="num">${diasTxt(r.dias_para_vencer)}</td><td>${badge(r.status)}</td><td>${pgHtml(r)}</td><td class="quebra">${esc(r.acao)}</td></tr>`).join('')||'<tr><td colspan="5" class="sub">Ninguém com vencimento calculado ainda. Cadastre os colaboradores na regra e informe o início do ciclo ou o histórico.</td></tr>')+'</tbody>';
   const resumo=(k,el)=>{const m=new Map();base.forEach(r=>{const g=r[k]||'';if(!m.has(g))m.set(g,{v:0,c:0,a:0,s:0,t:0});const o=m.get(g);o.t++;if(r.status==='VENCIDO')o.v++;if(r.status==='CRÍTICO')o.c++;if(r.status==='ATENÇÃO')o.a++;if(r.prog_alerta)o.s++});
     const ls=[...m.entries()].sort((a,b)=>b[1].v-a[1].v||b[1].c-a[1].c||b[1].a-a[1].a||a[0].localeCompare(b[0]));
     el.innerHTML=`<thead><tr><th>${k==='supervisor'?'Supervisor':'Coordenador'}</th><th class="num">Vencidos</th><th class="num">Críticos</th><th class="num">Atenção</th><th class="num" title="Atenção, críticos e vencidos sem programação">Sem prog.</th><th class="num">Total</th></tr></thead><tbody>`+
@@ -327,7 +317,7 @@ function filtrada(){
   const q=norm(F.q),sts=F.st?F.st.split('|'):null;
   return D.lista.filter(r=>(INATIVOS||r.ativo)&&(!q||norm(r.nome).includes(q)||String(r.chapa).includes(F.q.trim()))&&(!sts||sts.includes(r.status))&&(!F.pg||r.prog_sit===F.pg)
     &&(!F.sup||(F.sup==='__vazio'?!r.supervisor:r.supervisor===F.sup))&&(!F.coord||(F.coord==='__vazio'?!r.coordenador:r.coordenador===F.coord))&&(!F.base||r.base===F.base)&&(!F.fun||r.funcao===F.fun)
-    &&(!F.esc||(F.esc==='individual')===!!r.individual));
+    &&(!F.esc||(r.cadastrado&&(F.esc==='individual')===!!r.individual)));
 }
 function ordenar(ls){
   const k=F.ord,d=F.dir,ordSt=s=>STATUS.indexOf(s);
@@ -371,7 +361,21 @@ function desenharLista(){
 function selBar(){
   $('#lSel').classList.toggle('hidden',!SEL.size);$('#lSelN').textContent=`${SEL.size} selecionado(s)`;
   if(!$('#lSelData').value)$('#lSelData').min=D.data_ref;
+  $('#lSelCad').classList.toggle('hidden',!D.pode.escala);
+  $('#lSelCiclo').placeholder=D.parametros.ciclo_padrao;$('#lSelFolga').placeholder=D.parametros.folga_padrao;
 }
+$('#lSelCadOk').onclick=async()=>{
+  const m=$('#lSelMsg'),novos=[...SEL].filter(c=>D.porChapa.has(c)&&!D.porChapa.get(c).cadastrado);
+  if(!novos.length){m.innerHTML='<span class="bad-txt">Os selecionados já estão cadastrados na regra.</span>';return}
+  const ciclo=$('#lSelCiclo').value,folga=$('#lSelFolga').value;
+  if(!confirm(`Cadastrar ${novos.length} colaborador(es) na regra ${ciclo||D.parametros.ciclo_padrao} x ${folga||D.parametros.folga_padrao}?`))return;
+  $('#lSelCadOk').disabled=true;
+  try{const r=await api('/api/baixada','POST',{acao:'cadastrar',chapas:novos,ciclo,folga,inicio:$('#lSelIni').value});
+    SEL.clear();await carregar();desenharLista();$('#lSel').classList.remove('hidden');$('#lSelN').textContent='0 selecionado(s)';
+    m.innerHTML=`<span class="ok-txt">${r.feitos.length} colaborador(es) cadastrado(s) na regra.</span>`}
+  catch(err){m.innerHTML=`<span class="bad-txt">${esc(err.message)}</span>`}
+  $('#lSelCadOk').disabled=false;
+};
 $('#lTab').addEventListener('click',e=>{
   const o=e.target.closest('th[data-ord]');
   if(o){const k=o.dataset.ord;if(F.ord===k)F.dir=-F.dir;else{F.ord=k;F.dir=1}desenharLista();return}
@@ -398,18 +402,34 @@ $('#lSelOk').onclick=async()=>{
 /* exportação: os mesmos números da tela, com os filtros aplicados */
 function linhasExport(){
   return ordenar(filtrada()).map(r=>({'Matrícula':r.chapa,'Nome':r.nome,'Função':r.funcao||'','Supervisor':r.supervisor?gNome(r.supervisor):'','Coordenador':r.coordenador?gNome(r.coordenador):'','Base':r.base||'',
-    'Escala aplicada':r.escala,'Última saída':br(r.ultima_saida).replace('—',''),'Último retorno':br(r.ultimo_retorno).replace('—','')+(r.ultimo_retorno&&!r.ultimo_retorno_confirmado?' (previsto)':''),
+    'Cadastrado na regra':r.cadastrado?'Sim':'Não','Escala aplicada':r.escala.replace('—',''),'Última saída':br(r.ultima_saida).replace('—',''),'Último retorno':br(r.ultimo_retorno).replace('—','')+(r.ultimo_retorno&&!r.ultimo_retorno_confirmado?' (previsto)':''),
     'Início do ciclo atual':br(r.inicio_ciclo).replace('—',''),'Dias trabalhados':r.dias_trabalhados??'','Progresso (%)':r.progresso==null?'':Math.round(r.progresso*100),
     'Vencimento':br(r.vencimento).replace('—',''),'Dias para vencer':r.dias_para_vencer??'','Próxima saída programada':br(r.prog_data).replace('—',''),'Retorno previsto':br(r.prog_retorno).replace('—',''),
     'Status':r.status,'Programação':r.prog_sit?PROG[r.prog_sit]:'','Ação sugerida':r.acao,'Ativo':r.ativo?'Sim':'Não'}));
 }
-const nomeArq=ext=>`controle_baixada_${D.data_ref.replace(/-/g,'')}.${ext}`;
+const nomeArq=ext=>`controle_folgas_${D.data_ref.replace(/-/g,'')}.${ext}`;
 function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('#lCsv').onclick=()=>{const ls=linhasExport();if(!ls.length)return;const cab=Object.keys(ls[0]);const c=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   baixar(new Blob(['﻿'+[cab.join(';'),...ls.map(o=>cab.map(k=>c(o[k])).join(';'))].join('\r\n')],{type:'text/csv;charset=utf-8'}),nomeArq('csv'))};
 $('#lXlsx').onclick=()=>{if(!window.XLSX){alert('O Excel não carregou (sem internet?). Use Exportar CSV.');return}const ls=linhasExport();if(!ls.length)return;
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(ls);ws['!cols']=Object.keys(ls[0]).map(k=>({wch:Math.min(40,Math.max(k.length,...ls.slice(0,300).map(o=>String(o[k]).length))+2)}));
-  XLSX.utils.book_append_sheet(wb,ws,'Controle de Baixada');XLSX.writeFile(wb,nomeArq('xlsx'))};
+  XLSX.utils.book_append_sheet(wb,ws,'Controle de Folgas');XLSX.writeFile(wb,nomeArq('xlsx'))};
+/* modelo para quem vai pedir o cadastro: só para preencher e enviar; o cadastro é feito no sistema */
+$('#lModelo').onclick=()=>{if(!window.XLSX){alert('O Excel não carregou (sem internet?).');return}
+  const p=D.parametros,aba=(wb,nome,linhas,larg)=>{const ws=XLSX.utils.aoa_to_sheet(linhas);ws['!cols']=larg.map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,nome)},wb=XLSX.utils.book_new();
+  aba(wb,'Cadastro',[['Matrícula','Nome','Início do 1º ciclo','Ciclo (dias)','Folga (dias)','Observação']],[12,34,20,14,14,44]);
+  aba(wb,'Exemplo',[['Matrícula','Nome','Início do 1º ciclo','Ciclo (dias)','Folga (dias)','Observação'],
+    ['12345','EXEMPLO DA SILVA','01/11/2026','','',`Ciclo e folga em branco: usa o padrão ${p.ciclo_padrao} x ${p.folga_padrao}`],
+    ['67890','EXEMPLO DE SOUZA','15/11/2026',45,4,'Escala individual 45 x 4']],[12,34,20,14,14,44]);
+  aba(wb,'Como preencher',[['Campo','Obrigatório?','O que informar'],
+    ['Matrícula','Sim','Matrícula do colaborador, como está no cadastro do sistema'],
+    ['Nome','Sim','Nome completo, para conferência'],
+    ['Início do 1º ciclo','Recomendado','Data (dd/mm/aaaa) em que começa a contagem dos dias trabalhados; sem ela e sem folga lançada, o vencimento não é calculado'],
+    ['Ciclo (dias)','Não',`Dias trabalhados até a folga; em branco = ${p.ciclo_padrao}`],
+    ['Folga (dias)','Não',`Dias de folga; em branco = ${p.folga_padrao}`],
+    ['Observação','Não','Qualquer informação útil'],
+    [],['Preencha a aba Cadastro e envie ao DP (RH). O cadastro é feito no próprio sistema; a planilha não é importada.']],[20,14,96]);
+  XLSX.writeFile(wb,'modelo_cadastro_controle_folgas.xlsx')};
 
 /* ===== FICHA ===== */
 let FICHA=null;
@@ -427,51 +447,51 @@ function desenharFicha(){
   <div class="card"><div class="dl">
     <div><small>Supervisor</small><b>${esc(gNome(c.supervisor))}</b></div><div><small>Coordenador</small><b>${esc(gNome(c.coordenador))}</b></div>
     <div><small>Equipe</small><b>${esc(c.equipe||'—')}</b></div><div><small>Escala</small><b>${esc(c.escala)}</b></div>
-    <div><small>Início do 1º ciclo</small><b>${br(c.data_inicio_ciclo)}</b></div><div><small>Limites (crítico/atenção/planejar)</small><b>${lim.critico}/${lim.atencao}/${lim.planejar} dias</b></div>
+    <div><small>Início do 1º ciclo</small><b>${br(c.data_inicio_ciclo)}</b></div><div><small>Limites (crítico/atenção/planejar)</small><b>${c.cadastrado?`${lim.critico}/${lim.atencao}/${lim.planejar} dias`:'—'}</b></div>
   </div>${c.obs?`<div class="note" style="margin-top:8px">Observação: ${esc(c.obs)}</div>`:''}</div>
   <div class="card"><h2>Situação hoje (${br(hoje)})</h2>
     <div class="row" style="align-items:center;gap:16px">${badge(c.status)}<span class="grande">${esc(cont)}</span></div>
     <div class="dl" style="margin-top:10px">
       <div><small>Última saída</small><b>${br(c.ultima_saida)}</b></div><div><small>Último retorno</small><b>${br(c.ultimo_retorno)}${c.ultimo_retorno&&!c.ultimo_retorno_confirmado?' (previsto)':''}</b></div>
       <div><small>Início do ciclo atual</small><b>${br(c.inicio_ciclo)}</b></div><div><small>Vencimento</small><b>${br(c.vencimento)}</b></div>
-      <div><small>Dias trabalhados</small><b>${c.dias_trabalhados??'—'} de ${c.ciclo}</b></div><div><small>Progresso do ciclo</small>${progHtml(c)}</div>
+      <div><small>Dias trabalhados</small><b>${c.dias_trabalhados??'—'}${c.ciclo?' de '+c.ciclo:''}</b></div><div><small>Progresso do ciclo</small>${progHtml(c)}</div>
     </div>
-    ${c.retorno_pendente?'<div class="note warn-txt" style="margin-top:8px">O retorno da última baixada ainda não foi confirmado. Edite a baixada no histórico e informe a data real.</div>':''}
+    ${c.retorno_pendente?'<div class="note warn-txt" style="margin-top:8px">O retorno da última folga ainda não foi confirmado. Edite a folga no histórico e informe a data real.</div>':''}
     <div class="acao">Ação sugerida: ${esc(c.acao)}</div>
   </div>`;
   // programação
   h+=`<div class="card"><h2>Programação</h2>`;
-  if(a){h+=`<div class="dl"><div><small>Saída programada</small><b>${br(a.data_saida)}</b></div><div><small>Retorno previsto</small><b>${br(somaDias(a.data_saida,c.folga))}</b></div><div><small>Situação</small>${pgHtml(c)}</div><div><small>Lançada por</small><b>${esc(a.criado_por||'—')}</b></div></div>${a.obs?`<div class="note">Obs.: ${esc(a.obs)}</div>`:''}`;
+  if(a){h+=`<div class="dl"><div><small>Saída programada</small><b>${br(a.data_saida)}</b></div><div><small>Retorno previsto</small><b>${br(c.folga?somaDias(a.data_saida,c.folga):null)}</b></div><div><small>Situação</small>${pgHtml(c)}</div><div><small>Lançada por</small><b>${esc(a.criado_por||'—')}</b></div></div>${a.obs?`<div class="note">Obs.: ${esc(a.obs)}</div>`:''}`;
     if(P.lancar)h+=`<div class="forms"><button id="fxConfAbrir" class="pri">Confirmar realização</button><button id="fxReprAbrir">Reprogramar</button><button id="fxCancAbrir" class="perigo">Cancelar</button></div><div id="fxProgForm"></div>`;}
   else{h+=`<div class="sub">Sem programação ativa.</div>`;
     if(P.lancar&&c.ativo)h+=`<div class="forms"><label>Saída programada<input type="date" id="fxPSai" min="${hoje}"></label><label style="flex:1 1 200px">Observação<input id="fxPObs" maxlength="300"></label><button class="pri" id="fxProgramar">Programar</button></div>`;}
   h+=`<div class="msg" id="fxProgMsg"></div></div>`;
   // histórico
-  h+=`<div class="card"><h2>Histórico de baixadas</h2>`;
-  if(P.lancar)h+=`<div class="forms"><label>Saída<input type="date" id="fxHSai" max="${hoje}"></label><label>Retorno<input type="date" id="fxHRet"></label><label style="flex:1 1 180px">Observação<input id="fxHObs" maxlength="300"></label><button class="pri" id="fxHOk">Registrar baixada realizada</button></div><div class="msg" id="fxHMsg"></div>`;
+  h+=`<div class="card"><h2>Histórico de folgas</h2>`;
+  if(P.lancar)h+=`<div class="forms"><label>Saída<input type="date" id="fxHSai" max="${hoje}"></label><label>Retorno<input type="date" id="fxHRet"></label><label style="flex:1 1 180px">Observação<input id="fxHObs" maxlength="300"></label><button class="pri" id="fxHOk">Registrar folga realizada</button></div><div class="msg" id="fxHMsg"></div>`;
   h+=`<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Saída</th><th>Retorno</th><th class="num">Dias de folga</th><th class="num">Dias trab. antes</th><th>Saiu no prazo?</th><th>Obs.</th>${P.lancar?'<th></th>':''}</tr></thead><tbody>`+
-    (f.historico.map(x=>`<tr data-h="${esc(x.id)}"><td>${br(x.data_saida)}</td><td>${br(x.retorno_efetivo)}${x.retorno_confirmado?'':' <span class="sub">(previsto)</span>'}</td><td class="num">${x.dias_folga}</td><td class="num">${x.dias_trabalhados_antes??'—'}</td>
+    (f.historico.map(x=>`<tr data-h="${esc(x.id)}"><td>${br(x.data_saida)}</td><td>${br(x.retorno_efetivo)}${x.retorno_confirmado||!x.retorno_efetivo?'':' <span class="sub">(previsto)</span>'}</td><td class="num">${x.dias_folga??'—'}</td><td class="num">${x.dias_trabalhados_antes??'—'}</td>
       <td>${x.saiu_no_prazo===false?`<span class="bad-txt">${esc(x.saiu_no_prazo_txt)}</span>`:esc(x.saiu_no_prazo_txt)}</td><td class="quebra">${esc(x.obs||'')}<div class="sub">${esc(x.criado_por||'')}${x.atualizado_por?' · alterado por '+esc(x.atualizado_por):''}</div></td>
-      ${P.lancar?`<td><button class="mini" data-hed="${esc(x.id)}">Editar</button> <button class="mini perigo" data-hdel="${esc(x.id)}">Excluir</button></td>`:''}</tr>`).join('')||`<tr><td colspan="7" class="sub">Nenhuma baixada lançada.</td></tr>`)+'</tbody></table></div></div>';
+      ${P.lancar?`<td><button class="mini" data-hed="${esc(x.id)}">Editar</button> <button class="mini perigo" data-hdel="${esc(x.id)}">Excluir</button></td>`:''}</tr>`).join('')||`<tr><td colspan="7" class="sub">Nenhuma folga lançada.</td></tr>`)+'</tbody></table></div></div>';
   // escala individual
-  if(P.escala)h+=`<div class="card"><h2>Escala e início do ciclo</h2><div class="sub">Deixe ciclo e folga em branco para usar o padrão (${f.parametros.ciclo_padrao} x ${f.parametros.folga_padrao}). Mudar a escala recalcula tudo na hora, sem alterar o histórico.</div>
+  if(P.escala)h+=`<div class="card"><h2>Cadastro na regra</h2><div class="sub">${c.cadastrado?'Cadastrado.':'<b>Não cadastrado: a regra não se aplica a este colaborador.</b> Os dados lançados ficam guardados.'} Deixe ciclo e folga em branco para usar o padrão (${f.parametros.ciclo_padrao} x ${f.parametros.folga_padrao}). Mudar a escala recalcula tudo na hora, sem alterar o histórico.</div>
     <div class="forms"><label>Ciclo individual (dias)<input type="number" id="fxECiclo" min="1" max="365" value="${c.ciclo_dias??''}" placeholder="${f.parametros.ciclo_padrao}"></label>
     <label>Folga individual (dias)<input type="number" id="fxEFolga" min="1" max="365" value="${c.folga_dias??''}" placeholder="${f.parametros.folga_padrao}"></label>
     <label>Início do 1º ciclo<input type="date" id="fxEIni" value="${c.data_inicio_ciclo||''}"></label>
-    <label style="flex:1 1 200px">Observação<input id="fxEObs" maxlength="500" value="${esc(c.obs||'')}"></label><button class="pri" id="fxEOk">Salvar</button></div><div class="msg" id="fxEMsg"></div></div>`;
+    <label style="flex:1 1 200px">Observação<input id="fxEObs" maxlength="500" value="${esc(c.obs||'')}"></label><button class="pri" id="fxEOk">${c.cadastrado?'Salvar':'Cadastrar na regra'}</button>${c.cadastrado?'<button class="perigo" id="fxETirar">Retirar da regra</button>':''}</div><div class="msg" id="fxEMsg"></div></div>`;
   // programações anteriores e registro
   const ant=f.programacoes.filter(x=>x.status!=='ativa');
   if(ant.length)h+=`<div class="card"><h2>Programações anteriores</h2><div class="tbl"><table><thead><tr><th>Saída programada</th><th>Situação</th><th>Obs.</th><th>Por</th></tr></thead><tbody>${ant.map(x=>`<tr><td>${br(x.data_saida)}</td><td>${x.status==='realizada'?'<span class="ok-txt">realizada</span>':'cancelada'}</td><td class="quebra">${esc(x.obs||'')}</td><td>${esc(x.atualizado_por||x.criado_por||'')}</td></tr>`).join('')}</tbody></table></div></div>`;
-  const ROT={'historico.criar':'Registrou baixada','historico.editar':'Alterou baixada','historico.excluir':'Excluiu baixada','programacao.criar':'Programou saída','programacao.reprogramar':'Reprogramou','programacao.cancelar':'Cancelou programação','programacao.confirmar':'Confirmou a realização','escala':'Alterou escala / início do ciclo'};
+  const ROT={'historico.criar':'Registrou folga','historico.editar':'Alterou folga','historico.excluir':'Excluiu folga','programacao.criar':'Programou saída','programacao.reprogramar':'Reprogramou','programacao.cancelar':'Cancelou programação','programacao.confirmar':'Confirmou a realização','escala':'Alterou escala / início do ciclo','cadastro.incluir':'Cadastrou na regra','cadastro.remover':'Retirou da regra'};
   const resumoLog=l=>{const d=l.depois||{},b=l.antes||{};const ds=o=>[o.data_saida&&('saída '+br(o.data_saida)),o.data_retorno&&('retorno '+br(o.data_retorno)),o.ciclo_dias!==undefined&&('ciclo '+(o.ciclo_dias??'padrão')),o.folga_dias!==undefined&&('folga '+(o.folga_dias??'padrão')),o.data_inicio_ciclo!==undefined&&('início '+(o.data_inicio_ciclo?br(o.data_inicio_ciclo):'—'))].filter(Boolean).join(', ');
     return [Object.keys(b).length&&ds(b)?'de '+ds(b):'',ds(d)?(Object.keys(b).length?'para ':'')+ds(d):''].filter(Boolean).join(' ')};
   if(f.log.length)h+=`<div class="card"><h2>Registro de alterações</h2><div class="log">${f.log.map(l=>`<div><b>${quando(l.em)}</b> · ${esc(l.usuario||'')} · ${esc(ROT[l.acao]||l.acao)} ${esc(resumoLog(l))}</div>`).join('')}</div></div>`;
   $('#fichaPn').innerHTML=h;
   // retorno sugerido = saída + folga
-  const hs=$('#fxHSai');if(hs)hs.addEventListener('change',()=>{if(hs.value)$('#fxHRet').value=somaDias(hs.value,c.folga);avisoRet(hs.value,$('#fxHRet').value,c.folga,$('#fxHMsg'))});
+  const hs=$('#fxHSai');if(hs)hs.addEventListener('change',()=>{if(hs.value&&c.folga)$('#fxHRet').value=somaDias(hs.value,c.folga);avisoRet(hs.value,$('#fxHRet').value,c.folga,$('#fxHMsg'))});
   const hr=$('#fxHRet');if(hr)hr.addEventListener('change',()=>avisoRet(hs.value,hr.value,c.folga,$('#fxHMsg')));
 }
-function avisoRet(sai,ret,folga,el){if(!sai||!ret){el.textContent='';return}const prev=somaDias(sai,folga);
+function avisoRet(sai,ret,folga,el){if(!sai||!ret){el.textContent='';return}const prev=folga?somaDias(sai,folga):ret;
   el.innerHTML=ret<sai?'<span class="bad-txt">O retorno não pode ser antes da saída.</span>':ret!==prev?`<span class="warn-txt">Atenção: o retorno é diferente de saída + ${folga} dias (${br(prev)}). Pode registrar assim mesmo.</span>`:''}
 async function acaoFicha(corpo,msgEl,okTxt){
   try{const r=await api('/api/baixada','POST',corpo);const chapa=FICHA.colaborador.chapa;await carregar();await abrirFicha(chapa);redesenhar();
@@ -488,18 +508,20 @@ $('#ficha').addEventListener('click',async e=>{
   if(t.id==='fxReprOk'){await acaoFicha({acao:'reprogramar',id:a.id,saida:$('#fxRSai').value,obs:$('#fxRObs').value},'fxProgMsg','Programação alterada.');return}
   if(t.id==='fxCancAbrir'){$('#fxProgForm').innerHTML=`<div class="forms"><label style="flex:1 1 260px">Motivo do cancelamento<input id="fxCMot" maxlength="200"></label><button class="perigo" id="fxCancOk">Confirmar cancelamento</button></div>`;return}
   if(t.id==='fxCancOk'){await acaoFicha({acao:'cancelar',id:a.id,motivo:$('#fxCMot').value},'fxProgMsg','Programação cancelada.');return}
-  if(t.id==='fxConfAbrir'){const ret=somaDias(a.data_saida,c.folga);
-    $('#fxProgForm').innerHTML=`<div class="sub" style="margin-top:8px">Confira as datas reais. Ao confirmar, a baixada entra no histórico e a programação fica como realizada.</div><div class="forms"><label>Saída real<input type="date" id="fxCSai" value="${a.data_saida}" max="${FICHA.data_ref}"></label><label>Retorno real<input type="date" id="fxCRet" value="${ret}"></label><label style="flex:1 1 200px">Observação<input id="fxCObs" maxlength="300" value="${esc(a.obs||'')}"></label><button class="pri" id="fxConfOk">Confirmar realização</button></div><div class="msg" id="fxCAviso"></div>`;
-    const s=$('#fxCSai'),r=$('#fxCRet');s.addEventListener('change',()=>{if(s.value)r.value=somaDias(s.value,c.folga);avisoRet(s.value,r.value,c.folga,$('#fxCAviso'))});r.addEventListener('change',()=>avisoRet(s.value,r.value,c.folga,$('#fxCAviso')));return}
-  if(t.id==='fxConfOk'){await acaoFicha({acao:'confirmar',id:a.id,saida:$('#fxCSai').value,retorno:$('#fxCRet').value,obs:$('#fxCObs').value},'fxProgMsg','Realização confirmada: a baixada entrou no histórico.');return}
+  if(t.id==='fxConfAbrir'){const ret=c.folga?somaDias(a.data_saida,c.folga):'';
+    $('#fxProgForm').innerHTML=`<div class="sub" style="margin-top:8px">Confira as datas reais. Ao confirmar, a folga entra no histórico e a programação fica como realizada.</div><div class="forms"><label>Saída real<input type="date" id="fxCSai" value="${a.data_saida}" max="${FICHA.data_ref}"></label><label>Retorno real<input type="date" id="fxCRet" value="${ret}"></label><label style="flex:1 1 200px">Observação<input id="fxCObs" maxlength="300" value="${esc(a.obs||'')}"></label><button class="pri" id="fxConfOk">Confirmar realização</button></div><div class="msg" id="fxCAviso"></div>`;
+    const s=$('#fxCSai'),r=$('#fxCRet');s.addEventListener('change',()=>{if(s.value&&c.folga)r.value=somaDias(s.value,c.folga);avisoRet(s.value,r.value,c.folga,$('#fxCAviso'))});r.addEventListener('change',()=>avisoRet(s.value,r.value,c.folga,$('#fxCAviso')));return}
+  if(t.id==='fxConfOk'){await acaoFicha({acao:'confirmar',id:a.id,saida:$('#fxCSai').value,retorno:$('#fxCRet').value,obs:$('#fxCObs').value},'fxProgMsg','Realização confirmada: a folga entrou no histórico.');return}
   if(t.id==='fxHOk'){const s=$('#fxHSai').value;if(!s){$('#fxHMsg').innerHTML='<span class="bad-txt">Informe a data de saída.</span>';return}
-    await acaoFicha({acao:'historico.criar',chapa:c.chapa,saida:s,retorno:$('#fxHRet').value,obs:$('#fxHObs').value},'fxHMsg','Baixada registrada.');return}
+    await acaoFicha({acao:'historico.criar',chapa:c.chapa,saida:s,retorno:$('#fxHRet').value,obs:$('#fxHObs').value},'fxHMsg','Folga registrada.');return}
   if(t.dataset.hed){const x=FICHA.historico.find(y=>y.id===t.dataset.hed),tr=t.closest('tr');
     tr.innerHTML=`<td><input type="date" id="fxXSai" value="${x.data_saida}" max="${FICHA.data_ref}"></td><td><input type="date" id="fxXRet" value="${x.data_retorno||''}"></td><td colspan="3"><span class="sub">Retorno vazio = ainda de folga (vale o previsto).</span></td><td><input id="fxXObs" value="${esc(x.obs||'')}" maxlength="300"></td><td><button class="mini pri" data-hsalva="${esc(x.id)}">Salvar</button> <button class="mini" data-hvolta="1">Voltar</button></td>`;return}
   if(t.dataset.hvolta){desenharFicha();return}
-  if(t.dataset.hsalva){await acaoFicha({acao:'historico.editar',id:t.dataset.hsalva,saida:$('#fxXSai').value,retorno:$('#fxXRet').value,obs:$('#fxXObs').value},'fxHMsg','Baixada alterada.');return}
-  if(t.dataset.hdel){const x=FICHA.historico.find(y=>y.id===t.dataset.hdel);if(!confirm(`Excluir a baixada de ${br(x.data_saida)} a ${br(x.retorno_efetivo)}? O vencimento será recalculado. A exclusão fica registrada.`))return;
-    await acaoFicha({acao:'historico.excluir',id:x.id},'fxHMsg','Baixada excluída.');return}
+  if(t.dataset.hsalva){await acaoFicha({acao:'historico.editar',id:t.dataset.hsalva,saida:$('#fxXSai').value,retorno:$('#fxXRet').value,obs:$('#fxXObs').value},'fxHMsg','Folga alterada.');return}
+  if(t.dataset.hdel){const x=FICHA.historico.find(y=>y.id===t.dataset.hdel);if(!confirm(`Excluir a folga de ${br(x.data_saida)} a ${br(x.retorno_efetivo)}? O vencimento será recalculado. A exclusão fica registrada.`))return;
+    await acaoFicha({acao:'historico.excluir',id:x.id},'fxHMsg','Folga excluída.');return}
+  if(t.id==='fxETirar'){if(!confirm(`Retirar ${c.nome} da regra? O histórico continua guardado, mas o vencimento deixa de ser calculado.`))return;
+    await acaoFicha({acao:'descadastrar',chapa:c.chapa},'fxEMsg','Retirado da regra.');return}
   if(t.id==='fxEOk'){await acaoFicha({acao:'escala',chapa:c.chapa,ciclo:$('#fxECiclo').value,folga:$('#fxEFolga').value,inicio:$('#fxEIni').value,obs:$('#fxEObs').value},'fxEMsg','Salvo. Vencimento e limites recalculados.');return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ficha').classList.contains('hidden'))fecharFicha()});
@@ -513,14 +535,14 @@ function lancar(){
   if(!D.pode.lancar)$$('#vLancar button.pri').forEach(b=>b.disabled=true);
 }
 const folgaDe=ch=>{const r=D.porChapa.get(ch);return r?r.folga:D.parametros.folga_padrao};
-$('#rSai').addEventListener('change',()=>{const ch=chapaDoCampo($('#rCol').value),s=$('#rSai').value;if(s)$('#rRet').value=somaDias(s,folgaDe(ch));avisoRet(s,$('#rRet').value,folgaDe(ch),$('#rMsg'))});
+$('#rSai').addEventListener('change',()=>{const ch=chapaDoCampo($('#rCol').value),s=$('#rSai').value;if(s&&folgaDe(ch))$('#rRet').value=somaDias(s,folgaDe(ch));avisoRet(s,$('#rRet').value,folgaDe(ch),$('#rMsg'))});
 $('#rRet').addEventListener('change',()=>{const ch=chapaDoCampo($('#rCol').value);avisoRet($('#rSai').value,$('#rRet').value,folgaDe(ch),$('#rMsg'))});
-$('#rCol').addEventListener('change',()=>{const ch=chapaDoCampo($('#rCol').value),s=$('#rSai').value;if(ch&&s)$('#rRet').value=somaDias(s,folgaDe(ch))});
+$('#rCol').addEventListener('change',()=>{const ch=chapaDoCampo($('#rCol').value),s=$('#rSai').value;if(ch&&s&&folgaDe(ch))$('#rRet').value=somaDias(s,folgaDe(ch))});
 $('#rOk').onclick=async()=>{const m=$('#rMsg'),ch=chapaDoCampo($('#rCol').value);
   if(!ch){m.innerHTML='<span class="bad-txt">Escolha o colaborador na lista (nome · matrícula).</span>';return}
   if(!$('#rSai').value){m.innerHTML='<span class="bad-txt">Informe a data de saída.</span>';return}
   try{const r=await api('/api/baixada','POST',{acao:'historico.criar',chapa:ch,saida:$('#rSai').value,retorno:$('#rRet').value,obs:$('#rObs').value});
-    m.innerHTML=`<span class="ok-txt">Baixada de ${esc(D.porChapa.get(ch).nome)} registrada.</span>`+(r.aviso?`<br><span class="warn-txt">${esc(r.aviso)}</span>`:'');
+    m.innerHTML=`<span class="ok-txt">Folga de ${esc(D.porChapa.get(ch).nome)} registrada.</span>`+(r.aviso?`<br><span class="warn-txt">${esc(r.aviso)}</span>`:'');
     ['#rCol','#rSai','#rRet','#rObs'].forEach(s=>$(s).value='');await carregar()}
   catch(e){m.innerHTML=`<span class="bad-txt">${esc(e.message)}</span>`}};
 $('#gOk').onclick=async()=>{const m=$('#gMsg'),ch=chapaDoCampo($('#gCol').value);
@@ -531,77 +553,14 @@ $('#gOk').onclick=async()=>{const m=$('#gMsg'),ch=chapaDoCampo($('#gCol').value)
     if(r.feitos.length){['#gCol','#gSai','#gObs'].forEach(s=>$(s).value='');await carregar()}}
   catch(e){m.innerHTML=`<span class="bad-txt">${esc(e.message)}</span>`}};
 
-/* ===== IMPORTAÇÃO ===== */
-let IMP=null;
-const H={matricula:['MATRICULA','CHAPA','MAT'],nome:['NOME','COLABORADOR'],funcao:['FUNCAO','CARGO'],supervisor:['SUPERVISOR'],coordenador:['COORDENADOR'],base:['BASE'],
-  inicio:['INICIO DO 1 CICLO','INICIO DO PRIMEIRO CICLO','INICIO 1 CICLO','INICIO DO CICLO','INICIO','DATA DE INICIO','ADMISSAO','DATA DE ADMISSAO'],ciclo:['CICLO','CICLO DIAS','DIAS DE CICLO'],folga:['FOLGA','FOLGA DIAS','DIAS DE FOLGA'],
-  saida:['DATA DE SAIDA','SAIDA','DATA SAIDA'],retorno:['DATA DE RETORNO','RETORNO','DATA RETORNO'],obs:['OBSERVACAO','OBS','OBSERVACOES']};
-function isoDe(v){
-  if(v==null||v==='')return '';
-  if(v instanceof Date&&!isNaN(v))return new Date(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())).toISOString().slice(0,10);
-  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
-  const s=String(v).trim();let m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
-  m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return m[0];return 'invalida:'+s}
-function lerAba(ws){
-  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:false});
-  let hi=rows.findIndex(r=>r&&r.some(c=>H.matricula.includes(norm(c))));if(hi<0)return null;
-  const cab=rows[hi].map(c=>norm(c)),idx={};
-  for(const [k,alts] of Object.entries(H)){let i=cab.findIndex(c=>alts.includes(c));if(i<0&&k==='inicio')i=cab.findIndex(c=>c.startsWith('INICIO'));if(i<0&&(k==='saida'||k==='retorno'))i=cab.findIndex(c=>c.includes(k==='saida'?'SAIDA':'RETORNO'));if(i>=0)idx[k]=i}
-  const out=[];rows.slice(hi+1).forEach((r,j)=>{if(!r||r.every(c=>c==null||c===''))return;const o={linha:hi+j+2};for(const [k,i] of Object.entries(idx)){let v=r[i];if(['inicio','saida','retorno'].includes(k))v=isoDe(v);else if(k==='matricula')v=v==null?'':String(typeof v==='number'?Math.round(v):v).trim();else v=v==null?'':String(v).trim();o[k]=v}out.push(o)});
-  return {idx,linhas:out};
-}
-async function lerArquivos(files){
-  const res=$('#iRes');if(!window.XLSX){res.innerHTML='<span class="bad-txt">O leitor de planilhas não carregou (sem internet?).</span>';return}
-  res.textContent='Lendo…';const col=[],his=[],nomes=[];
-  try{for(const f of files){nomes.push(f.name);const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',cellDates:true});
-    for(const n of wb.SheetNames){const a=lerAba(wb.Sheets[n]);if(!a)continue;const ehHist=('saida' in a.idx)&&!('inicio' in a.idx)&&!('ciclo' in a.idx);
-      (ehHist||/HIST/.test(norm(n))?his:col).push(...a.linhas.map(l=>({...l,aba:n})))}}}
-  catch(e){res.innerHTML=`<span class="bad-txt">Não foi possível ler: ${esc(e.message)}</span>`;return}
-  if(!col.length&&!his.length){res.innerHTML='<span class="bad-txt">Não achei as colunas. A planilha precisa ter a coluna Matrícula (ou Chapa) e, no histórico, Data de saída. Baixe o modelo.</span>';return}
-  IMP={colaboradores:col,historico:his,arquivo:nomes.join(', ')};
-  await enviarImp(false);
-}
-async function enviarImp(gravar){
-  const res=$('#iRes');res.innerHTML=gravar?'Gravando…':'Conferindo com o cadastro…';
-  try{const r=await api('/api/baixada','POST',{acao:'importar',gravar,...IMP});
-    const s=r.resumo,tb=(ls,cols)=>`<div class="tbl" style="max-height:300px;margin-top:6px"><table><thead><tr>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${ls.slice(0,500).map(x=>`<tr>${cols.map(c=>`<td class="${c[0]==='erro'||c[0]==='aviso'?'quebra':''}">${c[2]?c[2](x):esc(x[c[0]]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    const errC=r.colaboradores.filter(x=>!x.ok),errH=r.historico.filter(x=>!x.ok&&!x.ignorada),ignH=r.historico.filter(x=>x.ignorada),avC=r.colaboradores.filter(x=>x.ok&&x.aviso),avH=r.historico.filter(x=>x.ok&&x.aviso);
-    let h=`<h3>${gravar?'Gravado':'Prévia'} · ${esc(IMP.arquivo)}</h3>
-      <div class="cards"><div class="kc" style="border-left-color:#1b6b45"><span class="l">Colaboradores prontos</span><span class="v">${N(s.colaboradores.ok)}</span></div>
-      <div class="kc" style="border-left-color:#C00000"><span class="l">Colaboradores com erro</span><span class="v">${N(s.colaboradores.erros)}</span></div>
-      <div class="kc" style="border-left-color:#1b6b45"><span class="l">Baixadas prontas</span><span class="v">${N(s.historico.ok)}</span></div>
-      <div class="kc" style="border-left-color:#C00000"><span class="l">Baixadas com erro</span><span class="v">${N(s.historico.erros)}</span></div>
-      <div class="kc" style="border-left-color:#9a8f92"><span class="l">Já lançadas (ignoradas)</span><span class="v">${N(s.historico.ignoradas)}</span></div></div>`;
-    if(gravar)h+=`<p class="ok-txt"><b>Pronto.</b> Gravados ${N(s.colaboradores.ok)} colaborador(es) e ${N(s.historico.ok)} baixada(s). As linhas com erro não foram gravadas.</p>`;
-    else if(s.colaboradores.ok||s.historico.ok)h+=`<div class="row" style="margin:10px 0"><button class="pri" id="iGravar">Gravar as ${N(s.colaboradores.ok+s.historico.ok)} linhas sem erro</button><span class="note">As linhas com erro ficam de fora. Corrija na planilha e envie de novo quando quiser (o que já foi lançado é ignorado).</span></div>`;
-    if(errC.length)h+=`<h3 class="bad-txt">Colaboradores com erro (${errC.length})</h3>`+tb(errC,[['linha','Linha'],['matricula','Matrícula'],['nome','Nome'],['erro','Erro']]);
-    if(errH.length)h+=`<h3 class="bad-txt">Baixadas com erro (${errH.length})</h3>`+tb(errH,[['linha','Linha'],['matricula','Matrícula'],['nome','Nome'],['erro','Erro']]);
-    if(ignH.length)h+=`<h3>Já lançadas, ignoradas (${ignH.length})</h3>`+tb(ignH,[['linha','Linha'],['matricula','Matrícula'],['nome','Nome'],['erro','Motivo']]);
-    if(avC.length||avH.length)h+=`<h3 class="warn-txt">Avisos (gravam assim mesmo)</h3>`+tb([...avC,...avH],[['linha','Linha'],['matricula','Matrícula'],['nome','Nome'],['aviso','Aviso']]);
-    const okC=r.colaboradores.filter(x=>x.ok);if(okC.length)h+=`<h3>Colaboradores (${okC.length})</h3>`+tb(okC,[['linha','Linha'],['matricula','Matrícula'],['nome','Nome'],['inicio','Início do 1º ciclo',x=>br(x.inicio)],['escala','Escala']]);
-    const okH=r.historico.filter(x=>x.ok);if(okH.length)h+=`<h3>Baixadas (${okH.length})</h3>`+tb(okH,[['linha','Linha'],['matricula','Matrícula'],['nome','Nome'],['saida','Saída',x=>br(x.saida)],['retorno','Retorno',x=>x.retorno?br(x.retorno):'(vazio: em folga)']]);
-    res.innerHTML=h;if(gravar){IMP=null;await carregar()}}
-  catch(e){res.innerHTML=`<span class="bad-txt">${esc(e.message)}</span>`}
-}
-$('#iRes').addEventListener('click',e=>{if(e.target.id==='iGravar'&&IMP){e.target.disabled=true;enviarImp(true)}});
-$('#drop').onclick=()=>$('#iArq').click();
-$('#iArq').onchange=e=>{if(e.target.files.length)lerArquivos([...e.target.files]);e.target.value=''};
-$('#drop').addEventListener('dragover',e=>{e.preventDefault();$('#drop').classList.add('over')});
-$('#drop').addEventListener('dragleave',()=>$('#drop').classList.remove('over'));
-$('#drop').addEventListener('drop',e=>{e.preventDefault();$('#drop').classList.remove('over');if(e.dataTransfer.files.length)lerArquivos([...e.dataTransfer.files])});
-$('#iModelo').onclick=()=>{if(!window.XLSX){alert('O Excel não carregou (sem internet?).');return}const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Matrícula','Nome','Função','Supervisor','Coordenador','Base','Início do 1º ciclo','Ciclo (opcional)','Folga (opcional)'],['12345','Exemplo da Silva','Eletricista','','','BCB','01/11/2026','','']]),'Colaboradores');
-  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Matrícula','Data de saída','Data de retorno','Observação'],['12345','23/09/2026','30/09/2026','']]),'Histórico');
-  XLSX.writeFile(wb,'modelo_controle_baixada.xlsx')};
-
 /* ===== PARÂMETROS ===== */
 const PK=['ciclo_padrao','folga_padrao','limite_critico','limite_atencao','limite_planejar'];
 function param(){
   const p=D.parametros,adm=D.pode.parametros;
   PK.forEach(k=>{const i=$('#pa_'+k);i.value=p[k];i.disabled=!adm});$('#parOk').classList.toggle('hidden',!adm);
-  $('#parSub').textContent=adm?'Valores padrão e limites de alerta. Valem para todos; quem tem escala individual usa limites proporcionais ao próprio ciclo.':'Só o administrador muda estes valores.'+(p.atualizado_por?` Última alteração: ${p.atualizado_por}, ${quando(p.atualizado_em)}.`:'');
-  $('#parRegra').innerHTML=`Vencimento = início do ciclo atual + ciclo (padrão ${p.ciclo_padrao} dias). O início do ciclo atual é o retorno da baixada mais recente (ou o início do 1º ciclo, se ainda não houver baixada).<br>
-    Dias para vencer: <b>menor que 0</b> = VENCIDO · <b>0 a ${p.limite_critico}</b> = CRÍTICO · <b>até ${p.limite_atencao}</b> = ATENÇÃO · <b>até ${p.limite_planejar}</b> = PLANEJAR · <b>acima</b> = EM DIA. Quem está entre a saída e o retorno de uma baixada fica EM FOLGA.<br>
+  $('#parSub').textContent=adm?'Valores padrão e limites de alerta. Valem para os cadastrados na regra; quem tem escala individual usa limites proporcionais ao próprio ciclo.':'Só o administrador muda estes valores.'+(p.atualizado_por?` Última alteração: ${p.atualizado_por}, ${quando(p.atualizado_em)}.`:'');
+  $('#parRegra').innerHTML=`<b>A regra vale só para quem está cadastrado.</b> Os demais ficam como NÃO CADASTRADO.<br>Vencimento = início do ciclo atual + ciclo (padrão ${p.ciclo_padrao} dias). O início do ciclo atual é o retorno da folga mais recente (ou o início do 1º ciclo, se ainda não houver folga).<br>
+    Dias para vencer: <b>menor que 0</b> = VENCIDO · <b>0 a ${p.limite_critico}</b> = CRÍTICO · <b>até ${p.limite_atencao}</b> = ATENÇÃO · <b>até ${p.limite_planejar}</b> = PLANEJAR · <b>acima</b> = EM DIA. Quem está entre a saída e o retorno de uma folga fica EM FOLGA.<br>
     Escala individual: os limites mudam na proporção do ciclo (ex.: ciclo de 45 dias → ${Math.round(p.limite_critico*45/p.ciclo_padrao)}/${Math.round(p.limite_atencao*45/p.ciclo_padrao)}/${Math.round(p.limite_planejar*45/p.ciclo_padrao)}).<br>
     Nada disso é gravado: é calculado a cada abertura, então muda sozinho com a passagem dos dias.`;
 }
@@ -610,10 +569,10 @@ $('#parOk').onclick=async()=>{const m=$('#parMsg'),c={acao:'parametros'};PK.forE
   catch(e){m.innerHTML=`<span class="bad-txt">${esc(e.message)}</span>`}};
 
 /* ===== navegação ===== */
-const VISTAS={painel:['#vPainel',painel],lista:['#vLista',lista],lancar:['#vLancar',lancar],importar:['#vImportar',()=>{}],parametros:['#vParam',param]};
+const VISTAS={painel:['#vPainel',painel],lista:['#vLista',lista],lancar:['#vLancar',lancar],parametros:['#vParam',param]};
 function redesenhar(){if(VISTAS[VISTA])VISTAS[VISTA][1]()}
 function ir(v){
-  if(!VISTAS[v]||(v==='importar'&&!D.pode.importar))v='painel';
+  if(!VISTAS[v])v='painel';
   VISTA=v;Object.entries(VISTAS).forEach(([k,[s]])=>$(s).classList.toggle('hidden',k!==v));
   $$('#abas [data-ir]').forEach(b=>b.classList.toggle('pri',b.dataset.ir===v));
   redesenhar();
@@ -628,7 +587,7 @@ window.addEventListener('message',e=>{
 (async()=>{
   if(window.parent===window){document.body.classList.add('solo');$('#abas').classList.remove('hidden')}
   try{await carregar()}
-  catch(e){$('#aviso').classList.remove('hidden');$('#aviso').textContent=e.message.includes('login')?'Faça login para continuar.':'Não foi possível carregar o Controle de Baixada: '+e.message;return}
+  catch(e){$('#aviso').classList.remove('hidden');$('#aviso').textContent=e.message.includes('login')?'Faça login para continuar.':'Não foi possível carregar o Controle de Folgas: '+e.message;return}
   ir((location.hash||'').replace('#','')||'painel');
 })();
 </script>

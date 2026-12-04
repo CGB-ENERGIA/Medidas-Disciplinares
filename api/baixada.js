@@ -1,29 +1,27 @@
-// Controle de Baixada (ambiente próprio; quem tem a Gestão Administrativa tem acesso).
+// Controle de Folgas (ambiente próprio; quem tem a Gestão Administrativa tem acesso).
 //   GET  /api/baixada                → lista com a situação de cada colaborador (calculada agora) + parâmetros + o que a pessoa pode fazer
 //        ?inativos=1                 → inclui os colaboradores inativos
 //        ?chapa=123                  → ficha: histórico calculado, programações e registro de alterações
 //   POST /api/baixada { acao, ... }  → lançamentos (ver ACOES abaixo)
 // Quem vê o quê: todos os perfis veem todos os colaboradores (sem restrição por equipe, decisão do usuário em 04/12/2026).
 // Quem faz o quê: supervisor e coordenador lançam e programam; DP e administrador também mudam a escala
-// individual, o início do 1º ciclo e importam a planilha; só o administrador muda os parâmetros.
+// individual, o início do 1º ciclo e cadastram na regra; só o administrador muda os parâmetros.
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 import { calcularSituacaoBaixada, historicoCalculado, escalaDe, retornoEfetivo, somaDias, sobrepoe, dataRefSP, dataValida, br, PARAM_PADRAO } from "./_lib/baixada.js";
 
-const norm = s => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
 const txt = (v, n = 500) => String(v ?? "").trim().slice(0, n);
 const DT = c => `to_char(${c}, 'YYYY-MM-DD')`;
 
 // ---------- quem é a pessoa neste módulo
 // Decisão do usuário (04/12/2026): sem restrição por equipe. Todos os perfis veem todos os colaboradores (como nas medidas, decisão de 06/11).
-// O papel continua definindo o que cada um faz: lançar (todos), escala e importação (DP e administrador), parâmetros (administrador).
+// O papel continua definindo o que cada um faz: lançar (todos), cadastro na regra e escala (DP e administrador), parâmetros (administrador).
 async function escopoDe(u) {
   return { papel: u.admin ? "admin" : u.perfil === "dp" ? "rh" : u.perfil, onde: "true", p: [] };
 }
 const pode = (esc, o) => ({
   lancar: ["admin", "rh", "supervisor", "coordenador"].includes(esc.papel),
   escala: ["admin", "rh"].includes(esc.papel),
-  importar: ["admin", "rh"].includes(esc.papel),
   parametros: esc.papel === "admin",
   ...o
 });
@@ -41,12 +39,12 @@ async function colaboradores(esc, { inativos = false, chapa = null } = {}) {
   if (!inativos) onde.push("c.ativo");
   if (chapa) { p.push(chapa); onde.push(`c.chapa = $${p.length}`); }
   return consulta(`select c.chapa, c.nome, c.funcao, c.base, c.ativo, e.equipe, e.supervisor, e.coordenador,
-                          ${DT("b.data_inicio_ciclo")} as data_inicio_ciclo, b.ciclo_dias, b.folga_dias, b.obs
+                          ${DT("b.data_inicio_ciclo")} as data_inicio_ciclo, b.ciclo_dias, b.folga_dias, b.obs, (b.chapa is not null) as cadastrado
                      from colaboradores c left join equipes e using (chapa) left join bx_colaborador b using (chapa)
                     where ${onde.join(" and ")} order by c.nome`, p);
 }
 const numOuNulo = v => (v === null || v === undefined || v === "" ? null : Number(v));
-const colabDe = c => ({ data_inicio_ciclo: c.data_inicio_ciclo || null, ciclo_dias: numOuNulo(c.ciclo_dias), folga_dias: numOuNulo(c.folga_dias) });
+const colabDe = c => ({ cadastrado: c.cadastrado === true, data_inicio_ciclo: c.data_inicio_ciclo || null, ciclo_dias: numOuNulo(c.ciclo_dias), folga_dias: numOuNulo(c.folga_dias) });
 
 async function historicos(chapas) {
   if (!chapas.length) return new Map();
@@ -64,7 +62,7 @@ async function programacoes(chapas, soAtivas = true) {
 async function nomesGestores() { return Object.fromEntries((await consulta("select chave, nome from gestores")).map(g => [g.chave, g.nome])); }
 
 const linhaLista = (c, s, prog) => ({
-  chapa: c.chapa, nome: c.nome, funcao: c.funcao, base: c.base, equipe: c.equipe, ativo: c.ativo !== false,
+  chapa: c.chapa, nome: c.nome, funcao: c.funcao, base: c.base, equipe: c.equipe, ativo: c.ativo !== false, cadastrado: c.cadastrado === true,
   supervisor: c.supervisor || null, coordenador: c.coordenador || null,
   escala: s.escala, individual: s.individual, ciclo: s.ciclo, folga: s.folga,
   ultima_saida: s.ultima_saida, ultimo_retorno: s.ultimo_retorno, ultimo_retorno_confirmado: s.ultimo_retorno_confirmado,
@@ -85,7 +83,7 @@ export const GET = rota(comLogin(async (_req, q, u) => {
     const s = calcularSituacaoBaixada(col, hs, ativa, par, hoje);
     const log = await consulta(`select em, usuario, acao, alvo_id, antes, depois from bx_log where chapa = $1 order by em desc limit 60`, [chapa]);
     return ok({ ...base, colaborador: { ...linhaLista(c, s, ativa), data_inicio_ciclo: col.data_inicio_ciclo, ciclo_dias: col.ciclo_dias, folga_dias: col.folga_dias, obs: c.obs, limites: s.limites },
-      historico: historicoCalculado(hs, col, par).reverse(), programacoes: ps.map(x => ({ ...x, retorno_previsto: somaDias(x.data_saida, s.folga) })), ativa, log });
+      historico: historicoCalculado(hs, col, par).reverse(), programacoes: ps.map(x => ({ ...x, retorno_previsto: s.folga ? somaDias(x.data_saida, s.folga) : null })), ativa, log });
   }
   const cs = await colaboradores(esc, { inativos: q.get("inativos") === "1" });
   const chapas = cs.map(c => c.chapa), hm = await historicos(chapas), pm = await programacoes(chapas);
@@ -104,7 +102,7 @@ async function alvo(esc, chapa) {
   if (!c) return null;
   return { c, col: colabDe(c), hs: (await historicos([c.chapa])).get(c.chapa) || [] };
 }
-// Confere uma baixada realizada (nova ou editada). Devolve { erro } ou { aviso }
+// Confere uma folga realizada (nova ou editada). Devolve { erro } ou { aviso }
 function conferirBaixada(h, a, par, hoje) {
   if (!h.data_saida) return { erro: "Informe a data de saída (dd/mm/aaaa)." };
   if (h.data_retorno === undefined) return { erro: "Data de retorno inválida." };
@@ -112,15 +110,15 @@ function conferirBaixada(h, a, par, hoje) {
   if (h.data_retorno && h.data_retorno < h.data_saida) return { erro: "O retorno não pode ser antes da saída." };
   const { folga } = escalaDe(a.col, par);
   const cruza = sobrepoe(h, a.hs, folga);
-  if (cruza) return { erro: `Cruza com a baixada de ${br(cruza.data_saida)} a ${br(retornoEfetivo(cruza, folga))}. Corrija as datas.` };
-  const prev = somaDias(h.data_saida, folga);
-  return { aviso: h.data_retorno && h.data_retorno !== prev ? `O retorno informado (${br(h.data_retorno)}) é diferente de saída + ${folga} dias (${br(prev)}). Foi aceito assim.` : null };
+  if (cruza) return { erro: `Cruza com a folga de ${br(cruza.data_saida)} a ${br(retornoEfetivo(cruza, folga))}. Corrija as datas.` };
+  const prev = folga ? somaDias(h.data_saida, folga) : null;
+  return { aviso: prev && h.data_retorno && h.data_retorno !== prev ? `O retorno informado (${br(h.data_retorno)}) é diferente de saída + ${folga} dias (${br(prev)}). Foi aceito assim.` : null };
 }
 const dataOuVazio = v => (v === null || v === undefined || v === "" ? null : dataValida(String(v)) || undefined);
 const intEscala = v => { if (v === null || v === undefined || v === "") return null; const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 365 ? n : undefined; };
 
 const ACOES = {
-  // Registrar uma baixada realizada
+  // Registrar uma folga realizada
   async "historico.criar"(c, u, esc, par, hoje) {
     const a = await alvo(esc, c.chapa); if (!a) return erro("Colaborador não encontrado.", 404);
     const h = { data_saida: dataValida(c.saida), data_retorno: dataOuVazio(c.retorno) };
@@ -132,7 +130,7 @@ const ACOES = {
   },
   async "historico.editar"(c, u, esc, par, hoje) {
     const [h0] = await consulta(`select id::text as id, chapa, ${DT("data_saida")} as data_saida, ${DT("data_retorno")} as data_retorno, obs from bx_historico where id = $1`, [txt(c.id, 20)]);
-    if (!h0) return erro("Baixada não encontrada.", 404);
+    if (!h0) return erro("Folga não encontrada.", 404);
     const a = await alvo(esc, h0.chapa); if (!a) return erro("Colaborador não encontrado.", 403);
     const h = { id: h0.id, data_saida: dataValida(c.saida), data_retorno: dataOuVazio(c.retorno) };
     const v = conferirBaixada(h, a, par, hoje); if (v.erro) return erro(v.erro);
@@ -144,7 +142,7 @@ const ACOES = {
   },
   async "historico.excluir"(c, u, esc) {
     const [h0] = await consulta(`select id::text as id, chapa, ${DT("data_saida")} as data_saida, ${DT("data_retorno")} as data_retorno, obs from bx_historico where id = $1`, [txt(c.id, 20)]);
-    if (!h0) return erro("Baixada não encontrada.", 404);
+    if (!h0) return erro("Folga não encontrada.", 404);
     if (!(await alvo(esc, h0.chapa))) return erro("Colaborador não encontrado.", 403);
     await consulta("delete from bx_historico where id = $1", [h0.id]);
     await registrar(u, "historico.excluir", h0.chapa, h0.id, h0, null);
@@ -153,7 +151,7 @@ const ACOES = {
   // Programar a saída de um ou de vários colaboradores
   async programar(c, u, esc, par, hoje) {
     const data = dataValida(c.saida); if (!data) return erro("Informe a data de saída programada (dd/mm/aaaa).");
-    if (data < hoje) return erro("Não dá para programar uma data que já passou. Se a baixada já aconteceu, lance-a como realizada.");
+    if (data < hoje) return erro("Não dá para programar uma data que já passou. Se a folga já aconteceu, lance-a como realizada.");
     const chapas = [...new Set((Array.isArray(c.chapas) ? c.chapas : [c.chapa]).map(x => txt(x, 20)).filter(Boolean))].slice(0, 500);
     if (!chapas.length) return erro("Escolha pelo menos um colaborador.");
     const feitos = [], erros = [];
@@ -170,7 +168,7 @@ const ACOES = {
   async reprogramar(c, u, esc, par, hoje) {
     const p0 = await progAtiva(c.id, esc); if (p0.resp) return p0.resp;
     const data = dataValida(c.saida); if (!data) return erro("Informe a nova data de saída (dd/mm/aaaa).");
-    if (data < hoje) return erro("Não dá para programar uma data que já passou. Se a baixada já aconteceu, confirme a realização.");
+    if (data < hoje) return erro("Não dá para programar uma data que já passou. Se a folga já aconteceu, confirme a realização.");
     const obs = c.obs === undefined ? p0.p.obs : txt(c.obs) || null;
     await consulta("update bx_programacao set data_saida = $2, obs = $3, atualizado_por = $4, atualizado_em = now() where id = $1", [p0.p.id, data, obs, u.nome]);
     await registrar(u, "programacao.reprogramar", p0.p.chapa, p0.p.id, { data_saida: p0.p.data_saida, obs: p0.p.obs }, { data_saida: data, obs });
@@ -207,7 +205,7 @@ const ACOES = {
     if (ciclo === undefined || folga === undefined) return erro("Ciclo e folga individuais: número inteiro de 1 a 365 (vazio volta para o padrão).");
     if (ini === undefined) return erro("Data de início do 1º ciclo inválida.");
     const obs = c.obs === undefined ? a.c.obs : txt(c.obs) || null;
-    const antes = { data_inicio_ciclo: a.col.data_inicio_ciclo, ciclo_dias: a.col.ciclo_dias, folga_dias: a.col.folga_dias, obs: a.c.obs || null };
+    const antes = !a.col.cadastrado ? null : { data_inicio_ciclo: a.col.data_inicio_ciclo, ciclo_dias: a.col.ciclo_dias, folga_dias: a.col.folga_dias, obs: a.c.obs || null };
     const depois = { data_inicio_ciclo: ini, ciclo_dias: ciclo, folga_dias: folga, obs };
     if (JSON.stringify(antes) === JSON.stringify(depois)) return ok({ ok: true, mudou: false });
     await consulta(`insert into bx_colaborador (chapa, data_inicio_ciclo, ciclo_dias, folga_dias, obs, atualizado_por) values ($1, $2, $3, $4, $5, $6)
@@ -215,6 +213,32 @@ const ACOES = {
           obs = excluded.obs, atualizado_por = excluded.atualizado_por, atualizado_em = now()`, [a.c.chapa, ini, ciclo, folga, obs, u.nome]);
     await registrar(u, "escala", a.c.chapa, null, antes, depois);
     return ok({ ok: true, mudou: true });
+  },
+  // Cadastrar na regra um ou vários colaboradores (quem já está cadastrado fica como está)
+  async cadastrar(c, u, esc) {
+    if (!pode(esc).escala) return erro("Só o DP (RH) e o administrador cadastram na regra.", 403);
+    const chapas = [...new Set((Array.isArray(c.chapas) ? c.chapas : [c.chapa]).map(x => txt(x, 20)).filter(Boolean))].slice(0, 5000);
+    if (!chapas.length) return erro("Escolha pelo menos um colaborador.");
+    const ciclo = intEscala(c.ciclo), folga = intEscala(c.folga), ini = dataOuVazio(c.inicio);
+    if (ciclo === undefined || folga === undefined) return erro("Ciclo e folga individuais: número inteiro de 1 a 365 (vazio usa o padrão).");
+    if (ini === undefined) return erro("Data de início do 1º ciclo inválida.");
+    // uma consulta só: inclui e registra no log o que foi incluído
+    const feitos = await consulta(`with n as (
+          insert into bx_colaborador (chapa, data_inicio_ciclo, ciclo_dias, folga_dias, atualizado_por)
+          select chapa, $2::date, $3::int, $4::int, $5 from colaboradores where chapa = any($1::text[])
+          on conflict (chapa) do nothing returning chapa)
+        insert into bx_log (usuario_id, usuario, acao, chapa, depois) select $6, $5, 'cadastro.incluir', chapa, $7::jsonb from n returning chapa`,
+      [chapas, ini, ciclo, folga, u.nome, u.id, JSON.stringify({ data_inicio_ciclo: ini, ciclo_dias: ciclo, folga_dias: folga })]);
+    return ok({ ok: true, feitos: feitos.map(x => x.chapa) });
+  },
+  // Retirar da regra: o histórico e as programações continuam guardados
+  async descadastrar(c, u, esc) {
+    if (!pode(esc).escala) return erro("Só o DP (RH) e o administrador retiram da regra.", 403);
+    const a = await alvo(esc, c.chapa); if (!a) return erro("Colaborador não encontrado.", 404);
+    if (!a.col.cadastrado) return erro("Este colaborador não está cadastrado na regra.", 409);
+    await consulta("delete from bx_colaborador where chapa = $1", [a.c.chapa]);
+    await registrar(u, "cadastro.remover", a.c.chapa, null, { data_inicio_ciclo: a.col.data_inicio_ciclo, ciclo_dias: a.col.ciclo_dias, folga_dias: a.col.folga_dias, obs: a.c.obs || null }, null);
+    return ok({ ok: true });
   },
   async parametros(c, u, esc) {
     if (!pode(esc).parametros) return erro("Só o administrador muda os parâmetros.", 403);
@@ -226,70 +250,6 @@ const ACOES = {
         atualizado_por = $6, atualizado_em = now() where id = 1`, [...k.map(x => v[x]), u.nome]);
     await registrar(u, "parametros", null, null, Object.fromEntries(k.map(x => [x, antes[x]])), v);
     return ok({ ok: true });
-  },
-  // Importação inicial (planilha lida no navegador). gravar: false = só a prévia; true = grava as linhas sem erro.
-  async importar(c, u, esc, par, hoje) {
-    if (!pode(esc).importar) return erro("Só o DP (RH) e o administrador importam a planilha.", 403);
-    const COL = (Array.isArray(c.colaboradores) ? c.colaboradores : []).slice(0, 5000), HIS = (Array.isArray(c.historico) ? c.historico : []).slice(0, 20000);
-    const chapas = [...new Set([...COL, ...HIS].map(r => txt(r.matricula, 20)).filter(Boolean))];
-    const cad = new Map((chapas.length ? await consulta(`select c.chapa, c.nome, e.supervisor, e.coordenador, c.base, ${DT("b.data_inicio_ciclo")} as data_inicio_ciclo, b.ciclo_dias, b.folga_dias
-        from colaboradores c left join equipes e using (chapa) left join bx_colaborador b using (chapa) where c.chapa = any($1::text[])`, [chapas]) : []).map(x => [x.chapa, x]));
-    const hm = await historicos(chapas);
-    const rc = [], rh = [];
-    // Colaboradores: só o que o módulo guarda (início, ciclo, folga). Nome, supervisor, coordenador e base vêm do cadastro do sistema.
-    const novaEscala = new Map();
-    COL.forEach((r, i) => {
-      const linha = r.linha || i + 2, ch = txt(r.matricula, 20), x = cad.get(ch), avisos = [];
-      if (!ch) return rc.push({ linha, erro: "sem matrícula" });
-      if (!x) return rc.push({ linha, matricula: ch, nome: txt(r.nome, 80), erro: "matrícula não encontrada no cadastro de colaboradores" });
-      const ini = dataOuVazio(r.inicio), ciclo = intEscala(r.ciclo), folga = intEscala(r.folga);
-      if (ini === undefined) return rc.push({ linha, matricula: ch, nome: x.nome, erro: "início do 1º ciclo inválido" });
-      if (ciclo === undefined || folga === undefined) return rc.push({ linha, matricula: ch, nome: x.nome, erro: "ciclo/folga devem ser inteiros de 1 a 365" });
-      if (r.nome && norm(r.nome) !== norm(x.nome)) avisos.push(`nome na planilha "${txt(r.nome, 60)}" ≠ cadastro "${x.nome}"`);
-      if (r.supervisor && x.supervisor && !norm(r.supervisor).startsWith(norm(x.supervisor)) && !norm(x.supervisor).startsWith(norm(r.supervisor))) avisos.push(`supervisor na planilha "${txt(r.supervisor, 60)}", no sistema "${x.supervisor}" (vale o do sistema)`);
-      const col = { data_inicio_ciclo: ini ?? x.data_inicio_ciclo ?? null, ciclo_dias: ciclo, folga_dias: folga };
-      novaEscala.set(ch, col);
-      rc.push({ linha, matricula: ch, nome: x.nome, ok: true, inicio: col.data_inicio_ciclo, escala: escalaDe(col, par).texto, aviso: avisos.join(" · ") || null });
-    });
-    // Histórico: confere datas, sobreposição com o que já está no banco e dentro da própria planilha
-    const noArquivo = new Map();
-    HIS.forEach((r, i) => {
-      const linha = r.linha || i + 2, ch = txt(r.matricula, 20), x = cad.get(ch);
-      if (!ch) return rh.push({ linha, erro: "sem matrícula" });
-      if (!x) return rh.push({ linha, matricula: ch, erro: "matrícula não encontrada no cadastro de colaboradores" });
-      const h = { data_saida: dataValida(String(r.saida || "")), data_retorno: dataOuVazio(r.retorno), obs: txt(r.obs) || null };
-      if (!h.data_saida) return rh.push({ linha, matricula: ch, nome: x.nome, erro: "data de saída inválida" });
-      if (h.data_retorno === undefined) return rh.push({ linha, matricula: ch, nome: x.nome, erro: "data de retorno inválida" });
-      if (h.data_retorno && h.data_retorno < h.data_saida) return rh.push({ linha, matricula: ch, nome: x.nome, erro: "retorno antes da saída" });
-      if (h.data_saida > hoje) return rh.push({ linha, matricula: ch, nome: x.nome, erro: "saída futura (use Programar)" });
-      const col = novaEscala.get(ch) || colabDe(x), { folga } = escalaDe(col, par);
-      const ja = (hm.get(ch) || []).find(o => o.data_saida === h.data_saida);
-      if (ja) return rh.push({ linha, matricula: ch, nome: x.nome, ignorada: true, erro: `já lançada (saída ${br(h.data_saida)})` });
-      const cruza = sobrepoe(h, [...(hm.get(ch) || []), ...(noArquivo.get(ch) || [])], folga);
-      if (cruza) return rh.push({ linha, matricula: ch, nome: x.nome, erro: `cruza com a baixada de ${br(cruza.data_saida)}` });
-      if (!noArquivo.has(ch)) noArquivo.set(ch, []); noArquivo.get(ch).push(h);
-      const prev = somaDias(h.data_saida, folga);
-      rh.push({ linha, matricula: ch, nome: x.nome, ok: true, saida: h.data_saida, retorno: h.data_retorno, _h: h,
-        aviso: h.data_retorno && h.data_retorno !== prev ? `retorno diferente de saída + ${folga} dias (${br(prev)})` : null });
-    });
-    const resumo = { colaboradores: { ok: rc.filter(r => r.ok).length, erros: rc.filter(r => !r.ok).length },
-      historico: { ok: rh.filter(r => r.ok).length, erros: rh.filter(r => !r.ok && !r.ignorada).length, ignoradas: rh.filter(r => r.ignorada).length } };
-    if (c.gravar) {
-      for (const [ch, col] of novaEscala) {
-        await consulta(`insert into bx_colaborador (chapa, data_inicio_ciclo, ciclo_dias, folga_dias, atualizado_por) values ($1, $2, $3, $4, $5)
-            on conflict (chapa) do update set data_inicio_ciclo = excluded.data_inicio_ciclo, ciclo_dias = excluded.ciclo_dias, folga_dias = excluded.folga_dias,
-              atualizado_por = excluded.atualizado_por, atualizado_em = now()`, [ch, col.data_inicio_ciclo, col.ciclo_dias, col.folga_dias, u.nome]);
-      }
-      const hok = rh.filter(r => r.ok);
-      for (let i = 0; i < hok.length; i += 200) {
-        const lote = hok.slice(i, i + 200), p = [];
-        const vals = lote.map(r => { p.push(r.matricula, r._h.data_saida, r._h.data_retorno, r._h.obs, u.nome); const k = p.length; return `($${k - 4}, $${k - 3}::date, $${k - 2}::date, $${k - 1}, $${k})`; });
-        await consulta(`insert into bx_historico (chapa, data_saida, data_retorno, obs, criado_por) values ${vals.join(", ")}`, p);
-      }
-      await registrar(u, "importacao", null, null, null, { arquivo: txt(c.arquivo, 120) || null, ...resumo });
-    }
-    rh.forEach(r => delete r._h);
-    return ok({ gravado: !!c.gravar, resumo, colaboradores: rc, historico: rh });
   }
 };
 async function progAtiva(id, esc) {
@@ -305,6 +265,6 @@ export const POST = rota(comLogin(async (request, _q, u) => {
   const c = await lerJSON(request);
   if (!c || typeof c.acao !== "string" || !Object.hasOwn(ACOES, c.acao)) return erro("Ação inválida.");
   const esc = await escopoDe(u);
-  if (!pode(esc).lancar) return erro("Seu perfil não lança no Controle de Baixada.", 403);
+  if (!pode(esc).lancar) return erro("Seu perfil não lança no Controle de Folgas.", 403);
   return ACOES[c.acao](c, u, esc, await parametros(), dataRefSP());
 }, { modulo: "medidas", perm: "medidas.ver" }));

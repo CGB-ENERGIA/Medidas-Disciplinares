@@ -1,12 +1,12 @@
-// Testes da regra do Controle de Baixada (seção 10 do pedido). Rodar: npm run teste:baixada
+// Testes da regra do Controle de Folgas (seção 10 do pedido). Rodar: npm run teste:baixada
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcularSituacaoBaixada, historicoCalculado, dataRefSP, somaDias, difDias, sobrepoe, limitesDe, PARAM_PADRAO } from "../api/_lib/baixada.js";
 
 const REF = "2026-12-04";
-const ret = r => [{ data_saida: somaDias(r, -7), data_retorno: r }];   // uma baixada de 7 dias que voltou em r
+const ret = r => [{ data_saida: somaDias(r, -7), data_retorno: r }];   // uma folga de 7 dias que voltou em r
 const CASOS = [
-  ["1", {}, ret("2026-09-30"), null, "2026-11-29", -5, "VENCIDO", "SEM", true, "Vencido há 5 dia(s): liberar baixada imediatamente"],
+  ["1", {}, ret("2026-09-30"), null, "2026-11-29", -5, "VENCIDO", "SEM", true, "Vencido há 5 dia(s): liberar folga imediatamente"],
   ["2", {}, ret("2026-10-13"), null, "2026-12-12", 8, "CRÍTICO", "SEM", true, "Programar com urgência (vence em 8 dia(s))"],
   ["3", {}, ret("2026-10-17"), "2026-12-14", "2026-12-16", 12, "CRÍTICO", "NO_PRAZO", false, "Confirmar saída programada"],
   ["4", {}, ret("2026-10-27"), "2026-12-29", "2026-12-26", 22, "ATENÇÃO", "APOS", false, "Antecipar a programação para até 26/12/2026"],
@@ -55,7 +55,7 @@ test("retorno vazio: em folga a partir da saída, usando o retorno previsto", ()
 });
 test("programação que já passou → PROGRAMAÇÃO VENCIDA", () => {
   const r = calcularSituacaoBaixada({}, ret("2026-11-12"), { data_saida: "2026-12-01" }, PARAM_PADRAO, REF);
-  assert.equal(r.prog_sit, "VENCIDA"); assert.equal(r.acao, "Data programada passou: lançar a baixada ou reprogramar");
+  assert.equal(r.prog_sit, "VENCIDA"); assert.equal(r.acao, "Data programada passou: lançar a folga ou reprogramar");
 });
 test("virada de mês e de ano", () => {
   assert.equal(somaDias("2026-12-28", 7), "2027-01-04"); assert.equal(somaDias("2027-01-31", 1), "2027-02-01");
@@ -68,10 +68,23 @@ test("fuso: 23h em São Paulo não vira o dia", () => {
   assert.equal(dataRefSP(new Date("2026-12-05T03:00:00Z")), "2026-12-05");   // meia-noite em São Paulo
   assert.equal(dataRefSP(new Date("2026-12-31T23:59:00-03:00")), "2026-12-31");
 });
-test("sobreposição de baixadas do mesmo colaborador", () => {
+test("sobreposição de folgas do mesmo colaborador", () => {
   const h = [{ id: 1, data_saida: "2026-11-01", data_retorno: "2026-11-08" }];
   assert.ok(sobrepoe({ data_saida: "2026-11-05", data_retorno: "2026-11-10" }, h, 7));
   assert.equal(sobrepoe({ data_saida: "2026-11-08", data_retorno: "2026-11-15" }, h, 7), null);   // volta num dia, sai no mesmo dia: não cruza
   assert.equal(sobrepoe({ id: 1, data_saida: "2026-11-02", data_retorno: "2026-11-09" }, h, 7), null);   // editando a própria
   assert.ok(sobrepoe({ data_saida: "2026-10-03", data_retorno: "2026-10-10" }, [{ data_saida: "2026-09-29", data_retorno: "2026-10-06" }], 7));   // duas novas (sem id) que se cruzam
+});
+
+test("não cadastrado: guarda o histórico, mas a regra não se aplica", () => {
+  const r = calcularSituacaoBaixada({ cadastrado: false }, ret("2026-09-30"), null, PARAM_PADRAO, REF);
+  assert.equal(r.status, "NÃO CADASTRADO"); assert.equal(r.escala, "—"); assert.equal(r.vencimento, null);
+  assert.equal(r.ultimo_retorno, "2026-09-30"); assert.equal(r.prog_alerta, false);
+});
+test("não cadastrado sem retorno: não inventa data de volta", () => {
+  const h = historicoCalculado([{ data_saida: "2026-12-02", data_retorno: null }], { cadastrado: false });
+  assert.equal(h[0].retorno_efetivo, null); assert.equal(h[0].dias_folga, null);
+});
+test("cadastrado sem escala própria: usa o padrão", () => {
+  assert.equal(calcularSituacaoBaixada({ cadastrado: true }, [], null, PARAM_PADRAO, REF).escala, "60 x 7 (padrão)");
 });

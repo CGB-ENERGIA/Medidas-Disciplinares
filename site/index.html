@@ -1765,7 +1765,6 @@ button.gu-cel:not(:disabled):hover { border-color: var(--accent); }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="modelo-docx.js"></script>
-<script src="auditoria-testes.js"></script>
 <script>
 const HOJE = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
 const diaMenos = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -2241,7 +2240,6 @@ const ICON = {
   imprimir: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
   anexar: '<path d="M20 11.5 12.5 19a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7L10.2 16.7a1.7 1.7 0 0 1-2.4-2.4L14.5 7.6"/>',
   senha: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
-  "auditoria-testes": '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 13l2.5 2.5 4.5-5"/>',
   usuarios: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.6c2.6-.4 4.8 1 5.5 4.4"/>',
   regras: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 13h6M9 16h4"/>',
   ajuda: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.8v.2"/>',
@@ -2249,6 +2247,7 @@ const ICON = {
   'mod-contratacoes': '<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M3 13h18"/>',
   'mod-horas': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   'mod-gerencial': '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><circle cx="20" cy="8" r="1"/>',
+  'mod-usuarios': '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3 2.8 3 5.5"/>',
   'mod-baixada': '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>',
   'mod-financeiro': '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
   'mod-patrimonio': '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -3063,8 +3062,8 @@ const MODULOS = {
   contratacoes: { nome: "Contratações", desc: "Recrutamento e seleção de pessoal", eyebrow: "Sistema de Recrutamento e Seleção", titulo: "Contratações CGB", sub: "Contratos CT 127 · 169 · 170", ico: "mod-contratacoes", inicio: "ct:inicio" },
   // Só aparece para quem foi liberado na aba Usuários (usuarios.horas_extras); o administrador não ganha sozinho
   horas: { nome: "Horas Extras", desc: "Análise e carga da base de batidas", eyebrow: "Controle de Horas Extras", titulo: "Horas Extras CGB", sub: "Análise de batidas e banco de horas", ico: "mod-horas", inicio: "he:analise" },
-  // Controle de Baixada: quem tem a Gestão Administrativa tem acesso; todos veem todos os colaboradores (sem restrição por equipe)
-  baixada: { nome: "Controle de Baixada", desc: "Ciclos de trabalho, folgas e vencimentos", eyebrow: "Gestão Administrativa", titulo: "Controle de Baixada", sub: "Ciclo de trabalho e folga · programação e histórico", ico: "mod-baixada", inicio: "bx:painel" },
+  // Controle de Folgas: quem tem a Gestão Administrativa tem acesso; todos veem todos os colaboradores (sem restrição por equipe)
+  baixada: { nome: "Controle de Folgas", desc: "Ciclos de trabalho, folgas e vencimentos", eyebrow: "Gestão Administrativa", titulo: "Controle de Folgas", sub: "Ciclo de trabalho e folga · programação e histórico", ico: "mod-baixada", inicio: "bx:painel" },
   // Central Administrativa: uma página só (central.html), aberta já filtrada na área (central.html?area=...)
   financeiro: { nome: "Financeiro", desc: "Hospedagem, alimentação, locação e produtividade", eyebrow: "Central Administrativa", titulo: "Financeiro", sub: "Hospedagem · Alimentação · Locação", ico: "mod-financeiro", inicio: "ca:", ca: true },
   patrimonio: { nome: "Patrimônio", desc: "Inventário, cronograma e bens", eyebrow: "Central Administrativa", titulo: "Patrimônio", sub: "Inventário 2026", ico: "mod-patrimonio", inicio: "ca:", ca: true },
@@ -3072,13 +3071,15 @@ const MODULOS = {
   // Painel gerencial: as telas do Financeiro (central.html?area=gerencial) só com os dados da equipe. Aparece como ambiente
   // só para quem NÃO tem o Financeiro (coordenador, supervisor e gerente liberados em Usuários).
   gerencial: { nome: "Painel Gerencial", desc: "Hospedagem e alojamentos da sua equipe", eyebrow: "Financeiro", titulo: "Painel Gerencial", sub: "Hospedagem · Lotação · Luz e aluguel", ico: "mod-gerencial", inicio: "ca:", ca: true },
-  ti: { nome: "Tecnologia (TI)", desc: "Custos, notas e aquisições do Setor de TI", eyebrow: "Central Administrativa", titulo: "Tecnologia (TI)", sub: "Controle de custos", ico: "mod-ti", inicio: "ca:", ca: true }
+  ti: { nome: "Tecnologia (TI)", desc: "Custos, notas e aquisições do Setor de TI", eyebrow: "Central Administrativa", titulo: "Tecnologia (TI)", sub: "Controle de custos", ico: "mod-ti", inicio: "ca:", ca: true },
+  // Controle de Usuários: ambiente único de acessos, só para administrador (o servidor também exige: /api/usuarios, /api/perfis e /api/auditoria)
+  usuarios: { nome: "Controle de Usuários", desc: "Pedidos de acesso, níveis e perfis", eyebrow: "Administração", titulo: "Controle de Usuários", sub: "Pessoas · perfis e permissões · auditoria · acessos", ico: "mod-usuarios", inicio: "usuarios" }
 };
 const NIVEL_CA = { usuario: "Consulta", gestor: "Gestor" };
 const ehCentral = m => !!(MODULOS[m] && MODULOS[m].ca);
 const NIVEL_CT = { usuario: "Solicitante", gestor: "Recrutamento" };
 const NIVEL_HE = { usuario: "Analista", gestor: "Carga e análise" };
-const modulosDoUsuario = () => { const m = (state.user && state.user.modulos) || {}; return Object.keys(m).filter(k => MODULOS[k] && !(k === "gerencial" && (state.user.admin || m.financeiro))); };
+const modulosDoUsuario = () => { const m = (state.user && state.user.modulos) || {}; const l = Object.keys(m).filter(k => MODULOS[k] && k !== "usuarios" && !(k === "gerencial" && (state.user.admin || m.financeiro))); if (state.user && state.user.admin) l.push("usuarios"); return l; };
 function moduloAtual() { const l = modulosDoUsuario(); return l.includes(state.modulo) ? state.modulo : l[0]; }
 // Como a pessoa é chamada em cada módulo (administrador em qualquer um)
 function acessoTxt(m) {
@@ -3090,6 +3091,7 @@ function acessoTxt(m) {
 }
 // Ícones Lucide (SVG embutido) da tela de ambientes. Ambiente novo sem ícone aqui usa o quadrado de apps.
 const HUB_ICO = {
+  usuarios: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   medidas: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
   contratacoes: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
   horas: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -3154,7 +3156,7 @@ const ACENTOS = { joao: "João", jose: "José", andre: "André", antonio: "Antô
 function nomeBonito(t) { return String(t || "").toLowerCase().replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E) /g, m => m.toLowerCase()).replace(/\S+/g, w => ACENTOS[w.toLowerCase()] || w); }
 function trocarModulo(m) {
   document.getElementById("perfil-pop").hidden = true; document.getElementById("perfil-btn").setAttribute("aria-expanded", "false");
-  if (!state.user || !state.user.modulos[m] || moduloAtual() === m) return;
+  if (!state.user || !modulosDoUsuario().includes(m) || moduloAtual() === m) return;
   state.modulo = m; try { localStorage.setItem("cgb-modulo-" + state.user.k, m); } catch {}
   state.tab = MODULOS[m].inicio; state.sel = null; menuAbrir(false); render(); window.scrollTo(0, 0);
 }
@@ -3182,7 +3184,6 @@ const CT_LOGIN_RESTRITO = "vanessa.oliveira";
 const ctVisivel = quem => quem === "vanessa" ? String(state.user.k || "").toLowerCase() === CT_LOGIN_RESTRITO && state.user.modulos.contratacoes.nivel === "gestor" : (state.user.modulos.contratacoes.nivel === "gestor" || quem === "todos");
 function menuContratacoes() {
   const grupos = []; CT_TELAS.filter(t => ctVisivel(t[4])).forEach(([k, n, d, g]) => { let x = grupos.find(y => y[0] === g); if (!x) grupos.push(x = [g, []]); x[1].push([k, n, d]); });
-  if (state.user.admin) grupos.push(["Administração", [["usuarios", "Usuários", "Pedidos de acesso e níveis de cada pessoa", state.pendentes || 0], ["auditoria-testes", "Auditoria e Testes", "Testes do site, resultados e pendências"]]]);
   return grupos;
 }
 // Tela do módulo → tela dentro da página do módulo (contratacoes.html)
@@ -3223,7 +3224,6 @@ const HE_VIEW = { "he:analise": "analise", "he:cadastro": "cadastro", "he:carga"
 function menuHoras() {
   const gestor = state.user.modulos.horas.nivel === "gestor", grupos = [];
   HE_TELAS.filter(t => gestor || t[4] === "todos").forEach(([k, n, d, g]) => { let x = grupos.find(y => y[0] === g); if (!x) grupos.push(x = [g, []]); x[1].push([k, n, d]); });
-  if (state.user.admin) grupos.push(["Administração", [["usuarios", "Usuários", "Pedidos de acesso e níveis de cada pessoa", state.pendentes || 0], ["auditoria-testes", "Auditoria e Testes", "Testes do site, resultados e pendências"]]]);
   return grupos;
 }
 let heVista = "";
@@ -3239,19 +3239,17 @@ function heMostrar() {
   } else if (view !== heVista) { heVista = view; heEnviar({ tipo: "ir", view }); }
 }
 
-// Telas do módulo Controle de Baixada: página própria (baixada.html), aberta num quadro como Horas Extras
+// Telas do módulo Controle de Folgas: página própria (baixada.html), aberta num quadro como Horas Extras
 //   quem vê: "todos" | "rh" (DP e administrador)
 const BX_TELAS = [
-  ["bx:painel", "Painel de alertas", "Vencidos, críticos e o que fazer", "Controle de Baixada", "todos"],
-  ["bx:lista", "Lista de controle", "Todos os colaboradores, filtros e exportação", "Controle de Baixada", "todos"],
-  ["bx:lancar", "Lançamentos", "Registrar baixada e programar saída", "Controle de Baixada", "todos"],
-  ["bx:importar", "Importação", "Planilha inicial de colaboradores e histórico", "Configuração", "rh"],
+  ["bx:painel", "Painel de alertas", "Vencidos, críticos e o que fazer", "Controle de Folgas", "todos"],
+  ["bx:lista", "Lista de controle", "Todos os colaboradores, filtros e exportação", "Controle de Folgas", "todos"],
+  ["bx:lancar", "Lançamentos", "Registrar folga e programar saída", "Controle de Folgas", "todos"],
   ["bx:parametros", "Parâmetros", "Ciclo, folga e limites de alerta", "Configuração", "todos"]
 ];
 function menuBaixada() {
   const rh = state.user.admin || (state.user.modulos.baixada && state.user.modulos.baixada.perfil === "dp"), grupos = [];
   BX_TELAS.filter(t => rh || t[4] === "todos").forEach(([k, n, d, g]) => { let x = grupos.find(y => y[0] === g); if (!x) grupos.push(x = [g, []]); x[1].push([k, n, d]); });
-  if (state.user.admin) grupos.push(["Administração", [["usuarios", "Usuários", "Pedidos de acesso e níveis de cada pessoa", state.pendentes || 0], ["auditoria-testes", "Auditoria e Testes", "Testes do site, resultados e pendências"]]]);
   return grupos;
 }
 let bxVista = "";
@@ -3261,7 +3259,7 @@ function bxMostrar() {
   const host = document.getElementById("bx-host"), view = state.tab.slice(3) || "painel";
   let f = bxFrame();
   if (!f) {
-    f = document.createElement("iframe"); f.id = "bx-frame"; f.title = "Controle de Baixada"; f.src = "baixada.html#" + view; bxVista = view;
+    f = document.createElement("iframe"); f.id = "bx-frame"; f.title = "Controle de Folgas"; f.src = "baixada.html#" + view; bxVista = view;
     host.appendChild(f);
     f.addEventListener("load", () => { bxEnviar({ tipo: "tema", tema: document.documentElement.getAttribute("data-tema") }); });
   } else if (view !== bxVista) { bxVista = view; bxEnviar({ tipo: "ir", view }); }
@@ -3288,7 +3286,6 @@ function menuCentral(m) {
     let x = grupos.find(y => y[0] === nomeG); if (!x) grupos.push(x = [nomeG, []]);
     x[1].push([k, nm, sub]);
   });
-  if (state.user.admin) grupos.push(["Administração", [["usuarios", "Usuários", "Pedidos de acesso e níveis de cada pessoa", state.pendentes || 0], ["auditoria-testes", "Auditoria e Testes", "Testes do site, resultados e pendências"]]]);
   return grupos;
 }
 let caArea = "", caVista = "";
@@ -3777,7 +3774,7 @@ document.addEventListener("click", async e => {
   const act = b.dataset.act;
   if (act === "trocar-senha") { document.getElementById("perfil-pop").hidden = true; state.tab = "senha"; render(); window.scrollTo(0, 0); return; }
   if (act === "login-modo") { state.loginModo = b.dataset.m; render(); window.scrollTo(0, 0); return; }
-  if (act === "ver-pedidos") { state.hub = false; state.tab = "usuarios"; state.usu = null; render(); window.scrollTo(0, 0); return; }
+  if (act === "ver-pedidos") { state.hub = false; state.modulo = "usuarios"; state.tab = "usuarios"; state.usu = null; render(); window.scrollTo(0, 0); return; }
   if (act === "usu-aprovar") {
     const card = b.closest(".usu-pend"), g = k => ((card && card.querySelector(`[data-pend-nv="${k}"]`)) || {}).value || "";
     const corpo = { id: b.dataset.id, aprovar: true, admin: false, medidas: g("medidas"), contratacoes: g("contratacoes"), horas: g("horas") };
@@ -3885,6 +3882,9 @@ document.addEventListener("click", async e => {
   if (act === "gu-perfil-excluir") { if (!confirm(`Excluir o perfil "${b.dataset.n}"?`)) return; try { await api("/api/perfis", "DELETE", { chave: b.dataset.k }); state.perfis = null; toast("Perfil excluído."); render(); } catch (err) { toast(err.message); } return; }
 });
 
+function menuUsuarios() {
+  return [["Administração", [["usuarios", "Usuários", "Pedidos de acesso e níveis de cada pessoa", state.pendentes || 0]]]];
+}
 function menuMedidas() {
   const pend = REG.filter(r => !r.imp && veReg(r) && ehPendente(r, state.role)).length;
   const R0 = state.role;
@@ -3898,7 +3898,6 @@ function menuMedidas() {
       ],
     ["Ajuda", [["regras", "Regras da política", "Política de Consequências e Anexo I"], ["ajuda", "Como usar e dúvidas", "Passo a passo de cada perfil"]]],
   ];
-  if (state.user.admin) MENU.push(["Administração", [["usuarios", "Usuários", "Pedidos de acesso e níveis de cada pessoa", state.pendentes || 0], ["auditoria-testes", "Auditoria e Testes", "Testes do site, resultados e pendências"]]]);
   return MENU;
 }
 function render() {
@@ -3915,7 +3914,7 @@ function render() {
     document.getElementById("perfil-nota").textContent = u.admin ? "Administrador: controle total dos dois módulos e dos usuários."
       : MOD0 === "gerencial" ? ({ supervisor: "Você vê a hospedagem que pediu e os alojamentos da sua equipe.", coordenador: "Você vê a hospedagem que autorizou ou pediu e os alojamentos da sua equipe.", gerente: "Você vê o painel de todas as bases." })[u.modulos.gerencial.papel] || ""
       : ehCentral(MOD0) ? ({ usuario: "Você consulta os indicadores desta área.", gestor: "Você consulta, lança e atualiza os dados desta área." })[u.modulos[MOD0].nivel]
-      : MOD0 === "baixada" ? (u.role === "dp" ? "Você vê e lança para todos os colaboradores, muda escalas e importa a planilha." : "Você vê e lança para todos os colaboradores.")
+      : MOD0 === "baixada" ? (u.role === "dp" ? "Você vê e lança para todos os colaboradores, cadastra na regra e muda escalas." : "Você vê e lança para todos os colaboradores.")
       : MOD0 === "horas" ? ({ usuario: "Você analisa as horas extras de todas as bases.", gestor: "Você analisa, carrega a base de batidas e edita o cadastro." })[u.modulos.horas.nivel]
       : MOD0 === "contratacoes" ? ({ usuario: "Você abre vagas e acompanha as suas solicitações.", gestor: "Você gerencia o módulo Contratações." })[u.modulos.contratacoes.nivel]
       : u.role === "dp" ? "O DP vê todas as bases e equipes e gerencia o módulo." : u.role === "coordenador" ? "Você vê todas as equipes e autoriza as solicitações." : "Você vê todas as equipes e abre as solicitações.";
@@ -3935,7 +3934,7 @@ function render() {
   ses.hidden = true; nav.hidden = false;
   if (LOGIN_ATIVO) ses.innerHTML = `<h3>Conectado como</h3><div class="sessao-box"><div><strong>${esc(state.user.nome)}</strong><span>${ROLE_NOME[state.role]} · ${nomeBases(state.user)}</span></div><button class="btn sair" data-act="sair">Sair</button></div>`;
   const MOD = moduloAtual();
-  const MENU = ehCentral(MOD) ? menuCentral(MOD) : MOD === "horas" ? menuHoras() : MOD === "baixada" ? menuBaixada() : MOD === "contratacoes" ? menuContratacoes() : menuMedidas();
+  const MENU = MOD === "usuarios" ? menuUsuarios() : ehCentral(MOD) ? menuCentral(MOD) : MOD === "horas" ? menuHoras() : MOD === "baixada" ? menuBaixada() : MOD === "contratacoes" ? menuContratacoes() : menuMedidas();
   const tabs = MENU.flatMap(([, its]) => its);
   // "Minha senha" fica só no menu do perfil (canto superior direito), não no menu lateral
   if (!tabs.some(t => t[0] === state.tab) && !(LOGIN_ATIVO && state.tab === "senha")) state.tab = MODULOS[MOD].inicio;
@@ -3956,7 +3955,7 @@ function render() {
   if (emHe) { ctEnviar({ tipo: "visivel", v: false }); heMostrar(); return; }
   if (emCt) { ctMostrar(); return; }
   ctEnviar({ tipo: "visivel", v: false });
-  v.innerHTML = corpo !== null ? corpo : state.tab === "inicio" ? viewInicio() : state.tab === "fila" ? viewFila() : state.tab === "nova" ? viewNova() : state.tab === "historico" ? viewHist() : state.tab === "painel" ? viewPainel() : state.tab === "usuarios" ? viewUsuarios() : state.tab === "auditoria-testes" ? viewAuditoriaTestes() : state.tab === "senha" ? viewTrocarSenha(false) : state.tab === "importacao" ? viewImport() : state.tab === "padrao" ? viewPadrao() : state.tab === "ajuda" ? viewAjuda() : viewRegras();
+  v.innerHTML = corpo !== null ? corpo : state.tab === "inicio" ? viewInicio() : state.tab === "fila" ? viewFila() : state.tab === "nova" ? viewNova() : state.tab === "historico" ? viewHist() : state.tab === "painel" ? viewPainel() : state.tab === "usuarios" ? viewUsuarios() : state.tab === "senha" ? viewTrocarSenha(false) : state.tab === "importacao" ? viewImport() : state.tab === "padrao" ? viewPadrao() : state.tab === "ajuda" ? viewAjuda() : viewRegras();
   guSincronizarGaveta();
   if (MOD === "medidas" && state.tab === "nova") { atualizarSugestaoForm(); renderTexto(); agendarRascunho(); } else if (DITADO.on) pararDitado();
 }
@@ -5371,7 +5370,7 @@ document.addEventListener("click", e => {
   const act = b.dataset.act; if (!act) return;
   if (act === "modulo") { trocarModulo(b.dataset.m); return; }
   if (act === "entrar-modulo") {
-    const m = b.dataset.m; if (!state.user || !state.user.modulos[m] || b.classList.contains("carregando")) return;
+    const m = b.dataset.m; if (!state.user || !modulosDoUsuario().includes(m) || b.classList.contains("carregando")) return;
     const g = b.closest(".hub-grid"); if (g) g.classList.add("ocupado"); b.classList.add("carregando"); b.setAttribute("aria-busy", "true"); // feedback de carregamento enquanto entra
     setTimeout(() => { state.hub = false; state.modulo = m; try { localStorage.setItem("cgb-modulo-" + state.user.k, m); } catch {} state.tab = MODULOS[m].inicio; state.sel = null; render(); window.scrollTo(0, 0); }, 320);
     return;

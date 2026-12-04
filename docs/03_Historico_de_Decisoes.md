@@ -157,3 +157,14 @@ Registro do que foi pedido e decidido ao longo da construção do protótipo.
 - **Acesso:** quem tem a Gestão Administrativa. Supervisor vê e lança só para a equipe dele; coordenador, para as equipes dos supervisores dele; DP e administrador veem tudo, mudam a escala individual e importam a planilha; só o administrador muda os parâmetros e liga usuários às equipes. Diferente da decisão de 06/11 para as medidas (todos veem todas as equipes): aqui o filtro por equipe é regra do pedido.
 - **Ligação pessoa → equipe:** o sistema tenta a ligação escolhida pelo administrador (Parâmetros > "Quem vê qual equipe"), depois `usuarios.chave_pessoa` e depois o nome da pessoa. Sem ligação, a pessoa vê a lista vazia e um aviso.
 - **Mudança (04/12/2026, decisão do usuário: "não quero restrição"):** sem filtro por equipe no Controle de Baixada. Todos os perfis veem e lançam para todos os colaboradores, como nas medidas (06/11). Continuam por papel: escala individual e importação (DP e administrador) e parâmetros (só administrador). A tela de ligação de usuários às equipes foi retirada.
+
+### Controle de Folgas: novo nome e regra só para cadastrados (04/12/2026)
+- **Pedido do usuário:** o ambiente "Controle de Baixada" passa a se chamar "Controle de Folgas"; a regra 60 x 7 não vale mais para todos, só para quem for cadastrado. Os dados continuam guardados.
+- **Cadastrado** = tem registro em `bx_colaborador` (ficha do colaborador ou seleção na lista). Ciclo e folga em branco usam o padrão. Os demais aparecem como NÃO CADASTRADO, sem vencimento nem alerta; histórico e programação continuam disponíveis.
+- Cadastrar e retirar: DP e administrador. Sem mudança no banco. Nomes internos (arquivos `baixada.*`, tabelas `bx_*`, `/api/baixada`) não mudaram.
+- **Sem planilha (04/12/2026, pedido do usuário):** a tela Importação e a ação `importar` foram retiradas; cadastro e lançamentos só pelo sistema. A exportação para Excel/CSV continua.
+
+### Controle de Usuários vira ambiente próprio; sai a página Auditoria e Testes (04/12/2026)
+- **Pedido do usuário:** excluir a página de auditoria e juntar a tela de usuários, que aparecia no menu de cada ambiente, num ambiente único, só para administradores.
+- Novo ambiente "Controle de Usuários" (mesma tela e mesmas rotas, já restritas a administrador no servidor). As abas Pessoas, Perfis, Auditoria (registro de alterações) e Acessos continuam.
+- Retirados `site/auditoria-testes.js`, `api/testes.js` e `api/_lib/testes-iniciais.js`. As tabelas `testes_*` do banco não foram apagadas.
