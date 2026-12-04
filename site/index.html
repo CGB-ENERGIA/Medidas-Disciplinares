@@ -3062,7 +3062,7 @@ const MODULOS = {
   contratacoes: { nome: "Contratações", desc: "Recrutamento e seleção de pessoal", eyebrow: "Sistema de Recrutamento e Seleção", titulo: "Contratações CGB", sub: "Contratos CT 127 · 169 · 170", ico: "mod-contratacoes", inicio: "ct:inicio" },
   // Só aparece para quem foi liberado na aba Usuários (usuarios.horas_extras); o administrador não ganha sozinho
   horas: { nome: "Horas Extras", desc: "Análise e carga da base de batidas", eyebrow: "Controle de Horas Extras", titulo: "Horas Extras CGB", sub: "Análise de batidas e banco de horas", ico: "mod-horas", inicio: "he:analise" },
-  // Controle de Baixada: quem tem a Gestão Administrativa tem acesso (supervisor vê a equipe dele; coordenador, as dele; DP e administrador, tudo)
+  // Controle de Baixada: quem tem a Gestão Administrativa tem acesso; todos veem todos os colaboradores (sem restrição por equipe)
   baixada: { nome: "Controle de Baixada", desc: "Ciclos de trabalho, folgas e vencimentos", eyebrow: "Gestão Administrativa", titulo: "Controle de Baixada", sub: "Ciclo de trabalho e folga · programação e histórico", ico: "mod-baixada", inicio: "bx:painel" },
   // Central Administrativa: uma página só (central.html), aberta já filtrada na área (central.html?area=...)
   financeiro: { nome: "Financeiro", desc: "Hospedagem, alimentação, locação e produtividade", eyebrow: "Central Administrativa", titulo: "Financeiro", sub: "Hospedagem · Alimentação · Locação", ico: "mod-financeiro", inicio: "ca:", ca: true },
@@ -3873,7 +3873,7 @@ function render() {
     document.getElementById("perfil-av").textContent = u.nome.split(" ").filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
     document.getElementById("perfil-nota").textContent = u.admin ? "Administrador: controle total dos dois módulos e dos usuários."
       : ehCentral(MOD0) ? ({ usuario: "Você consulta os indicadores desta área.", gestor: "Você consulta, lança e atualiza os dados desta área." })[u.modulos[MOD0].nivel]
-      : MOD0 === "baixada" ? (u.role === "dp" ? "Você vê e lança para todos os colaboradores, muda escalas e importa a planilha." : u.role === "coordenador" ? "Você vê e lança para as equipes dos seus supervisores." : "Você vê e lança para a sua equipe.")
+      : MOD0 === "baixada" ? (u.role === "dp" ? "Você vê e lança para todos os colaboradores, muda escalas e importa a planilha." : "Você vê e lança para todos os colaboradores.")
       : MOD0 === "horas" ? ({ usuario: "Você analisa as horas extras de todas as bases.", gestor: "Você analisa, carrega a base de batidas e edita o cadastro." })[u.modulos.horas.nivel]
       : MOD0 === "contratacoes" ? ({ usuario: "Você abre vagas e acompanha as suas solicitações.", gestor: "Você gerencia o módulo Contratações." })[u.modulos.contratacoes.nivel]
       : u.role === "dp" ? "O DP vê todas as bases e equipes e gerencia o módulo." : u.role === "coordenador" ? "Você vê todas as equipes e autoriza as solicitações." : "Você vê todas as equipes e abre as solicitações.";

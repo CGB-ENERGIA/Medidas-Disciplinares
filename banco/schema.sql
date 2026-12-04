@@ -701,8 +701,7 @@ drop trigger if exists bx_log_somente_insercao on bx_log;
 create trigger bx_log_somente_insercao before update or delete on bx_log
   for each row execute function bloquear_alteracao_auditoria();
 
--- Ligação de cada supervisor/coordenador à chave dele no cadastro de equipes (o administrador faz em Controle de Baixada > Parâmetros).
--- Sem ligação aqui, o sistema tenta usuarios.chave_pessoa e depois o nome da pessoa.
+-- Ligação de cada supervisor/coordenador à equipe dele. Sem uso desde 04/12/2026 (o usuário decidiu: sem restrição por equipe); fica vazia.
 create table if not exists bx_vinculo (
   usuario_id uuid primary key references usuarios (id) on delete cascade,
   chave      text not null,

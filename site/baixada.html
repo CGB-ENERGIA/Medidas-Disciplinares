@@ -98,7 +98,6 @@ td.quebra{white-space:normal;min-width:180px}
 .forms{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
 .log{font-size:12px;color:var(--mut)}.log div{padding:4px 0;border-bottom:1px dashed var(--line)}
 #pUrg .pg{white-space:normal}
-#vincTab select{max-width:300px}
 #drop{border:2px dashed var(--line);border-radius:var(--raio);cursor:pointer;text-align:center;color:var(--mut);padding:22px 16px}
 #drop.over{border-color:var(--acc);color:var(--acc)}#drop b{color:var(--ink);font-size:15px}
 @media (max-width:640px){.barra{grid-template-columns:86px 1fr 60px}.kc .v{font-size:22px}select{max-width:100%}.row>label{flex:1 1 140px}#ficha .pn{padding:12px}}
@@ -221,9 +220,6 @@ td.quebra{white-space:normal;min-width:180px}
         <button class="pri" id="parOk">Salvar</button>
       </div>
       <div class="msg" id="parMsg"></div>
-      <div id="vinc" class="hidden"><h3>Quem vê qual equipe</h3>
-        <div class="note">O supervisor vê só a equipe dele, e o coordenador vê as equipes dos supervisores dele. O sistema liga cada pessoa pelo nome; quando o nome não bate com o cadastro de equipes, escolha aqui. Sem ligação, a pessoa vê a lista vazia.</div>
-        <div class="tbl" style="margin-top:8px;max-height:420px"><table id="vincTab"></table></div><div class="msg" id="vincMsg"></div></div>
       <h3>Como o status é calculado</h3>
       <div class="note" id="parRegra"></div>
     </div>
@@ -282,8 +278,7 @@ async function carregar(){
   D.porChapa=new Map(D.lista.map(r=>[r.chapa,r]));
   $('#dlCol').innerHTML=D.lista.filter(r=>r.ativo).map(r=>`<option value="${esc(r.nome)} · ${esc(r.chapa)}">`).join('');
   $$('[data-so="importar"]').forEach(b=>b.classList.toggle('hidden',!D.pode.importar));
-  if(D.sem_equipe){$('#aviso').classList.remove('hidden');$('#aviso').innerHTML='<b>Seu usuário ainda não está ligado a uma equipe.</b> O Controle de Baixada mostra só os colaboradores da sua equipe. Peça ao administrador para ligar o seu usuário ao seu nome no cadastro de equipes.'}
-  else $('#aviso').classList.add('hidden');
+  $('#aviso').classList.add('hidden');
 }
 function opcoes(sel,vals,rot,todos='Todos'){const v=sel.value;sel.innerHTML=`<option value="">${todos}</option>`+vals.map(x=>`<option value="${esc(x)}">${esc(rot?rot(x):x)}</option>`).join('');if(vals.includes(v))sel.value=v}
 const unicos=(k,ls)=>[...new Set(ls.map(r=>r[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
@@ -292,7 +287,7 @@ const unicos=(k,ls)=>[...new Set(ls.map(r=>r[k]).filter(Boolean))].sort((a,b)=>S
 function painel(){
   const base=D.lista.filter(r=>r.ativo&&(!PF.sup||r.supervisor===PF.sup)&&(!PF.coord||r.coordenador===PF.coord)&&(!PF.base||r.base===PF.base));
   opcoes($('#pSup'),unicos('supervisor',D.lista),gNome);opcoes($('#pCoord'),unicos('coordenador',D.lista),gNome);opcoes($('#pBase'),unicos('base',D.lista));
-  $('#pRef').textContent=`Data de referência: ${br(D.data_ref)} · ${N(base.length)} colaboradores ativos`+(D.papel==='supervisor'?' da sua equipe':D.papel==='coordenador'?' das suas equipes':'');
+  $('#pRef').textContent=`Data de referência: ${br(D.data_ref)} · ${N(base.length)} colaboradores ativos`;
   const tot=base.length,cnt=s=>base.filter(r=>r.status===s).length;
   $('#pCards').innerHTML=STATUS.map(s=>`<button class="kc" data-st="${esc(s)}" style="border-left-color:${STC[s]}" title="Abrir a lista com ${esc(s)}"><span class="l">${esc(s)}</span><span class="v">${N(cnt(s))}</span><span class="p">${pct(cnt(s),tot)} do total</span></button>`).join('');
   const alerta=base.filter(r=>(r.status==='VENCIDO'||r.status==='CRÍTICO')&&r.prog_sit==='SEM').length;
@@ -609,20 +604,7 @@ function param(){
     Dias para vencer: <b>menor que 0</b> = VENCIDO · <b>0 a ${p.limite_critico}</b> = CRÍTICO · <b>até ${p.limite_atencao}</b> = ATENÇÃO · <b>até ${p.limite_planejar}</b> = PLANEJAR · <b>acima</b> = EM DIA. Quem está entre a saída e o retorno de uma baixada fica EM FOLGA.<br>
     Escala individual: os limites mudam na proporção do ciclo (ex.: ciclo de 45 dias → ${Math.round(p.limite_critico*45/p.ciclo_padrao)}/${Math.round(p.limite_atencao*45/p.ciclo_padrao)}/${Math.round(p.limite_planejar*45/p.ciclo_padrao)}).<br>
     Nada disso é gravado: é calculado a cada abertura, então muda sozinho com a passagem dos dias.`;
-  vinculos();
 }
-async function vinculos(){
-  if(!D.pode.parametros){$('#vinc').classList.add('hidden');return}
-  $('#vinc').classList.remove('hidden');
-  try{const v=await api('/api/baixada?vinculos=1'),COMO={vinculo:'escolhido aqui',usuario:'cadastro do usuário',nome:'pelo nome'};
-    $('#vincTab').innerHTML='<thead><tr><th>Pessoa</th><th>Perfil</th><th>Ligada a</th><th>Escolher</th><th></th></tr></thead><tbody>'+(v.usuarios.map(x=>{const ks=v.chaves[x.perfil]||[];
-      return `<tr><td>${esc(x.nome)}<div class="sub">${esc(x.usuario||'')}</div></td><td>${x.perfil==='coordenador'?'Coordenador':'Supervisor'}</td><td>${x.chave?`<b>${esc(gNome(x.chave))}</b> <span class="sub">(${COMO[x.como]||''})</span>`:'<span class="bad-txt">sem ligação: vê a lista vazia</span>'}</td>
-        <td><select data-vsel="${esc(x.id)}"><option value="">(sem ligação)</option>${ks.map(k=>`<option value="${esc(k.k)}" ${k.k===x.chave?'selected':''}>${esc(gNome(k.k))} · ${k.n} colab.</option>`).join('')}</select></td><td><button class="mini" data-vok="${esc(x.id)}">Salvar</button></td></tr>`}).join('')||'<tr><td colspan="5" class="sub">Nenhum supervisor ou coordenador cadastrado.</td></tr>')+'</tbody>'}
-  catch(e){$('#vincTab').innerHTML=`<tbody><tr><td>${esc(e.message)}</td></tr></tbody>`}
-}
-$('#vincTab').addEventListener('click',async e=>{const b=e.target.closest('[data-vok]');if(!b)return;const m=$('#vincMsg');
-  try{await api('/api/baixada','POST',{acao:'vinculo',usuario_id:b.dataset.vok,chave:$(`[data-vsel="${b.dataset.vok}"]`).value});m.innerHTML='<span class="ok-txt">Ligação salva. Vale no próximo carregamento da pessoa.</span>';vinculos()}
-  catch(err){m.innerHTML=`<span class="bad-txt">${esc(err.message)}</span>`}});
 $('#parOk').onclick=async()=>{const m=$('#parMsg'),c={acao:'parametros'};PK.forEach(k=>c[k]=$('#pa_'+k).value);
   try{await api('/api/baixada','POST',c);await carregar();param();m.innerHTML='<span class="ok-txt">Parâmetros salvos. Tudo foi recalculado.</span>'}
   catch(e){m.innerHTML=`<span class="bad-txt">${esc(e.message)}</span>`}};
