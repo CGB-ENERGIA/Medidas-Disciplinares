@@ -115,6 +115,9 @@ h3{font-size:17px;margin:0 0 8px}
     <label>Mês de apuração<select id="fMes"></select></label>
     <label>Base<select id="fBase"></select></label>
     <label>Equipe<select id="fEq"></select></label>
+    <label>Tipo de equipe<select id="fTipo"></select></label>
+    <label>Coordenador<select id="fCoord"></select></label>
+    <label>Supervisor<select id="fSup"></select></label>
     <label>Buscar<input id="fBusca" placeholder="Nome ou matrícula"></label>
     <label>Data de referência<input type="date" id="fHoje"></label>
     <label class="ckl" style="display:flex;gap:6px;align-items:center;min-height:44px;color:#fff"><input type="checkbox" id="fAl" style="min-height:0;width:20px;height:20px"> Só com alertas</label>
@@ -128,9 +131,11 @@ h3{font-size:17px;margin:0 0 8px}
 
 <main class="band">
   <div id="conn" class="msg hide"></div>
+  <div id="vioBox" class="sec hide"></div>
 
   <section id="v-grade" class="sec">
     <div>
+      <div style="margin-bottom:8px"><button type="button" id="gExp">Abrir todas as equipes</button> <button type="button" id="gRec">Recolher todas</button> <span class="note">Clique no prefixo da equipe para ver os colaboradores que a compõem.</span></div>
       <div class="scroll"><table class="grid" id="grid"></table></div>
       <div class="leg" id="leg"></div>
       <p class="note">Clique num dia para ver e lançar batidas, marcar emergência ou mudar o código (troca de folga, férias, falta, sobreaviso). Ponto no canto = dia com batidas; traço escuro = ajuste manual; contorno rosa = regra violada. Batida em dia de repouso vira AR e o painel agenda sozinho a folga obrigatória (FO) no primeiro dia de trabalho disponível dentro do prazo, recalculando o resto do mês.</p>
@@ -180,7 +185,14 @@ h3{font-size:17px;margin:0 0 8px}
   <section id="v-cadastro" class="sec hide">
     <details id="dTipos" open style="margin-bottom:16px"><summary>Escala por tipo de equipe e alocação do cadastro</summary>
       <p class="note">Defina o ciclo, o regime e o horário de cada tipo de equipe. Quem estiver no cadastro de colaboradores (com tipo, equipe, supervisor e coordenador) é alocado com a escala do tipo; nos plantões, a posição na equipe define a folga de cada um.</p>
-      <div class="scroll"><table class="stack" id="tpTab"></table></div>
+      <div class="f" style="margin:8px 0;padding:10px;border:1px solid var(--line,#3a4a63);border-radius:8px">
+      <b>Alterar vários tipos de uma vez</b> <span class="note" id="bN"></span>
+      <div class="row"><label>Ciclo<select id="bCic"></select></label><label>Regime<select id="bReg"><option value="">(manter)</option><option value="CC">Construção</option><option value="EQ">Equatorial</option></select></label><label>Horas a mais<select id="bDest"><option value="">(manter)</option><option value="pagar">Pagar 50%</option><option value="banco">Banco</option></select></label></div>
+      <div class="row"><label>Entrada<input type="time" id="bH1"></label><label>Saída int.<input type="time" id="bH2"></label><label>Retorno<input type="time" id="bH3"></label><label>Saída<input type="time" id="bH4"></label></div>
+      <div><button class="pri" type="button" id="bAp">Aplicar aos selecionados</button> <button type="button" id="bRef">Refazer a escala de quem já está alocado nos selecionados</button></div>
+    </div>
+    <div class="scroll"><table class="stack" id="tpTab"></table></div>
+    <p class="note" id="tpLeg"></p>
       <h3 style="margin-top:14px">Alocar colaboradores do cadastro</h3>
       <div class="row"><label>Base<select id="alBase"></select></label><label>Tipo<select id="alTipo"></select></label></div>
       <label>Buscar (nome, chapa ou equipe)<input id="alBusca" placeholder="ex.: MA-BCB-E001 ou Maria"></label>
@@ -436,19 +448,33 @@ function banco(e){
   for(const l of L){if(l.h>=0)Q.push({data:l.data,h:l.h,venc:addM(l.data,6)});else{let d=-l.h;while(d>0&&Q.length){const q=Q[0],u=Math.min(q.h,d);q.h-=u;d-=u;if(q.h<=1e-9)Q.shift()}deb+=d}}
   const ref=ds(NH),saldo=Q.reduce((s,q)=>s+q.h,0)-deb,venc=Q.filter(q=>q.venc<ref).reduce((s,q)=>s+q.h,0),prox=Q.find(q=>q.venc>=ref);
   return{saldo,venc,prox}}
-function filtered(){const b=$('fBase').value,q=$('fEq').value,t=$('fBusca').value.trim().toLowerCase();
-  return S.emps.filter(e=>(!b||e.base===b)&&(!q||e.equipe===q)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.equipe+x.nome).localeCompare(y.base+y.equipe+y.nome,'pt'))}
+function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,t=$('fBusca').value.trim().toLowerCase();
+  return S.emps.filter(e=>(!b||e.base===b)&&(!q||e.equipe===q)&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.equipe+x.nome).localeCompare(y.base+y.equipe+y.nome,'pt'))}
 let EV=[];
 function render(){
   const R=rng(mes),E=filtered();EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
   const nv=EV.filter(o=>o.sev==='v').length,fo=EV.reduce((s,o)=>s+o.fo,0),h50=EV.reduce((s,o)=>s+o.he50,0),h100=EV.reduce((s,o)=>s+o.he100,0),bv=E.reduce((s,e)=>s+banco(e).venc,0);
-  $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0],[fx(h50),'horas extras 50%'],[fx(h100),'horas com 100%',h100>0],[fx(bv),'banco de horas vencido',bv>0]].map(([v,l,b])=>`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0],[fx(h50),'horas extras 50%'],[fx(h100),'horas com 100%',h100>0],[fx(bv),'banco de horas vencido',bv>0]].map(([v,l,b])=>l==='com violação no mês'?`<button type="button" class="kpi${b?' bad':''}" data-vio style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-expanded="${vioAberto}"><b>${esc(v)}</b><span>${l} · ${vioAberto?'ocultar':'ver quais'}</span></button>`:`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  vioView();
   if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro')cadView()}
+let vioAberto=false;
+function vioView(){const box=$('vioBox');box.classList.toggle('hide',!vioAberto);if(!vioAberto)return;
+  const L=EV.filter(o=>o.sev==='v');
+  box.innerHTML='<h3 style="margin:0 0 8px">Empregados com violação no mês ('+L.length+')</h3>'+(L.length?'<div class="scroll"><table class="stack"><thead><tr><th>Empregado</th><th>Base · Equipe</th><th>Tipo</th><th>Supervisor</th><th>Coordenador</th><th>Violações</th></tr></thead><tbody>'+L.map(o=>`<tr><td>${esc(o.e.mat)} · ${esc(o.e.nome)}</td><td>${esc(o.e.base)} · ${esc(o.e.equipe)}</td><td>${esc(String(o.e.tpe||'').toUpperCase())}</td><td>${esc(o.e.sup||'')}</td><td>${esc(o.e.coord||'')}</td><td>${o.al.filter(x=>x.sev==='v').map(x=>esc((x.quando?x.quando+' ':'')+x.txt)).join('<br>')}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">Nenhuma violação no filtro atual.</p>')}
+$('grid').addEventListener('click',ev=>{const g=ev.target.closest('[data-g]');if(g){const k=g.dataset.g;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);render()}});
+$('gExp').onclick=()=>{gKeys.forEach(k=>gOpen.add(k));render()};$('gRec').onclick=()=>{gOpen.clear();render()};
+$('kpis').addEventListener('click',ev=>{if(ev.target.closest('[data-vio]')){vioAberto=!vioAberto;render()}});
+let gOpen=new Set(),gKeys=[];
+function grpRow(k,L,op,days,R){const e0=L[0].e,tp=e0.tpe?String(e0.tpe).toUpperCase()+' · ':'',U=[...new Set(L.map(o=>o.e.ciclo))],uni=L.every(o=>days.every(n=>o.codes[n]===L[0].codes[n])),ns=L.filter(o=>o.sev==='v').length,na=L.filter(o=>o.sev==='a').length;
+  return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><b>${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)${e0.regime==='EQ'?' · Equat.':''} · ${op?'clique para recolher':'clique para ver os colaboradores'}</small></td>`+days.map(n=>uni?`<td><span class="cell c-${esc(L[0].codes[n])}${n<R.a||n>R.b?' pre':''}" style="cursor:inherit">${esc(L[0].codes[n])}</span></td>`:'<td></td>').join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap"><span class="st ${ns?'v':na?'a':'o'}">${ns?ns+' c/ violação':na?na+' c/ atenção':'Conforme'}</span></td></tr>`}
 function grade(R,ev){
+  const GR=new Map();for(const o of ev){const k=o.e.base+' · '+o.e.equipe;(GR.get(k)||GR.set(k,[]).get(k)).push(o)}
+  gKeys=[...GR.keys()];const forced=!!$('fBusca').value.trim()||$('fAl').checked;
   const days=[];for(let n=R.ma;n<=R.mb;n++)days.push(n);
   let h='<thead><tr><th class="nm" style="text-align:left">Empregado</th>'+days.map(n=>`<th class="${wd(n)===6?'dom':''}">${WDN[wd(n)]}<br>${+ds(n).slice(8)}</th>`).join('')+'<th class="n" style="padding:0 8px">Trab.</th><th class="n" style="padding:0 8px">Rep./mín.</th><th class="n" style="padding:0 8px">Dom.</th><th class="n" style="padding:0 8px">Seq.</th><th style="padding:0 8px">Situação</th></tr></thead><tbody>';
   let g='';
-  for(const o of ev){const e=o.e,k=e.base+' · '+e.equipe;if(k!==g){g=k;h+=`<tr class="grp"><td colspan="${days.length+6}">${esc(k)}</td></tr>`}
+  for(const o of ev){const e=o.e,k=e.base+' · '+e.equipe,op=forced||gOpen.has(k);if(k!==g){g=k;h+=grpRow(k,GR.get(k),op,days,R)}
+    if(!op)continue;
     const H=hor(e);
     h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
     for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
@@ -486,6 +512,7 @@ function opts(){
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
   fill($('fBase'),[['','Todas'],...BASES.map(b=>[b,b])]);
   const eqs=[...new Set(S.emps.filter(e=>!$('fBase').value||e.base===$('fBase').value).map(e=>e.equipe))].sort();fill($('fEq'),[['','Todas'],...eqs.map(x=>[x,x])]);
+  const ds_=k=>[...new Set(S.emps.map(e=>e[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));fill($('fTipo'),[['','Todos'],...ds_('tpe').map(x=>[x,x.toUpperCase()])]);fill($('fCoord'),[['','Todos'],...ds_('coord').map(x=>[x,x])]);fill($('fSup'),[['','Todos'],...ds_('sup').map(x=>[x,x])]);
   fill($('bhEmp'),[...S.emps].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(e=>[e.mat,e.nome+' · '+e.equipe]));
   fill($('eBase'),BASES.map(b=>[b,b]));fill($('rBase'),BASES.map(b=>[b,b]));if(!$('rInfo').innerHTML)rTipoCh();fill($('feBase'),[['Todas','Todas as bases'],...BASES.map(b=>[b,b])]);fill($('eCic'),S.cic.map(c=>[c.id,c.id+' · '+c.nome]))}
 /* ---------- persistence ---------- */
@@ -495,7 +522,7 @@ async function up(path,data){if(!db)return;const r=db.doc(path);try{await r.upda
 function banner(t){const c=$('conn');c.textContent=t;c.classList.toggle('hide',!t)}
 function saveAj(mat,s,v){(S.aj[mat]=S.aj[mat]||{})[s]=v;render();w('aj/'+mat,()=>up('aj/'+mat,{m:{[s]:v}}))}
 function savePt(mat,s,list){(S.pt[mat]=S.pt[mat]||{})[s]=list;const ym=s.slice(0,7);return w('pt/'+mat+'_'+ym,()=>up('pt/'+sid(mat)+'_'+ym,{mat,ym,d:{[s]:list}}))}
-function saveEmp(e){const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e);if(db)w('emps/'+e.mat,()=>db.doc('emps/'+sid(e.mat)).set(e))}
+function saveEmp(e){e.equipe=String(e.equipe||'').toUpperCase();const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e);if(db)w('emps/'+e.mat,()=>db.doc('emps/'+sid(e.mat)).set(e))}
 function delEmp(m){S.emps=S.emps.filter(e=>e.mat!==m);if(db)w('emps/'+m,()=>db.doc('emps/'+sid(m)).delete())}
 function saveCic(c){const i=S.cic.findIndex(x=>x.id===c.id);if(i>=0)S.cic[i]=c;else S.cic.push(c);opts();render();if(db)w('cic/'+c.id,()=>db.doc('cic/'+c.id).set(c))}
 const sid=s=>String(s).normalize('NFD').replace(/[^\w.-]/g,'').slice(0,60)||('x'+Date.now());
@@ -512,7 +539,7 @@ async function connect(){
   const tm=setTimeout(()=>banner('Ainda conectando à base de dados; os números podem estar incompletos.'),10000);
   let n=0;const done=()=>{if(++n>=5){clearTimeout(tm);if($('conn').textContent.startsWith('Ainda'))banner('')}};
   const sub=(col,fn)=>{let f=0;db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,v:d.data()})));if(!s.metadata.fromCache&&!f++)done();opts();render()},err=>{done();banner('Falha ao ler '+col+': '+(err&&err.code||''))})};
-  sub('emps',L=>{S.emps=L.map(x=>x.v).filter(v=>v&&v.mat)});
+  sub('emps',L=>{S.emps=L.map(x=>x.v).filter(v=>v&&v.mat).map(v=>({...v,equipe:String(v.equipe||'').toUpperCase()}))});
   sub('tp',L=>{S.tp=L.find(x=>x.id==='cfg')?.v?.t||{}});
   sub('cic',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.p&&v.p.length>=1&&v.p.length<=56);S.cic=v.length?v:DEFC.map(c=>({...c}))});
   sub('fer',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.data);S.fer=v.length?v:DEFF.map(f=>({...f}))});
@@ -534,8 +561,8 @@ function confere(e){
   const be=nrm(String(e.base||'').replace(/^spot /i,'')),bc=nrm(c.base_nome);
   if(bc&&be&&!(be===bc||bc.startsWith(be)||be.startsWith(bc)))r.push({s:'a',t:'Base na escala ('+e.base+') diverge do cadastro ('+c.base_nome+')',f:'base'});
   const ti=nrm(c.tipo),cic=String(e.ciclo||'');
-  if(ti==='emerg 16h'&&!cic.startsWith('PL16'))r.push({s:'a',t:'Cadastro: equipe '+c.tipo+' ('+(c.equipe||'')+'), mas o ciclo é '+cic+' (esperado plantão 16h)',f:'tipo'});
-  else if(ti==='emerg 8h'&&!cic.startsWith('PL8'))r.push({s:'a',t:'Cadastro: equipe '+c.tipo+' ('+(c.equipe||'')+'), mas o ciclo é '+cic+' (esperado plantão 8h)',f:'tipo'});
+  if(ti==='emerg 16h'&&!cic.startsWith('PL16'))r.push({s:'a',t:'Cadastro: equipe '+c.tipo+' ('+String(c.equipe||'').toUpperCase()+'), mas o ciclo é '+cic+' (esperado plantão 16h)',f:'tipo'});
+  else if(ti==='emerg 8h'&&!cic.startsWith('PL8'))r.push({s:'a',t:'Cadastro: equipe '+c.tipo+' ('+String(c.equipe||'').toUpperCase()+'), mas o ciclo é '+cic+' (esperado plantão 8h)',f:'tipo'});
   else if(TIPO_COM.includes(ti)&&cic.startsWith('PL'))r.push({s:'a',t:'Cadastro: equipe '+c.tipo+' (comercial), mas o ciclo é de plantão ('+cic+')',f:'tipo'});
   return r}
 async function carregaCad(){
@@ -589,7 +616,7 @@ const grupoDe=c=>(c.base||'')+'|'+String(c.equipe||'').toUpperCase().replace(/[M
 function tiposCad(){const s=new Set();for(const c of CAD.values()){if(c.ativo===false)continue;const t=tipoDe(c);if(t)s.add(t)}return[...s].sort((a,b)=>a.localeCompare(b,'pt'))}
 function montaEmp(c,old){const t=tipoDe(c),f=cfgTipo(t),offs=OFFS[f.ciclo]||[0];
   const g=[...CAD.values()].filter(x=>x.ativo!==false&&tipoDe(x)===t&&grupoDe(x)===grupoDe(c)).sort((a,b)=>(a.equipe||'').localeCompare(b.equipe||'')||a.chapa.localeCompare(b.chapa)),i=Math.max(0,g.findIndex(x=>x.chapa===c.chapa));
-  return{...(old||{}),mat:c.chapa,nome:c.nome,sexo:old?.sexo||c.sexo||'M',base:baseDe(c),equipe:c.equipe||'Sem equipe',tpe:t,sup:c.supervisor||'',coord:c.coordenador||'',regime:f.regime,ciclo:f.ciclo,off:offs[i%offs.length],h1:f.h1,h2:f.h2,h3:f.h3,h4:f.h4,dest:f.dest||'pagar',ex:false}}
+  return{...(old||{}),mat:c.chapa,nome:c.nome,sexo:old?.sexo||c.sexo||'M',base:baseDe(c),equipe:String(c.equipe||'Sem equipe').toUpperCase(),tpe:t,sup:c.supervisor||'',coord:c.coordenador||'',regime:f.regime,ciclo:f.ciclo,off:offs[i%offs.length],h1:f.h1,h2:f.h2,h3:f.h3,h4:f.h4,dest:f.dest||'pagar',ex:false}}
 async function gravaLote(L){if(!db||!L.length)return;await w('emps/lote',()=>db.lote('emps',L.map(e=>({id:sid(e.mat),data:e}))))}
 function pendentes(){if(!CAD)return[];const have=new Set(S.emps.map(e=>chp(e.mat))),b=$('alBase').value,t=$('alTipo').value,q=nrm($('alBusca').value);
   return[...CAD.values()].filter(c=>c.ativo!==false&&tipoDe(c)&&!have.has(chp(c.chapa))&&(!b||baseDe(c)===b)&&(!t||tipoDe(c)===t)&&(!q||nrm(c.nome+' '+c.chapa+' '+(c.equipe||'')).includes(q)))}
@@ -597,38 +624,53 @@ function tpView(){
   if(!$('tpTab'))return;
   if(!CAD){$('tpTab').innerHTML='';$('alNote').textContent=cadErro||'Lendo o cadastro de colaboradores...';$('alTab').innerHTML='';return}
   const tipos=tiposCad(),fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
-  const act=[...CAD.values()].filter(c=>c.ativo!==false);
-  $('tpTab').innerHTML='<thead><tr><th>Tipo de equipe</th><th class="n">No cadastro</th><th class="n">Na escala</th><th>Ciclo</th><th>Regime</th><th>Entrada</th><th>Saída int.</th><th>Retorno</th><th>Saída</th><th>Horas a mais</th><th></th></tr></thead><tbody>'+tipos.map(t=>{const f=cfgTipo(t),k=tkey(t),n=act.filter(c=>tipoDe(c)===t).length,a=S.emps.filter(e=>e.tpe===t).length,i=(fl,tp)=>`<td><input type="time" data-k="${esc(k)}" data-t="${esc(t)}" data-f="${fl}" value="${esc(f[fl])}" style="width:92px"${f.ciclo.startsWith('PL16')?' disabled title="Plantão 16h usa os turnos do ciclo"':''}></td>`;
-    return`<tr><td>${esc(t)}${f.pad?' <span class="note">(padrão)</span>':''}</td><td class="n">${n}</td><td class="n">${a}</td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="ciclo">${S.cic.map(c=>`<option value="${esc(c.id)}"${c.id===f.ciclo?' selected':''}>${esc(c.id)}</option>`).join('')}</select></td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="regime"><option value="CC"${f.regime==='CC'?' selected':''}>Construção</option><option value="EQ"${f.regime==='EQ'?' selected':''}>Equatorial</option></select></td>${i('h1')}${i('h2')}${i('h3')}${i('h4')}<td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="dest"><option value="pagar"${f.dest!=='banco'?' selected':''}>Pagar 50%</option><option value="banco"${f.dest==='banco'?' selected':''}>Banco</option></select></td><td>${a?`<button class="lnk" data-ap="${esc(t)}">Aplicar aos ${a} da escala</button>`:''}</td></tr>`}).join('')+'</tbody>';
-  fill($('alBase'),[['','Todas as bases'],...BASES.map(b=>[b,b])]);fill($('alTipo'),[['','Todos os tipos'],...tipos.map(t=>[t,t])]);
+  const act=[...CAD.values()].filter(c=>c.ativo!==false),U=t=>String(t).toUpperCase();
+  const cicOpt=(sel,vazio)=>(vazio?'<option value="">(manter)</option>':'')+S.cic.map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}>${esc(c.id)} · ${esc(c.nome)}</option>`).join('');
+  $('tpTab').innerHTML='<thead><tr><th><input type="checkbox" id="tpAll" aria-label="Selecionar todos"></th><th>Tipo de equipe</th><th class="n">No cadastro</th><th class="n">Na escala</th><th>Ciclo</th><th>Regime</th><th>Entrada</th><th>Saída int.</th><th>Retorno</th><th>Saída</th><th>Horas a mais</th><th></th></tr></thead><tbody>'+tipos.map(t=>{const f=cfgTipo(t),k=tkey(t),n=act.filter(c=>tipoDe(c)===t).length,a=S.emps.filter(e=>e.tpe===t).length,i=fl=>`<td><input type="time" data-k="${esc(k)}" data-t="${esc(t)}" data-f="${fl}" value="${esc(f[fl])}" style="width:92px"${f.ciclo.startsWith('PL16')?' disabled title="Plantão 16h usa os turnos do ciclo"':''}></td>`;
+    return`<tr><td><input type="checkbox" data-sel="${esc(t)}"${tpSel.has(t)?' checked':''} aria-label="Selecionar ${esc(U(t))}"></td><td>${esc(U(t))}${f.pad?' <span class="note">(padrão)</span>':''}</td><td class="n">${n}</td><td class="n">${a}</td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="ciclo">${cicOpt(f.ciclo)}</select></td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="regime"><option value="CC"${f.regime==='CC'?' selected':''}>Construção</option><option value="EQ"${f.regime==='EQ'?' selected':''}>Equatorial</option></select></td>${i('h1')}${i('h2')}${i('h3')}${i('h4')}<td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="dest"><option value="pagar"${f.dest!=='banco'?' selected':''}>Pagar 50%</option><option value="banco"${f.dest==='banco'?' selected':''}>Banco</option></select></td><td>${a?`<button class="lnk" data-ap="${esc(t)}">Aplicar aos ${a} da escala</button>`:''}</td></tr>`}).join('')+'</tbody>';
+  const all=$('tpAll');all.checked=tipos.length>0&&tipos.every(t=>tpSel.has(t));
+  const bc=$('bCic').value;$('bCic').innerHTML=cicOpt('',true);$('bCic').value=bc;$('bN').textContent=tpSel.size?tpSel.size+' tipo(s) selecionado(s)':'Marque os tipos na tabela para alterar vários de uma vez.';
+  $('tpLeg').innerHTML='<b>Legenda dos ciclos:</b> '+S.cic.map(c=>`<b>${esc(c.id)}</b> = ${esc(c.nome)}`).join(' · ')+'.<br><b>Siglas:</b> SD = sábado e domingo de repouso · SEG = domingo e segunda de repouso · DS = descanso · SS = cobre o domingo · ROD = domingo livre em rodízio (1 vez a cada 4 semanas) · QZ = domingo livre quinzenal · 5x2, 4x2, 2x1 = dias de trabalho x dias de folga · PL16 / PL8 = plantão de 16h / de 8h · 6S = ciclo de 6 semanas.';
+  rTipoOpts(tipos);
+  fill($('alBase'),[['','Todas as bases'],...BASES.map(b=>[b,b])]);fill($('alTipo'),[['','Todos os tipos'],...tipos.map(t=>[t,U(t)])]);
   const P=pendentes();
   $('alNote').innerHTML=`<b>${P.length}</b> colaborador(es) do cadastro ainda fora da escala neste filtro.`+(P.length>80?' Mostrando os 80 primeiros.':'');
-  $('alTab').innerHTML=P.length?'<thead><tr><th>Chapa</th><th>Nome</th><th>Base · Equipe</th><th>Tipo</th><th>Escala</th><th></th></tr></thead><tbody>'+P.slice(0,80).map(c=>{const f=cfgTipo(tipoDe(c));return`<tr><td>${esc(c.chapa)}</td><td>${esc(c.nome)}</td><td>${esc(baseDe(c))} · ${esc(c.equipe||'sem equipe')}</td><td>${esc(tipoDe(c))}</td><td>${esc(f.ciclo)}</td><td><button class="lnk" data-al="${esc(c.chapa)}">Alocar</button></td></tr>`}).join('')+'</tbody>':''}
-$('tpTab').addEventListener('change',ev=>{const i=ev.target.closest('[data-f]');if(!i)return;const k=i.dataset.k,f={...cfgTipo(i.dataset.t)};delete f.pad;f[i.dataset.f]=i.value;
+  $('alTab').innerHTML=P.length?'<thead><tr><th>Chapa</th><th>Nome</th><th>Base · Equipe</th><th>Tipo</th><th>Escala</th><th></th></tr></thead><tbody>'+P.slice(0,80).map(c=>{const f=cfgTipo(tipoDe(c));return`<tr><td>${esc(c.chapa)}</td><td>${esc(c.nome)}</td><td>${esc(baseDe(c))} · ${esc(String(c.equipe||'sem equipe').toUpperCase())}</td><td>${esc(U(tipoDe(c)))}</td><td>${esc(f.ciclo)}</td><td><button class="lnk" data-al="${esc(c.chapa)}">Alocar</button></td></tr>`}).join('')+'</tbody>':''}
+const tpSel=new Set();
+function rTipoOpts(tipos){const el=$('rTipo'),v=el.value;if(el.dataset.cad===String(tipos.length))return;el.dataset.cad=String(tipos.length);
+  el.innerHTML=tipos.map(t=>`<option value="tp:${esc(t)}">${esc(String(t).toUpperCase())}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v;rTipoCh()}
+$('tpTab').addEventListener('change',ev=>{const s=ev.target;if(s.id==='tpAll'){tiposCad().forEach(x=>s.checked?tpSel.add(x):tpSel.delete(x));return tpView()}if(s.dataset.sel!=null){s.checked?tpSel.add(s.dataset.sel):tpSel.delete(s.dataset.sel);return tpView()}const i=ev.target.closest('[data-f]');if(!i)return;const k=i.dataset.k,f={...cfgTipo(i.dataset.t)};delete f.pad;f[i.dataset.f]=i.value;
   S.tp[k]=f;w('tp/'+k,()=>up('tp/cfg',{t:{[k]:f}}));tpView()});
 $('tpTab').addEventListener('click',async ev=>{const b=ev.target.closest('[data-ap]');if(!b||!CAD)return;const t=b.dataset.ap,L=[];
   for(const e of S.emps.filter(x=>x.tpe===t)){const c=CAD.get(chp(e.mat));if(c){const n=montaEmp(c,e);L.push(n);saveLocal(n)}}
   await gravaLote(L);opts();render();tpView()});
 function saveLocal(e){const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e)}
 async function aloca(L){const E=L.map(c=>montaEmp(c));E.forEach(saveLocal);await gravaLote(E);opts();render();tpView();return E.length}
+$('bAp').addEventListener('click',()=>{if(!tpSel.size)return;const ch={};
+  for(const[id,f]of[['bCic','ciclo'],['bReg','regime'],['bH1','h1'],['bH2','h2'],['bH3','h3'],['bH4','h4'],['bDest','dest']]){const v=$(id).value;if(v)ch[f]=v}
+  if(!Object.keys(ch).length){$('bN').textContent='Escolha ao menos um campo para alterar.';return}
+  const o={};for(const t of tpSel){const f={...cfgTipo(t),...ch};delete f.pad;S.tp[tkey(t)]=f;o[tkey(t)]=f}
+  w('tp/lote',()=>up('tp/cfg',{t:o}));$('bN').textContent=tpSel.size+' tipo(s) alterado(s). Use "Aplicar aos da escala" para refazer quem já foi alocado.';tpView()});
+$('bRef').addEventListener('click',async()=>{if(!tpSel.size||!CAD)return;const L=[];for(const e of S.emps.filter(x=>tpSel.has(x.tpe))){const c=CAD.get(chp(e.mat));if(c){const n=montaEmp(c,e);L.push(n);saveLocal(n)}}
+  await gravaLote(L);opts();render();tpView();$('bN').textContent=L.length+' empregado(s) da escala refeitos com a escala do tipo.'});
 $('alTab').addEventListener('click',async ev=>{const b=ev.target.closest('[data-al]');if(!b)return;const c=CAD.get(chp(b.dataset.al));if(c)await aloca([c])});
 $('alTodos').addEventListener('click',async()=>{const P=pendentes();if(!P.length)return;if(P.length>20&&!confirm('Alocar '+P.length+' colaboradores com a escala padrão do tipo de cada um?'))return;
   $('alMsg').textContent='Alocando...';const n=await aloca(P);$('alMsg').textContent=n+' colaborador(es) alocados.'});
 for(const id of['alBase','alTipo'])$(id).addEventListener('change',tpView);$('alBusca').addEventListener('input',tpView);
-const tipoOf=()=>TIPOS.find(t=>t.id===$('rTipo').value)||TIPOS[0];
+const tipoOf=()=>{const v=$('rTipo').value;if(v.startsWith('tp:')&&CAD){const tp=v.slice(3),f=cfgTipo(tp),o=OFFS[f.ciclo]||[0];return{id:v,tpe:tp,nome:tp,sg:nrm(tp).replace(/[^a-z0-9]/g,'').slice(0,3).toUpperCase()||'EQP',ciclo:f.ciclo,reg:f.regime,n:o.length>1?o.length:1,off:o,h:[f.h1,f.h2,f.h3,f.h4],dest:f.dest}}return TIPOS.find(t=>t.id===v)||TIPOS[0]};
 function rInfo(){const t=tipoOf(),n=Math.max(1,+$('rN').value||1),c=S.cic.find(x=>x.id===t.ciclo);
   $('rInfo').innerHTML=`Ciclo <b>${esc(t.ciclo)}</b>${c?' ('+esc(c.nome)+')':' <span class="st v">ciclo não cadastrado</span>'} · horário ${t.ciclo.startsWith('PL16')?'pelos turnos do ciclo':t.h[0]+'–'+t.h[1]+' / '+t.h[2]+'–'+t.h[3]} · `+(t.n>1?(n%t.n?`<span class="st a">${n} pessoas: com ${t.n} em ${t.n} a escala fecha a cobertura diária</span>`:`${n} pessoas em revezamento (${n/t.n} grupo(s) de ${t.n})`):`${n} pessoa(s), mesma escala`)}
-function rTipoCh(){const t=tipoOf();$('rN').value=t.n;rInfo()}
+function rTipoCh(){const t=tipoOf();$('rN').value=t.n;if(t.reg)$('rReg').value=t.reg;rInfo()}
 function nextMat(){let m=30000;for(const e of S.emps){const v=+e.mat;if(Number.isFinite(v)&&v>=m&&v<90000000)m=v}return m+1}
 function rSave(ev){ev.preventDefault();const t=tipoOf(),n=Math.min(30,Math.max(1,+$('rN').value||1)),b=$('rBase').value;
   const lines=$('rNomes').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  let eq=$('rEq').value.trim();if(!eq){const pre=b.replace(/^SPOT /,'S').slice(0,3).toUpperCase()+'-'+t.sg+'-';let k=1;while(S.emps.some(e=>e.equipe===pre+p2(k)))k++;eq=pre+p2(k)}
+  let eq=$('rEq').value.trim().toUpperCase();if(!eq){const pre=b.replace(/^SPOT /,'S').slice(0,3).toUpperCase()+'-'+t.sg+'-';let k=1;while(S.emps.some(e=>e.equipe===pre+p2(k)))k++;eq=pre+p2(k)}
   let mat=nextMat();const out=[];
   for(let i=0;i<Math.max(n,lines.length);i++){let l=lines[i]||'',m=null,sx='M';
     const mm=l.match(/^(\d{3,})\s+(.*)$/);if(mm){m=mm[1];l=mm[2]}
     const fx=l.match(/^(.*?)\s+([FfMm])$/);if(fx){l=fx[1];sx=fx[2].toUpperCase()}
     if(!m){while(empOf(String(mat)))mat++;m=String(mat++)}
-    const e={mat:m,nome:l||('Empregado '+(i+1)+' '+eq),sexo:sx,base:b,equipe:eq,regime:$('rReg').value,ciclo:t.ciclo,off:t.off[i%t.off.length],h1:t.h[0],h2:t.h[1],h3:t.h[2],h4:t.h[3],dest:'pagar',ex:false,tipo:t.id};
+    const e={mat:m,nome:l||('Empregado '+(i+1)+' '+eq),sexo:sx,base:b,equipe:eq,regime:$('rReg').value,ciclo:t.ciclo,off:t.off[i%t.off.length],h1:t.h[0],h2:t.h[1],h3:t.h[2],h4:t.h[3],dest:t.dest||'pagar',ex:false,tipo:t.id,tpe:t.tpe};
     saveEmp(e);out.push(e)}
   opts();render();$('rNomes').value='';$('rEq').value='';
   $('rMsg').textContent=out.length+' empregado(s) cadastrado(s) na equipe '+eq+' (matrícula'+(out.length>1?'s ':' ')+out.map(e=>e.mat).join(', ')+'). Veja na aba Escala do mês.'}
@@ -652,7 +694,7 @@ $('fMes').innerHTML=MESES.map(m=>{const[y,mm]=m.split('-');return`<option value=
 mes=HOJE.slice(0,7)<'2026-12'?'2026-12':HOJE.slice(0,7)>'2028-01'?'2028-01':HOJE.slice(0,7);$('fMes').value=mes;$('fHoje').value=HOJE;
 $('fMes').onchange=()=>{mes=$('fMes').value;subPt();render()};
 $('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
-$('fBase').onchange=()=>{opts();render()};$('fEq').onchange=render;$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
+$('fBase').onchange=()=>{opts();render()};$('fEq').onchange=render;for(const id of['fTipo','fCoord','fSup'])$(id).onchange=render;$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(b)pop(b.dataset.m,+b.dataset.d)});
 $('fPt').onsubmit=ev=>{ev.preventDefault();const t=$('ptCsv').value;if(t.trim())importPt(t).then(()=>{$('ptCsv').value=''})};
@@ -663,7 +705,7 @@ $('bhClose').onclick=()=>{const items={};let n=0;for(const o of EV)for(const[d,h
   S.bh[mes]={...(S.bh[mes]||{}),...items};render();w('bh/'+mes,()=>up('bh/'+mes,{items}));$('bhMsg').textContent=n+' dias lançados no banco.'};
 $('bhLan').addEventListener('click',ev=>{const id=ev.target.dataset.bhrm;if(!id)return;for(const[m,o]of Object.entries(S.bh))if(o&&o[id]){o[id]=null;w('bh/'+m,()=>up('bh/'+m,{items:{[id]:null}}))}render()});
 for(const id of['eH1','eH2','eH3','eH4','eCic'])$(id).addEventListener('input',calcH);
-$('fEmp').onsubmit=ev=>{ev.preventDefault();const mat=(editEmp||$('eMat').value.trim()).replace(/[^\w.-]/g,'');if(!mat)return;const old=empOf(mat);saveEmp({mat,nome:$('eNome').value.trim(),sexo:$('eSexo').value,base:$('eBase').value,equipe:$('eEq').value.trim(),regime:$('eReg').value,ciclo:$('eCic').value,off:Math.max(0,(+$('eDes').value||1)-1),h1:$('eH1').value,h2:$('eH2').value,h3:$('eH3').value,h4:$('eH4').value,dest:$('eDest').value,ex:old?.ex||false});opts();render();empForm(null)};
+$('fEmp').onsubmit=ev=>{ev.preventDefault();const mat=(editEmp||$('eMat').value.trim()).replace(/[^\w.-]/g,'');if(!mat)return;const old=empOf(mat);saveEmp({...old,mat,nome:$('eNome').value.trim(),sexo:$('eSexo').value,base:$('eBase').value,equipe:$('eEq').value.trim(),regime:$('eReg').value,ciclo:$('eCic').value,off:Math.max(0,(+$('eDes').value||1)-1),h1:$('eH1').value,h2:$('eH2').value,h3:$('eH3').value,h4:$('eH4').value,dest:$('eDest').value,ex:old?.ex||false});opts();render();empForm(null)};
 $('eNovo').onclick=()=>empForm(null);
 $('rTipo').innerHTML=TIPOS.map(t=>`<option value="${t.id}">${esc(t.nome)}</option>`).join('');$('rTipo').onchange=rTipoCh;$('rN').oninput=rInfo;$('fRap').onsubmit=rSave;
 $('eDel').onclick=()=>{const b=$('eDel');if(!editEmp)return;if(b.dataset.c){delEmp(editEmp);opts();render();empForm(null)}else{b.dataset.c=1;b.textContent='Confirmar exclusão'}};
