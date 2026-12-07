@@ -1117,6 +1117,40 @@ body.area-gerencial .modo,body.area-gerencial #b-vis{display:none!important}
 .ger-como{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line)}
 .ger-como label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}.ger-como select{min-width:280px;max-width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit}
 .ger-como small{color:var(--muted);font-size:12.5px}
+/* Painel gerencial · Resumo: quadros do mesmo tamanho, frase + número + gráfico + ação */
+.grs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:stretch}
+.grc{background:var(--card,#fff);border:1px solid var(--line);border-top:4px solid #8d1d31;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.grc.alerta{border-top-color:#c0392b}.grc.bom{border-top-color:#2e8b3e}
+.grc-t{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.grc-f{margin:0;font-size:15.5px;line-height:1.4;font-weight:600}.grc-f b{color:#8d1d31}.grc.alerta .grc-f b{color:#a52a1d}.grc.bom .grc-f b{color:#23702f}
+html[data-tema="escuro"] .grc-f b{color:#ff9aa8}
+.grc-n{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.grc-n b{font-size:28px;letter-spacing:-.02em;line-height:1.1}.grc-n small{color:var(--muted);font-size:12.5px}
+.grc-v{display:flex;flex-direction:column;gap:6px}.grc-a{margin-top:auto;align-self:flex-start}
+.grc-nt{color:var(--muted);font-size:11.5px}
+.grc-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--muted)}.grc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--muted) 55%,transparent)}.grc-lg i.on{background:#8d1d31;box-shadow:none}.grc-lg i.md{height:0;border-top:2px dashed var(--muted);box-shadow:none;border-radius:0}
+.grs-sp{width:100%;height:auto}.grs-sp rect{fill:color-mix(in srgb,#8d1d31 28%,transparent)}.grs-sp rect.on{fill:#8d1d31}.grs-md{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.grb,.grd,.grv{display:flex;flex-direction:column;gap:7px}
+.grb-r,.grd-r,.grv-r{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:10px;align-items:center;font-size:12.5px}
+.grb-r span,.grd-r span,.grv-r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grb-r.on span{font-weight:800}
+.grb-r i,.grd-r i,.grv-r i{position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--muted) 16%,transparent)}
+.grb-r em{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:color-mix(in srgb,#8d1d31 40%,transparent)}.grb-r.on em{background:#8d1d31}
+.grd-r em{position:absolute;top:3px;height:4px;background:color-mix(in srgb,#d9792b 55%,transparent)}.grd-r u{position:absolute;top:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#2e8b3e}.grd-r u.mx{background:#c0392b}
+.grv-r i{background:none;border-left:0}.grv-r i::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1.5px solid var(--muted)}
+.grv-r em{position:absolute;top:0;bottom:0;border-radius:5px}.grv-r em.up{left:50%;background:#c0392b}.grv-r em.dn{right:50%;background:#2e8b3e}
+.grv-r b.up{color:#a52a1d}.grv-r b.dn{color:#23702f}
+html[data-tema="escuro"] .grv-r b.up{color:#ff8a7a}html[data-tema="escuro"] .grv-r b.dn{color:#7fd88d}
+.grw{display:flex;flex-wrap:wrap;gap:3px}.grw i{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--muted) 55%,transparent)}.grw i.on{background:#8d1d31;box-shadow:none}
+a.grc-a{text-decoration:none;color:inherit}
+.etp{display:flex;align-items:flex-start;gap:14px;margin:0 0 16px;padding:10px 12px;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px}
+.etp-n{flex:none;display:grid;place-items:center;width:30px;height:30px;margin-top:2px;border-radius:50%;background:#8d1d31;color:#fff;font-weight:800;font-size:14px}
+.etp-g{display:flex;flex-wrap:wrap;gap:6px 22px;min-width:0}.etp-s{min-width:0}.etp-s small{display:block;margin:0 0 3px 2px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.etp-t{display:flex;flex-wrap:wrap;gap:6px}.etp-t a{padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap}
+.etp-t a:hover{border-color:#8d1d31}.etp-t a.on{background:#8d1d31;border-color:#8d1d31;color:#fff}.etp-t a i{font-style:normal;margin-left:4px;padding:0 6px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px}
+.etp-ir{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 16px;border:1px dashed color-mix(in srgb,#8d1d31 45%,transparent);border-radius:14px;color:inherit;text-decoration:none;background:color-mix(in srgb,#8d1d31 4%,transparent)}.etp-ir>span{flex:1}.etp-ir>b{color:#8d1d31;white-space:nowrap}.etp-ir:hover{border-style:solid}
+.etp-rail .mi{position:relative}.etp-rn{position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;border-radius:8px;background:#8d1d31;color:#fff;font:800 10px/15px system-ui;text-align:center;font-style:normal}
+@media(max-width:700px){.etp{padding:8px;gap:8px}.etp-n{width:24px;height:24px;font-size:12px}.etp-t{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.etp-g{flex-direction:column;flex-wrap:nowrap;width:100%}}
+.ubases.fill{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.ubases.fill .bk{min-width:0;width:auto}
+.grq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.grq small{display:block;color:var(--muted);font-size:11.5px}.grq b{font-size:15px}
 /* Painel dos alojamentos: números para cobrar e vagas em quadradinhos */
 .gks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 16px}
 .gk{background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
@@ -2966,7 +3000,7 @@ const PAGINAS=[
  {id:'catalogo',nm:'Catálogo de indicadores',sub:'Fórmula, meta e fonte de cada um',ic:'lista',g:'Administrativo',hide:1,pai:'entrada'},
  {id:'ficha',nm:'Ficha do indicador',sub:'',ic:'painel',g:'Administrativo',hide:1,pai:'entrada'},
  {id:'inicio',nm:'Painel geral',sub:'Gasto, meta e evolução mês a mês',ic:'home',g:'Hospedagem / Alimentação'},
- {id:'onde',nm:'Onde se gasta',sub:'Bases, hotéis e colaboradores',ic:'pin',g:'Hospedagem / Alimentação'},{id:'ger-aloj',nm:'Alojamentos da equipe',sub:'Lotação, aluguel, luz e água',ic:'cama',g:'Painel gerencial'},
+ {id:'onde',nm:'Onde se gasta',sub:'Bases, hotéis e colaboradores',ic:'pin',g:'Hospedagem / Alimentação'},{id:'ger-res',nm:'Resumo',sub:'O que mudou e o que pede ação',ic:'gasto',g:'Painel gerencial'},{id:'ger-aloj',nm:'Alojamentos da equipe',sub:'Lotação, aluguel, luz e água',ic:'cama',g:'Painel gerencial'},
  {id:'lancar',nm:'Lançar no sistema',sub:'Cadastro sem planilha',ic:'mais',g:'Hospedagem / Alimentação'},
  {id:'verif',nm:'Verificação de notas',sub:'Conferir a nota quando chegar',ic:'cad',g:'Hospedagem / Alimentação'},
  {id:'controle',nm:'Pendências da base',sub:'Correções e lançamentos a revisar',ic:'alerta',g:'Hospedagem / Alimentação'},
@@ -3015,14 +3049,33 @@ PAGINAS.push({id:'extrair',nm:'Base de dados',sub:'',ic:'db',g:'Banco de dados',
 const GRUPO_ICO={'Banco de dados':'db','Controle de Locação':'chave','Setor de TI':'pc','Administrativo':'painel','Hospedagem / Alimentação':'cama','Patrimônio':'caixa','Fale Conosco':'chat'},GRUPO_SUB={'Banco de dados':'Envio e atualização dos dados','Controle de Locação':'Aluguel, água e energia dos imóveis','Setor de TI':'Controle de custos e de segurança','Administrativo':'Indicadores da CGB','Hospedagem / Alimentação':'Custos, metas e pendências','Patrimônio':'Inventário 2026','Fale Conosco':'Atendimentos aos colaboradores'};
 const PAGS=()=>PAGINAS.filter(p=>(!p.m||p.m===MODO)&&(p.id!=='atualiz'||caUpd()));
 const pag=()=>{const h=location.hash.slice(1);if(/^ind-\d+$/.test(h))return PAGINAS.find(p=>p.id==='ficha');if(/^ti-nota-/.test(h))return PAGINAS.find(p=>p.id==='ti-nota');return PAGS().find(p=>p.id===h)||PAGINAS[0]};
+/* Menu do Financeiro em 4 etapas (pedido do usuário, 04/12/2026): 1 baixar o banco, 2 conferir e corrigir, 3 painel financeiro, 4 painel gerencial.
+   As telas continuam as mesmas (mesmos endereços); só mudam de lugar. Cada etapa mostra as suas telas como abas no alto. */
+const ETAPAS=[
+  {n:1,nm:'Atualizar o banco',sub:'Enviar arquivos e ver a situação das bases',ic:'upload',gs:[['',[['atualiz','Enviar arquivos'],['dados','Situação das bases']]]]},
+  {n:2,nm:'Conferir e corrigir',sub:'Notas, lançamentos, imóveis e contas',ic:'cad',gs:[['Hospedagem e alimentação',[['verif','Notas'],['lancar','Lançar'],['controle','Pendências']]],['Vencimentos e alojamentos · lançar e conferir',[['loc-venc','Vencimentos'],['loc-cad','Imóveis e alojamentos'],['loc-aluguel','Aluguel'],['loc-agua','Água'],['loc-energia','Luz']]]]},
+  {n:3,nm:'Painel financeiro',sub:'Gasto, meta, contas e vencimentos',ic:'moeda',gs:[['Hospedagem e alimentação',[['inicio','Painel geral']]],['Locação',[['loc-ger','Visão geral'],['fin-aluguel','Aluguel'],['fin-agua','Água'],['fin-luz','Luz'],['loc-alojp','Alojamentos'],['fin-venc','Vencimentos']]],['Equipe',[['eqp','Produtividade']]]]},
+  {n:4,nm:'Painel gerencial',sub:'Para coordenadores e supervisores',ic:'gasto',gs:[['',[['ger-res','Resumo'],['onde','Onde se gasta'],['ger-aloj','Alojamentos']]]]}];
+const ETAPA_G=['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'];
+const etpTem=id=>(id!=='eqp'||caAdm())&&PAGS().some(p=>p.id===id);
+const etpAbas=e=>e.gs.map(([g,as])=>[g,as.filter(([id])=>etpTem(id))]).filter(([,as])=>as.length);
+const etapaDe=p=>{if(!p||(AREA&&AREA.id==='gerencial'))return null;for(const id of [p.id,p.pai].filter(Boolean))for(const e of ETAPAS)for(const [,as] of etpAbas(e))if(as.some(a=>a[0]===id))return {e,id};return null};
+function etapaBar(p){const x=etapaDe(p);if(!x)return '';const G=etpAbas(x.e),n=G.reduce((s,[,as])=>s+as.length,0);if(n<2&&!G[0][0])return '';
+  return '<nav class="etp" aria-label="'+esc(x.e.nm)+'"><span class="etp-n">'+x.e.n+'</span><div class="etp-g">'+G.map(([g,as])=>'<div class="etp-s">'+'<small>'+esc(g||x.e.nm)+'</small>'+'<div class="etp-t">'+as.map(([id,nm])=>'<a href="#'+id+'"'+(id===x.id?' class="on" aria-current="page"':'')+'>'+esc(nm)+(id==='controle'&&nPend()?' <i>'+nPend()+'</i>':'')+'</a>').join('')+'</div></div>').join('')+'</div></nav>'}
+let LGRAF=0;   /* 1 = a tela está sendo mostrada no Painel financeiro (só gráficos) */
+const lIrGraf=id=>'<a class="etp-ir" href="#'+id+'">'+ico('gasto')+'<span>Os gráficos desta conta estão no <b>Painel financeiro</b></span><b>Ver gráficos →</b></a>';
+const lIrConf=(id,t)=>'<a class="etp-ir" href="#'+id+'">'+ico('cad')+'<span>'+t+' fica em <b>Conferir e corrigir</b></span><b>Ir para a conferência →</b></a>';
 let railAberto=null;
 function renderRail(){
   const atual=pag();if(railAberto===null)railAberto=atual.g;
   const item=p=>'<a href="#'+p.id+'" title="'+p.nm+'"'+((atual.pai||atual.id)===p.id?' aria-current="page"':'')+'><span class="mi">'+ico(p.ic)+'</span><span class="rt"><b>'+p.nm+'</b><small>'+p.sub+'</small></span>'+(p.id==='controle'&&nPend()?'<span class="count">'+nPend()+'</span>':'')+'</a>';
-  const grupos=[];for(const p of PAGS().filter(p=>!p.hide)){let g=grupos.find(x=>x.g===p.g);if(!g)grupos.push(g={g:p.g,ps:[]});g.ps.push(p)}
+  const grupos=[];for(const p of PAGS().filter(p=>!p.hide)){const gg=ETAPA_G.includes(p.g)&&!(AREA&&AREA.id==='gerencial')?'ETAPAS':p.g;let g=grupos.find(x=>x.g===gg);if(!g)grupos.push(g={g:gg,ps:[]});g.ps.push(p)}
+  const etAtual=etapaDe(atual);
   let h='<div class="rail-lista">';
   for(const g of grupos){
     if(g.g==='Administrativo'&&g.ps.length===1){const p=g.ps[0];h+='<a class="mg-hd rail-top" href="#'+p.id+'" title="Administrativo"'+((atual.pai||atual.id)===p.id?' aria-current="page"':'')+'><span class="mi">'+ico(GRUPO_ICO[g.g])+'</span><span class="rt"><b>Administrativo</b><small>Visão geral da Central</small></span></a><div class="rail-sec">Áreas</div>';continue}
+    if(g.g==='ETAPAS'){h+='<div class="rail-sec">Financeiro · etapas</div>'+ETAPAS.map(e=>{const G=etpAbas(e);if(!G.length)return '';const p1=G[0][1][0][0],cur=etAtual&&etAtual.e===e,np=e.n===2&&nPend();
+      return '<a class="mg-hd rail-top etp-rail" href="#'+p1+'" title="'+e.n+'. '+e.nm+'"'+(cur?' aria-current="page"':'')+'><span class="mi">'+ico(e.ic)+'<em class="etp-rn">'+e.n+'</em></span><span class="rt"><b>'+e.nm+'</b><small>'+e.sub+'</small></span>'+(np?'<span class="count">'+np+'</span>':'')+'</a>'}).join('');continue}
     if(g.g==='Equipe'){if(!caAdm())continue;const p=g.ps[0];h+='<div class="rail-fim"></div><a class="mg-hd rail-top" href="#'+p.id+'" title="'+p.nm+'"'+((atual.pai||atual.id)===p.id?' aria-current="page"':'')+'><span class="mi">'+ico(p.ic)+'</span><span class="rt"><b>'+p.nm+'</b><small>acesso autorizado</small></span></a>';continue}
     if(g.g==='Ajuda'){h+='<div class="rail-fim"></div>'+g.ps.map(p=>{const n=p.id==='sugestoes'&&typeof SUG!=='undefined'?SUG.novas():0;return '<a class="mg-hd rail-top" href="#'+p.id+'" title="'+p.nm+'"'+((atual.pai||atual.id)===p.id?' aria-current="page"':'')+'><span class="mi">'+ico(p.ic)+'</span><span class="rt"><b>'+p.nm+'</b><small>'+p.sub+'</small></span>'+(n?'<span class="count">'+n+'</span>':'')+'</a>'}).join('');continue}
     const ab=railAberto===g.g,temAtual=g.ps.some(p=>p.id===(atual.pai||atual.id));
@@ -3351,6 +3404,46 @@ function gerAlojLocal(){const d=new Date(),hoje=d.getFullYear()+'-'+String(d.get
     const mor=(a.mor||[]).filter(m=>m&&m.nm&&(!m.sa||m.sa>hoje)),cap=+a.cap||0,alug=i?+i.v||0:+a.v||0,ms=i&&i.cons?Object.keys(i.cons).sort():[],ult=ms[ms.length-1],c=ult?i.cons[ult].map(x=>+x||0):[0,0];
     L.push({id:a.id,imv:a.imv||null,nome:(i&&i.im)||a.id,b:a.b||(i&&i.b)||'',cidade:a.loc||(i&&i.loc)||'',vagas:cap,moradores:mor.length,daEquipe:null,vazias:Math.max(cap-mor.length,0),aluguel:alug,agua:c[0],luz:c[1],mesContas:ult||null})}
   return L}
+/* ===== PAINEL GERENCIAL · Resumo (04/12/2026): cada quadro junta a frase da conclusão, o número, um gráfico pequeno e o botão para agir ===== */
+function gerResumo(){
+  const a=filt(),G=RAW.loc&&RAW.loc.ger,L=((G&&G.alojamentos&&G.alojamentos.lista)||gerAlojLocal()).filter(x=>!F.base||x.b===F.base);
+  const ger=AREA&&AREA.id==='gerencial',ir=(t,alvo)=>'<a class="btn sm grc-a" href="#'+(alvo==='aloj'?'ger-aloj':'onde')+'">'+t+' →</a>';
+  const sm=xs=>xs.reduce((s,v)=>s+v,0),pc=v=>(v>=0?'+':'')+Math.round(v*100)+'%',mesC=m=>mesNome(m).toLowerCase();
+  const card=(tag,frase,num,sub,viz,acao,tom)=>'<div class="grc'+(tom?' '+tom:'')+'"><span class="grc-t">'+tag+'</span><p class="grc-f">'+frase+'</p>'+(num?'<div class="grc-n"><b>'+num+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>':'')+'<div class="grc-v">'+viz+'</div>'+(acao||'')+'</div>';
+  const barras=(rows,mx)=>'<div class="grb">'+rows.map(r=>'<div class="grb-r'+(r.on?' on':'')+'" title="'+esc(r.tt||'')+'"><span>'+esc(r.k)+'</span><i><em style="width:'+Math.max(2,r.v/(mx||1)*100).toFixed(1)+'%;'+(r.c?'background:'+r.c:'')+'"></em></i><b>'+r.t+'</b></div>').join('')+'</div>';
+  /* meses fechados: o mês dos dados de hoje só entra se já tiver acabado */
+  const cut=new Date(CUT||Date.now()),mc=cut.getFullYear()+'-'+String(cut.getMonth()+1).padStart(2,'0');
+  const porMes=m=>sm(a.filter(r=>r.mes===m).map(r=>r.tot)),C=[];
+  const ms=[...new Set(a.map(r=>r.mes))].filter(m=>m&&m<mc&&porMes(m)>0).sort(),ref=ms[ms.length-1],ant=ms.slice(0,-1);   /* só meses fechados e com gasto */
+  /* 1. tendência do último mês fechado */
+  if(ref){const vs=ms.slice(-8).map(porMes),u=porMes(ref),med=ant.length?sm(ant.map(porMes))/ant.length:0,dv=med?u/med-1:0,mx=Math.max(1,...vs);
+    const sp='<svg viewBox="0 0 240 84" class="grs-sp" role="img" aria-label="Gasto com hospedagem nos últimos meses">'+vs.map((v,k)=>{const w=240/vs.length,h=Math.max(2,v/mx*72);return '<rect x="'+(k*w+3)+'" y="'+(80-h)+'" width="'+(w-6)+'" height="'+h+'" rx="3" class="'+(k===vs.length-1?'on':'')+'"><title>'+mesNome(ms.slice(-8)[k])+': '+R(v)+'</title></rect>'}).join('')+(med?'<line x1="0" x2="240" y1="'+(80-med/mx*72)+'" y2="'+(80-med/mx*72)+'" class="grs-md"/>':'')+'</svg><div class="grc-lg"><span><i class="on"></i>'+esc(mesNome(ref))+'</span><span><i class="md"></i>média dos meses anteriores</span></div>';
+    C.push(card('Hospedagem · tendência',med?'Em '+mesC(ref)+' o gasto ficou <b>'+Math.abs(Math.round(dv*100))+'% '+(dv>=0?'acima':'abaixo')+'</b> da média dos meses anteriores':'Gasto de hospedagem em '+mesC(ref),Rk(u),'em '+mesC(ref)+(med?' · média '+Rk(med):''),sp,ir('Ver onde se gasta','onde'),dv>.1?'alerta':dv<-.05?'bom':''))}
+  /* 2. hotel × alojamento: custo por pessoa por dia */
+  const tot=sm(a.map(r=>r.tot)),dia=sm(a.map(r=>r.dia)),dh=dia?tot/dia:0,custoA=sm(L.map(x=>(x.aluguel||0)+(x.luz||0)+(x.agua||0))),morA=sm(L.map(x=>x.moradores||0)),da=morA?custoA/morA/30:0;
+  if(dh&&da){const vz=dh/da;C.push(card('Hotel × alojamento',vz>=1.2?'Por pessoa e por dia, o alojamento sai <b>'+(vz>=2?Math.round(vz)+' vezes':Math.round((1-1/vz)*100)+'%')+' mais barato</b> que o hotel':vz<=.83?'Por pessoa e por dia, o alojamento está <b>mais caro</b> que o hotel':'Hotel e alojamento custam quase o mesmo por pessoa e por dia',R(dh)+' × '+R(da),'diária média de hotel × custo de uma vaga ocupada',barras([{k:'Hotel',v:dh,t:R(dh),c:'#d9792b'},{k:'Alojamento',v:da,t:R(da),c:'#3a6ea5'}],Math.max(dh,da))+'<div class="grq"><div><small>Hotel por mês</small><b>'+R(dh*30)+'</b></div><div><small>Alojamento por mês</small><b>'+R(da*30)+'</b></div><div><small>Diferença por pessoa</small><b>'+R(Math.abs(dh-da)*30)+'</b></div></div><small class="grc-nt">Por pessoa, 30 dias. Alojamento: aluguel, luz e água do mês ÷ moradores.</small>',ir('Ver alojamentos','aloj')))}
+  /* 3. cidade: gasto com hotel onde há vaga vazia em alojamento */
+  if(ref){const hc=grp(a.filter(r=>r.mes===ref),r=>aljNz(r.cid)).sort((x,y)=>y.tot-x.tot),vzC={};L.forEach(x=>{if(x.vazias>0){const k=aljNz(x.cidade);vzC[k]=(vzC[k]||0)+x.vazias}});
+    const alvo=hc.find(g=>vzC[g.k]),top=hc.slice(0,5),mx=top.length?top[0].tot:1;
+    if(hc.length){const tq='<div class="grq"><div><small>Hotel no mês</small><b>'+Rk(sm(hc.map(g=>g.tot)))+'</b></div><div><small>Diárias</small><b>'+N(sm(hc.map(g=>g.dia)))+'</b></div><div><small>Cidades</small><b>'+N(hc.length)+'</b></div></div>';const rows=(alvo&&!top.includes(alvo)?top.slice(0,4).concat([alvo]):top).map(g=>({k:g.k,v:g.tot,t:Rk(g.tot),on:alvo&&g.k===alvo.k,tt:N(g.dia)+' diárias'+(vzC[g.k]?' · '+vzC[g.k]+' vagas vazias em alojamento':'')}));
+      C.push(alvo?card('Cidades · '+esc(mesNome(ref)),'Em <b>'+esc(alvo.k)+'</b> foram '+Rk(alvo.tot)+' em hotel e há <b>'+N(vzC[alvo.k])+' vaga'+(vzC[alvo.k]>1?'s':'')+' vazia'+(vzC[alvo.k]>1?'s':'')+'</b> no alojamento da cidade',Rk(alvo.tot),N(alvo.dia)+' diárias de hotel em '+mesC(ref),barras(rows,mx)+tq,ir('Ver alojamentos','aloj'),'alerta')
+        :card('Cidades · '+esc(mesNome(ref)),'<b>'+esc(top[0].k)+'</b> concentrou '+Math.round(top[0].tot/(sm(hc.map(g=>g.tot))||1)*100)+'% do gasto com hotel em '+mesC(ref),Rk(top[0].tot),N(top[0].dia)+' diárias',barras(rows,mx)+tq,ir('Ver onde se gasta','onde')))}}
+  /* 4. vagas vazias */
+  if(L.length){const vag=sm(L.map(x=>x.vagas||0)),mor=sm(L.map(x=>x.moradores||0)),vaz=sm(L.map(x=>x.vazias||0)),par=sm(L.map(x=>x.vagas?x.aluguel/x.vagas*x.vazias:0)),esc_=vag>60?Math.ceil(vag/60):1,nq=Math.ceil(vag/esc_),no=Math.round(Math.min(mor,vag)/esc_);
+    C.push(card('Alojamentos · vagas',par>0?'<b>'+Rk(par)+' por mês</b> de aluguel em '+N(vaz)+' vaga'+(vaz>1?'s':'')+' vazia'+(vaz>1?'s':''):'Todas as vagas estão ocupadas',N(mor)+' de '+N(vag),'vagas ocupadas · '+P(vag?mor/vag:0),'<div class="grw">'+'<i class="on"></i>'.repeat(no)+'<i></i>'.repeat(Math.max(0,nq-no))+'</div><div class="grc-lg"><span><i class="on"></i>ocupada</span><span><i></i>vazia</span>'+(esc_>1?'<span>cada quadrado ≈ '+esc_+' vagas</span>':'')+'</div>'+(()=>{const pv=L.filter(x=>x.vagas&&x.vazias>0).map(x=>({k:x.nome,v:x.aluguel/x.vagas*x.vazias,n:x.vazias,c:x.cidade})).sort((x,y)=>y.v-x.v).slice(0,3);return pv.length?'<small class="grc-nt" style="margin:12px 0 4px">Onde mais tem aluguel parado:</small>'+barras(pv.map(x=>({k:x.k,v:x.v,t:Rk(x.v),tt:x.c+' · '+x.n+' vaga'+(x.n>1?'s':'')+' vazia'+(x.n>1?'s':'')})),pv[0].v):''})(),ir('Ver alojamentos','aloj'),par>0?'alerta':'bom'))}
+  /* 5. hotel com preço variando (ignora diária fora de R$ 20 a R$ 1.000: costuma ser erro de digitação) */
+  {const hs=grp(a.filter(r=>r.pr>=20&&r.pr<=1000),r=>r.est).filter(g=>g.n>=5).map(g=>{const ps=g.rows.map(r=>r.pr).sort((x,y)=>x-y),q=f=>ps[Math.min(ps.length-1,Math.floor(ps.length*f))];return {k:g.k,mn:q(.1),mx:q(.9),md:ps[Math.floor(ps.length/2)],tot:g.tot,n:g.n,cid:g.rows[0].cid}}).filter(h=>h.mx>h.mn*1.3).sort((x,y)=>(y.mx-y.mn)*y.n-(x.mx-x.mn)*x.n);
+    if(hs.length){const t=hs.slice(0,4),mx=Math.max(...t.map(h=>h.mx));
+      const db='<div class="grd">'+t.map(h=>'<div class="grd-r" title="'+esc(h.k+' · '+h.cid+' · menor '+R(h.mn)+' · mediana '+R(h.md)+' · maior '+R(h.mx))+'"><span>'+esc(h.k)+'</span><i><em style="left:'+(h.mn/mx*100).toFixed(1)+'%;width:'+((h.mx-h.mn)/mx*100).toFixed(1)+'%"></em><u style="left:'+(h.mn/mx*100).toFixed(1)+'%"></u><u class="mx" style="left:'+(h.mx/mx*100).toFixed(1)+'%"></u></i><b>'+R(h.mn).replace(',00','')+' a '+R(h.mx).replace(',00','')+'</b></div>').join('')+'</div>';
+      C.push(card('Hotéis · preço da diária','<b>'+esc(hs[0].k)+'</b> ('+esc(hs[0].cid)+') costuma cobrar de '+R(hs[0].mn)+' a '+R(hs[0].mx)+' pela diária: dá para negociar um preço fixo',N(hs.length),'hotéis com diária variando mais de 30%',db+'<small class="grc-nt">Faixa normal de preço: tira os 10% mais baratos e os 10% mais caros de cada hotel.</small>',ir('Ver hotéis','onde')))}}
+  /* 6. base que mais subiu no último mês fechado */
+  if(ref&&ant.length){const bs=[...new Set(a.map(r=>r.b))].filter(Boolean).map(b=>{const x=a.filter(r=>r.b===b),u=sm(x.filter(r=>r.mes===ref).map(r=>r.tot)),md=sm(ant.map(m=>sm(x.filter(r=>r.mes===m).map(r=>r.tot))))/ant.length;return {b,u,md,dv:md?u/md-1:0}}).filter(o=>o.md>=Math.max(1000,sm(ant.map(porMes))/ant.length*.05)).sort((x,y)=>y.dv-x.dv);   /* base com gasto muito pequeno não entra: a porcentagem fica sem sentido */
+    if(bs.length){const mxd=Math.max(.01,...bs.map(o=>Math.abs(o.dv))),sobe=bs[0];
+      const dvz='<div class="grv">'+bs.map(o=>'<div class="grv-r" title="'+esc(bnome(o.b)+': '+R(o.u)+' em '+mesNome(ref)+' · média '+R(o.md))+'"><span>'+esc(bnome(o.b))+'</span><i><em class="'+(o.dv>=0?'up':'dn')+'" style="width:'+(Math.abs(o.dv)/mxd*50).toFixed(1)+'%"></em></i><b class="'+(o.dv>=0?'up':'dn')+'">'+(o.u?pc(o.dv):'sem gasto')+'</b></div>').join('')+'</div>';
+      C.push(card('Bases · '+esc(mesNome(ref))+' × média',sobe.dv>.05?'<b>'+esc(bnome(sobe.b))+'</b> foi a base que mais subiu: '+pc(sobe.dv)+' sobre a própria média':'Nenhuma base passou da própria média em '+mesC(ref),sobe.dv>.05?Rk(sobe.u):'',sobe.dv>.05?'em '+mesC(ref)+' · média '+Rk(sobe.md):'',dvz,ir('Ver onde se gasta','onde'),sobe.dv>.15?'alerta':''))}}
+  const quem=ger?(G&&G.papel==='coordenador'?'da sua coordenação':G&&G.papel==='supervisor'?'da sua equipe':'de todas as equipes'):'de todas as equipes';
+  return ubar('Resumo','o que mudou e o que pede ação · '+quem+(ref?' · último mês fechado: '+esc(mesNome(ref)):''),'gasto')+chips()+(C.length?'<div class="grs">'+C.join('')+'</div>':'<div class="panel"><div class="empty" style="padding:22px">Ainda não há dados suficientes para o resumo.</div></div>')}
+PG['ger-res']=gerResumo;
 /* rosca do custo do mês (aluguel, luz, água) e colunas de luz e água mês a mês: no Painel gerencial e no Painel da locação · Alojamentos */
 function gerCustoMes(L){const soma=(xs,k)=>xs.reduce((t,x)=>t+(+x[k]||0),0),tA=soma(L,'aluguel'),tL=soma(L,'luz'),tG=soma(L,'agua'),tot=tA+tL+tG;
   const mes=(L.find(a=>a.mesContas)||{}).mesContas,mesTx=mes?mesNome(mes):'último mês com conta',semClk=h=>h.replace(/ aljc"/g,'"');
@@ -3360,7 +3453,9 @@ function gerCustoMes(L){const soma=(xs,k)=>xs.reduce((t,x)=>t+(+x[k]||0),0),tA=s
   const ms=[...new Set(IM.flatMap(i=>Object.keys(i.cons||{})))].filter(m=>!mes||m<=mes).sort().slice(-8);
   const cm=(m,k)=>IM.reduce((s,i)=>s+(+((i.cons||{})[m]||[0,0])[k]||0),0);
   const meses=ms.length>1?semClk(aljColsV(ms.map(m=>({k:m,l:mesNome(m).slice(0,3)+'/'+m.slice(2,4),segs:[{v:cm(m,1),c:'var(--lh-en)'},{v:cm(m,0),c:'var(--lh-ag)'}],tt:'Luz '+R(cm(m,1))+' · Água '+R(cm(m,0))})),v=>Rk(v).replace('R$ ',''),'<div class="lhg-lg"><span><i class="lhg-en"></i> Luz</span><span><i class="lhg-ag"></i> Água</span></div>')):'<div class="empty">Ainda não há meses suficientes de contas.</div>';
-  return '<div class="xg2">'+panel('Do que é feito o custo','aluguel, luz e água · '+esc(mesTx),rosca)+panel('Luz e água mês a mês','soma das contas destes alojamentos',meses)+'</div>'}
+  const mo=L.reduce((s,x)=>s+(+x.moradores||0),0),vg=L.reduce((s,x)=>s+(+x.vagas||0),0),st=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>';
+  const nums='<div class="grq">'+st('Por morador',mo?R(tot/mo):'–')+st('Por vaga',vg?R(tot/vg):'–')+st('Moradores',N(mo)+' de '+N(vg))+'</div>';
+  return '<div class="xg2">'+panel('Do que é feito o custo','aluguel, luz e água · '+esc(mesTx),rosca+nums)+panel('Luz e água mês a mês','soma das contas destes alojamentos',meses)+'</div>'}
 PG['ger-aloj']=()=>{const G=(RAW.loc&&RAW.loc.ger)||{papel:'gerente',alojamentos:{lista:gerAlojLocal()}},L=(G.alojamentos.lista||[]).filter(a=>!F.base||a.b===F.base);
   const soma=(xs,k)=>xs.reduce((t,x)=>t+(+x[k]||0),0),custo=a=>(a.aluguel||0)+(a.luz||0)+(a.agua||0),parado=a=>a.vagas?a.aluguel/a.vagas*a.vazias:0;
   const bs=Object.keys(BASES).map(b=>{const x=L.filter(a=>a.b===b);return {b,n:x.length,vagas:soma(x,'vagas'),mor:soma(x,'moradores'),c:x.reduce((t,a)=>t+custo(a),0)}}).filter(x=>x.n);
@@ -3382,10 +3477,10 @@ PG['ger-aloj']=()=>{const G=(RAW.loc&&RAW.loc.ger)||{papel:'gerente',alojamentos
   const leg='<div class="lhg-lg"><span><i class="lhg-al"></i> Aluguel</span><span><i class="lhg-en"></i> Luz</span><span><i class="lhg-ag"></i> Água</span></div>';
   const vazias=L.filter(a=>parado(a)>0).sort((x,y)=>parado(y)-parado(x));
   return ubar(tit,esc(quem)+' · moradores de hoje · contas de '+esc(mesTx),'pin')+chips()+
-   '<div class="ubases">'+bs.map(x=>'<div class="bk" data-setbase="'+x.b+'" role="button" tabindex="0" style="cursor:pointer'+(F.base&&F.base!==x.b?';opacity:.55':'')+'"><span>'+x.b+'</span><b>'+Rk(x.c)+'</b><small>'+N(x.mor)+' de '+N(x.vagas)+' vagas · '+P(x.vagas?x.mor/x.vagas:0)+'</small></div>').join('')+
+   '<div class="ubases fill">'+bs.map(x=>'<div class="bk" data-setbase="'+x.b+'" role="button" tabindex="0" style="cursor:pointer'+(F.base&&F.base!==x.b?';opacity:.55':'')+'"><span>'+x.b+'</span><b>'+Rk(x.c)+'</b><small>'+N(x.mor)+' de '+N(x.vagas)+' vagas · '+P(x.vagas?x.mor/x.vagas:0)+'</small></div>').join('')+
    '<div class="bk geral"><span>Total</span><b>'+Rk(tot)+'</b><small>'+N(mor)+' de '+N(vagas)+' vagas · '+P(vagas?mor/vagas:0)+'</small></div></div>'+destaque+
    '<div class="xg2">'+panel('Vagas de cada alojamento','cada quadrado é uma vaga',waffle)+
-   panel('Onde o aluguel está parado','5 maiores · '+Rk(par)+' por mês no total',vazias.length?metaBars(vazias.slice(0,5).map(a=>({k:a.nome,sub:sub(a),v:parado(a),rt:N(a.vazias)+' vaga'+(a.vazias>1?'s':'')+' vazia'+(a.vazias>1?'s':''),tip:'Aluguel '+R(a.aluguel)+' · '+N(a.vagas)+' vagas'}))):'<div class="empty">Nenhuma vaga vazia. Tudo ocupado.</div>')+'</div>'+
+   panel('Onde o aluguel está parado','5 maiores · '+Rk(par)+' por mês no total',vazias.length?metaBars(vazias.slice(0,5).map(a=>({k:a.nome,sub:sub(a),v:parado(a),rt:N(a.vazias)+' vaga'+(a.vazias>1?'s':'')+' vazia'+(a.vazias>1?'s':''),tip:'Aluguel '+R(a.aluguel)+' · '+N(a.vagas)+' vagas'})))+'<div class="grq"><div><small>Parado por mês</small><b>'+Rk(par)+'</b></div><div><small>Por ano</small><b>'+Rk(par*12)+'</b></div><div><small>Alojamentos com vaga</small><b>'+N(vazias.length)+' de '+N(L.length)+'</b></div></div>':'<div class="empty">Nenhuma vaga vazia. Tudo ocupado.</div>')+'</div>'+
    gerCustoMes(L)+
    panel('Custo do mês por alojamento','aluguel + luz + água · '+esc(mesTx),leg+barras)+
    panel('Todos os alojamentos',N(L.length)+' alojamentos',tabela([{h:'Alojamento',f:a=>'<b>'+esc(a.nome)+'</b>'},{h:'Base',f:a=>bnome(a.b)},{h:'Cidade',f:a=>esc(a.cidade)},
@@ -3461,9 +3556,13 @@ PG.locacao=()=>{if(LTIPO!=='loc')return lUtil();const C=lCalc(),I=lFiltra(C.I),a
     const pend=at.filter(i=>['NÃO SAIU','LANÇAR'].includes(i.en[2])||['NÃO SAIU','LANÇAR'].includes(i.ag[2]));
     corpo='<div class="xg2">'+panel('Energia · situação das contas','imóveis ativos',tabS('en'))+panel('Água · situação das contas','imóveis ativos',tabS('ag'))+'</div>'+
      panel('Contas de '+lM3Nome(2)+' a resolver',N(pend.length)+' imóveis com energia ou água "não saiu" ou "lançar"',tabela([{h:'Imóvel',w:1,f:i=>'<b data-lid="'+i.id+'">'+esc(i.im)+'</b><br><small class="muted">'+esc(i.loc)+'</small>'},{h:'Base',f:i=>i.b},{h:'CT',f:i=>i.ct},{h:'Energia · '+lM3Lab()[2].toLowerCase(),f:i=>'<span class="tidtag">'+esc(i.en[2]||'–')+'</span>'},{h:'Água · '+lM3Lab()[2].toLowerCase(),f:i=>'<span class="tidtag">'+esc(i.ag[2]||'–')+'</span>'},{h:'Titular da conta',f:i=>esc(i.tit||'–')}],pend,{}))}
-  return lPainelTop('loc-aluguel','Operação · aluguel: contratos e previsto × pago · referência: '+mesNome(ref))+filtros+cards+
+  if(LGRAF)return lPainelTop('loc-aluguel','Aluguel: contratos e previsto × pago · referência: '+mesNome(ref))+filtros+cards+
    '<div class="xg2">'+panel('Previsto × pago por mês','barra = pago com baixa na Contas a Pagar · traço = aluguel dos contratos',ch)+panel('Situação dos pagamentos em '+mr,'imóveis com contrato no mês',sitRef)+'</div>'+
-   '<div class="xg2">'+panel('Aluguel por base','contratos ativos',lRank(porB))+panel('Contratos a vencer','próximos 120 dias',vlist)+'</div>'+
+   '<div class="xg2">'+panel('Aluguel por base','contratos ativos',lRank(porB))+panel('Contratos a vencer','próximos 120 dias',vlist)+'</div>'+lIrConf('loc-aluguel','Conferir os pagamentos de aluguel');
+  return lPainelTop('loc-aluguel','Conferir o aluguel: pagamentos, imóveis sem pagamento e contratos · referência: '+mesNome(ref))+filtros+(etapaDe(pag())?'':cards+
+   '<div class="xg2">'+panel('Previsto × pago por mês','barra = pago com baixa na Contas a Pagar · traço = aluguel dos contratos',ch)+panel('Situação dos pagamentos em '+mr,'imóveis com contrato no mês',sitRef)+'</div>'+
+   '<div class="xg2">'+panel('Aluguel por base','contratos ativos',lRank(porB))+panel('Contratos a vencer','próximos 120 dias',vlist)+'</div>')+
+   (etapaDe(pag())?panel('Situação dos pagamentos em '+mr,'clique numa situação para filtrar a tabela',sitRef)+lIrGraf('fin-aluguel'):'')+
    hSecao('Detalhamento','')+hSeg('data-lsec',LSEC,[['grade','Pagamentos por imóvel'],['conferir','A conferir'],['contratos','Contratos e renovações']])+corpo+
    '<p class="tnota">Fontes: '+esc(LOC.fonte.loc)+' e '+esc(LOC.fonte.cp)+'. CPF/CNPJ e telefone dos locadores não aparecem aqui. Cauções pagas no ano ('+R(LOC.cau||0)+') não entram como aluguel.</p>'};
 function lMesRef0(){const s=LF.mes;LF.mes='';const r=lMesRef();LF.mes=s;return r}
@@ -3504,6 +3603,13 @@ function lUtil(){const ag=LTIPO==='agua',ki=ag?0:1,kt=ag?2:1,nome=ag?'Água':'En
     top.map(i=>'<tr><td><b>'+esc(i.im)+'</b><br><small class="muted">'+esc(i.loc)+'</small></td><td>'+i.b+'</td><td>'+i.ct+'</td>'+ms.map(m=>{const v=(i.cons[m]||[0,0])[ki];return '<td class="n">'+(v?nf2.format(v):'<span class="muted">–</span>')+'</td>'}).join('')+'<td class="n"><b>'+R(i.ano)+'</b></td><td><span class="tidtag">'+esc(i[st][2]||'–')+'</span></td></tr>').join('')+
     '<tr class="tot"><td>Total</td><td></td><td></td>'+ms.map(m=>'<td class="n">'+nf2.format(plan(m))+'</td>').join('')+'<td class="n">'+R(top.reduce((s,i)=>s+i.ano,0))+'</td><td></td></tr></tbody></table></div>';
   const pend=at.filter(i=>['NÃO SAIU','LANÇAR'].includes(i[st][2]));
+  const fil='<div class="lfil">'+lSel('b','Base',[['','Todas']].concat(Object.keys(LBASE).map(b=>[b,lbn(b)])))+lSel('ct','Contrato',[['','Todos'],['127','127'],['169/170','169/170']])+lSel('mes','Mês de referência',[['','Último fechado ('+MES3[+lMesRef0().slice(5)-1].toLowerCase()+')']].concat(ms.map(m=>[m,mesNome(m)])))+'</div>';
+  if(LGRAF)return lPainelTop(ag?'loc-agua':'loc-energia','Contas de '+nome.toLowerCase()+' dos imóveis alugados · referência: '+mesNome(ref))+fil+cards+
+   '<div class="xg2">'+panel(nome+' por mês',LF.b?'soma das contas na planilha de locação (a Contas a Pagar não separa por base)':'barra = pago na Contas a Pagar · traço = soma das contas na planilha de locação',ch)+panel('Situação das contas','imóveis ativos · set, out e nov',tabS)+'</div>'+
+   '<div class="xg2">'+panel('Por base','soma na planilha de locação, meses fechados',porB.length?lRank(porB):'<div class="empty">Sem contas na planilha.</div>')+panel('Por contrato','pago no ano na Contas a Pagar',porC.length?lRank(porC):'<div class="empty">Sem pagamentos.</div>')+'</div>'+lIrConf(ag?'loc-agua':'loc-energia','Lançar e conferir as contas de '+nome.toLowerCase());
+  if(etapaDe(pag()))return lPainelTop(ag?'loc-agua':'loc-energia','Lançar e conferir as contas de '+nome.toLowerCase()+' · referência: '+mesNome(ref))+fil+lIrGraf(ag?'fin-agua':'fin-luz')+
+   lContasHTML(at,st,ki,nome)+panel('Situação das contas','imóveis ativos · set, out e nov',tabS)+
+   panel(nome+' por imóvel','valores mês a mês da planilha de locação · do maior gasto para o menor',grade);
   return lPainelTop(ag?'loc-agua':'loc-energia','Operação · contas de '+nome.toLowerCase()+' dos imóveis alugados · referência: '+mesNome(ref))+
    '<div class="lfil">'+lSel('b','Base',[['','Todas']].concat(Object.keys(LBASE).map(b=>[b,lbn(b)])))+lSel('ct','Contrato',[['','Todos'],['127','127'],['169/170','169/170']])+lSel('mes','Mês de referência',[['','Último fechado ('+MES3[+lMesRef0().slice(5)-1].toLowerCase()+')']].concat(ms.map(m=>[m,mesNome(m)])))+'</div>'+cards+
    '<div class="xg2">'+panel(nome+' por mês',LF.b?'soma das contas na planilha de locação (a Contas a Pagar não separa por base)':'barra = pago na Contas a Pagar · traço = soma das contas na planilha de locação',ch)+panel('Situação das contas','imóveis ativos · set, out e nov',tabS)+'</div>'+
@@ -3575,10 +3681,12 @@ function lFazer(){const C=lCalc(),at=C.I.filter(i=>i.st==='ATIVO'),ref=lMesRef0(
   const pend=C.I.filter(i=>i.sm[ref]!=='fora'&&['sem','aber','parc','nid'].includes(i.sm[ref])).length;if(pend)it.push(['loc-aluguel','grade','chave',N(pend)+' aluguéis pendentes em '+MES3[+ref.slice(5)-1].toLowerCase(),'sem pagamento, sem baixa ou pagos em parte','par']);
   const nid=at.filter(i=>!i.gg).length;if(nid)it.push(['loc-aluguel','conferir','alerta',N(nid)+' imóveis sem pagamento identificado','ligar ao pagamento certo','nd']);
   [['en','loc-energia','raio','energia'],['ag','loc-agua','agua','água']].forEach(([k,p,ic,t])=>{const n=at.filter(i=>['NÃO SAIU','LANÇAR'].includes(i[k][2])).length;if(n)it.push([p,'',ic,N(n)+' contas de '+t+' a resolver','"não saiu" ou "lançar" em '+lM3Nome(2),'par'])});
-  try{const n=aljNum(aljLinhas());if(n.vz)it.push(['loc-alojp','','cama',N(n.vz)+' alojamento'+(n.vz===1?'':'s')+' sem morador','aluguel pago sem ninguém morando','nd'])}catch(e){}
+  try{const n=aljNum(aljLinhas());if(n.vz)it.push(['loc-aloj','','cama',N(n.vz)+' alojamento'+(n.vz===1?'':'s')+' sem morador','aluguel pago sem ninguém morando','nd'])}catch(e){}
   if(!it.length)return '<div class="note">Nada pendente agora: aluguéis, contas e vencimentos em dia.</div>';
   return '<div class="lfz"><span class="lfz-t">Para fazer agora</span><div class="lfz-g">'+it.map(([p,sec,ic,t,s,c])=>'<button type="button" class="lfz-i '+c+'" data-lgo="'+p+'|'+sec+'">'+ico(ic)+'<span><b>'+t+'</b><small>'+s+'</small></span></button>').join('')+'</div></div>'}
-function lPainelTop(at,sub){const v=at==='loc-ger'?'ger':'op';
+function lPainelTop(at,sub){const v=at==='loc-ger'?'ger':'op',nmT={'loc-aluguel':'Aluguel','loc-agua':'Água','loc-energia':'Luz','loc-alojp':'Alojamentos'};
+  const fin=v==='ger'||LGRAF||at==='loc-alojp';
+  if(etapaDe(pag()))return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico(fin?'gasto':'cad')+'</span><div class="ubar-t"><span class="ubar-tag">'+(fin?'Painel financeiro · Locação':'Conferir e corrigir · Locação')+'</span><h2>'+(v==='ger'?'Visão geral da locação':nmT[at]||'Locação')+'</h2><span>'+sub+'</span></div></div></div>'+(!fin?lFazer():'');
   return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico(v==='ger'?'gasto':'cad')+'</span><div class="ubar-t"><span class="ubar-tag">Controle de Locação</span><h2>Painel financeiro</h2><span>'+sub+'</span></div></div>'+
    '<div class="ubar-r"><div class="lvis" role="radiogroup" aria-label="Escolha a visão"><button type="button" role="radio" aria-checked="'+(v==='op')+'" data-lvis="op" class="'+(v==='op'?'on':'')+'">'+ico('lista')+' Operação</button><button type="button" role="radio" aria-checked="'+(v==='ger')+'" data-lvis="ger" class="'+(v==='ger'?'on':'')+'">'+ico('gasto')+' Visão gerencial</button></div></div></div>'+
    (v==='op'?'<div class="tiseg hseg luni" role="tablist" aria-label="Contas da locação">'+L_OPT.map(([p,t,ic])=>'<button type="button" role="tab" aria-selected="'+(at===p)+'" data-lgo="'+p+'|" class="'+(at===p?'on':'')+'">'+ico(ic)+' '+t+'</button>').join('')+'</div>'+lFazer():'')}
@@ -3588,10 +3696,14 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-lvis]');
   const b=e.target.closest('[data-lgb]');if(b){LG.b=b.dataset.lgb;render()}});
 /* Painel gerencial dentro do Financeiro (pedido do usuário, 04/12/2026): tudo, sem filtro de coordenador ou supervisor.
    Mostra as mesmas telas do painel dos coordenadores (Onde se gasta e Alojamentos) com os dados completos do Financeiro. */
-let GSUB='onde';
+let GSUB='res';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gsub]');if(!b)return;GSUB=b.dataset.gsub;render()});
-PG['ger-ir']=()=>'<div class="ger-seg">'+hSeg('data-gsub',GSUB,[['onde','Hospedagem · Onde se gasta'],['aloj','Alojamentos']])+'</div>'+(GSUB==='aloj'?PG['ger-aloj']():tx(PG.onde()));
-PG['loc-painel']=()=>{location.replace('#'+(lVis()==='ger'?'loc-ger':LOPT));return ''};
+PG['ger-ir']=()=>{location.replace('#ger-res');return ''};
+PG['ger-ir-antigo']=()=>'<div class="ger-seg">'+hSeg('data-gsub',GSUB,[['res','Resumo'],['onde','Hospedagem · Onde se gasta'],['aloj','Alojamentos']])+'</div>'+(GSUB==='aloj'?PG['ger-aloj']():GSUB==='res'?gerResumo():tx(PG.onde()));
+PG['loc-painel']=()=>{location.replace('#loc-ger');return ''};
+[['fin-aluguel','Aluguel','loc-aluguel'],['fin-agua','Água','loc-agua'],['fin-luz','Luz','loc-energia'],['fin-venc','Vencimentos','loc-venc']].forEach(([id,nm,de])=>{
+  if(!PAGINAS.some(p=>p.id===id))PAGINAS.push({id,nm,sub:'Painel financeiro',ic:'gasto',g:'Controle de Locação',hide:1});
+  PG[id]=()=>{LGRAF=1;try{return PG[de]()}finally{LGRAF=0}}});
 PG['loc-alojp']=()=>{LOPT='loc-alojp';if(!ALJ.rm&&FC_COL===null){ALJ.rm=1;try{fcColCarregar().then(()=>{try{if(pag().id==='loc-alojp')render()}catch(e){}})}catch(e){}}
   const X=aljLinhas();let cm='';try{const ok=new Set(aljFiltra(X).map(x=>x.a.id));cm=gerCustoMes(gerAlojLocal().filter(a=>ok.has(a.id)))}catch(e){}
   return lPainelTop('loc-alojp','Vagas, moradores e quanto custa cada alojamento')+(X.length?aljChips()+cm+aljPainel(X):'<div class="empty">Nenhum alojamento cadastrado.</div>')+
@@ -4064,12 +4176,15 @@ PG['loc-venc']=()=>{const {L,falta,hoje}=vTudo(),bs=[...new Set(L.map(r=>r.i.b))
     '<tr><td>'+vPill(r.dias)+'</td><td><b>'+vBR(r.prazo)+'</b></td><td><span class="vtp"><i class="vtl-'+r.t+'"></i>'+V_TIPO[r.t][0]+'</span></td><td><button type="button" class="vfp" data-lsel="'+r.i.id+'">'+esc(r.i.im)+'</button></td><td>'+lbn(r.i.b)+'</td><td>'+(r.t==='ct'?'<span class="muted">fim do contrato</span>':vBR(r.venc))+'</td><td><span class="dbc-env '+V_ORIG[r.orig][1]+'">'+V_ORIG[r.orig][0]+'</span>'+
     (r.semBaixa?' <small class="muted">sem baixa no Contas a Pagar</small>':'')+(r.mudou?' <small class="vmud">os últimos pagamentos foram no dia '+r.mudou+': o vencimento pode ter mudado</small>':'')+'</td></tr>').join('')+'</tbody></table></div>':VX.vazio('Nenhuma conta neste filtro.');
   const TF={alu:'Aluguel',ene:'Luz',agu:'Água'};
-  return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico('cal')+'</span><div class="ubar-t"><span class="ubar-tag">Controle de Locação</span><h2>Vencimentos</h2><span>Quantos dias faltam para pagar aluguel, luz e água e para acabar cada contrato</span></div></div></div>'+
+  const etp=etapaDe(pag()),tempo='<div class="panel"><div class="phd"><h3>Linha do tempo · próximos 35 dias</h3><span class="muted">bolinha = conta (cor pelo tipo) · losango = fim de contrato · clique para abrir o histórico do imóvel</span></div>'+
+   '<div class="lhg-lg vleg">'+['alu','ene','agu'].map(t=>'<span><i class="vtl-'+t+'"></i>'+V_TIPO[t][0]+'</span>').join('')+'<span><i class="vtl-ct vlos"></i>Fim de contrato</span><span><i class="vtl-atrq"></i>Vencidas</span><span><i class="vtl-semq"></i>Próximos 7 dias</span></div>'+vTempo(prox,hoje)+'</div>';
+  const kpis='<div class="lhk">'+k('vk-v','Vencidas',n(r=>r.dias<0),'passaram do prazo')+k('vk-a','Até 7 dias',n(r=>r.dias>=0&&r.dias<=7),'pagar esta semana')+k('vk-m','8 a 15 dias',n(r=>r.dias>7&&r.dias<=15),'próxima semana')+k('vk-b','16 a 30 dias',n(r=>r.dias>15&&r.dias<=30),'no mês')+k('vk-n','Sem dia definido',Fa.length,'preencher no cadastro')+'</div>';
+  if(LGRAF)return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico('cal')+'</span><div class="ubar-t"><span class="ubar-tag">Painel financeiro · Locação</span><h2>Vencimentos</h2><span>Quantos dias faltam para pagar aluguel, luz e água e para acabar cada contrato</span></div></div></div>'+
+   chips('data-vfb',VFIL.b,[['','Todas as bases']].concat(bs.map(b=>[b,lbn(b)])))+chips('data-vft',VFIL.t,[['','Todas as contas'],['alu','Aluguel'],['ene','Luz'],['agu','Água'],['ct','Contratos']])+kpis+tempo+lIrConf('loc-venc','Ver a lista de contas e preencher os dias que faltam');
+  return '<div class="ubar"><div class="ubar-l"><span class="ubar-ic">'+ico('cal')+'</span><div class="ubar-t"><span class="ubar-tag">'+(etp?'Conferir e corrigir · Locação':'Controle de Locação')+'</span><h2>Vencimentos</h2><span>Quantos dias faltam para pagar aluguel, luz e água e para acabar cada contrato</span></div></div></div>'+
    '<div class="note">As contas contam <b>'+V_FOLGA+' dias antes do vencimento</b>, para dar folga ao pagamento: uma conta que vence dia 10 aparece como "pagar até dia 8". Cada data mostra de onde vem: <b>conta em aberto</b> e <b>dia informado</b> são exatos; <b>estimado pelo histórico</b> é o dia em que a conta costuma ser paga. O dia do aluguel vale para todos os imóveis do mesmo locador.'+(()=>{const V=LOC.venc||{};let m='';Object.values(V.alu||{}).concat(...Object.values(V.imv||{}).map(o=>Object.values(o))).forEach(o=>(o.p||[]).forEach(d=>{if(d>m)m=d}));return m?' Pagamentos do Contas a Pagar até <b>'+tiD(m)+'</b>: o que foi pago depois disso ainda aparece como em aberto.':''})()+'</div>'+
    chips('data-vfb',VFIL.b,[['','Todas as bases']].concat(bs.map(b=>[b,lbn(b)])))+chips('data-vft',VFIL.t,[['','Todas as contas'],['alu','Aluguel'],['ene','Luz'],['agu','Água'],['ct','Contratos']])+
-   '<div class="lhk">'+k('vk-v','Vencidas',n(r=>r.dias<0),'passaram do prazo')+k('vk-a','Até 7 dias',n(r=>r.dias>=0&&r.dias<=7),'pagar esta semana')+k('vk-m','8 a 15 dias',n(r=>r.dias>7&&r.dias<=15),'próxima semana')+k('vk-b','16 a 30 dias',n(r=>r.dias>15&&r.dias<=30),'no mês')+k('vk-n','Sem dia definido',Fa.length,'preencher no cadastro')+'</div>'+
-   '<div class="panel"><div class="phd"><h3>Linha do tempo · próximos 35 dias</h3><span class="muted">bolinha = conta (cor pelo tipo) · losango = fim de contrato · clique para abrir o histórico do imóvel</span></div>'+
-   '<div class="lhg-lg vleg">'+['alu','ene','agu'].map(t=>'<span><i class="vtl-'+t+'"></i>'+V_TIPO[t][0]+'</span>').join('')+'<span><i class="vtl-ct vlos"></i>Fim de contrato</span><span><i class="vtl-atrq"></i>Vencidas</span><span><i class="vtl-semq"></i>Próximos 7 dias</span></div>'+vTempo(prox,hoje)+'</div>'+
+   kpis+(etp?lIrGraf('fin-venc'):tempo)+
    '<div class="panel"><div class="phd"><h3>'+(VFIL.todos?'Todas as contas':'Contas dos próximos 35 dias')+'</h3><button type="button" class="btn sm" data-vftodos>'+(VFIL.todos?'Ver só os próximos 35 dias':'Ver todas')+'</button></div>'+tab+'</div>'+
    (Fa.length?'<div class="panel"><div class="phd"><h3>Sem dia definido · '+N(Fa.length)+'</h3><span class="muted">não achamos pagamento no Contas a Pagar: preencha o dia em Imóveis e alojamentos</span></div><div class="lq-res">'+
      Fa.sort((a,b)=>String(a.i.im).localeCompare(String(b.i.im))).map(({i,t})=>'<button type="button" class="lq-it" data-lcedita="'+i.id+'"><b>'+esc(i.im)+'</b><span>'+TF[t]+' · '+lbn(i.b)+'</span><small>Clique para abrir o cadastro e informar o dia</small></button>').join('')+'</div></div>':'')}
@@ -5712,7 +5827,11 @@ VX.paginas={
     return [[VX.card('Cascata','Da meta ao saldo de '+mn,'Começa na meta do mês, desce com o gasto de cada contrato e termina no que sobrou (ou estourou).',VX.cascata(meta2,TIF.ct?passos.filter(p=>p.nm!=='Sem contrato'):passos,(TIF.ct?'Meta ':'Meta de ')+(TIF.ct?(gs2[0]?gs2[0].nome:''):mn)),VX.li('vx-mark','Meta')+VX.li('vx-w','Gasto do contrato')+VX.li('vx-ok','Sobra')+VX.li('vx-bad','Estouro'))],'.xg2']},
   dados(){return [[VX.card('Linha de atualização','Quão recentes estão os dados de cada base','Bolinha = até quando vão os dados. Verde até 7 dias, amarelo até 30, vermelho acima disso.',VX.frescor(dFontes()),VX.li('vx-ok','Até 7 dias')+VX.li('vx-par','8 a 30 dias')+VX.li('vx-bad','Mais de 30 dias'))],'.hsec']}
 };
-function vxAplicar(){try{const id=(typeof pag==='function'?pag().id:'');const f=VX.paginas[id];if(!f)return;
+function vxAplicar(){try{let id=(typeof pag==='function'?pag().id:'');
+  /* menu em etapas: os gráficos da locação ficam no Painel financeiro (fin-*), não na conferência */
+  if(typeof etapaDe==='function'&&etapaDe(pag())&&['loc-aluguel','loc-agua','loc-energia'].includes(id))return;
+  id={'fin-aluguel':'loc-aluguel','fin-agua':'loc-agua','fin-luz':'loc-energia'}[id]||id;
+  const f=VX.paginas[id];if(!f)return;
   const sec=document.querySelector('#main section.upbi');if(!sec||sec.querySelector('.vx'))return;
   const r=f();if(!r)return;const [cards,anc]=r;const el=document.createElement('div');el.className='vx'+(cards.length>1?' vx2':'');el.innerHTML=cards.join('');
   const a=[...sec.children].find(c=>c.matches(anc));if(a)sec.insertBefore(el,a);else sec.appendChild(el);
@@ -6354,12 +6473,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ajxFechar()});
 /* ===== ÁREA: abrir a Central já filtrada por cartão (central.html?area=financeiro|patrimonio|ti|atendimento) ===== */
 const AREA=(()=>{let a='';try{a=(new URLSearchParams(location.search).get('area')||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}catch(e){}
   const M={
-    financeiro:{nm:'Financeiro',sub:'Hospedagem, alimentação, locação e produtividade',gs:['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'],ini:'inicio'},
+    financeiro:{nm:'Financeiro',sub:'Hospedagem, alimentação, locação e produtividade',gs:['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'],mais:['ger-res','ger-aloj'],ini:'inicio'},
     patrimonio:{nm:'Patrimônio',sub:'Inventário, cronograma e bens',gs:['Patrimônio'],ini:'pat-painel'},
     ti:{nm:'Tecnologia (TI)',sub:'Custos, notas e aquisições',gs:['Setor de TI'],ini:'ti-custos'},
     atendimento:{nm:'Atendimento',sub:'Fale Conosco',gs:['Fale Conosco'],ini:'fc-painel'},
     /* Painel gerencial (coordenador, supervisor e gerente): as mesmas telas do Financeiro, com os dados só da equipe (o servidor já manda filtrado) */
-    gerencial:{nm:'Painel gerencial',sub:'Hospedagem e alojamentos da sua equipe',gs:[],ids:['onde','ger-aloj'],ini:'onde'}};
+    gerencial:{nm:'Painel gerencial',sub:'Hospedagem e alojamentos da sua equipe',gs:[],ids:['ger-res','onde','ger-aloj'],ini:'ger-res'}};
   return M[a]?Object.assign({id:a},M[a]):null})();
 /* Painel gerencial aberto por quem vê tudo (administrador e Financeiro): voltar ao Financeiro e "ver como" um coordenador ou supervisor */
 async function gerBarra(){const m=document.getElementById('main');if(!m||document.getElementById('gerComo'))return;const c=(window.CA_ACESSO||{}).como;
@@ -6373,7 +6492,7 @@ async function gerBarra(){const m=document.getElementById('main');if(!m||documen
   sel.onchange=()=>{const [p,e,n]=sel.value.split('|'),u=new URLSearchParams({area:'gerencial'});if(p){u.set('como',p);u.set('equipe',e);if(n)u.set('nome',n)}location.href='central.html?'+u+location.hash}}
 if(AREA&&AREA.id==='gerencial'&&(window.CA_ACESSO||{}).tudo)setTimeout(gerBarra,0);
 /* fora do Painel gerencial a aba não aparece: os alojamentos do Financeiro ficam no Painel da locação · Alojamentos */
-if(!AREA||AREA.id!=='gerencial'){const k=PAGINAS.findIndex(p=>p.id==='ger-aloj');if(k>=0)PAGINAS.splice(k,1)}
+if(!AREA||AREA.id!=='gerencial')['ger-aloj','ger-res'].forEach(id=>{const p=PAGINAS.find(p=>p.id===id);if(p)p.hide=1});   /* fora do Painel gerencial elas abrem pelas abas da etapa 4 */
 if(AREA){
   /* fica só o que é da área, mais Ajuda; as páginas ocultas do Administrativo (ficha do indicador) continuam acessíveis pelos cliques */
   const fica=PAGINAS.filter(p=>(AREA.ids?AREA.ids.includes(p.id):AREA.gs.includes(p.g))||(AREA.mais||[]).includes(p.id)||(p.g==='Ajuda'&&AREA.id!=='gerencial')||(p.g==='Administrativo'&&p.id!=='entrada'&&p.hide)||p.id==='ti-nota');
@@ -7643,7 +7762,7 @@ function render(){document.body.classList.toggle('ti-aba',/^#ti-/.test(location.
   const p=pag();railAberto=p.g;
   document.body.dataset.area=p.g;const ehPat=p.g!=='Hospedagem / Alimentação';document.body.classList.toggle('portal',p.g==='Administrativo');document.body.classList.toggle('pat',ehPat);
   {const fin=document.body.classList.contains('area-financeiro')||['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'].includes(p.g);if(VISAO==='ah'&&(!fin||location.hash!==VIS_H))VISAO='fin';const ah=fin&&VISAO==='ah';document.body.classList.toggle('vis-ah',ah);
-  $('main').innerHTML=(ah?'<section data-pag="ah" class="upbi">'+PG.ahv()+'</section>':'<section data-pag="'+p.id+'" class="upbi">'+(ehPat?PG[p.id]():tx(PG[p.id]()))+'</section>');if(ah)[...$('main').firstElementChild.children].forEach(c=>c.classList.add('ahn'));document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',!ah&&b.dataset.modo===MODO));const bv=$('b-vis');if(bv){bv.hidden=!fin;bv.setAttribute('aria-pressed',ah)}}
+  $('main').innerHTML=(ah?'<section data-pag="ah" class="upbi">'+PG.ahv()+'</section>':'<section data-pag="'+p.id+'" class="upbi">'+etapaBar(p)+(ehPat?PG[p.id]():tx(PG[p.id]()))+'</section>');if(ah)[...$('main').firstElementChild.children].forEach(c=>c.classList.add('ahn'));document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',!ah&&b.dataset.modo===MODO));const bv=$('b-vis');if(bv){bv.hidden=!fin;bv.setAttribute('aria-pressed',ah)}}
   $('tituloTop').textContent=p.g==='Equipe'?'Produtividade da equipe':p.g==='Ajuda'?(p.id==='sugestoes'?'Sugestões e dúvidas':'Como usar'):p.g==='Banco de dados'?'Banco de dados':p.g==='Controle de Locação'?'Controle de Locação':p.g==='Setor de TI'?'Setor de TI':p.g==='Administrativo'?'Administrativo':p.g==='Fale Conosco'?'Central do Fale Conosco':p.g==='Painel gerencial'?'Painel gerencial':ehPat?'Central de Patrimônio':isA()?'Central de Alimentação':'Central de Hospedagem';document.title=$('tituloTop').textContent+' · CGB';
   document.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===MODO&&VISAO!=='ah'));
   $('periodoTxt').textContent=VISAO==='ah'?ahPer():periodoTxt();const n=VISAO==='ah'?ahN():nFiltros();$('filtrosN').hidden=!n;$('filtrosN').textContent=n;
