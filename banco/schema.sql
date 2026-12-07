@@ -719,3 +719,32 @@ alter table usuarios add column if not exists ger_nomes text[];
 alter table usuarios add column if not exists ger_equipe text;
 alter table usuarios drop constraint if exists usuarios_ger_check;
 alter table usuarios add constraint usuarios_ger_check check (ger_papel is null or ger_papel in ('supervisor', 'coordenador', 'gerente'));
+
+-- ---------- Controle de Jornada (dez/2026)
+-- Escalas de 42h do Termo Aditivo à CCT 2026: a tela site/jornada.html guarda empregados, ciclos, feriados, ajustes, batidas e banco de horas
+-- como documentos JSON por coleção (emps, cic, fer, aj, bh, pt). Tudo é acréscimo; pode rodar de novo. Só este bloco: npm run db:jornada
+create table if not exists jornada_docs (
+  col            text not null check (col in ('emps', 'cic', 'fer', 'aj', 'bh', 'pt')),
+  id             text not null,
+  ym             text,
+  data           jsonb not null default '{}',
+  atualizado_por text,
+  atualizado_em  timestamptz not null default now(),
+  primary key (col, id)
+);
+create index if not exists jornada_docs_ym_idx on jornada_docs (col, ym);
+
+-- Mescla b em a: objetos se fundem, o resto é substituído, chave com null é removida
+create or replace function jornada_merge(a jsonb, b jsonb) returns jsonb language plpgsql immutable as $$
+declare r jsonb := a; k text; v jsonb;
+begin
+  if jsonb_typeof(b) is distinct from 'object' then return b; end if;
+  if jsonb_typeof(r) is distinct from 'object' then r := '{}'::jsonb; end if;
+  for k, v in select * from jsonb_each(b) loop
+    if jsonb_typeof(v) = 'null' then r := r - k;
+    elsif jsonb_typeof(v) = 'object' and jsonb_typeof(r -> k) = 'object' then r := jsonb_set(r, array[k], jornada_merge(r -> k, v));
+    else r := jsonb_set(r, array[k], jsonb_strip_nulls(v), true);
+    end if;
+  end loop;
+  return r;
+end $$;

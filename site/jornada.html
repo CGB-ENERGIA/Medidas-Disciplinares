@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Jornada</title>
+<style>
+/* VOICE work: an operations control sheet for field leadership, dense and exact
+   IDEA the printed monthly "quadro de escala" pinned in the base, with the auditor's red pen on it
+   PICTURE the month grid itself: one row per empregado, one cell per day, rule breaks circled in pink
+   COLOUR deep sea #0a2540 header band, sky #8fd3ff work cells, white repouso, signal pink #ff5c8a for violations
+   TYPE Hanken Grotesk 800 for title and figures, Hanken Grotesk 400 for text
+   LAYOUT title + month controls + KPI strip in the band; grid full width under it; alerts list after; phone: controls stack, grid scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#081a2f);--ink:light-dark(#0a2540,#e8f1fb);--mut:light-dark(#5a6b80,#93a7bd);--line:light-dark(#dbe3ec,#1e3550);--panel:light-dark(#f3f7fb,#0d2440);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--warn:light-dark(#b25e00,#ffb35c);--ok:light-dark(#11795a,#5fd6a8);--w:light-dark(#d7eefe,#17446b);--r:light-dark(#ffffff,#081a2f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{background:var(--sea);color:#fff}
+.top h1{font-weight:800;font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.top p{margin:0;color:#b9cde2;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}
+.bar label{display:grid;gap:4px;font-size:13px;color:#b9cde2}
+select,input,textarea,button{font:inherit;font-size:16px}
+select,input,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+.top select,.top input{background:#10335a;color:#fff;border-color:#2b5480}
+button{min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sky)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.cell:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+.top button{background:#10335a;color:#fff;border-color:#2b5480}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;margin-top:22px;background:#2b5480;border:1px solid #2b5480;border-radius:10px;overflow:hidden}
+.kpi{background:var(--sea);padding:12px 14px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:#b9cde2}
+.kpi.bad b{color:var(--pink)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:20px}
+.tabs a{color:#cfe0f1;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600}
+.tabs a.on{background:var(--bg);color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.msg{padding:10px 14px;border-radius:8px;background:var(--panel);border-left:4px solid var(--warn);margin-bottom:14px;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+.grid th,.grid td{padding:0;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+.grid thead th{text-align:center;padding:4px 0;line-height:1.2}
+.grid thead th.dom{color:var(--pink)}
+.grid .nm{position:sticky;left:0;background:var(--bg);padding:6px 10px 6px 0;min-width:190px;max-width:220px;z-index:1;border-right:1px solid var(--line)}
+.grid .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid .nm small{color:var(--mut);font-size:13px}
+.grid tr.grp td{background:var(--panel);font-weight:800;padding:8px 10px;font-size:14px}
+.cell{display:block;width:34px;height:34px;margin:2px 1px;border:1px solid var(--line);border-radius:5px;background:var(--r);color:var(--mut);font-size:11px;font-weight:600;line-height:32px;text-align:center;cursor:pointer;padding:0;min-height:0}
+.c-T{background:var(--w);color:var(--ink);border-color:transparent}
+.c-F{background:var(--r)}
+.c-SA{background:repeating-linear-gradient(135deg,var(--r) 0 4px,var(--line) 4px 6px);color:var(--ink)}
+.c-AR{background:var(--pink);color:#fff;border-color:var(--pink)}
+.c-FC{background:var(--sky);color:#0a2540;border-color:var(--sky)}
+.c-FE{background:light-dark(#e9e3fb,#2c2754);color:light-dark(#4b3a99,#c9bdfd);border-color:transparent}
+.c-TF{background:var(--w);color:var(--pink);border:2px solid var(--pink)}
+.c-FER,.c-AF,.c-FJ{background:var(--panel);color:var(--mut);border-style:dashed}
+.c-FI{background:var(--ink);color:var(--pink)}
+.cell.aj{box-shadow:inset 0 -3px 0 var(--ink)}
+.cell.bad{outline:2px solid var(--pink);outline-offset:1px}
+.cell.pre{opacity:.4}
+.cell{position:relative}
+.cell.pt::after{content:"";position:absolute;right:2px;top:2px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7}
+.c-FO{background:var(--r);color:var(--pink);border:2px dashed var(--pink)}
+.c-SB{background:var(--r);color:var(--warn);border:2px dotted var(--warn)}
+.sum td{padding:0 8px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.st{font-weight:600}
+.st.v{color:var(--pink)}
+.st.a{color:var(--warn)}
+.st.o{color:var(--ok)}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;font-size:13px;color:var(--mut)}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg .cell{width:24px;height:24px;line-height:22px;margin:0;cursor:default;font-size:10px}
+.sec{display:grid;gap:24px}
+.two{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+form.f{display:grid;gap:10px;background:var(--panel);padding:16px;border-radius:10px}
+form.f label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+form.f .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+form.f .ck{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
+form.f .ck input{min-height:0;width:20px;height:20px}
+h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:0 0 10px}
+h3{font-size:17px;margin:0 0 8px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.v{background:var(--pink);color:#fff}
+.pill.a{background:light-dark(#ffe6c7,#4a3110);color:var(--warn)}
+.pill.i{background:var(--panel);color:var(--mut)}
+.pill.o{background:light-dark(#d5f3e7,#12382c);color:var(--ok)}
+.lnk{background:none;border:0;color:var(--ink);text-decoration:underline;padding:4px;min-height:0;font-size:14px}
+.pop{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:16px;z-index:10}
+.pop .codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.2em,1fr));gap:6px;margin:10px 0}
+.pop .codes button{padding:6px 4px;font-size:13px;min-height:40px}
+.cyc{display:grid;grid-template-columns:3.2em repeat(7,34px);gap:2px;align-items:center;font-size:13px}
+.cyc .cell{width:34px;margin:0}
+.rules li{margin-bottom:8px}
+.hide{display:none!important}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.grid .nm{min-width:130px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:up .18s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+  <h1>Controle de jornada · escalas 42h</h1>
+  <p>Registro por empregado e apuração automática das regras do Termo Aditivo à CCT 2026 (EC 141/2026), por mês-calendário.</p>
+  <div class="bar">
+    <label>Mês de apuração<select id="fMes"></select></label>
+    <label>Base<select id="fBase"></select></label>
+    <label>Equipe<select id="fEq"></select></label>
+    <label>Buscar<input id="fBusca" placeholder="Nome ou matrícula"></label>
+    <label>Data de referência<input type="date" id="fHoje"></label>
+    <label class="ckl" style="display:flex;gap:6px;align-items:center;min-height:44px;color:#fff"><input type="checkbox" id="fAl" style="min-height:0;width:20px;height:20px"> Só com alertas</label>
+    <button id="bCsv">Exportar CSV</button>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <nav class="tabs" id="tabs">
+    <a href="#grade">Escala do mês</a><a href="#ponto">Ponto e folgas</a><a href="#banco">Banco de horas</a><a href="#cadastro">Cadastro</a><a href="#regras">Regras aplicadas</a>
+  </nav>
+</header>
+
+<main class="band">
+  <div id="conn" class="msg hide"></div>
+
+  <section id="v-grade" class="sec">
+    <div>
+      <div class="scroll"><table class="grid" id="grid"></table></div>
+      <div class="leg" id="leg"></div>
+      <p class="note">Clique num dia para ver e lançar batidas, marcar emergência ou mudar o código (troca de folga, férias, falta, sobreaviso). Ponto no canto = dia com batidas; traço escuro = ajuste manual; contorno rosa = regra violada. Batida em dia de repouso vira AR e o painel agenda sozinho a folga obrigatória (FO) no primeiro dia de trabalho disponível dentro do prazo, recalculando o resto do mês.</p>
+    </div>
+    <div>
+      <h2 id="alTit">Alertas do mês</h2>
+      <div class="scroll"><table class="stack" id="alerts"></table></div>
+    </div>
+  </section>
+
+  <section id="v-ponto" class="sec hide">
+    <div class="two">
+      <form class="f" id="fPt">
+        <h3>Importar batidas de ponto</h3>
+        <p class="note" style="margin:0">Cole o CSV exportado do relógio ou do sistema de ponto, ou escolha o arquivo. Uma linha por batida <b>matrícula;data;hora</b> ou uma linha por dia <b>matrícula;data;hora1;hora2;hora3;hora4</b>. Data em dd/mm/aaaa ou aaaa-mm-dd. Reimportar um dia substitui as batidas daquele dia.</p>
+        <input type="file" id="ptFile" accept=".csv,.txt">
+        <textarea id="ptCsv" rows="7" style="width:100%" placeholder="10234;20/12/2026;08:02;11:58;14:01;18:05"></textarea>
+        <button class="pri" type="submit">Importar</button>
+        <span id="ptMsg" class="note"></span>
+      </form>
+      <div>
+        <h2>Dias com ocorrência no ponto</h2>
+        <label class="note" style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="ptAll" style="min-height:0;width:18px;height:18px"> Mostrar todos os dias com batida</label>
+        <div class="scroll"><table class="stack" id="ptTab"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-banco" class="sec hide">
+    <div class="two">
+      <div style="display:grid;gap:16px">
+        <form class="f" id="fBh">
+          <h3>Lançamento manual</h3>
+          <label>Empregado<select id="bhEmp" required></select></label>
+          <div class="row"><label>Data<input type="date" id="bhData" required></label><label>Horas (+ crédito, − compensação)<input type="number" step="0.01" id="bhH" required></label></div>
+          <label>Origem<input id="bhOrig" placeholder="Ex.: compensação 08/01, saída antecipada"></label>
+          <button class="pri" type="submit">Lançar</button>
+        </form>
+        <div class="f"><h3>Fechamento do mês</h3><p class="note" style="margin:0">Leva para o banco as horas a mais e a menos apuradas pelo ponto no mês selecionado, para quem tem destino "banco de horas" no cadastro. Pode repetir: o lançamento de cada dia é substituído.</p><button id="bhClose">Lançar horas do mês no banco</button><span id="bhMsg" class="note"></span></div>
+        <p class="note">Cada crédito vence em 6 meses (Cl. 8ª); compensações consomem os créditos mais antigos. Horas trabalhadas em repouso nunca entram no banco (Cl. 8ª §3).</p>
+      </div>
+      <div><h2>Saldos por empregado</h2><div class="scroll"><table class="stack" id="bhTab"></table></div>
+      <h3 style="margin-top:22px">Lançamentos</h3><div class="scroll"><table class="stack" id="bhLan"></table></div></div>
+    </div>
+  </section>
+
+  <section id="v-cadastro" class="sec hide">
+    <div class="two">
+      <div>
+      <form class="f" id="fRap">
+        <h3>Cadastro rápido de equipe</h3>
+        <p class="note" style="margin:0">Escolha o tipo de equipe: o ciclo, o horário e o revezamento já vêm prontos. Matrícula e nome são opcionais.</p>
+        <label>Tipo de equipe<select id="rTipo"></select></label>
+        <div class="row"><label>Base<select id="rBase"></select></label><label>Nome da equipe<input id="rEq" placeholder="automático"></label></div>
+        <div class="row"><label>Pessoas<input type="number" id="rN" min="1" max="30" value="1"></label><label>Regime<select id="rReg"><option value="CC">Construção (geral)</option><option value="EQ">Equatorial (Cl. 10 §2)</option></select></label></div>
+        <label>Nomes (opcional, um por linha)<textarea id="rNomes" rows="3" style="width:100%" placeholder="João Pereira&#10;10234 Maria Souza F&#10;(matrícula na frente e F no fim são opcionais)"></textarea></label>
+        <p class="note" id="rInfo" style="margin:0"></p>
+        <div><button class="pri" type="submit">Cadastrar equipe</button> <span id="rMsg" class="note"></span></div>
+      </form>
+      <details id="dEmp" style="margin-top:12px"><summary>Cadastro detalhado / editar um empregado</summary>
+      <form class="f" id="fEmp">
+        <h3 id="empTit">Empregado</h3>
+        <div class="row"><label>Matrícula<input id="eMat" required></label><label>Sexo<select id="eSexo"><option value="M">Masculino</option><option value="F">Feminino</option></select></label></div>
+        <label>Nome<input id="eNome" required></label>
+        <div class="row"><label>Base<select id="eBase"></select></label><label>Equipe<input id="eEq" placeholder="BAC-01" required></label></div>
+        <label>Dias de trabalho (ciclo de 4 semanas)<select id="eCic"></select></label>
+        <div class="row"><label>Dia inicial no ciclo<input type="number" id="eDes" min="1" value="1"></label><label>Regime<select id="eReg"><option value="CC">Construção (geral)</option><option value="EQ">Equatorial (Cl. 10 §2)</option></select></label></div>
+        <div class="row"><label>Entrada<input type="time" id="eH1" value="07:00"></label><label>Saída intervalo<input type="time" id="eH2" value="12:00"></label></div>
+        <div class="row"><label>Retorno<input type="time" id="eH3" value="14:00"></label><label>Saída<input type="time" id="eH4" value="17:24"></label></div>
+        <p class="note" id="eCalc" style="margin:0"></p>
+        <label>Horas a mais em dia de trabalho vão para<select id="eDest"><option value="pagar">Pagamento com 50%</option><option value="banco">Banco de horas</option></select></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit">Salvar</button><button type="button" id="eNovo">Novo</button><button type="button" id="eDel">Excluir</button></div>
+        <details><summary>Importar vários (colar CSV)</summary>
+          <p class="note">Uma linha por empregado: matrícula;nome;sexo;base;equipe;regime(CC/EQ);ciclo;dia inicial no ciclo (1 = primeiro dia);entrada;saída intervalo;retorno;saída;destino(pagar/banco). Do 9º campo em diante é opcional (padrão 07:00;12:00;14:00;17:24;pagar).</p>
+          <textarea id="eCsv" rows="5" style="width:100%" placeholder="10234;João Pereira;M;Bacabal;BAC-01;CC;5x2-SD;1;08:00;12:00;14:00;18:00;pagar"></textarea>
+          <button type="button" id="eImp">Importar</button> <span id="eImpMsg" class="note"></span>
+        </details>
+      </form>
+      </details>
+      </div>
+      <div><h2>Empregados</h2><p class="note" id="exNote"></p><div class="scroll"><table class="stack" id="empTab"></table></div></div>
+    </div>
+    <div class="two">
+      <div>
+        <h2>Ciclos de escala</h2>
+        <p class="note">Clique nos dias para alternar trabalho (T), repouso (F) e, nos plantões, os turnos A e B. O dia 1 de todo ciclo é a segunda 14/12/2026. O dia inicial do empregado escolhe onde ele entra no ciclo: num ciclo de 28 dias, 1, 8, 15 e 22 escalonam as semanas; no plantão 4x2, 1, 3 e 5 formam as três duplas.</p>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="cNovo" placeholder="Código do novo ciclo"><input type="number" id="cTam" min="2" max="56" value="28" style="width:6em" aria-label="Dias no ciclo"><button id="cAdd">Criar ciclo</button></div>
+      </div>
+      <div id="cicList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px"></div>
+    </div>
+    <div class="two">
+      <form class="f" id="fFer">
+        <h3>Feriados</h3>
+        <div class="row"><label>Data<input type="date" id="feData" required></label><label>Vale para<select id="feBase"></select></label></div>
+        <label>Descrição<input id="feDesc" required></label>
+        <button class="pri" type="submit">Adicionar</button>
+        <p class="note">Lista inicial de feriados nacionais e estadual para conferir; o resumo do projeto deixa os feriados de cada base como pendência. Feriado em dia de trabalho vira FE e não conta como repouso (Cl. 4ª §5). Feriado em dia de repouso não gera folga extra. Inclua os municipais de cada base.</p>
+      </form>
+      <div class="scroll"><table class="stack" id="ferTab"></table></div>
+    </div>
+  </section>
+
+  <section id="v-regras" class="sec hide">
+    <div class="two">
+      <div><h2>O que o painel verifica</h2><p>Todas as regras vêm do Termo Aditivo à CCT 2026 e do resumo do projeto enviados pelo Igor. Cada alerta cita a cláusula do Termo Aditivo à CCT 2026 (vigência 16/12/2026 a 31/03/2027 ou início da CCT 2027). Depois de março/2027 as regras valem como projeção, até nova norma.</p><p class="note">Violação = descumprimento a corrigir. Atenção = ação pendente ou dado a confirmar. Info = registro para folha. Os dias futuros usam a escala prevista, já recalculada com as folgas obrigatórias.</p></div>
+      <ol class="rules">
+        <li><b>Batida em dia de repouso</b> vira trabalho em repouso (AR). O painel agenda a folga obrigatória (FO) no primeiro dia de trabalho seguinte sem batida, dentro do mesmo mês-calendário (em até 10 dias no regime Equatorial). Se o empregado bater ponto na FO, ela é remarcada. Sem dia disponível no prazo, as horas vão para 100%. Cl. 5ª §3–4; Cl. 6ª; Cl. 10 §2 V.</li>
+        <li><b>Folga escolhida pelo gestor</b>: marque FC no dia desejado e o painel usa essa folga em vez da automática.</li>
+        <li><b>Convocação</b> para trabalho em repouso exige 48h de antecedência, salvo emergência (art. 61). Marque "emergência" no dia quando for o caso. Cl. 6ª.</li>
+        <li><b>Repousos no mês</b>: mínimo de 9 nos meses de 30/31 dias e 8 em fevereiro (2 × dias ÷ 7, arredondado para cima). No regime Equatorial vale sempre (Cl. 10 §2 III). Na Construção é condição do regime compensatório (Cl. 5ª caput): é cobrado no mês em que algum repouso foi trabalhado, compensado ou alguma semana ficou com menos de 2 repousos. Feriado não conta como repouso (Cl. 4ª §5). Em dez/2026 (vigência a partir do dia 16) e jan/2028 (planejamento até o dia 15) o mês não está inteiro, então só as regras semanais são conferidas. Cl. 5ª I; Cl. 10 §2 III.</li>
+        <li><b>Ao menos 1 repouso em cada semana</b> (segunda a domingo); semana com só 1 repouso precisa de compensação no mês. Cl. 5ª II.</li>
+        <li><b>No máximo 6 dias consecutivos de trabalho</b>, inclusive entre meses. Cl. 5ª III.</li>
+        <li><b>Domingo</b>: para quem trabalha aos domingos, repouso dominical ao menos 1 vez a cada 4 semanas, e a cada 2 semanas para empregadas. Como o aditivo diz "preferencialmente", para homens o painel mostra atenção; para empregadas, violação (art. 386 CLT citado na cláusula). Cl. 4ª §6.</li>
+        <li><b>Jornada padrão</b> de cada empregado: até 9h normais por dia e média de 42h por semana no ciclo. Ciclos de plantão podem ter turnos próprios (A e B) e trabalhar nos feriados; o feriado trabalhado aparece como TF. Cl. 3ª §1; Cl. 10.</li>
+        <li><b>Jornada do dia até 10h</b> com as horas a mais, salvo emergência. Cl. 7ª §4.</li>
+        <li><b>Intervalo</b>: a Cl. 3ª §6 manda observar o art. 71 da CLT; o painel sinaliza intervalo abaixo de 1h em jornada acima de 6h. No regime Equatorial, o turno sem intervalo gera a Hora Descanso indenizatória por turno trabalhado (Cl. 10 §2 IV).</li>
+        <li><b>Interjornada de 11h</b> entre a última batida de um dia e a primeira do seguinte. Cl. 4ª §7.</li>
+        <li><b>Horas a mais ou a menos</b> no dia de trabalho, comparando as batidas com a jornada padrão do cadastro: pagas com 50% ou levadas ao banco de horas, conforme o cadastro. No regime Equatorial, só são extras as horas que passam de 176h (meses de 30 dias), 184h (31 dias) ou 168h (fevereiro) no mês (Cl. 10 §2 II e IV). Nenhuma tolerância de minutos é aplicada, porque os documentos de referência não definem uma. Cl. 3ª §4; Cl. 7ª; Cl. 8ª.</li>
+        <li><b>Banco de horas</b>: cada crédito compensado em até 6 meses; vencido, paga-se com 50%. Cl. 8ª.</li>
+        <li><b>Sobreaviso (Equatorial)</b> só em um dos repousos da semana. Cl. 10 §2 VI. <b>Limite de dias</b> no regime Equatorial: 21 (30 dias), 22 (31 dias), 20 (fevereiro). Cl. 10 §2 II.</li>
+        <li><b>Dia de trabalho sem batida</b> é sinalizado (falta, abono ou esquecimento). Falta injustificada tira a remuneração do repouso da semana. Cl. 4ª §4.</li>
+        <li><b>Mudança de escala</b> lançada com menos de 48h, sem emergência, é sinalizada. Cl. 4ª §2; Cl. 5ª IV.</li>
+      </ol>
+    </div>
+    <div class="msg">Pendências do projeto que o painel não resolve sozinho: enquadramento de cada operação (construção ou regime Equatorial), feriados municipais de cada base, regras após 31/03/2027 e validação final por RH/Jurídico. Trabalho em feriado (TF) aparece em separado para tratamento pela Cl. 33ª da CCT 2026.</div>
+  </section>
+</main>
+
+<div class="pop hide" id="pop" role="dialog" aria-label="Editar dia"></div>
+
+<script>
+/* Armazenamento do Controle de Jornada: mesma interface que o painel usa (doc/collection/onSnapshot), mas gravando em /api/jornada.
+   Cada coleção (emps, cic, fer, aj, bh, pt) é lida de novo a cada 20 s e depois de cada gravação. Só o gestor de Horas Extras grava. */
+const claude = (() => {
+  const API = "/api/jornada", escuta = [];
+  const erro = (st, msg) => Object.assign(new Error(msg || "Erro " + st), { code: st === 403 ? "invalid_argument" : st === 413 ? "quota_exceeded" : "falha" });
+  async function chamar(url, corpo) {
+    const r = await fetch(url, { method: corpo ? "POST" : "GET", cache: "no-store", headers: corpo ? { "content-type": "application/json" } : {}, body: corpo ? JSON.stringify(corpo) : undefined });
+    let d = {}; try { d = await r.json(); } catch {}
+    if (r.status === 401) { try { parent.postMessage({ tipo: "sessao" }, location.origin); } catch {} }
+    if (!r.ok) throw erro(r.status, d.erro);
+    return d;
+  }
+  async function atualizar(o) {
+    const q = "?col=" + encodeURIComponent(o.col) + (o.ym ? "&ym=" + encodeURIComponent(o.ym.join(",")) : "");
+    try {
+      const d = await chamar(API + q), docs = d.docs.map(x => ({ id: x.id, data: () => x.data })), h = JSON.stringify(d.docs);
+      if (h !== o.ultimo) { o.ultimo = h; o.ok({ docs, metadata: { fromCache: false } }); }
+      else if (!o.avisou) { o.ok({ docs, metadata: { fromCache: false } }); }
+      o.avisou = true;
+    } catch (e) { if (o.err) o.err(e); }
+  }
+  const todas = () => escuta.forEach(atualizar);
+  setInterval(() => { if (!document.hidden) todas(); }, 20000);
+  const consulta = (col, ym) => ({
+    where: (_c, _op, v) => consulta(col, v),
+    onSnapshot(ok, err) { const o = { col, ym, ok, err, ultimo: null }; escuta.push(o); atualizar(o); return () => { const i = escuta.indexOf(o); if (i >= 0) escuta.splice(i, 1); }; }
+  });
+  const db = {
+    collection: col => consulta(col, null),
+    doc(path) {
+      const [col, id] = path.split("/");
+      const enviar = async (op, data) => { await chamar(API, { op, col, id, data }); setTimeout(todas, 150); };
+      return { set: d => enviar("set", d), update: d => enviar("update", d), delete: () => enviar("delete") };
+    }
+  };
+  const dl = { async save({ filename, data }) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + data], { type: "text/csv;charset=utf-8" })); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); } };
+  return { use: async k => (k === "db" ? db : k === "downloads" ? dl : null) };
+})();
+</script>
+<script>
+{
+const BASES=['Bacabal','Santa Inês','Itapecuru','Pedreiras','Presidente Dutra','SPOT Santa Inês','SPOT Barra do Corda'];
+const VIG='2026-12-16',FIM='2028-01-15',ANC='2026-12-14',TOL=0;
+const COD={T:'Trabalho',F:'Repouso',SA:'Sobreaviso no repouso',AR:'Trabalho em repouso',FO:'Folga obrigatória agendada',FC:'Folga compensatória',FE:'Feriado',TF:'Trabalho em feriado',SB:'Sem batida',FER:'Férias',AF:'Afastamento / atestado',FJ:'Falta justificada',FI:'Falta injustificada'};
+const WORK=new Set(['T','AR','TF']),REST=new Set(['F','SA','FC','FO']),AUS=new Set(['FER','AF','FJ','FI','SB']);
+const DEFC=[{id:'5x2-SD',nome:'Seg a sex, repouso sáb e dom',p:'TTTTTFF'.repeat(4)},{id:'DS-SEG',nome:'Ter a sáb, repouso dom e seg',p:'FTTTTTF'.repeat(4)},{id:'SS-ROD',nome:'Cobre domingo, domingo livre 1 vez a cada 4 semanas',p:'TTTTFFT'.repeat(3)+'TTTTTFF'},{id:'SS-QZ',nome:'Cobre domingo, domingo livre quinzenal',p:'TTTTFFTTTTTTFF'.repeat(2)},{id:'PL16-4x2',nome:'Plantão 16h: 2 manhãs (07–15), 2 tardes (15–23), 2 folgas',p:'AABBFF',tA:['07:00','15:00'],tB:['15:00','23:00'],ferT:true},{id:'PL16-6S',nome:'Plantão 16h, 6 semanas: domingo livre a cada 3 semanas, sem passar da tarde para a manhã',p:'BBBFAAFFFFBBBBBFAAAFFFBBBFAAAAAAFFAAAFFBBB',tA:['07:00','15:00'],tB:['15:00','23:00'],ferT:true},{id:'PL8-2x1',nome:'Plantão 8h: 2 dias de trabalho, 1 folga (horário do cadastro)',p:'TTF',ferT:true}];
+const DEFF=[['2026-12-25','Natal'],['2027-01-01','Confraternização Universal'],['2027-03-26','Sexta-feira Santa'],['2027-04-21','Tiradentes'],['2027-05-01','Dia do Trabalho'],['2027-07-28','Adesão do Maranhão à Independência (estadual)'],['2027-09-07','Independência'],['2027-10-12','Nossa Senhora Aparecida'],['2027-11-02','Finados'],['2027-11-15','Proclamação da República'],['2027-11-20','Consciência Negra'],['2027-12-25','Natal'],['2028-01-01','Confraternização Universal']].map(([d,n])=>({id:d+'-todas',data:d,desc:n,base:'Todas'}));
+const S={emps:[],cic:[],fer:[],aj:{},pt:{},bh:{}};
+let db=null,dl=null,mes='',view='grade',editEmp=null,ptUnsub=null,ptYms='';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const ds=n=>{const t=new Date(n*864e5);return t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate())};
+const wd=n=>((n+3)%7+7)%7;
+const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const brs=n=>{const s=ds(n);return s.slice(8,10)+'/'+s.slice(5,7)};
+const mins=t=>{if(!t)return null;const[h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
+const tt=m=>p2(Math.floor(((m%1440)+1440)%1440/60))+':'+p2(((m%60)+60)%60);
+const hm=h=>{const s=h<0?'−':'',a=Math.round(Math.abs(h)*60);return s+Math.floor(a/60)+'h'+p2(a%60)};
+const fx=h=>Math.abs(h)>1e-9?hm(h):'–';
+const now=new Date(),HOJE=now.getFullYear()+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate());
+let NH=dn(HOJE);
+const eom=n=>{const t=new Date(n*864e5);return Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)/864e5};
+const addM=(s,k)=>{const[y,m,d]=s.split('-').map(Number);return ds(Date.UTC(y,m-1+k,d)/864e5)};
+const ymAdd=(ym,k)=>addM(ym+'-01',k).slice(0,7);
+const WDN=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESES=[];for(let ym='2026-12';ym<='2028-01';ym=ymAdd(ym,1))MESES.push(ym);
+const cicOf=e=>S.cic.find(c=>c.id===e.ciclo);
+const empOf=m=>S.emps.find(e=>e.mat===m);
+const isFer=(n,b)=>{const s=ds(n);return S.fer.some(f=>f.data===s&&(f.base==='Todas'||f.base===b))};
+const hor=e=>{const h=[e.h1||'07:00',e.h2||'12:00',e.h3||'14:00',e.h4||'17:24'].map(mins);return{ent:h[0],sai:h[3],pm:(h[1]-h[0])+(h[3]-h[2]),int:h[2]-h[1]}};
+const offOf=e=>e.off!=null&&e.off!==''?+e.off:7*(+e.desloc||0);
+function slot(e,n){const c=cicOf(e);if(!c)return null;const L=c.p.length;return c.p[(((n-dn(ANC))+offOf(e))%L+L)%L]}
+function base(e,n){const c=cicOf(e),k=slot(e,n);if(k==null)return'?';if(k==='F')return'F';if(isFer(n,e.base))return c.ferT?'TF':'FE';return'T'}
+const turnoH=a=>{const h=a.map(mins);return h.length>=4?{ent:h[0],sai:h[3],pm:(h[1]-h[0])+(h[3]-h[2]),int:h[2]-h[1]}:{ent:h[0],sai:h[1],pm:((h[1]-h[0])+1440)%1440||1440,int:0}};
+function horDia(e,n){const k=slot(e,n),c=cicOf(e);if(c&&(k==='A'||k==='B')&&c['t'+k])return turnoH(c['t'+k]);return hor(e)}
+function cicCheck(c){const p=c.p,L=p.length,isF=i=>p[((i%L)+L)%L]==='F';let mx=0,run=0;for(let i=0;i<2*L;i++){run=isF(i)?0:run+1;mx=Math.max(mx,Math.min(run,L))}
+  let minw=7;for(let i=0;i<L;i++){let f=0;for(let j=0;j<7;j++)if(isF(i+j))f++;minw=Math.min(minw,f)}const med=[...p].filter(x=>x==='F').length/L*7;
+  const g=(a,b)=>b?g(b,a%b):a,W=L/g(L,7);let dom=0;for(let o=0;o<L;o+=(L%7===0?7:1)){let r=0,best=0;for(let k=0;k<2*W;k++){r=isF(6+7*k+o)?0:r+1;best=Math.max(best,r)}dom=Math.max(dom,Math.min(best,W))}
+  const okB=mx<=6&&minw>=1&&med>=2-1e-9,okM=okB&&dom<=3;return{mx,minw,med,dom,okB,okM,okF:okB&&dom<=1}}
+function cicStats(e){const c=cicOf(e);if(!c)return null;const L=c.p.length;let wk=0,mx=0;for(let i=0;i<L;i++){const k=c.p[i];if(k==='F')continue;const H=(k==='A'||k==='B')&&c['t'+k]?turnoH(c['t'+k]):hor(e);wk+=H.pm;mx=Math.max(mx,H.pm)}return{wk:wk/L*7/60,mx:mx/60}}
+function rawP(e,n){return(S.pt[e.mat]?.[ds(n)]||[]).map(mins).filter(x=>x!=null).sort((a,b)=>a-b)}
+function punches(e,n){let p=rawP(e,n);const nx=rawP(e,n+1),pv=rawP(e,n-1);
+  if(pv.length%2===1&&p.length&&p[0]<360)p=p.slice(1);
+  if(p.length%2===1&&nx.length&&nx[0]<360)p=[...p,nx[0]+1440];return p}
+function work(p){let w=0,gap=0;for(let i=0;i+1<p.length;i+=2)w+=p[i+1]-p[i];for(let i=1;i+1<p.length;i+=2)gap=Math.max(gap,p[i+1]-p[i]);return{w,gap}}
+/* the engine: planned schedule + punches -> actual and projected codes, with automatic compensatory rest */
+function timeline(e,A,B){
+  const D={},hasP={};
+  for(let n=A;n<=B;n++){const b=base(e,n),aj=S.aj[e.mat]?.[ds(n)],pc=aj&&aj.c?aj.c:b,P=punches(e,n);D[n]={b,aj,pc,P,wk:P.length>0}}
+  const any=Object.values(D).some(d=>d.wk);
+  for(let n=A;n<=B;n++){const d=D[n];let c=d.pc;
+    if(d.wk){c=REST.has(d.pc)?'AR':(d.pc==='FE'||d.pc==='TF')?'TF':'T';if(AUS.has(d.pc))d.conf=d.pc}
+    else if((d.pc==='T'||d.pc==='TF')&&n<NH&&any)c='SB';
+    d.c=c}
+  const used=new Set();
+  for(let n=A;n<=B;n++){const d=D[n];if(d.c!=='AR')continue;
+    const prazo=e.regime==='EQ'?n+10:eom(n);d.prazo=prazo;
+    let f=null;
+    for(let k=Math.max(A,e.regime==='EQ'?n+1:dn(ds(n).slice(0,8)+'01'));k<=Math.min(B,prazo);k++){const x=D[k];if(x&&!used.has(k)&&x.aj&&x.aj.c==='FC'&&!x.wk){f=k;break}}
+    if(f===null)for(let k=n+1;k<=Math.min(B,prazo);k++){const x=D[k];if(x&&!used.has(k)&&!x.wk&&(x.c==='T'||x.c==='SB')){f=k;x.c=k>=NH?'FO':'FC';x.auto=1;break}}
+    if(f!==null){used.add(f);d.folga=f;D[f].de=n}}
+  return D}
+function evalEmp(e,ym){
+  const R=rng(ym),A=R.a-35,B=R.mb+15,D=timeline(e,A,B),H=hor(e);
+  const o={e,D,codes:{},trab:0,rep:0,aus:0,dom:0,seq:0,fo:0,min:Math.ceil(2*(R.b-R.a+1)/7),al:[],bad:new Set(),hmes:0,hdesc:0,he50:0,he100:0,hfer:0,deb:0,bh:{},days:[],sev:''};
+  const add=(sev,quando,txt,cl,dia)=>{o.al.push({sev,quando,txt,cl,dia});if(dia!=null&&sev==='v')o.bad.add(dia)};
+  const C=n=>D[n]?D[n].c:base(e,n);
+  for(let n=R.ma;n<=R.mb;n++)o.codes[n]=C(n);
+  const cs=cicStats(e);if(cs){if(cs.mx>9.001)add(e.regime==='EQ'&&cs.mx<=10?'a':'v','cadastro','Jornada padrão de '+hm(cs.mx)+' por dia (máximo 9h normais'+(e.regime==='EQ'?'; no turno Equatorial até 8h24, variação até 10h aferida no mês':'')+')',e.regime==='EQ'?'Cl. 10 §2 I–II':'Cl. 3ª §1');if(cs.wk>42.01)add('v','cadastro','Jornada padrão média de '+hm(cs.wk)+' por semana (máximo 42h)','Cl. 3ª caput')}
+  for(let n=R.a;n<=R.b;n++){const k=C(n);if(WORK.has(k))o.trab++;if(REST.has(k))o.rep++;if(AUS.has(k))o.aus++;if(wd(n)===6&&REST.has(k))o.dom++;if(k==='FO')o.fo++}
+  let run=0;for(let n=A;n<=R.b;n++){run=WORK.has(C(n))?run+1:0;if(n>=R.a){o.seq=Math.max(o.seq,run);if(run===7)add('v',brs(n),'7º dia consecutivo de trabalho','Cl. 5ª III',n);else if(run>7)o.bad.add(n)}}
+  let comp=false;for(let n=R.a;n<=R.b;n++){const k=C(n);if(k==='AR'||k==='FC'||k==='FO')comp=true}
+  let worksSun=false;for(let n=A;n<=R.b;n++)if(wd(n)===6&&WORK.has(C(n)))worksSun=true;
+  const N=e.sexo==='F'?2:4;
+  for(let m=R.a-wd(R.a);m<=R.b;m+=7){const su=m+6;if(su<R.a||su>R.b)continue;
+    let r=0,w=0,sa=0,fi=0;for(let k=m;k<=su;k++){const x=C(k);if(REST.has(x))r++;if(WORK.has(x))w++;if(x==='SA')sa++;if(x==='FI')fi++}
+    const q='sem. '+brs(m)+'–'+brs(su);
+    let au=0;for(let k=m;k<=su;k++)if(AUS.has(C(k)))au++;if(r<2&&w>0&&!au)comp=true;
+    if(r===0&&w>0)add('v',q,'Semana sem nenhum repouso','Cl. 5ª II',su);
+    else if(r===1&&w>0)add('i',q,'Semana com 1 repouso: compensação no mês','Cl. 5ª');
+    if(sa>0&&r-sa<1)add('v',q,'Sobreaviso em todos os repousos da semana','Cl. 10 §2 VI',su);
+    if(fi>0)add('i',q,'Falta injustificada: perde a remuneração do repouso da semana','Cl. 4ª §4');
+    if(worksSun&&WORK.has(C(su))){let ok=false;for(let j=0;j<N;j++)if(!WORK.has(C(su-7*j)))ok=true;
+      if(!ok)add(e.sexo==='F'?'v':'a',q,'Sem domingo de repouso nas últimas '+N+' semanas'+(e.sexo==='F'?' (empregada: quinzenal, art. 386 CLT)':' (aditivo: preferencialmente 1 a cada 4 semanas)'),'Cl. 4ª §6',e.sexo==='F'?su:null)}}
+  if(!R.full)add('i','mês','Mês parcial na vigência ('+brs(R.a)+' a '+brs(R.b)+'): o mínimo mensal de repousos vale para o mês-calendário inteiro; aqui a conferência é semana a semana','Cl. 2ª; Cl. 5ª I');
+  else if(o.rep<o.min&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+o.min+' mínimos, com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos no mês; mínimo '+o.min,(e.regime==='EQ'?'Cl. 10 §2 III':'Cl. 5ª I'))}
+  if(e.regime==='EQ'&&R.full){const d=R.mb-R.ma+1,mx=d<=29?20:d===30?21:22;const t=Object.values(o.codes).filter(k=>k==='T'||k==='TF').length;if(t>mx)add('v','mês',t+' dias de trabalho; máximo '+mx+' no regime Equatorial','Cl. 10 §2 II')}
+  for(let n=R.a;n<=R.b;n++){const d=D[n],k=d.c,s=ds(n),em=!!(d.aj&&d.aj.em);
+    if(d.aj&&d.aj.c&&d.aj.t&&d.aj.c!==d.b&&(WORK.has(d.aj.c)||WORK.has(d.b))&&!em){const lead=(n*1440+H.ent)-(Math.floor(d.aj.t/6e4)-now.getTimezoneOffset());if(lead<48*60)add('a',brs(n),'Escala alterada ('+d.b+'→'+d.aj.c+') com menos de 48h','Cl. 5ª IV')}
+    if(d.conf)add('a',brs(n),'Batida em dia marcado como '+COD[d.conf]+': conferir','');
+    if(k==='SB')add('a',brs(n),'Dia de trabalho sem batida: falta, abono ou esquecimento?','Cl. 4ª §2 e §4');
+    if(k==='FO')add('a',brs(n),'Folga obrigatória em '+WDN[wd(n)].toLowerCase()+' '+brs(n)+' pelo trabalho no repouso de '+brs(d.de),'Cl. 6ª');
+    if(!d.wk)continue;
+    const Hd=horDia(e,n),P=d.P,{w,gap}=work(P),row={n,k,P,w,pm:Hd.pm,he:0,h100:0,tipo:k,al:[]};
+    const ad=(sev,txt,cl)=>{row.al.push(txt);add(sev,brs(n),txt,cl,sev==='v'?n:null)};
+    if(P.length%2)ad('a','Batidas incompletas ('+P.length+')','');
+    if(e.regime==='EQ'&&w>360&&(P.length===2||gap<60)){o.hdesc++;row.al.push('Turno sem intervalo de 1h: Hora Descanso indenizatória')}
+    else if(w>360&&P.length>=4&&gap<60)ad('v','Intervalo de '+gap+' min em jornada acima de 6h','Cl. 3ª §6 (art. 71 CLT)');
+    else if(w>360&&P.length===2)ad('a','Jornada acima de 6h sem registro de intervalo','Cl. 3ª §6 (art. 71 CLT)');
+    if(w>600)ad(em?'a':'v','Dia com '+hm(w/60)+' de trabalho (limite 10h)'+(em?', emergência':''),'Cl. 7ª §4');
+    if(k==='T'||k==='TF')o.hmes+=w/60;
+    if(k==='T'&&e.regime==='EQ'){row.he=(w-Hd.pm)/60}
+    else if(k==='T'){const df=w-Hd.pm;if(df>TOL){row.he=df/60;if(e.dest==='banco')o.bh[s]=df/60;else o.he50+=df/60}else if(df<-TOL){row.he=df/60;o.deb+=-df/60;if(e.dest==='banco')o.bh[s]=df/60}}
+    if(k==='AR'){if(d.folga!=null){const x=Math.max(0,w-Hd.pm);row.he=x/60;o.he50+=x/60;row.f=d.folga}
+      else{row.h100=w/60;o.he100+=w/60;ad('v','Trabalho no repouso sem dia de trabalho disponível para folga até '+brs(d.prazo)+': pagar '+hm(w/60)+' com 100%','Cl. 5ª §4')}
+      if(!em&&e.regime!=='EQ')ad('a','Trabalho no repouso: confirme emergência (art. 61) ou convocação com 48h','Cl. 6ª')}
+    if(k==='TF'){o.hfer+=w/60;ad('i','Trabalho em feriado: '+hm(w/60)+', tratar pela Cl. 33ª da CCT','Cl. 4ª §5')}
+    const nd=D[n+1];if(nd){let ns=null;if(nd.wk)ns=nd.P[0]+1440;else if(nd.c==='T'||nd.c==='TF')ns=horDia(e,n+1).ent+1440;const last=P[P.length-1];if(ns!=null&&ns-last<660)ad(em?'a':'v','Interjornada de '+hm((ns-last)/60)+' até '+brs(n+1),'Cl. 4ª §7')}
+    o.days.push(row)}
+  if(e.regime==='EQ'){if(o.hdesc)add('i','mês',o.hdesc+' turno(s) acima de 6h sem intervalo de 1h: Hora Descanso indenizatória','Cl. 10 §2 IV');
+    if(R.full){const d=R.mb-R.ma+1,lim=d<=29?168:d===30?176:184;if(o.hmes>lim){o.he50+=o.hmes-lim;add('i','mês',hm(o.hmes)+' trabalhadas no mês; '+hm(o.hmes-lim)+' acima de '+lim+'h são extras com 50%','Cl. 10 §2 II e IV')}}
+    else if(o.hmes)add('i','mês','Mês parcial: horas extras do regime Equatorial só são apuradas sobre o limite do mês inteiro','Cl. 10 §2 IV')}
+  o.sev=o.al.some(x=>x.sev==='v')?'v':o.al.some(x=>x.sev==='a')?'a':'o';
+  return o}
+function rng(ym){const[y,m]=ym.split('-').map(Number);const a=Date.UTC(y,m-1,1)/864e5,b=Date.UTC(y,m,0)/864e5;return{a:Math.max(a,dn(VIG)),b:Math.min(b,dn(FIM)),full:a>=dn(VIG)&&b<=dn(FIM),ma:a,mb:b}}
+function banco(e){
+  const L=[];for(const l of Object.values(S.bh).flatMap(o=>Object.values(o||{})))if(l&&l.mat===e.mat)L.push({data:l.data,h:+l.h});
+  L.sort((x,y)=>x.data<y.data?-1:1);const Q=[];let deb=0;
+  for(const l of L){if(l.h>=0)Q.push({data:l.data,h:l.h,venc:addM(l.data,6)});else{let d=-l.h;while(d>0&&Q.length){const q=Q[0],u=Math.min(q.h,d);q.h-=u;d-=u;if(q.h<=1e-9)Q.shift()}deb+=d}}
+  const ref=ds(NH),saldo=Q.reduce((s,q)=>s+q.h,0)-deb,venc=Q.filter(q=>q.venc<ref).reduce((s,q)=>s+q.h,0),prox=Q.find(q=>q.venc>=ref);
+  return{saldo,venc,prox}}
+function filtered(){const b=$('fBase').value,q=$('fEq').value,t=$('fBusca').value.trim().toLowerCase();
+  return S.emps.filter(e=>(!b||e.base===b)&&(!q||e.equipe===q)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.equipe+x.nome).localeCompare(y.base+y.equipe+y.nome,'pt'))}
+let EV=[];
+function render(){
+  const R=rng(mes),E=filtered();EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
+  const nv=EV.filter(o=>o.sev==='v').length,fo=EV.reduce((s,o)=>s+o.fo,0),h50=EV.reduce((s,o)=>s+o.he50,0),h100=EV.reduce((s,o)=>s+o.he100,0),bv=E.reduce((s,e)=>s+banco(e).venc,0);
+  $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0],[fx(h50),'horas extras 50%'],[fx(h100),'horas com 100%',h100>0],[fx(bv),'banco de horas vencido',bv>0]].map(([v,l,b])=>`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro')cadView()}
+function grade(R,ev){
+  const days=[];for(let n=R.ma;n<=R.mb;n++)days.push(n);
+  let h='<thead><tr><th class="nm" style="text-align:left">Empregado</th>'+days.map(n=>`<th class="${wd(n)===6?'dom':''}">${WDN[wd(n)]}<br>${+ds(n).slice(8)}</th>`).join('')+'<th class="n" style="padding:0 8px">Trab.</th><th class="n" style="padding:0 8px">Rep./mín.</th><th class="n" style="padding:0 8px">Dom.</th><th class="n" style="padding:0 8px">Seq.</th><th style="padding:0 8px">Situação</th></tr></thead><tbody>';
+  let g='';
+  for(const o of ev){const e=o.e,k=e.base+' · '+e.equipe;if(k!==g){g=k;h+=`<tr class="grp"><td colspan="${days.length+6}">${esc(k)}</td></tr>`}
+    const H=hor(e);
+    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
+    for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
+      const tip=brs(n)+' · '+(COD[c]||c)+(d&&d.P.length?' · batidas '+d.P.map(tt).join(' '):'')+(d&&d.de!=null?' · compensa '+brs(d.de):'')+(d&&d.folga!=null?' · folga em '+brs(d.folga):'');
+      h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${out?' pre':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
+    const ns=o.al.filter(x=>x.sev==='v').length,na=o.al.filter(x=>x.sev==='a').length;
+    h+=`<td class="sum n">${o.trab}</td><td class="sum n" style="${R.full&&o.rep<o.min?'color:var(--pink);font-weight:800':''}">${o.rep}/${R.full?o.min:'–'}</td><td class="sum n">${o.dom}</td><td class="sum n" style="${o.seq>6?'color:var(--pink);font-weight:800':''}">${o.seq}</td><td style="padding:0 8px;white-space:nowrap"><span class="st ${o.sev}">${ns?ns+(ns>1?' violações':' violação'):na?na+' atenção':'Conforme'}</span></td></tr>`}
+  if(!ev.length)h+=`<tr><td colspan="${days.length+6}" style="padding:24px">${S.emps.length?'Nenhum empregado neste filtro.':'Nenhum empregado cadastrado. Vá em Cadastro para incluir ou importar.'}</td></tr>`;
+  $('grid').innerHTML=h+'</tbody>';
+  const rk={v:0,a:1,i:2};
+  const all=ev.flatMap(o=>o.al.map(x=>({...x,o}))).sort((x,y)=>rk[x.sev]-rk[y.sev]||(x.dia??0)-(y.dia??0));
+  $('alTit').textContent=all.length?'Alertas do mês ('+all.length+')':'Alertas do mês';
+  $('alerts').innerHTML='<thead><tr><th>Nível</th><th>Empregado</th><th>Quando</th><th>Situação</th><th>Base legal</th></tr></thead><tbody>'+(all.length?all.slice(0,400).map(x=>`<tr><td><span class="pill ${x.sev}">${x.sev==='v'?'Violação':x.sev==='a'?'Atenção':'Info'}</span></td><td>${esc(x.o.e.nome)}<br><small class="note">${esc(x.o.e.equipe)}</small></td><td style="white-space:nowrap">${esc(x.quando)}</td><td>${esc(x.txt)}</td><td>${esc(x.cl)}</td></tr>`).join(''):'<tr><td colspan="5">Nenhum alerta para o filtro e o mês escolhidos.</td></tr>')+'</tbody>'}
+function ptView(ev){
+  const all=$('ptAll').checked,TP={T:'Dia de trabalho',AR:'Trabalho em repouso',TF:'Trabalho em feriado'};
+  const rows=ev.flatMap(o=>o.days.map(r=>({...r,e:o.e}))).filter(r=>all||r.al.length||Math.abs(r.he)>1e-9||r.k!=='T').sort((x,y)=>x.n-y.n);
+  $('ptTab').innerHTML='<thead><tr><th>Data</th><th>Empregado</th><th>Tipo</th><th>Batidas</th><th class="n">Trabalhado</th><th class="n">Previsto</th><th class="n">Diferença</th><th>Folga / 100%</th><th>Alertas</th></tr></thead><tbody>'+(rows.length?rows.map(r=>`<tr><td style="white-space:nowrap">${WDN[wd(r.n)]} ${brs(r.n)}</td><td>${esc(r.e.nome)}</td><td>${TP[r.k]||esc(r.k)}</td><td style="white-space:nowrap">${r.P.map(tt).join(' ')}</td><td class="n">${hm(r.w/60)}</td><td class="n">${r.k==='T'?hm(r.pm/60):'–'}</td><td class="n" style="${r.he<0?'color:var(--warn)':''}">${fx(r.he)}</td><td style="white-space:nowrap">${r.k==='AR'?(r.f!=null?'folga '+brs(r.f):'<b style="color:var(--pink)">'+hm(r.h100)+' a 100%</b>'):''}</td><td>${r.al.map(esc).join('<br>')}</td></tr>`).join(''):'<tr><td colspan="9">Nenhuma ocorrência de ponto neste mês para o filtro.</td></tr>')+'</tbody>'}
+function bhView(E){
+  const rows=E.map(e=>({e,b:banco(e)})).filter(x=>Math.abs(x.b.saldo)>1e-9||x.b.venc);
+  $('bhTab').innerHTML='<thead><tr><th>Empregado</th><th>Equipe</th><th class="n">Saldo</th><th class="n">Vencido (pagar 50%)</th><th>Próximo vencimento</th></tr></thead><tbody>'+(rows.length?rows.map(({e,b})=>`<tr><td>${esc(e.nome)}</td><td>${esc(e.equipe)}</td><td class="n">${hm(b.saldo)}</td><td class="n" style="${b.venc?'color:var(--pink);font-weight:800':''}">${fx(b.venc)}</td><td>${b.prox?br(b.prox.venc)+' · '+hm(b.prox.h):'—'}</td></tr>`).join(''):'<tr><td colspan="5">Nenhum saldo de banco de horas no filtro.</td></tr>')+'</tbody>';
+  const L=Object.values(S.bh).flatMap(o=>Object.values(o||{})).filter(l=>l&&E.some(e=>e.mat===l.mat)).sort((x,y)=>x.data<y.data?1:-1).slice(0,300);
+  $('bhLan').innerHTML='<thead><tr><th>Data</th><th>Empregado</th><th class="n">Horas</th><th>Origem</th><th>Vence</th><th></th></tr></thead><tbody>'+(L.length?L.map(l=>`<tr><td>${br(l.data)}</td><td>${esc(empOf(l.mat)?.nome||l.mat)}</td><td class="n">${hm(+l.h)}</td><td>${esc(l.orig)}</td><td>${+l.h>0?br(addM(l.data,6)):''}</td><td><button class="lnk" data-bhrm="${esc(l.id)}">Excluir</button></td></tr>`).join(''):'<tr><td colspan="6">Sem lançamentos.</td></tr>')+'</tbody>'}
+function cadView(){
+  const E=filtered(),ex=S.emps.filter(e=>e.ex).length;
+  $('exNote').innerHTML=ex?`Os ${ex} empregados marcados com * são exemplo. <button class="lnk" id="exDel">Excluir exemplos</button>`:'';
+  $('empTab').innerHTML='<thead><tr><th>Matrícula</th><th>Nome</th><th>Sexo</th><th>Equipe</th><th>Ciclo</th><th>Horário</th><th class="n">Média semanal</th><th>Horas a mais</th></tr></thead><tbody>'+(E.length?E.map(e=>{const H=hor(e),cs=cicStats(e);return`<tr data-emp="${esc(e.mat)}" style="cursor:pointer"><td>${esc(e.mat)}</td><td>${esc(e.nome)}${e.ex?' *':''}</td><td>${esc(e.sexo)}</td><td>${esc(e.base)} · ${esc(e.equipe)}${e.regime==='EQ'?' · Equatorial':''}</td><td>${esc(e.ciclo)}${cicOf(e)?'':' (inexistente)'} · dia ${offOf(e)+1}</td><td style="white-space:nowrap">${esc(e.h1||'07:00')}–${esc(e.h2||'12:00')} / ${esc(e.h3||'14:00')}–${esc(e.h4||'17:24')}</td><td class="n" style="${cs&&cs.wk>42.01?'color:var(--pink)':''}">${cs?hm(cs.wk):'–'}</td><td>${e.dest==='banco'?'Banco':'Pagar 50%'}</td></tr>`}).join(''):'<tr><td colspan="8">Nenhum empregado.</td></tr>')+'</tbody>';
+  $('cicList').innerHTML=S.cic.map(c=>{const k=cicCheck(c),L=c.p.length,w7=L%7===0,rows=[];for(let i=0;i<L;i+=7)rows.push(c.p.slice(i,i+7));
+    const tn=['A','B'].filter(x=>c['t'+x]).map(x=>`turno ${x} ${c['t'+x].join('–')}`).join(' · ');
+    return `<div><h3>${esc(c.id)}</h3><p class="note" style="margin:0 0 8px">${esc(c.nome||'')}${tn?' · '+esc(tn):''}${c.ferT?' · trabalha nos feriados':''}</p><div class="cyc"><span></span>${w7?WDN.map(x=>`<span style="text-align:center">${x}</span>`).join(''):'<span style="grid-column:span 7">'+L+' dias, repete continuamente</span>'}${rows.map((w,wi)=>`<span>${w7?'Sem '+(wi+1):'Dia '+(wi*7+1)}</span>`+[...w].map((x,di)=>`<button class="cell c-${x==='A'||x==='B'?'T':esc(x)}" data-cy="${esc(c.id)}" data-i="${wi*7+di}" aria-label="Dia ${wi*7+di+1}: ${esc(x)}">${esc(x)}</button>`).join('')).join('')}</div>
+    <p class="note">Média de ${k.med.toFixed(1).replace('.',',')} repousos por semana (mínimo ${k.minw} em qualquer 7 dias) · até ${k.mx} dias seguidos · até ${k.dom} domingo(s) seguido(s) de trabalho · <span class="st ${k.okM?'o':k.okB?'a':'v'}">${k.okM?'atende':k.okB?'atende, mas domingo livre só a cada '+(k.dom+1)+' semanas':'não atende'}</span> · <span class="st ${k.okF?'o':'v'}">${k.okF?'serve para empregadas':'não serve para empregadas'}</span></p>
+    <button class="lnk" data-cydel="${esc(c.id)}">Excluir ciclo</button></div>`}).join('');
+  const F=[...S.fer].sort((x,y)=>x.data<y.data?-1:1);
+  $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td><button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
+function opts(){
+  const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
+  fill($('fBase'),[['','Todas'],...BASES.map(b=>[b,b])]);
+  const eqs=[...new Set(S.emps.filter(e=>!$('fBase').value||e.base===$('fBase').value).map(e=>e.equipe))].sort();fill($('fEq'),[['','Todas'],...eqs.map(x=>[x,x])]);
+  fill($('bhEmp'),[...S.emps].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(e=>[e.mat,e.nome+' · '+e.equipe]));
+  fill($('eBase'),BASES.map(b=>[b,b]));fill($('rBase'),BASES.map(b=>[b,b]));if(!$('rInfo').innerHTML)rTipoCh();fill($('feBase'),[['Todas','Todas as bases'],...BASES.map(b=>[b,b])]);fill($('eCic'),S.cic.map(c=>[c.id,c.id+' · '+c.nome]))}
+/* ---------- persistence ---------- */
+const Q={};
+function w(path,fn){return Q[path]=(Q[path]||Promise.resolve()).then(fn).catch(err=>{const c=err&&err.code;banner(c==='invalid_argument'?'Você tem acesso só de leitura: a alteração não foi salva.':c==='quota_exceeded'?'Limite de armazenamento atingido. Exclua registros antigos.':'Não foi possível salvar agora. Tente de novo.')})}
+async function up(path,data){if(!db)return;const r=db.doc(path);try{await r.update(data)}catch(e){if(e&&e.code==='invalid_argument')await r.set(data);else throw e}}
+function banner(t){const c=$('conn');c.textContent=t;c.classList.toggle('hide',!t)}
+function saveAj(mat,s,v){(S.aj[mat]=S.aj[mat]||{})[s]=v;render();w('aj/'+mat,()=>up('aj/'+mat,{m:{[s]:v}}))}
+function savePt(mat,s,list){(S.pt[mat]=S.pt[mat]||{})[s]=list;const ym=s.slice(0,7);return w('pt/'+mat+'_'+ym,()=>up('pt/'+sid(mat)+'_'+ym,{mat,ym,d:{[s]:list}}))}
+function saveEmp(e){const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e);if(db)w('emps/'+e.mat,()=>db.doc('emps/'+sid(e.mat)).set(e))}
+function delEmp(m){S.emps=S.emps.filter(e=>e.mat!==m);if(db)w('emps/'+m,()=>db.doc('emps/'+sid(m)).delete())}
+function saveCic(c){const i=S.cic.findIndex(x=>x.id===c.id);if(i>=0)S.cic[i]=c;else S.cic.push(c);opts();render();if(db)w('cic/'+c.id,()=>db.doc('cic/'+c.id).set(c))}
+const sid=s=>String(s).normalize('NFD').replace(/[^\w.-]/g,'').slice(0,60)||('x'+Date.now());
+function subPt(){if(!db)return;const y=[ymAdd(mes,-1),mes,ymAdd(mes,1)];if(y.join()===ptYms)return;ptYms=y.join();if(ptUnsub)ptUnsub();
+  ptUnsub=db.collection('pt').where('ym','in',y).onSnapshot(s=>{const P={};for(const d of s.docs){const v=d.data();if(!v||!v.mat)continue;const o=P[v.mat]||(P[v.mat]={});for(const[k,l]of Object.entries(v.d||{}))if(Array.isArray(l))o[k]=l}
+    for(const[m,o]of Object.entries(S.pt))for(const[k,l]of Object.entries(o))if(!y.includes(k.slice(0,7))){(P[m]=P[m]||{})[k]=l}
+    S.pt=P;render()},err=>banner('Falha ao ler as batidas: '+(err&&err.code||'')))}
+async function connect(){
+  try{db=await claude.use('db')}catch(e){db=null}
+  try{dl=await claude.use('downloads')}catch(e){dl=null}
+  if(!dl)$('bCsv').textContent='Copiar CSV';
+  if(!db){banner('Não foi possível conectar ao banco: os lançamentos não serão salvos.');return}
+  const tm=setTimeout(()=>banner('Ainda conectando à base de dados; os números podem estar incompletos.'),10000);
+  let n=0;const done=()=>{if(++n>=5){clearTimeout(tm);if($('conn').textContent.startsWith('Ainda'))banner('')}};
+  const sub=(col,fn)=>{let f=0;db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,v:d.data()})));if(!s.metadata.fromCache&&!f++)done();opts();render()},err=>{done();banner('Falha ao ler '+col+': '+(err&&err.code||''))})};
+  sub('emps',L=>{S.emps=L.map(x=>x.v).filter(v=>v&&v.mat)});
+  sub('cic',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.p&&v.p.length>=1&&v.p.length<=56);S.cic=v.length?v:DEFC.map(c=>({...c}))});
+  sub('fer',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.data);S.fer=v.length?v:DEFF.map(f=>({...f}))});
+  sub('aj',L=>{S.aj={};for(const x of L){const m={};for(const[k,v]of Object.entries(x.v?.m||{}))if(v)m[k]=v;S.aj[x.id]=m}});
+  sub('bh',L=>{S.bh={};for(const x of L){const o={};for(const[k,v]of Object.entries(x.v?.items||{}))if(v&&v.mat)o[k]=v;S.bh[x.id]=o}});
+  subPt()}
+/* ---------- UI ---------- */
+function setView(){const h=(location.hash||'#grade').slice(1);view=['grade','ponto','banco','cadastro','regras'].includes(h)?h:'grade';
+  for(const v of['grade','ponto','banco','cadastro','regras'])$('v-'+v).classList.toggle('hide',v!==view);
+  for(const a of $('tabs').querySelectorAll('a'))a.classList.toggle('on',a.getAttribute('href')==='#'+view);render()}
+function pop(mat,n){const e=empOf(mat);if(!e)return;const o=EV.find(x=>x.e.mat===mat),d=o&&o.D[n],s=ds(n),b=base(e,n),c=d?d.c:b,aj=S.aj[mat]?.[s];
+  const P=$('pop');P.classList.remove('hide');
+  P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(e.nome)}</b><br><span class="note">${WDN[wd(n)]} ${br(s)} · escala prevista: ${esc(COD[b]||b)}</span></div><button class="lnk" id="pX">Fechar</button></div>
+  <p style="margin:8px 0 0">Situação: <b>${esc(COD[c]||c)}</b>${aj&&aj.c?' (ajuste manual)':''}${d&&d.de!=null?' · compensa o repouso trabalhado em '+brs(d.de):''}${d&&d.folga!=null?' · folga obrigatória em '+brs(d.folga):''}</p>
+  <label class="note" style="display:grid;gap:4px;margin-top:10px">Batidas do dia (separadas por espaço)<input id="pPt" value="${esc((S.pt[mat]?.[s]||[]).join(' '))}" placeholder="08:00 12:00 14:00 18:00"></label>
+  <label class="note" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="pEm" ${aj&&aj.em?'checked':''} style="min-height:0;width:18px;height:18px"> Emergência / art. 61 neste dia</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="pri" id="pSv">Salvar</button>${aj&&aj.c?'<button id="pRm">Voltar à escala</button>':''}</div>
+  <p class="note" style="margin:12px 0 0">Mudar o código do dia:</p>
+  <div class="codes">${['T','F','SA','FC','FE','FER','AF','FJ','FI'].map(k=>`<button data-k="${k}" title="${esc(COD[k])}" class="c-${k}">${k}</button>`).join('')}</div>`;
+  const close=()=>P.classList.add('hide');
+  $('pX').onclick=close;
+  $('pSv').onclick=()=>{const l=$('pPt').value.split(/[\s;,]+/).map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>x.padStart(5,'0'));const cur=(S.pt[mat]?.[s]||[]).join(' ');if(l.join(' ')!==cur)savePt(mat,s,l);const em=$('pEm').checked;if(em!==!!(aj&&aj.em))saveAj(mat,s,{...(aj||{}),em,t:aj?.t||Date.now()});else render();close()};
+  if($('pRm'))$('pRm').onclick=()=>{saveAj(mat,s,aj&&aj.em?{em:true}:null);close()};
+  P.querySelectorAll('[data-k]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.k,em=$('pEm').checked;saveAj(mat,s,k===b?(em?{em}:null):{c:k,t:Date.now(),em});close()})}
+function empForm(e){editEmp=e?e.mat:null;$('empTit').textContent=e?'Editar empregado':'Novo empregado';$('eMat').value=e?.mat||'';$('eMat').disabled=!!e;$('eNome').value=e?.nome||'';$('eSexo').value=e?.sexo||'M';$('eBase').value=e?.base||BASES[0];$('eEq').value=e?.equipe||'';$('eReg').value=e?.regime||'CC';$('eDes').value=String(e?offOf(e)+1:1);$('eCic').value=e?.ciclo||S.cic[0]?.id||'';$('eH1').value=e?.h1||'07:00';$('eH2').value=e?.h2||'12:00';$('eH3').value=e?.h3||'14:00';$('eH4').value=e?.h4||'17:24';$('eDest').value=e?.dest||'pagar';$('eDel').textContent='Excluir';delete $('eDel').dataset.c;calcH()}
+const TIPOS=[
+ {id:'com',nome:'Comercial seg a sex (Ligação Nova Multi, Corte e Religação, Seemoney, Plantão moto)',sg:'COM',ciclo:'5x2-SD',n:1,off:[0],h:['07:00','12:00','14:00','17:24']},
+ {id:'emg',nome:'Comercial com acionamento emergencial (Construção, linha viva, poda, TAT)',sg:'CON',ciclo:'5x2-SD',n:1,off:[0],h:['07:00','12:00','14:00','17:24']},
+ {id:'p16',nome:'Plantão 16h: 6 pessoas, turnos 07–15 e 15–23, todos os dias',sg:'P16',ciclo:'PL16-4x2',n:6,off:[0,0,2,2,4,4],h:['07:00','11:00','11:00','15:00']},
+ {id:'p8',nome:'Plantão 8h: 3 pessoas, 08–18 com almoço 12–14, todos os dias',sg:'P8',ciclo:'PL8-2x1',n:3,off:[0,1,2],h:['08:00','12:00','14:00','18:00']}];
+const tipoOf=()=>TIPOS.find(t=>t.id===$('rTipo').value)||TIPOS[0];
+function rInfo(){const t=tipoOf(),n=Math.max(1,+$('rN').value||1),c=S.cic.find(x=>x.id===t.ciclo);
+  $('rInfo').innerHTML=`Ciclo <b>${esc(t.ciclo)}</b>${c?' ('+esc(c.nome)+')':' <span class="st v">ciclo não cadastrado</span>'} · horário ${t.ciclo.startsWith('PL16')?'pelos turnos do ciclo':t.h[0]+'–'+t.h[1]+' / '+t.h[2]+'–'+t.h[3]} · `+(t.n>1?(n%t.n?`<span class="st a">${n} pessoas: com ${t.n} em ${t.n} a escala fecha a cobertura diária</span>`:`${n} pessoas em revezamento (${n/t.n} grupo(s) de ${t.n})`):`${n} pessoa(s), mesma escala`)}
+function rTipoCh(){const t=tipoOf();$('rN').value=t.n;rInfo()}
+function nextMat(){let m=30000;for(const e of S.emps){const v=+e.mat;if(Number.isFinite(v)&&v>=m&&v<90000000)m=v}return m+1}
+function rSave(ev){ev.preventDefault();const t=tipoOf(),n=Math.min(30,Math.max(1,+$('rN').value||1)),b=$('rBase').value;
+  const lines=$('rNomes').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  let eq=$('rEq').value.trim();if(!eq){const pre=b.replace(/^SPOT /,'S').slice(0,3).toUpperCase()+'-'+t.sg+'-';let k=1;while(S.emps.some(e=>e.equipe===pre+p2(k)))k++;eq=pre+p2(k)}
+  let mat=nextMat();const out=[];
+  for(let i=0;i<Math.max(n,lines.length);i++){let l=lines[i]||'',m=null,sx='M';
+    const mm=l.match(/^(\d{3,})\s+(.*)$/);if(mm){m=mm[1];l=mm[2]}
+    const fx=l.match(/^(.*?)\s+([FfMm])$/);if(fx){l=fx[1];sx=fx[2].toUpperCase()}
+    if(!m){while(empOf(String(mat)))mat++;m=String(mat++)}
+    const e={mat:m,nome:l||('Empregado '+(i+1)+' '+eq),sexo:sx,base:b,equipe:eq,regime:$('rReg').value,ciclo:t.ciclo,off:t.off[i%t.off.length],h1:t.h[0],h2:t.h[1],h3:t.h[2],h4:t.h[3],dest:'pagar',ex:false,tipo:t.id};
+    saveEmp(e);out.push(e)}
+  opts();render();$('rNomes').value='';$('rEq').value='';
+  $('rMsg').textContent=out.length+' empregado(s) cadastrado(s) na equipe '+eq+' (matrícula'+(out.length>1?'s ':' ')+out.map(e=>e.mat).join(', ')+'). Veja na aba Escala do mês.'}
+function calcH(){const f={h1:$('eH1').value,h2:$('eH2').value,h3:$('eH3').value,h4:$('eH4').value,ciclo:$('eCic').value},H=hor(f),cs=cicStats(f),wk=cs?cs.wk:5*H.pm/60;
+  $('eCalc').innerHTML=`Jornada de <b>${hm(H.pm/60)}</b> por dia, intervalo de ${hm(H.int/60)}, <b>${hm(wk)}</b> por semana`+(H.pm>540?' · <span class="st v">acima de 9h por dia</span>':'')+(wk>42.01?' · <span class="st v">acima de 42h semanais</span>':'')+(H.int<60&&H.pm>360?' · <span class="st v">intervalo menor que 1h</span>':'')}
+function csv(){const R=rng(mes),days=[];for(let n=R.ma;n<=R.mb;n++)days.push(n);
+  const L=[['Matricula','Nome','Sexo','Base','Equipe','Regime','Ciclo',...days.map(brs),'Trabalhados','Repousos','Minimo','Domingos','MaxSeq','HE50_h','HE100_h','Feriado_h','Alertas'].join(';')];
+  for(const o of EV){const e=o.e;L.push([e.mat,e.nome,e.sexo,e.base,e.equipe,e.regime,e.ciclo,...days.map(n=>o.codes[n]),o.trab,o.rep,o.min,o.dom,o.seq,...[o.he50,o.he100,o.hfer].map(x=>x.toFixed(2).replace('.',',')),o.al.filter(x=>x.sev!=='i').map(x=>x.quando+' '+x.txt).join(' | ')].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'))}
+  return'﻿'+L.join('\r\n')}
+function parseDate(t){t=t.trim();let m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+'-'+p2(m[2])+'-'+p2(m[1]);m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'-'+m[2]+'-'+m[3]:null}
+async function importPt(text){const G={};let bad=0,n=0;
+  for(const l of text.split(/\r?\n/)){if(!l.trim())continue;const p=l.split(/[;\t,]/).map(x=>x.trim().replace(/^"|"$/g,''));const mat=p[0],d=parseDate(p[1]||'');const hs=p.slice(2).filter(x=>/^\d{1,2}:\d{2}(:\d{2})?$/.test(x)).map(x=>x.slice(0,5).padStart(5,'0'));
+    if(!mat||!d||!hs.length||!empOf(mat)){bad++;continue}const k=mat+'|'+d;(G[k]=G[k]||[]).push(...hs);n+=hs.length}
+  const keys=Object.keys(G);let i=0;$('ptMsg').textContent='Salvando…';
+  const docs={};for(const k of keys){const[mat,d]=k.split('|');const l=[...new Set(G[k])].sort();(S.pt[mat]=S.pt[mat]||{})[d]=l;const dk=mat+'_'+d.slice(0,7);(docs[dk]=docs[dk]||{mat,ym:d.slice(0,7),d:{}}).d[d]=l}
+  render();
+  for(const[dk,v]of Object.entries(docs)){i++;$('ptMsg').textContent='Salvando '+i+' de '+Object.keys(docs).length+'…';await w('pt/'+dk,()=>up('pt/'+sid(v.mat)+'_'+v.ym,v))}
+  $('ptMsg').textContent=n+' batidas em '+keys.length+' dias importadas'+(bad?'; '+bad+' linhas ignoradas (matrícula não cadastrada ou formato inválido)':'')}
+/* boot */
+$('fMes').innerHTML=MESES.map(m=>{const[y,mm]=m.split('-');return`<option value="${m}">${MN[+mm-1]}/${y}${m==='2026-12'?' (a partir de 16)':m==='2028-01'?' (até 15)':''}</option>`}).join('');
+mes=HOJE.slice(0,7)<'2026-12'?'2026-12':HOJE.slice(0,7)>'2028-01'?'2028-01':HOJE.slice(0,7);$('fMes').value=mes;$('fHoje').value=HOJE;
+$('fMes').onchange=()=>{mes=$('fMes').value;subPt();render()};
+$('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
+$('fBase').onchange=()=>{opts();render()};$('fEq').onchange=render;$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
+$('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
+$('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(b)pop(b.dataset.m,+b.dataset.d)});
+$('fPt').onsubmit=ev=>{ev.preventDefault();const t=$('ptCsv').value;if(t.trim())importPt(t).then(()=>{$('ptCsv').value=''})};
+$('ptFile').onchange=async()=>{const f=$('ptFile').files[0];if(f){$('ptCsv').value=await f.text()}};
+$('fBh').onsubmit=ev=>{ev.preventDefault();const l={id:'b'+Date.now().toString(36),mat:$('bhEmp').value,data:$('bhData').value,h:+$('bhH').value,orig:$('bhOrig').value.slice(0,120)};if(!l.mat||!l.data||!l.h)return;const k=l.data.slice(0,7);(S.bh[k]=S.bh[k]||{})[l.id]=l;render();w('bh/'+k,()=>up('bh/'+k,{items:{[l.id]:l}}));$('fBh').reset()};
+$('bhClose').onclick=()=>{const items={};let n=0;for(const o of EV)for(const[d,h]of Object.entries(o.bh)){const id='auto-'+sid(o.e.mat)+'-'+d;items[id]={id,mat:o.e.mat,data:d,h:Math.round(h*100)/100,orig:h>0?'Horas a mais (ponto)':'Horas a menos (ponto)'};n++}
+  for(const[id,l]of Object.entries(S.bh[mes]||{}))if(id.startsWith('auto-')&&!items[id]&&EV.some(o=>o.e.mat===l?.mat))items[id]=null;
+  S.bh[mes]={...(S.bh[mes]||{}),...items};render();w('bh/'+mes,()=>up('bh/'+mes,{items}));$('bhMsg').textContent=n+' dias lançados no banco.'};
+$('bhLan').addEventListener('click',ev=>{const id=ev.target.dataset.bhrm;if(!id)return;for(const[m,o]of Object.entries(S.bh))if(o&&o[id]){o[id]=null;w('bh/'+m,()=>up('bh/'+m,{items:{[id]:null}}))}render()});
+for(const id of['eH1','eH2','eH3','eH4','eCic'])$(id).addEventListener('input',calcH);
+$('fEmp').onsubmit=ev=>{ev.preventDefault();const mat=(editEmp||$('eMat').value.trim()).replace(/[^\w.-]/g,'');if(!mat)return;const old=empOf(mat);saveEmp({mat,nome:$('eNome').value.trim(),sexo:$('eSexo').value,base:$('eBase').value,equipe:$('eEq').value.trim(),regime:$('eReg').value,ciclo:$('eCic').value,off:Math.max(0,(+$('eDes').value||1)-1),h1:$('eH1').value,h2:$('eH2').value,h3:$('eH3').value,h4:$('eH4').value,dest:$('eDest').value,ex:old?.ex||false});opts();render();empForm(null)};
+$('eNovo').onclick=()=>empForm(null);
+$('rTipo').innerHTML=TIPOS.map(t=>`<option value="${t.id}">${esc(t.nome)}</option>`).join('');$('rTipo').onchange=rTipoCh;$('rN').oninput=rInfo;$('fRap').onsubmit=rSave;
+$('eDel').onclick=()=>{const b=$('eDel');if(!editEmp)return;if(b.dataset.c){delEmp(editEmp);opts();render();empForm(null)}else{b.dataset.c=1;b.textContent='Confirmar exclusão'}};
+$('empTab').addEventListener('click',ev=>{const r=ev.target.closest('[data-emp]');if(r){empForm(empOf(r.dataset.emp));$('dEmp').open=true;$('dEmp').scrollIntoView({block:'start',behavior:'smooth'})}});
+$('v-cadastro').addEventListener('click',ev=>{const t=ev.target;
+  if(t.id==='exDel'){if(!t.dataset.c){t.dataset.c=1;t.textContent='Confirmar: excluir todos os exemplos';return}for(const e of S.emps.filter(e=>e.ex))delEmp(e.mat);opts();render();return}
+  if(t.dataset.cy){const c={...S.cic.find(x=>x.id===t.dataset.cy)},i=+t.dataset.i;const seq=['T','F',...['A','B'].filter(x=>c['t'+x])],nx=seq[(seq.indexOf(c.p[i])+1)%seq.length];c.p=c.p.slice(0,i)+nx+c.p.slice(i+1);saveCic(c)}
+  if(t.dataset.cydel){const id=t.dataset.cydel;if(S.emps.some(e=>e.ciclo===id)){banner('O ciclo '+id+' está em uso; troque o ciclo desses empregados antes de excluir.');return}S.cic=S.cic.filter(c=>c.id!==id);opts();render();if(db)w('cic/'+id,()=>db.doc('cic/'+id).delete())}
+  if(t.dataset.ferm){const id=t.dataset.ferm;S.fer=S.fer.filter(f=>f.id!==id);render();if(db)w('fer/'+id,()=>db.doc('fer/'+sid(id)).delete())}});
+$('cAdd').onclick=()=>{const id=sid($('cNovo').value.trim());if(!$('cNovo').value.trim()||S.cic.some(c=>c.id===id))return;const L=Math.min(56,Math.max(2,+$('cTam').value||28));saveCic({id,nome:'Novo ciclo',p:L%7===0?'TTTTTFF'.repeat(L/7):'T'.repeat(L-Math.ceil(L*2/7))+'F'.repeat(Math.ceil(L*2/7))});$('cNovo').value=''};
+$('fFer').onsubmit=ev=>{ev.preventDefault();const d=$('feData').value,b=$('feBase').value;if(!d)return;const f={id:d+'-'+sid(b),data:d,desc:$('feDesc').value.trim(),base:b};S.fer=S.fer.filter(x=>x.id!==f.id).concat(f);render();if(db)w('fer/'+f.id,()=>db.doc('fer/'+sid(f.id)).set(f));$('fFer').reset()};
+$('eImp').onclick=()=>{let n=0,bad=0;for(const l of $('eCsv').value.split(/\r?\n/)){const p=l.split(/[;\t]/).map(x=>x.trim());if(p.length<5||!p[0]){if(l.trim())bad++;continue}
+  const bs=BASES.find(b=>b.toLowerCase()===p[3].toLowerCase());if(!bs){bad++;continue}const tm=x=>/^\d{1,2}:\d{2}$/.test(x||'')?x.padStart(5,'0'):null;
+  saveEmp({mat:p[0].replace(/[^\w.-]/g,''),nome:p[1],sexo:/^f/i.test(p[2])?'F':'M',base:bs,equipe:p[4],regime:/^eq/i.test(p[5]||'')?'EQ':'CC',ciclo:S.cic.some(c=>c.id===p[6])?p[6]:S.cic[0]?.id,off:Math.max(0,(+p[7]||1)-1),h1:tm(p[8])||'07:00',h2:tm(p[9])||'12:00',h3:tm(p[10])||'14:00',h4:tm(p[11])||'17:24',dest:/^b/i.test(p[12]||'')?'banco':'pagar',ex:false});n++}
+  opts();render();$('eImpMsg').textContent=n+' importados'+(bad?', '+bad+' linhas ignoradas (base ou formato inválido)':'')};
+$('bCsv').onclick=async()=>{const data=csv(),fn='controle-jornada-'+mes+'.csv';
+  if(dl){try{await dl.save({filename:fn,data});return}catch(e){if(e&&e.code==='declined')return}}
+  try{await navigator.clipboard.writeText(data);$('bCsv').textContent='CSV copiado';setTimeout(()=>$('bCsv').textContent=dl?'Exportar CSV':'Copiar CSV',2000)}catch(e){banner('Não foi possível exportar neste navegador.')}};
+addEventListener('keydown',ev=>{if(ev.key==='Escape')$('pop').classList.add('hide')});
+addEventListener('hashchange',setView);
+S.cic=DEFC.map(c=>({...c}));S.fer=DEFF.map(f=>({...f}));
+opts();empForm(null);setView();connect();
+}
+</script>
+</body>
+</html>

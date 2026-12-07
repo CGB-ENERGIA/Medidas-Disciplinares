@@ -1,0 +1,11 @@
+(()=>{const T=window.__t,S=T.S;const out=[];
+const E=o=>Object.assign({mat:'1',nome:'X',sexo:'M',base:'Bacabal',equipe:'BAC-01',regime:'CC',ciclo:'5x2-SD',desloc:0,h1:'07:00',h2:'12:00',h3:'14:00',h4:'17:24',dest:'pagar'},o);
+const reset=(ref)=>{S.emps=[];S.aj={};S.pt={};S.bh={};S.cic=T.DEFC.map(c=>({...c}));S.fer=T.DEFF.map(f=>({...f}));T.setNH(ref||'2026-12-07')};
+const put=(e)=>{S.emps.push(e);return e};
+const P=(mat,d,...h)=>{(S.pt[mat]=S.pt[mat]||{})[d]=h};
+const A=(mat,d,v)=>{(S.aj[mat]=S.aj[mat]||{})[d]=v};
+const ev=(e,ym)=>T.evalEmp(e,ym);
+const code=(o,d)=>o.codes[T.dn(d)];
+const al=(o,s,sev)=>o.al.filter(x=>x.txt.includes(s)&&(!sev||x.sev===sev));
+const ok=(id,desc,cond,det)=>out.push({id,desc,pass:!!cond,det:cond?'':JSON.stringify(det).slice(0,400)});
+window.__L={T,S,E,reset,put,P,A,ev,code,al,ok,out};})();
