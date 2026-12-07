@@ -3290,7 +3290,7 @@ function menuCentral(m) {
   });
   return grupos;
 }
-let caArea = "", caVista = "";
+let caArea = "", caVista = "", caMenu = "";   // caMenu: item do menu que contém a tela aberta (ex.: Água fica em "Alojamentos e locações")
 const caFrame = () => document.getElementById("ca-frame");
 function caEnviar(msg) { const f = caFrame(); if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin); }
 // Abre a Central na área do ambiente escolhido (a página é criada na primeira vez; trocar de área recarrega o quadro)
@@ -3304,7 +3304,7 @@ function caMostrar(m) {
   }
   const view = state.tab.slice(3);
   if (caArea !== m) { caArea = m; caVista = view; f.src = "central.html?area=" + encodeURIComponent(m) + (view ? "#" + view : ""); }
-  else if (view && view !== caVista) { caVista = view; caEnviar({ tipo: "ir", view }); }
+  else if (view && view !== caVista && view !== caMenu) { caVista = view; caMenu = view; caEnviar({ tipo: "ir", view }); }
 }
 // A Central avisa as telas da área (para o menu) e a tela aberta (para destacar o item certo)
 window.addEventListener("message", e => {
@@ -3313,8 +3313,8 @@ window.addEventListener("message", e => {
   if (m.area !== caArea || !state.user) return;
   if (m.tipo === "ca-menu" && Array.isArray(m.itens)) { CA_MENU[m.area] = m.itens; if (moduloAtual() === m.area) render(); }
   else if (m.tipo === "ca-view" && m.view) {
-    caVista = m.view;
-    if (moduloAtual() === m.area && state.tab !== "ca:" + m.view && (state.tab.startsWith("ca:") || state.tab === "")) { state.tab = "ca:" + m.view; render(); }
+    caVista = m.view; const mv = m.menu || m.view; caMenu = mv;
+    if (moduloAtual() === m.area && state.tab !== "ca:" + mv && (state.tab.startsWith("ca:") || state.tab === "")) { state.tab = "ca:" + mv; render(); }
   }
 });
 
@@ -5365,7 +5365,7 @@ document.addEventListener("click", e => {
   if (b.dataset.rmdv) { const f = state.form; f.desvios = f.desvios.filter(x => x !== +b.dataset.rmdv); atualizarDesvios(); return; }
   if (b.dataset.dvkw) { const f = state.form; f.dvTermo = f.dvTermo === b.dataset.dvkw ? "" : b.dataset.dvkw; f.dvAberto = !!f.dvTermo; atualizarDesvios(true); return; }
   if (b.dataset.login) { entrar(b.dataset.login); return; }
-  if (b.dataset.tab) { menuAbrir(false); state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.tab) { menuAbrir(false); if (b.dataset.tab.startsWith("ca:")) caMenu = ""; state.tab = b.dataset.tab; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.goto) { state.tab = b.dataset.goto; state.filtro = b.dataset.f || state.filtro; state.sel = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.abrir) { state.tab = "fila"; state.filtro = "todas"; state.sel = +b.dataset.abrir; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.hist) { state.tab = "historico"; state.histColab = +b.dataset.hist; render(); window.scrollTo(0, 0); return; }

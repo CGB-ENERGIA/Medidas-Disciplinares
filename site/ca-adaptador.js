@@ -147,8 +147,20 @@
 
   // ---------- conversa com o site principal ----------
   // A Central manda a lista das telas da área (o site monta o menu dele com ela) e avisa a tela aberta.
+  /* Financeiro por assunto: no menu do site entra um item por assunto (Hospedagem e alimentação, Alojamentos e locações...),
+     no lugar das telas soltas; dentro da Central a barra do alto mostra os painéis e as abas daquele assunto */
+  const assuntosMenu = () => {
+    if (typeof ASSUNTOS === "undefined" || typeof assVis !== "function" || (typeof AREA !== "undefined" && AREA && AREA.id === "gerencial")) return null;
+    const G = { hosp: "Financeiro", loc: "Financeiro", banco: "Banco de dados", eqp: "Equipe" };
+    return ASSUNTOS.map(a => { const V = assVis(a); return V.length && (a.k !== "eqp" || (typeof caEqp === "function" && caEqp())) ? [V[0][2][0][1][0], a.nm, a.sub, ico(a.ic), G[a.k]] : null; }).filter(Boolean);
+  };
   const menuDaArea = () => {
     try {
+      const AS = assuntosMenu();
+      if (AS && AS.length) {
+        const resto = PAGS().filter(p => !p.hide && !ETAPA_G.includes(p.g)).map(p => [p.id, p.nm, p.sub || "", ico(p.ic), p.g === "Ajuda" ? "Ajuda" : p.g]);
+        return AS.concat(resto);
+      }
       return PAGS().filter(p => !p.hide && (p.g !== "Equipe" || (typeof caEqp === "function" && caEqp())))
         .map(p => [p.id, p.nm, p.sub || "", ico(p.ic), p.g === "Ajuda" ? "Ajuda" : p.g === "Equipe" ? "Equipe" : p.g]);
     } catch { return []; }
@@ -157,8 +169,8 @@
   const avisar = () => {
     const itens = menuDaArea(), k = JSON.stringify(itens.map(i => i[0]));
     if (k !== ultMenu && itens.length) { ultMenu = k; pai({ tipo: "ca-menu", area, itens }); }
-    let v = ""; try { const p = pag(); v = p.pai || p.id; } catch {}
-    pai({ tipo: "ca-view", area, view: v });
+    let v = "", mn = ""; try { const p = pag(); v = p.pai || p.id; const x = typeof etapaDe === "function" ? etapaDe(p) : null; if (x) { const V = assVis(x.a); mn = V[0][2][0][1][0]; } } catch {}
+    pai({ tipo: "ca-view", area, view: v, menu: mn || v });
   };
   addEventListener("hashchange", () => setTimeout(avisar, 0));
   addEventListener("click", () => setTimeout(avisar, 400));   // ex.: trocar "Ver como" no TI muda as telas do menu
