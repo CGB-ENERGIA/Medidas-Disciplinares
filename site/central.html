@@ -3080,6 +3080,107 @@ html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) .spk ci
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top #hamb.hamb{background:#fff!important;border:1px solid #E2E2E2!important;color:var(--fx-ink)!important;backdrop-filter:none!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top #hamb.hamb:hover{background:#F3F3F3!important}
 </style>
+<style id="fin-cliques-css">
+/* Financeiro (07/12/2026): cartões e gráficos clicáveis — só visual do clique */
+body.area-financeiro:not(.area-gerencial) #main .fc-go{cursor:pointer}
+body.area-financeiro:not(.area-gerencial) #main .lhk-c.fc-go>span:first-child{padding-right:20px}
+body.area-financeiro:not(.area-gerencial) #main .panel{scroll-margin-top:84px}
+body.area-financeiro:not(.area-gerencial) #main table.lgrade .fc-col{background:#FBEBF0!important;box-shadow:inset 1px 0 0 #F3C9D5,inset -1px 0 0 #F3C9D5}
+body.area-financeiro:not(.area-gerencial) #main table.lgrade th.fc-col{color:#7D162A!important}
+body.area-financeiro:not(.area-gerencial) #main .fc-mesbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:#FBEBF0;border:1px solid #F3C9D5;color:#4A4A49;font-size:14px}
+body.area-financeiro:not(.area-gerencial) #main .fc-mesbar b{color:#7D162A}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .fc-mesbar{background:rgba(185,36,84,.14);border-color:rgba(185,36,84,.35);color:inherit}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .fc-mesbar b{color:#F08DAA}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main table.lgrade .fc-col{background:rgba(185,36,84,.18)!important}
+body.area-financeiro:not(.area-gerencial) #main .lhk-c.fc-go{position:relative;transition:transform .15s ease,box-shadow .15s ease}
+body.area-financeiro:not(.area-gerencial) #main .lhk-c.fc-go:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(74,74,73,.16)}
+body.area-financeiro:not(.area-gerencial) #main .lhk-c.fc-on{outline:3px solid #4A4A49;outline-offset:2px}
+body.area-financeiro:not(.area-gerencial) #main .fc-seta{position:absolute;top:10px;right:12px;font-style:normal;font-size:15px;font-weight:700;opacity:.55;transition:opacity .15s,transform .15s}
+body.area-financeiro:not(.area-gerencial) #main .lhk-c.fc-go:hover .fc-seta{opacity:1;transform:translateX(2px)}
+body.area-financeiro:not(.area-gerencial) #main .panel.fc-go{transition:box-shadow .15s ease}
+body.area-financeiro:not(.area-gerencial) #main .panel.fc-go:hover{box-shadow:0 0 0 2px #F3C9D5}
+body.area-financeiro:not(.area-gerencial) #main .fc-dica{margin-left:auto;padding-left:10px;font-size:12px;font-weight:600;color:#B92454;white-space:nowrap}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .fc-dica{color:#F08DAA}
+body.area-financeiro:not(.area-gerencial) #main .fc-go:focus-visible{outline:2px solid #B92454;outline-offset:3px}
+body.area-financeiro:not(.area-gerencial) #main .panel.fc-flash{animation:fcflash 1.6s ease-out}
+@keyframes fcflash{0%{box-shadow:0 0 0 0 rgba(185,36,84,.5)}30%{box-shadow:0 0 0 6px rgba(185,36,84,.3)}100%{box-shadow:0 0 0 0 rgba(185,36,84,0)}}
+@media (prefers-reduced-motion:reduce){body.area-financeiro #main .fc-go,body.area-financeiro #main .fc-seta{transition:none}body.area-financeiro #main .panel.fc-flash{animation:none}}
+</style>
+<script id="fin-cliques">
+/* Financeiro (07/12/2026): cartões e gráficos que ainda não tinham clique passam a levar à informação.
+   Só no Financeiro (fora do Painel gerencial). Não muda dados, cálculos nem cores dos gráficos. */
+(function(){
+  /* [telas, c=cartão | p=quadro, título (começo), destino, quadro para rolar, texto do clique, tipo padrão] */
+  const MAPA=[
+    ['loc-ger|loc-painel','c','Gasto no ano','loc-ger','Gasto da locação mês a mês','Ver o gasto mês a mês'],
+    ['loc-ger|loc-painel','c','Gasto em','loc-ger','Maiores gastos por imóvel','Ver os maiores gastos por imóvel'],
+    ['loc-ger|loc-painel','c','Imóveis ativos','fin-aluguel','Contratos ativos','Ver os contratos ativos'],
+    ['loc-ger|loc-painel','c','Ocupação dos alojamentos','loc-alojp','Ocupação por base','Ver a ocupação por base'],
+    ['loc-ger|loc-painel','c','Custo por morador','loc-alojp','Custo por morador','Ver o custo por morador'],
+    ['loc-ger|loc-painel','c','Contratos a vencer','fin-aluguel','Contratos a vencer','Ver os contratos a vencer'],
+    ['loc-ger|loc-painel','p','Gasto da locação mês a mês','tipo','','Clique na cor para abrir aluguel, luz ou água','al'],
+    ['loc-alojp','p','Do que é feito o custo','tipo','','Clique na cor para abrir aluguel, luz ou água','al'],
+    ['loc-alojp','p','Luz e água mês a mês','tipo','','Clique na cor para abrir luz ou água','en'],
+    ['fin-aluguel','p','Previsto × pago por mês','conf','','Clique no mês para conferir o aluguel dele','al'],
+    ['fin-agua','p','Água por mês','conf','','Clique no mês para conferir as contas de água dele','ag'],
+    ['fin-luz','p','Energia por mês','conf','','Clique no mês para conferir as contas de luz dele','en']
+  ];
+  const TIPO={al:['fin-aluguel','Situação dos pagamentos'],en:['fin-luz','Situação das contas'],ag:['fin-agua','Situação das contas']};
+  const CONF={al:['loc-aluguel','loc'],en:['loc-energia','ener'],ag:['loc-agua','agua']};
+  const MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const M3=MN.map(x=>x.slice(0,3));
+  /* mês do que foi clicado: texto do balão (Janeiro/2026), rótulo (Abr/26) ou a coluna mais perto do clique */
+  function mesNum(nome){const s=String(nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return M3.map(x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'')).indexOf(s.slice(0,3))+1}
+  function mesTxt(s){const m=String(s||'').replace(/<[^>]*>/g,' ').match(/([A-Za-zÀ-ú]{3,})\.?\s*\/\s*(\d{4}|\d{2})\b/);if(!m)return '';const n=mesNum(m[1]);if(!n)return '';const a=m[2].length===2?'20'+m[2]:m[2];return a+'-'+String(n).padStart(2,'0')}
+  function mesUlt(n){const ks=(typeof L_MESES!=='undefined'?L_MESES:[]).filter(k=>+k.slice(5)===n).sort();const y=new Date().getFullYear();return ks.length?ks[ks.length-1]:y+'-'+String(n).padStart(2,'0')}
+  function mesDe(alvo,pan,ev){for(let x=alvo;x&&x!==pan;x=x.parentElement){if(!x.getAttribute)continue;for(const a of ['data-tip','aria-label']){const m=mesTxt(x.getAttribute(a));if(m)return m}const tt=x.querySelector&&x.querySelector(':scope>title');if(tt){const m=mesTxt(tt.textContent);if(m)return m}}
+    const sv=pan.querySelector('svg');if(sv&&ev&&ev.clientX!=null){let best=null,d=1e9;sv.querySelectorAll('text').forEach(tx=>{const n=mesNum(tx.textContent.trim());if(!n||tx.textContent.trim().length>4)return;const b=tx.getBoundingClientRect(),dx=Math.abs(b.left+b.width/2-ev.clientX);if(dx<d){d=dx;best=n}});if(best)return mesUlt(best)}
+    const sm=pan.querySelector('.phd small,.phd .muted');return sm?mesTxt(sm.textContent.replace(/\b([a-zç]+)\/(\d{4})/i,'$1/$2')):''}
+
+  const VENC={'Vencidas':'v','Até 7 dias':'a','8 a 15 dias':'m','16 a 30 dias':'b','Sem dia definido':'n'};
+  const ok=()=>{const b=document.body;return b&&b.classList.contains('area-financeiro')&&!b.classList.contains('area-gerencial')};
+  const tela=()=>(location.hash||'#inicio').slice(1).split('?')[0];
+  const tit=el=>((el.querySelector('span')||el).textContent||'').trim();
+  function marca(el,o){if(el.classList.contains('fc-go'))return;el.classList.add('fc-go');el.tabIndex=0;el.setAttribute('role','link');
+    el.setAttribute('aria-label',o.rot);el.title=o.rot;Object.entries(o.d).forEach(([k,v])=>{el.dataset[k]=v});
+    if(el.classList.contains('lhk-c')){const s=document.createElement('em');s.className='fc-seta';s.setAttribute('aria-hidden','true');s.textContent='→';el.appendChild(s)}
+    else{const h=el.querySelector('.phd');if(h&&!h.querySelector('.fc-dica')){const s=document.createElement('span');s.className='fc-dica';s.textContent=o.dica||'Abrir →';h.appendChild(s)}}}
+  function deco(){if(!ok())return;const M=document.getElementById('main');if(!M)return;const t=tela();
+    MAPA.filter(x=>x[0].split('|').includes(t)).forEach(([,k,ti,dest,rol,rot,def])=>{
+      if(k==='c')M.querySelectorAll('.lhk-c').forEach(c=>{if(c.matches('button,a')||c.closest('button,a'))return;if(tit(c).startsWith(ti))marca(c,{rot,d:{fcgo:dest,fcrol:rol}})});
+      else M.querySelectorAll('.panel').forEach(p=>{const h=p.querySelector('.phd h3');if(h&&h.textContent.trim().startsWith(ti))marca(p,{rot,dica:dest==='tipo'?(ti.startsWith('Do que')?'Clique na cor →':'Clique na cor do mês →'):dest==='conf'?'Clique no mês →':'Abrir →',d:{fcgo:dest,fcrol:rol,fcdef:def||''}})})});
+    if(['fin-aluguel','fin-agua','fin-luz','loc-aluguel'].includes(t)&&typeof LF!=='undefined'&&LF.mes&&!M.querySelector('select[data-lf="mes"]')&&!M.querySelector('.fc-mesbar')){const n=+LF.mes.slice(5);const d=document.createElement('div');d.className='fc-mesbar';d.setAttribute('role','status');
+      d.innerHTML='<span>Mostrando <b>'+MN[n-1]+'/'+LF.mes.slice(0,4)+'</b>, o mês que você clicou no gráfico</span><button type="button" class="btn sm" data-fcmeslimpa>Voltar ao mês mais recente</button>';const u=M.querySelector('.ubar,.etapa-bar,.fhd');(u&&u.parentElement===M?u:M.firstElementChild||M).insertAdjacentElement(u&&u.parentElement===M?'afterend':'beforebegin',d)}
+    if(t==='loc-aluguel'&&typeof LF!=='undefined'&&LF.mes){const tb=M.querySelector("table.lgrade");if(tb){const n=+LF.mes.slice(5);const ths=[...tb.querySelectorAll('thead th')];const ix=ths.findIndex(h=>mesNum(h.textContent.trim())===n&&h.textContent.trim().length<=4);
+      if(ix>=0&&tb.dataset.fcmes!==LF.mes){tb.dataset.fcmes=LF.mes;tb.querySelectorAll('.fc-col').forEach(x=>x.classList.remove('fc-col'));tb.querySelectorAll('tr').forEach(r=>{const c=r.children[ix];if(c)c.classList.add('fc-col')});const w=tb.closest('.tw');const h=ths[ix];if(w&&h){w.scrollLeft=Math.max(0,h.offsetLeft-w.clientWidth/2)}}}}
+    if(t==='fin-venc'&&typeof VFIL!=='undefined')M.querySelectorAll('.lhk-c.vk').forEach(c=>{if(c.matches('button'))return;const f=VENC[tit(c)];if(f==null)return;
+      marca(c,{rot:f==='n'?'Ver as contas sem dia definido':'Mostrar só estas contas na lista',d:{fcf:f}});c.classList.toggle('fc-on',f!=='n'&&VFIL.f===f)})}
+  function rolar(ti,n){const p=[...document.querySelectorAll('#main .panel')].find(x=>{const h=x.querySelector('.phd h3');return h&&h.textContent.trim().startsWith(ti)});
+    if(!p){if((n||0)<4)setTimeout(()=>rolar(ti,(n||0)+1),250);return}
+    p.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});p.classList.remove('fc-flash');void p.offsetWidth;p.classList.add('fc-flash');setTimeout(()=>p.classList.remove('fc-flash'),1700)}
+  function ir(dest,rol){if(location.hash!=='#'+dest)location.hash=dest;if(rol)setTimeout(()=>rolar(rol),300);}
+  function tipoDe(alvo,pan,ev){for(let x=alvo;x&&x!==pan;x=x.parentElement){const s=[x.getAttribute&&x.getAttribute('fill'),x.getAttribute&&x.getAttribute('stroke'),x.getAttribute&&x.getAttribute('style'),typeof x.className==='string'?x.className:(x.className&&x.className.baseVal)].join(' ');
+      const m=s.match(/lh[g]?-(al|en|ag)\b/);if(m)return m[1];const nm=((x.getAttribute&&x.getAttribute('aria-label'))||'').toLowerCase();if(/^aluguel/.test(nm))return 'al';if(/^(luz|energia)/.test(nm))return 'en';if(/^água/.test(nm))return 'ag'}
+    if(ev&&document.elementsFromPoint){for(const x of document.elementsFromPoint(ev.clientX,ev.clientY)){if(!pan.contains(x)||x===pan)continue;const s=[x.getAttribute('fill'),x.getAttribute('stroke'),x.getAttribute('class')].join(' ');const m=s.match(/lh[g]?-(al|en|ag)\b/);if(m)return m[1]}}return ''}
+  function vai(el,alvo,ev){
+    if(el.dataset.fcf!==undefined){const f=el.dataset.fcf;
+      if(f==='n'){VFIL.f='';render();setTimeout(()=>rolar('Sem dia definido'),150);return}
+      VFIL.f=VFIL.f===f?'':f;VFIL.todos=false;render();setTimeout(()=>{const t=document.querySelector('#main .vtab');const p=t&&t.closest('.panel');if(p){p.scrollIntoView({behavior:'smooth',block:'start'})}},150);return}
+    let dest=el.dataset.fcgo,rol=el.dataset.fcrol;
+    if(dest==='tipo'||dest==='conf'){const k=tipoDe(alvo,el,ev)||el.dataset.fcdef||'al',m=mesDe(alvo,el,ev);
+      if(dest==='tipo'){if(m&&typeof LF!=='undefined')LF.mes=m;dest=TIPO[k][0];rol=TIPO[k][1]}
+      else{dest=CONF[k][0];rol='';if(m){if(k==='al'){if(typeof LF!=='undefined')LF.mes=m}else if(typeof LCF!=='undefined'){LTIPO=CONF[k][1];LCF.mes=m;LCE2=null}}}
+      if(location.hash==='#'+dest)render()}
+    ir(dest,rol)}
+  document.addEventListener('click',e=>{if(!ok())return;const el=e.target.closest('#main .fc-go');if(!el)return;
+    const c=e.target.closest('a,button,input,select,textarea,label,[data-lsel],[data-mes],[data-aljd]');if(c&&c!==el&&el.contains(c))return;vai(el,e.target,e)});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-fcmeslimpa]');if(!b||typeof LF==='undefined')return;LF.mes='';render()});
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const el=e.target.closest&&e.target.closest('#main .fc-go');if(!el||e.target!==el||!ok())return;e.preventDefault();vai(el,el)});
+  let pend=false;const roda=()=>{if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;try{deco()}catch(err){}})};
+  function liga(){const M=document.getElementById('main');if(!M){setTimeout(liga,300);return}new MutationObserver(roda).observe(M,{childList:true,subtree:true});roda()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',liga);else liga();
+})();
+</script>
 </head><body>
 <header class="top"><div class="top-in">
   <button class="hamb" id="hamb" type="button" aria-label="Abrir ou fechar o menu"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
