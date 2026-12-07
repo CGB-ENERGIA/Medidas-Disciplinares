@@ -1715,6 +1715,25 @@ button.gu-cel:not(:disabled):hover { border-color: var(--accent); }
 @media (max-width: 720px) { .gu-gaveta { width: 100vw; } .gu-c-ult, .gu-tab th:nth-child(5) { display: none; } .gu-c-per, .gu-tab th:nth-child(3) { display: none; } .gu-busca { max-width: none; } }
 </style>
 
+<style id="tema-fin-shell">
+/* Financeiro (07/12/2026): cabeçalho e menu do site principal com as cores do manual da CGB, como dentro da Central */
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login){--accent:#B92454;--accent-2:#9F183C;--accent-soft:#FBEBF0}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login)::before{display:none!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top{background:#fff!important;background-image:none!important;color:#4A4A49!important;box-shadow:none!important;border-bottom:1px solid #E6E6E6!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::before,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::after{display:none!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .logo-img{content:url(img/logo-cor.png)}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .eyebrow{color:#8a8a89!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top h1{color:#1d1d1d!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub *:not(.selo-teste){color:#6b6b6a!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip){background:#fff!important;border:1px solid #E2E2E2!important;color:#4A4A49!important;box-shadow:none!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip):hover,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip[aria-expanded="true"]{background:#F6F6F6!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .menu-btn .ico{stroke:#4A4A49!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip :is(small,b,.chev){color:#4A4A49!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip .avatar{background:#B92454!important;color:#fff!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"]{background:#FBEBF0!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"] b{color:#7D162A!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"] .mi{background:#B92454!important;color:#fff!important}
+</style>
   <header class="top">
     <button type="button" class="menu-btn" id="menu-btn" data-act="menu-abrir" aria-controls="tabs" aria-expanded="false" aria-label="Abrir menu" title="Menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="marca">
@@ -3921,9 +3940,9 @@ function render() {
       : MOD0 === "contratacoes" ? ({ usuario: "Você abre vagas e acompanha as suas solicitações.", gestor: "Você gerencia o módulo Contratações." })[u.modulos.contratacoes.nivel]
       : u.role === "dp" ? "O DP vê todas as bases e equipes e gerencia o módulo." : u.role === "coordenador" ? "Você vê todas as equipes e autoriza as solicitações." : "Você vê todas as equipes e abre as solicitações.";
     // topo: nome do módulo e seletor de ambiente (só aparece para quem tem mais de um)
-    document.getElementById("marca-eyebrow").textContent = M.eyebrow; document.getElementById("marca-h1").textContent = M.titulo; document.getElementById("marca-sub-txt").textContent = M.sub;
+    document.body.dataset.mod = MOD0 || ""; document.getElementById("marca-eyebrow").textContent = M.eyebrow; document.getElementById("marca-h1").textContent = M.titulo; document.getElementById("marca-sub-txt").textContent = M.sub;
     document.title = M.titulo;
-    if (state.hub) { document.getElementById("marca-eyebrow").textContent = "Sistema CGB"; document.getElementById("marca-h1").textContent = "Ambientes"; document.getElementById("marca-sub-txt").textContent = "Grupo CGB"; document.title = "Ambientes"; }
+    if (state.hub) { document.body.dataset.mod = ""; document.getElementById("marca-eyebrow").textContent = "Sistema CGB"; document.getElementById("marca-h1").textContent = "Ambientes"; document.getElementById("marca-sub-txt").textContent = "Grupo CGB"; document.title = "Ambientes"; }
     const mods = modulosDoUsuario(), sel = document.getElementById("mod-sel");
     sel.hidden = mods.length < 1 || !!u.trocarSenha;
     document.getElementById("mod-pop").innerHTML = mods.map(k => `<button type="button" class="mod-op" data-act="modulo" data-m="${k}" aria-current="${k === MOD0}"><span class="mi">${icone(MODULOS[k].ico)}</span><span><b>${MODULOS[k].nome}</b><small>${MODULOS[k].desc} · ${esc(acessoTxt(k))}</small></span>${k === MOD0 ? '<svg class="mod-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : "<span></span>"}</button>`).join(""); }
