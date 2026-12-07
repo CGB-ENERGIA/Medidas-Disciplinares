@@ -6,8 +6,9 @@ import { comLogin, ok } from "./_lib/auth.js";
 
 export const GET = rota(comLogin(async () => {
   const linhas = await consulta(`
-    select c.chapa, c.nome, c.funcao, c.base, e.setor, e.supervisor, e.coordenador
+    select c.chapa, c.nome, c.funcao, c.base, e.setor, e.supervisor, e.coordenador, g.nome as coordenador_nome
       from colaboradores c left join equipes e using (chapa)
+      left join gestores g on g.chave = e.coordenador
      where c.ativo
      order by c.nome`);
   return ok({ total: linhas.length, colaboradores: linhas });

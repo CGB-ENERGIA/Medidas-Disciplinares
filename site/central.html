@@ -1147,7 +1147,7 @@ a.grc-a{text-decoration:none;color:inherit}
 .etp-t{display:flex;flex-wrap:wrap;gap:6px}.etp-t a{padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:13.5px;white-space:nowrap}
 .etp-t a:hover{border-color:#8d1d31}.etp-t a.on{background:#8d1d31;border-color:#8d1d31;color:#fff}.etp-t a i{font-style:normal;margin-left:4px;padding:0 6px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px}
 .etp-ir{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 16px;border:1px dashed color-mix(in srgb,#8d1d31 45%,transparent);border-radius:14px;color:inherit;text-decoration:none;background:color-mix(in srgb,#8d1d31 4%,transparent)}.etp-ir>span{flex:1}.etp-ir>b{color:#8d1d31;white-space:nowrap}.etp-ir:hover{border-style:solid}
-.ass{margin:0 0 16px;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ass{margin:0 0 16px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .ass-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px}.ass-h>b{font-size:15px;margin-right:auto}
 .ass-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#8d1d31;color:#fff}.ass-ic .ico{width:18px;height:18px}
 .ass-v{display:flex;gap:4px;padding:3px;border-radius:12px;background:color-mix(in srgb,#8d1d31 7%,transparent)}
@@ -1156,7 +1156,8 @@ a.grc-a{text-decoration:none;color:inherit}
 .ass-v a i,.ass-s a i{font-style:normal;margin-left:2px;padding:0 6px;border-radius:9px;background:#c0392b;color:#fff;font-size:11px}
 .ass-b{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:0 12px;border-top:1px solid var(--line)}
 .ass-s{display:flex;gap:2px;flex-wrap:wrap}.ass-s a{padding:10px 12px 8px;border-bottom:3px solid transparent;color:var(--muted);text-decoration:none;font-weight:600;font-size:13.5px}
-.ass-s a{white-space:nowrap}.ass-sh{display:none}.ass-s a.on{color:inherit;border-bottom-color:#8d1d31}.ass-s a:hover{color:inherit}
+.ass-s a{white-space:nowrap}.ass-sh{display:none}.ass-s a{border-radius:8px 8px 0 0}.ass-s a.on{color:#8d1d31;font-weight:700;border-bottom-color:transparent;box-shadow:inset 0 -4px 0 #8d1d31;background:color-mix(in srgb,#8d1d31 8%,transparent)}
+html[data-tema="escuro"] .ass-v{background:rgba(255,255,255,.06)}html[data-tema="escuro"] .ass-s a.on{color:#f4a9b6;box-shadow:inset 0 -4px 0 #d4566c;background:color-mix(in srgb,#d4566c 16%,transparent)}.ass-s a:hover{color:inherit}
 .ass-t{display:flex;gap:4px;margin:6px 0 6px auto;padding:3px;border-radius:999px;border:1px solid var(--line)}.ass-t a{padding:5px 14px;border-radius:999px;color:inherit;text-decoration:none;font-weight:600;font-size:13px}.ass-t a.on{background:#8d1d31;color:#fff}
 @media(max-width:700px){.ass-h>b{width:calc(100% - 44px)}.ass-v{width:100%;overflow-x:auto;scrollbar-width:none}.ass-v a{flex:1;justify-content:center;padding:7px 8px;font-size:12.5px}.ass-v a .ico{display:none}.ass-lg{display:none}.ass-sh{display:inline}
  .ass-s{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.ass-t{margin:0 0 8px}}
@@ -4741,7 +4742,7 @@ const FC_BAN='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAc
 /* ===== Fale Conosco: registro de atendimentos no próprio sistema ===== */
 let FC_ED=null,FC_INI=false;
 const fcPode=()=>!!(DBX&&CAN_EDIT);
-function fcIni(){if(FC_INI)return;FC_INI=true;FC.at.forEach((x,i)=>{if(!x.id)x.id='S'+i;if(x.ar)x.ar=fcAreaN(x.ar)})}
+function fcIni(){if(FC_INI)return;FC_INI=true;try{fcColCarregar().then(()=>{if(FC_COL&&/^#fc-/.test(location.hash))render()})}catch(e){}FC.at.forEach((x,i)=>{if(!x.id)x.id='S'+i;if(x.ar)x.ar=fcAreaN(x.ar)})}
 function fcRecalc(){FC_ULT=Math.max(...FC.at.map(x=>x.d||0))}
 
 /* ===== Fale Conosco 3: responsável, atraso, 1ª resposta, retrabalho, área padronizada e prazos ajustáveis ===== */
@@ -4756,6 +4757,19 @@ async function fcCfgCarrega(){if(FC_CFG_OK||!DBX)return;FC_CFG_OK=true;
 const fcResps=()=>{const A=window.CA_ACESSO||{};return [...new Set(FC.at.map(x=>x.rs).filter(Boolean).concat(A.nome?[A.nome]:[]))].sort((a,b)=>a.localeCompare(b))};
 const fcMeuNome=()=>(window.CA_ACESSO||{}).nome||'';
 const fcRsTag=x=>x.rs?'<span class="fcrs" title="Responsável pelo atendimento">Resp.: '+esc(x.rs)+'</span>':(fcPode()?'<button type="button" class="fcassume" data-fcassume="'+esc(x.id)+'">Assumir</button>':'<span class="fcrs fcrs-sem">sem responsável</span>');
+/* Coordenador atualizado (pedido do usuário, 07/12/2026): o painel mostra o coordenador de HOJE de cada colaborador,
+   tirado do cadastro de equipes (o mesmo dos outros indicadores). O coordenador gravado no atendimento continua salvo (coReg)
+   e é usado quando o colaborador não está no cadastro de ativos. Nada é regravado no banco por causa disso. */
+const FC_LIGA=/^(DE|DA|DO|DAS|DOS|E)$/;
+const FC_COREG=new Set();
+function fcCoNome(c){if(!c||!c.co)return '';const k=fcNz(c.co),reg=[...FC_COREG];
+  const h=reg.find(v=>fcNz(v)===k||fcNz(v).startsWith(k+' '));if(h)return h;
+  const w=fcNz(c.cn).split(' ').filter(p=>p&&!FC_LIGA.test(p));return w.length>=2?(k.split(' ').length>1?k:w[0]+' '+w[1]):c.co}
+const fcCh=v=>String(v||'').replace(/^0+/,'');
+function fcCoAtual(x){if(!FC_COL||!FC_COL.length)return '';let c=x.mat?FC_COL.find(k=>fcCh(k.ch)===fcCh(x.mat)):null;
+  if(!c){const l=FC_COL.filter(k=>k.nm===fcNz(x.nm));if(l.length===1)c=l[0]}return c?fcCoNome(c):''}
+function fcCoAtualiza(){FC.at.forEach(x=>{if(x.coReg===undefined)x.coReg=x.co||'';if(x.coReg)FC_COREG.add(x.coReg)});FC.at.forEach(x=>{x.co=fcCoAtual(x)||x.coReg})}
+function fcCoUm(x){if(!x)return;if(x.coReg===undefined)x.coReg=x.co||'';if(x.coReg&&!FC_COREG.has(x.coReg)){FC_COREG.add(x.coReg);fcCoAtualiza()}x.co=fcCoAtual(x)||x.coReg}
 const fcCoDe=x=>x.co||((FC_COL||[]).find(c=>(x.mat&&c.ch===String(x.mat))||c.nm===fcNz(x.nm))||{}).co||'';
 const fcLimDe=r=>FC_LIM[fcNormSt(r.st)]||[3,7];
 const fcAtrasados=()=>FC.at.filter(x=>fcAberto(x.st)&&fcDiasSt(x)>fcLimDe(x)[1]).sort((p,q)=>fcDesde(p)-fcDesde(q));
@@ -4800,9 +4814,9 @@ function fcGestHtml(){
    '<div class="xg2">'+panel('Pendentes por coordenador','clique para filtrar a lista',tCo)+panel('Pendentes por base','clique para filtrar a lista',tBa)+'</div>'+
    '<div class="xg2">'+panel('Carga por responsável','quem está cuidando dos pendentes',tRs)+panel('Tempo até a 1ª resposta','meta: '+FC_META1+' dia(s)',pr)+'</div>'+
    '<div class="xg2">'+panel('Assuntos que geram retrabalho','os que mais voltam ou se repetem',trt)+panel('Prazos do painel','quando o chamado fica amarelo e vermelho',cfg)+'</div></div>'}
-function fcAplica(o){fcIni();if(o&&o.st)o.st=fcNormSt(o.st);if(o&&o.ar)o.ar=fcAreaN(o.ar);const i=FC.at.findIndex(x=>x.id===o.id);if(o.del){if(i>=0)FC.at.splice(i,1)}else if(i>=0)FC.at[i]=o;else FC.at.push(o);fcRecalc()}
+function fcAplica(o){fcIni();if(o&&o.st)o.st=fcNormSt(o.st);if(o&&o.ar)o.ar=fcAreaN(o.ar);if(o&&!o.del&&FC_COL)fcCoUm(o);const i=FC.at.findIndex(x=>x.id===o.id);if(o.del){if(i>=0)FC.at.splice(i,1)}else if(i>=0)FC.at[i]=o;else FC.at.push(o);fcRecalc()}
 async function fcCarregar(db){let m=false;try{const s=await db.collection('fc_at').get();const docs=s.docs||s;(docs||[]).forEach(d=>{const v=d.data?d.data():d;if(v&&v.j){fcAplica(JSON.parse(v.j));m=true}})}catch(e){}return m}
-async function fcGrava(o){fcIni();if(!o.del){const cur=FC.at.find(x=>x.id===o.id);if(!cur||fcNormSt(cur.st)!==fcNormSt(o.st))o.se=new Date().toISOString();else if(cur.se&&!o.se)o.se=cur.se}fcAplica(o);if(fcPode()){try{await DBX.doc('fc_at/'+o.id).set({j:JSON.stringify(o),em:new Date().toISOString()});return 'ok'}catch(x){toast('Não foi possível salvar para todos ('+(x.message||x.code)+').');return 'erro'}}return 'teste'}
+async function fcGrava(o){fcIni();if(!o.del){const cur=FC.at.find(x=>x.id===o.id);if(!cur||fcNormSt(cur.st)!==fcNormSt(o.st))o.se=new Date().toISOString();else if(cur.se&&!o.se)o.se=cur.se}fcAplica(o);if(fcPode()){try{const sv=Object.assign({},o);if('coReg' in sv){if(sv.co===fcCoAtual(sv))sv.co=sv.coReg;delete sv.coReg}await DBX.doc('fc_at/'+o.id).set({j:JSON.stringify(sv),em:new Date().toISOString()});return 'ok'}catch(x){toast('Não foi possível salvar para todos ('+(x.message||x.code)+').');return 'erro'}}return 'teste'}
 const fcUniq=k=>[...new Set(FC.at.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const fcHoje=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const fcDia=d=>{const x=new Date(d*864e5);return x.toISOString().slice(0,10)};
@@ -4811,7 +4825,8 @@ let FC_COL=null,FC_COL_P=null,FC_AUTO={};
 const fcNz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
 function fcColCarregar(){if(FC_COL_P)return FC_COL_P;
   FC_COL_P=fetch('/api/fc-colaboradores',{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{
-    FC_COL=((j&&j.colaboradores)||[]).map(x=>({ch:String(x.chapa||''),nm:String(x.nome||'').toUpperCase().replace(/\s+/g,' ').trim(),fn:String(x.funcao||'').toUpperCase(),b:x.base||'',ar:fcAreaN(x.setor),sup:String(x.supervisor||'').toUpperCase(),co:String(x.coordenador||'').toUpperCase()})).filter(x=>x.nm);
+    FC_COL=((j&&j.colaboradores)||[]).map(x=>({ch:String(x.chapa||''),nm:String(x.nome||'').toUpperCase().replace(/\s+/g,' ').trim(),fn:String(x.funcao||'').toUpperCase(),b:x.base||'',ar:fcAreaN(x.setor),sup:String(x.supervisor||'').toUpperCase(),co:String(x.coordenador||'').toUpperCase(),cn:String(x.coordenador_nome||'')})).filter(x=>x.nm);
+    fcCoAtualiza();
     const dl=document.getElementById('fcdl-nm');if(dl)dl.innerHTML=fcNomesHtml()}).catch(()=>{FC_COL=null;FC_COL_P=null});
   return FC_COL_P}
 function fcNomesHtml(){const op=(v,l)=>'<option value="'+esc(v)+'"'+(l?' label="'+esc(l)+'"':'')+'>';
@@ -6696,7 +6711,7 @@ PG['fc-painel']=()=>{
    '<div class="xg2">'+panel('Por assunto','clique para filtrar',metaBars(ass.map(g=>({k:g.k,v:g.n,rt:N(g.rows.filter(r=>r.st==='RESOLVIDO').length)+' resolvidos',attr:' data-fas="'+esc(g.k)+'"'})),{fmt:N}))+
    panel('Por área',' ',metaBars(grp(a,x=>x.ar).sort((p,q)=>q.n-p.n).map(g=>({k:g.k||'(sem área)',v:g.n,rt:P(g.n/(a.length||1))})),{fmt:N}))+'</div>'+
    '<div class="xg2">'+panel('Por base','alcance = colaboradores que usaram ÷ colaboradores ativos da base',tabela([{h:'Base',f:r=>'<b>'+fcb(r.b)+'</b>'},{h:'Atendimentos',n:1,f:r=>N(r.n),t:()=>N(a.length)},{h:'Colaboradores',n:1,f:r=>N(r.col)},{h:'Ativos',n:1,f:r=>N(r.at),t:()=>N(ativT)},{h:'Alcance',n:1,f:r=>r.at?P(r.col/r.at):'–'},{h:'Resolvidos',n:1,f:r=>r.n?P(r.res/r.n):'–'}],bases.map(r=>Object.assign(r,{_tr:' data-fb="'+r.b+'" style="cursor:pointer"'+(FF.b===r.b?' class="sel"':'')})),{tot:1}))+
-   panel('Por coordenador','',tabela([{h:'Coordenador',f:r=>'<b>'+esc(r.k)+'</b>'},{h:'Atendimentos',n:1,f:r=>N(r.n)},{h:'Colaboradores',n:1,f:r=>N(r.col)},{h:'Assunto principal',w:1,f:r=>r.top?'<span class="sml">'+esc(r.top.k)+' ('+N(r.top.n)+')</span>':''}],coord.map(r=>Object.assign(r,{_tr:' data-fco="'+esc(r.k)+'" style="cursor:pointer"'+(FF.co===r.k?' class="sel"':'')}))))+'</div>'+
+   panel('Por coordenador',FC_COL?'coordenador de hoje, pelo cadastro de equipes':'',tabela([{h:'Coordenador',f:r=>'<b>'+esc(r.k)+'</b>'},{h:'Atendimentos',n:1,f:r=>N(r.n)},{h:'Colaboradores',n:1,f:r=>N(r.col)},{h:'Assunto principal',w:1,f:r=>r.top?'<span class="sml">'+esc(r.top.k)+' ('+N(r.top.n)+')</span>':''}],coord.map(r=>Object.assign(r,{_tr:' data-fco="'+esc(r.k)+'" style="cursor:pointer"'+(FF.co===r.k?' class="sel"':'')}))))+'</div>'+
    panel('Funções que mais procuram','',metaBars(grp(a,x=>x.fn).sort((p,q)=>q.n-p.n).slice(0,10).map(g=>({k:g.k||'(sem função)',v:g.n,rt:N(new Set(g.rows.map(r=>r.mat||r.nm)).size)+' pessoas'})),{fmt:N}))};
 /* ===== Fale Conosco · visão gráfica (final do painel) ===== */
 const FCV_PAL=['#8d1d31','#1f7a70','#d39a3a','#3e5f86','#6d4a8f','#bf5a70'],FCV_NEU='#b9b0b3';
