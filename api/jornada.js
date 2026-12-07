@@ -3,6 +3,7 @@
 // cada uma com documentos em JSON. As regras (folga obrigatória, repousos, interjornada...) rodam na própria tela.
 //   GET  /api/jornada?col=emps               → { docs: [{ id, data }] }   (pt aceita &ym=2027-01,2027-02: só esses meses)
 //   GET  /api/jornada?conferir=1              → { colab: [...] }  cadastro de colaboradores (chapa, nome, base, sexo, ativo, equipe, tipo) para a tela conferir as escalas
+//   GET  /api/jornada?batidas=2026-11          → { linhas: [[chapa, data, [batidas em minutos]]], chapas: [...], ultimo }  batidas do banco de ponto (he_batidas) de um mês, para a conferência
 //   POST /api/jornada { op, col, id, data }  → op "set" (substitui), "update" (mescla; chave com null é removida) ou "delete"
 // Ver: qualquer pessoa com Horas Extras. Gravar: só o nível "gestor" de Horas Extras.
 import { consulta, rota } from "./_lib/db.js";
@@ -12,6 +13,15 @@ const COLS = ["emps", "cic", "fer", "aj", "bh", "pt", "tp"];
 const LIMITE = 300000;   // bytes de JSON por documento
 
 export const GET = rota(comLogin(async (_req, q) => {
+  if (q.get("batidas")) {
+    const ym = String(q.get("batidas"));
+    if (!/^\d{4}-\d{2}$/.test(ym)) return erro("Mês inválido.", 400);
+    const [linhas, chapas, ult] = await Promise.all([
+      consulta(`select chapa, to_char(data, 'YYYY-MM-DD') as d, batidas from he_batidas where to_char(data, 'YYYY-MM') = $1 and jsonb_array_length(batidas) > 0 order by chapa, data`, [ym]),
+      consulta(`select distinct chapa from he_batidas where to_char(data, 'YYYY-MM') = $1`, [ym]),
+      consulta(`select to_char(max(data), 'YYYY-MM-DD') as d from he_batidas`)]);
+    return ok({ linhas: linhas.map(r => [r.chapa, r.d, r.batidas]), chapas: chapas.map(r => r.chapa), ultimo: ult[0] ? ult[0].d : null });
+  }
   if (q.get("conferir")) {
     const colab = await consulta(`select c.chapa, c.nome, c.funcao, c.base, b.nome as base_nome, c.sexo, c.ativo, e.equipe, e.tipo_equipe as tipo, e.supervisor, e.coordenador, e.setor
       from colaboradores c left join bases b on b.sigla = c.base left join equipes e on e.chapa = c.chapa order by c.chapa`);

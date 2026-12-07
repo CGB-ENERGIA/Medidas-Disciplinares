@@ -39,6 +39,8 @@ button.pri{background:var(--pink);border-color:var(--pink);color:#fff;font-weigh
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:20px}
 .tabs a{color:#cfe0f1;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600}
 .tabs a.on{background:var(--bg);color:var(--ink)}
+.tabs .amb{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#9fb6cc;align-self:center;padding:0 6px 0 16px}
+.tabs .amb:first-child{padding-left:0}
 .note{font-size:13px;color:var(--mut);margin:6px 0 0}
 .msg{padding:10px 14px;border-radius:8px;background:var(--panel);border-left:4px solid var(--warn);margin-bottom:14px;font-size:15px}
 .scroll{overflow-x:auto}
@@ -125,7 +127,8 @@ h3{font-size:17px;margin:0 0 8px}
   </div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" id="tabs">
-    <a href="#grade">Escala do mês</a><a href="#ponto">Ponto e folgas</a><a href="#banco">Banco de horas</a><a href="#cadastro">Cadastro</a><a href="#regras">Regras aplicadas</a>
+    <span class="amb">1 · Definir a escala</span><a href="#tipos">Tipos de equipe e ciclos</a><a href="#cadastro">Colaboradores</a><a href="#grade">Escala do mês</a><a href="#regras">Regras aplicadas</a>
+    <span class="amb">2 · Conferir com o ponto</span><a href="#conf">Conferência</a><a href="#ponto">Detalhe do ponto</a><a href="#banco">Banco de horas</a>
   </nav>
 </header>
 
@@ -182,8 +185,8 @@ h3{font-size:17px;margin:0 0 8px}
     </div>
   </section>
 
-  <section id="v-cadastro" class="sec hide">
-    <details id="dTipos" open style="margin-bottom:16px"><summary>Escala por tipo de equipe e alocação do cadastro</summary>
+  <section id="v-tipos" class="sec hide">
+    <details id="dTipos" open style="margin-bottom:16px"><summary>Escala de cada tipo de equipe</summary>
       <p class="note">Defina o ciclo, o regime e o horário de cada tipo de equipe. Quem estiver no cadastro de colaboradores (com tipo, equipe, supervisor e coordenador) é alocado com a escala do tipo; nos plantões, a posição na equipe define a folga de cada um.</p>
       <div class="f" style="margin:8px 0;padding:10px;border:1px solid var(--line,#3a4a63);border-radius:8px">
       <b>Alterar vários tipos de uma vez</b> <span class="note" id="bN"></span>
@@ -193,12 +196,38 @@ h3{font-size:17px;margin:0 0 8px}
     </div>
     <div class="scroll"><table id="tpTab" style="min-width:980px;white-space:nowrap"></table></div>
     <p class="note" id="tpLeg"></p>
-      <h3 style="margin-top:14px">Alocar colaboradores do cadastro</h3>
+    </details>
+    <div class="two">
+      <div>
+        <h2>Ciclos de escala</h2>
+        <p class="note">Clique nos dias para alternar trabalho (T), repouso (F) e, nos plantões, os turnos A e B. O dia 1 de todo ciclo é a segunda 14/12/2026. O dia inicial do empregado escolhe onde ele entra no ciclo: num ciclo de 28 dias, 1, 8, 15 e 22 escalonam as semanas; no plantão 4x2, 1, 3 e 5 formam as três duplas.</p>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="cNovo" placeholder="Código do novo ciclo"><input type="number" id="cTam" min="2" max="56" value="28" style="width:6em" aria-label="Dias no ciclo"><button id="cAdd">Criar ciclo</button></div>
+      </div>
+      <div id="cicList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px"></div>
+    </div>
+    <div class="two">
+      <form class="f" id="fFer">
+        <h3>Feriados</h3>
+        <div class="row"><label>Data<input type="date" id="feData" required></label><label>Vale para<select id="feBase"></select></label></div>
+        <label>Descrição<input id="feDesc" required></label>
+        <button class="pri" type="submit">Adicionar</button>
+        <p class="note">Lista inicial de feriados nacionais e estadual para conferir; o resumo do projeto deixa os feriados de cada base como pendência. Feriado em dia de trabalho vira FE e não conta como repouso (Cl. 4ª §5). Feriado em dia de repouso não gera folga extra. Inclua os municipais de cada base.</p>
+      </form>
+      <div class="scroll"><table class="stack" id="ferTab"></table></div>
+    </div>
+  </section>
+
+  <section id="v-cadastro" class="sec hide">
+    <details id="dAloc" open style="margin-bottom:16px"><summary>Alocar colaboradores do cadastro na escala</summary>
+      <p class="note">Quem está no cadastro e ainda fora da escala entra com a escala do tipo de equipe (definida na aba anterior), com supervisor, coordenador e prefixo do cadastro.</p>
       <div class="row"><label>Base<select id="alBase"></select></label><label>Tipo<select id="alTipo"></select></label></div>
       <label>Buscar (nome, chapa ou equipe)<input id="alBusca" placeholder="ex.: MA-BCB-E001 ou Maria"></label>
       <p class="note" id="alNote" style="margin:6px 0"></p>
       <div><button class="pri" type="button" id="alTodos">Alocar todos do filtro</button> <span class="note" id="alMsg"></span></div>
       <div class="scroll" style="margin-top:8px"><table class="stack" id="alTab"></table></div>
+    </details>
+    <details id="dConf" open style="margin-bottom:16px"><summary>Conferência com o cadastro de colaboradores</summary>
+      <p class="note" id="cfNote"></p><div class="scroll"><table class="stack" id="cfTab"></table></div>
     </details>
     <div class="two">
       <div>
@@ -233,26 +262,20 @@ h3{font-size:17px;margin:0 0 8px}
       </form>
       </details>
       </div>
-      <div><h2>Conferência com o cadastro</h2><p class="note" id="cfNote"></p><div class="scroll"><table class="stack" id="cfTab"></table></div><h2 style="margin-top:18px">Empregados</h2><p class="note" id="exNote"></p><div class="scroll"><table class="stack" id="empTab"></table></div></div>
+      <div><h2 style="margin-top:18px">Empregados</h2><p class="note" id="exNote"></p><div class="scroll"><table class="stack" id="empTab"></table></div></div>
     </div>
-    <div class="two">
-      <div>
-        <h2>Ciclos de escala</h2>
-        <p class="note">Clique nos dias para alternar trabalho (T), repouso (F) e, nos plantões, os turnos A e B. O dia 1 de todo ciclo é a segunda 14/12/2026. O dia inicial do empregado escolhe onde ele entra no ciclo: num ciclo de 28 dias, 1, 8, 15 e 22 escalonam as semanas; no plantão 4x2, 1, 3 e 5 formam as três duplas.</p>
-        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="cNovo" placeholder="Código do novo ciclo"><input type="number" id="cTam" min="2" max="56" value="28" style="width:6em" aria-label="Dias no ciclo"><button id="cAdd">Criar ciclo</button></div>
-      </div>
-      <div id="cicList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px"></div>
+  </section>
+
+  <section id="v-conf" class="sec hide">
+    <h2>Conferência da escala com o banco de batidas</h2>
+    <p class="note">Compara, dia a dia, o que a escala definida previa (trabalho, repouso, feriado e ajustes) com as batidas de ponto da base de dados: falta, trabalho em folga, atraso, saída antecipada e horas a mais ou a menos. Tolerância de 10 minutos em cada horário. Vale para os colaboradores da escala que passam pelos filtros acima.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:10px 0">
+      <label style="display:flex;flex-direction:column;gap:4px">Mês conferido<select id="cpMes"></select></label>
+      <label style="display:flex;gap:6px;align-items:center;min-height:44px"><input type="checkbox" id="cpSo" checked style="min-height:0;width:20px;height:20px"> Só com divergência</label>
     </div>
-    <div class="two">
-      <form class="f" id="fFer">
-        <h3>Feriados</h3>
-        <div class="row"><label>Data<input type="date" id="feData" required></label><label>Vale para<select id="feBase"></select></label></div>
-        <label>Descrição<input id="feDesc" required></label>
-        <button class="pri" type="submit">Adicionar</button>
-        <p class="note">Lista inicial de feriados nacionais e estadual para conferir; o resumo do projeto deixa os feriados de cada base como pendência. Feriado em dia de trabalho vira FE e não conta como repouso (Cl. 4ª §5). Feriado em dia de repouso não gera folga extra. Inclua os municipais de cada base.</p>
-      </form>
-      <div class="scroll"><table class="stack" id="ferTab"></table></div>
-    </div>
+    <p class="note" id="cpInfo"></p>
+    <div class="kpis" id="cpKpis"></div>
+    <div class="scroll"><table id="cpRes"></table></div>
   </section>
 
   <section id="v-regras" class="sec hide">
@@ -333,7 +356,7 @@ const WORK=new Set(['T','AR','TF']),REST=new Set(['F','SA','FC','FO']),AUS=new S
 const DEFC=[{id:'5x2-SD',nome:'Seg a sex, repouso sáb e dom',p:'TTTTTFF'.repeat(4)},{id:'DS-SEG',nome:'Ter a sáb, repouso dom e seg',p:'FTTTTTF'.repeat(4)},{id:'SS-ROD',nome:'Cobre domingo, domingo livre 1 vez a cada 4 semanas',p:'TTTTFFT'.repeat(3)+'TTTTTFF'},{id:'SS-QZ',nome:'Cobre domingo, domingo livre quinzenal',p:'TTTTFFTTTTTTFF'.repeat(2)},{id:'PL16-4x2',nome:'Plantão 16h: 2 manhãs (07–15), 2 tardes (15–23), 2 folgas',p:'AABBFF',tA:['07:00','15:00'],tB:['15:00','23:00'],ferT:true},{id:'PL16-6S',nome:'Plantão 16h, 6 semanas: domingo livre a cada 3 semanas, sem passar da tarde para a manhã',p:'BBBFAAFFFFBBBBBFAAAFFFBBBFAAAAAAFFAAAFFBBB',tA:['07:00','15:00'],tB:['15:00','23:00'],ferT:true},{id:'PL8-2x1',nome:'Plantão 8h: 2 dias de trabalho, 1 folga (horário do cadastro)',p:'TTF',ferT:true}];
 const DEFF=[['2026-12-25','Natal'],['2027-01-01','Confraternização Universal'],['2027-03-26','Sexta-feira Santa'],['2027-04-21','Tiradentes'],['2027-05-01','Dia do Trabalho'],['2027-07-28','Adesão do Maranhão à Independência (estadual)'],['2027-09-07','Independência'],['2027-10-12','Nossa Senhora Aparecida'],['2027-11-02','Finados'],['2027-11-15','Proclamação da República'],['2027-11-20','Consciência Negra'],['2027-12-25','Natal'],['2028-01-01','Confraternização Universal']].map(([d,n])=>({id:d+'-todas',data:d,desc:n,base:'Todas'}));
 const S={emps:[],cic:[],fer:[],aj:{},pt:{},bh:{},tp:{}};
-let db=null,dl=null,mes='',view='grade',editEmp=null,ptUnsub=null,ptYms='';
+let db=null,dl=null,mes='',view='tipos',editEmp=null,ptUnsub=null,ptYms='';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
@@ -456,7 +479,7 @@ function render(){
   const nv=EV.filter(o=>o.sev==='v').length,fo=EV.reduce((s,o)=>s+o.fo,0),h50=EV.reduce((s,o)=>s+o.he50,0),h100=EV.reduce((s,o)=>s+o.he100,0),bv=E.reduce((s,e)=>s+banco(e).venc,0);
   $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0],[fx(h50),'horas extras 50%'],[fx(h100),'horas com 100%',h100>0],[fx(bv),'banco de horas vencido',bv>0]].map(([v,l,b])=>l==='com violação no mês'?`<button type="button" class="kpi${b?' bad':''}" data-vio style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-expanded="${vioAberto}"><b>${esc(v)}</b><span>${l} · ${vioAberto?'ocultar':'ver quais'}</span></button>`:`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   vioView();
-  if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro')cadView()}
+  if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro'||view==='tipos')cadView();else if(view==='conf')cpView()}
 let vioAberto=false;
 function vioView(){const box=$('vioBox');box.classList.toggle('hide',!vioAberto);if(!vioAberto)return;
   const L=EV.filter(o=>o.sev==='v');
@@ -492,6 +515,54 @@ function ptView(ev){
   const all=$('ptAll').checked,TP={T:'Dia de trabalho',AR:'Trabalho em repouso',TF:'Trabalho em feriado'};
   const rows=ev.flatMap(o=>o.days.map(r=>({...r,e:o.e}))).filter(r=>all||r.al.length||Math.abs(r.he)>1e-9||r.k!=='T').sort((x,y)=>x.n-y.n);
   $('ptTab').innerHTML='<thead><tr><th>Data</th><th>Empregado</th><th>Tipo</th><th>Batidas</th><th class="n">Trabalhado</th><th class="n">Previsto</th><th class="n">Diferença</th><th>Folga / 100%</th><th>Alertas</th></tr></thead><tbody>'+(rows.length?rows.map(r=>`<tr><td style="white-space:nowrap">${WDN[wd(r.n)]} ${brs(r.n)}</td><td>${esc(r.e.nome)}</td><td>${TP[r.k]||esc(r.k)}</td><td style="white-space:nowrap">${r.P.map(tt).join(' ')}</td><td class="n">${hm(r.w/60)}</td><td class="n">${r.k==='T'?hm(r.pm/60):'–'}</td><td class="n" style="${r.he<0?'color:var(--warn)':''}">${fx(r.he)}</td><td style="white-space:nowrap">${r.k==='AR'?(r.f!=null?'folga '+brs(r.f):'<b style="color:var(--pink)">'+hm(r.h100)+' a 100%</b>'):''}</td><td>${r.al.map(esc).join('<br>')}</td></tr>`).join(''):'<tr><td colspan="9">Nenhuma ocorrência de ponto neste mês para o filtro.</td></tr>')+'</tbody>'}
+/* ---------- Conferência da escala com o banco de batidas ---------- */
+const TOLC=10;let BT={},BTok={},BTerr='',BTcarregando='';
+async function carregaBT(ym){if(BTok[ym]||BTcarregando===ym)return;BTcarregando=ym;BTerr='';
+  try{const r=await fetch('/api/jornada?batidas='+ym,{cache:'no-store'});if(r.status===401){try{parent.postMessage({tipo:'sessao'},location.origin)}catch{}}if(!r.ok)throw new Error(r.status===403?'sem permissão para ver o ponto':'erro '+r.status);
+    const d=await r.json();for(const[ch,dt,P]of d.linhas){(BT[chp(ch)]=BT[chp(ch)]||{})[dt]=P}BTok[ym]={chapas:new Set(d.chapas.map(chp)),ultimo:d.ultimo}}
+  catch(e){BTerr='Não foi possível ler o banco de batidas: '+(e.message||e)}
+  BTcarregando='';if(view==='conf')cpView()}
+/* o que a escala previa para o dia: ajuste manual, se houver, senão o ciclo */
+function previsto(e,n){const a=S.aj[e.mat]?.[ds(n)];return a&&a.c?a.c:base(e,n)}
+function cpDia(e,n,P){const ex=previsto(e,n),R=[];
+  if(['FER','AF','FJ','FI'].includes(ex)){if(P.length)R.push({s:'a',t:'Batida em dia de '+(COD[ex]||ex).toLowerCase()});return R}
+  if(ex==='T'||ex==='TF'||ex==='A'||ex==='B'){
+    if(!P.length){R.push({s:'v',t:'Falta ou sem batida em dia de trabalho',k:'falta'});return R}
+    const H=horDia(e,n),{w}=work(P),ent=P[0],sai=P[P.length-1];
+    if(P.length%2)R.push({s:'a',t:'Batidas incompletas ('+P.length+')',k:'inc'});
+    if(ent-H.ent>TOLC)R.push({s:'a',t:'Atraso de '+(ent-H.ent)+' min na entrada ('+tt(ent)+' em vez de '+tt(H.ent)+')',k:'atraso'});
+    if(P.length%2===0&&H.sai-sai>TOLC)R.push({s:'a',t:'Saída '+(H.sai-sai)+' min antes do previsto ('+tt(sai)+' em vez de '+tt(H.sai)+')',k:'atraso'});
+    if(P.length%2===0){const d=w-H.pm;if(d>TOLC)R.push({s:'a',t:'Horas a mais: '+hm(d/60),k:'mais',h:d/60});else if(d<-TOLC)R.push({s:'a',t:'Horas a menos: '+hm(-d/60),k:'menos',h:-d/60})}
+    return R}
+  if(P.length){const {w}=work(P);R.push({s:'v',t:(ex==='FE'?'Trabalhou em feriado':'Trabalhou na folga prevista')+(P.length%2?'':' ('+hm(w/60)+')'),k:'folga',h:w/60})}
+  return R}
+function cpView(){
+  if(!$('cpMes'))return;
+  const hoje=ds(NH).slice(0,7);if(!$('cpMes').options.length){const ms=[];for(let y='2026-10';y<=hoje;y=ymAdd(y,1))ms.push(y);
+    $('cpMes').innerHTML=ms.map(m=>`<option value="${m}">${mesExt(m)}</option>`).join('');$('cpMes').value=ymAdd(hoje,-1)>='2026-10'?ymAdd(hoje,-1):ms[ms.length-1]}
+  const ym=$('cpMes').value;carregaBT(ym);
+  if(BTerr){$('cpInfo').textContent=BTerr;$('cpRes').innerHTML='';$('cpKpis').innerHTML='';return}
+  const I=BTok[ym];if(!I){$('cpInfo').textContent='Lendo o banco de batidas...';$('cpRes').innerHTML='';$('cpKpis').innerHTML='';return}
+  const [y,m]=ym.split('-').map(Number),a=Math.floor(Date.UTC(y,m-1,1)/864e5),b=Math.floor(Date.UTC(y,m,0)/864e5),ult=I.ultimo?dn(I.ultimo):b,ate=Math.min(b,ult);
+  $('cpInfo').innerHTML=`Dias conferidos: ${brs(a)} a ${brs(ate)}${ate<b?' (o banco de batidas só vai até '+brs(ult)+')':''}. A escala usada é a definida hoje; antes de 16/12/2026 vale como simulação, porque o aditivo ainda não estava em vigor.`;
+  const E=filtered(),L=[];let T={n:0,div:0,falta:0,folga:0,atraso:0,mais:0,menos:0,sem:0};
+  for(const e of E){const B=BT[chp(e.mat)]||{},no=!I.chapas.has(chp(e.mat)),r={e,no,prev:0,ok:0,falta:0,folga:0,atraso:0,mais:0,menos:0,dias:[]};
+    if(!no)for(let n=a;n<=ate;n++){const ex=previsto(e,n),P=B[ds(n)]||[],R=cpDia(e,n,P);
+      if(ex==='T'||ex==='TF')r.prev++;
+      if(!R.length){if(ex==='T'||ex==='TF'||P.length)r.ok+=ex==='T'||ex==='TF'?1:0;continue}
+      for(const x of R){if(x.k==='falta')r.falta++;else if(x.k==='folga')r.folga++;else if(x.k==='atraso')r.atraso++;else if(x.k==='mais')r.mais+=x.h;else if(x.k==='menos')r.menos+=x.h}
+      r.dias.push({n,R,P})}
+    r.div=r.dias.length;T.n++;if(no)T.sem++;else if(r.div)T.div++;T.falta+=r.falta;T.folga+=r.folga;T.atraso+=r.atraso;T.mais+=r.mais;T.menos+=r.menos;L.push(r)}
+  $('cpKpis').innerHTML=[[T.n,'empregados conferidos'],[T.div,'com divergência',T.div>0],[T.falta,'faltas ou sem batida',T.falta>0],[T.folga,'dias trabalhados na folga',T.folga>0],[T.atraso,'atrasos ou saídas antecipadas'],[fx(T.mais),'horas a mais'],[fx(T.menos),'horas a menos'],[T.sem,'sem registro no banco de batidas',T.sem>0]].map(([v,l,bd])=>`<div class="kpi${bd?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  const so=$('cpSo').checked,R=L.filter(r=>!so||r.div||r.no).sort((x,y)=>(y.falta+y.folga)-(x.falta+x.folga)||y.div-x.div);
+  $('cpRes').innerHTML='<thead><tr><th>Empregado</th><th>Base · Equipe</th><th>Tipo</th><th class="n">Dias de trabalho previstos</th><th class="n">Faltas</th><th class="n">Trabalho na folga</th><th class="n">Atrasos / saídas</th><th class="n">Horas a mais</th><th class="n">Horas a menos</th><th>Situação</th></tr></thead><tbody>'+
+    (R.length?R.map(r=>{const e=r.e,st=r.no?'<span class="st a">sem registro no banco de batidas</span>':r.falta||r.folga?'<span class="st v">divergente</span>':r.div?'<span class="st a">pequenas diferenças</span>':'<span class="st o">conforme</span>';
+      return`<tr data-cp="${esc(e.mat)}" style="cursor:${r.div?'pointer':'default'}"><td>${esc(e.mat)} · ${esc(e.nome)}</td><td>${esc(e.base)} · ${esc(e.equipe)}</td><td>${esc(String(e.tpe||'').toUpperCase())}</td><td class="n">${r.prev}</td><td class="n">${r.falta||'–'}</td><td class="n">${r.folga||'–'}</td><td class="n">${r.atraso||'–'}</td><td class="n">${fx(r.mais)}</td><td class="n">${fx(r.menos)}</td><td>${st}</td></tr>`+
+      (cpAberto.has(e.mat)?`<tr><td colspan="10" style="background:rgba(255,255,255,.04)">${r.dias.map(d=>`<div style="padding:2px 0"><b>${WDN[wd(d.n)]} ${brs(d.n)}</b> · previsto ${esc(COD[previsto(e,d.n)]||previsto(e,d.n))} · batidas ${d.P.length?d.P.map(tt).join(' '):'nenhuma'} · ${d.R.map(x=>`<span class="st ${x.s}">${esc(x.t)}</span>`).join(' ')}</div>`).join('')}</td></tr>`:'')}).join(''):'<tr><td colspan="10" style="padding:20px">Nenhuma divergência neste mês para o filtro atual.</td></tr>')+'</tbody>'}
+const cpAberto=new Set();
+const mesExt=ym=>['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+ym.slice(5)-1]+'/'+ym.slice(0,4);
+$('cpMes').onchange=()=>cpView();$('cpSo').onchange=cpView;
+$('cpRes').addEventListener('click',ev=>{const tr=ev.target.closest('[data-cp]');if(!tr)return;const m=tr.dataset.cp;cpAberto.has(m)?cpAberto.delete(m):cpAberto.add(m);cpView()});
 function bhView(E){
   const rows=E.map(e=>({e,b:banco(e)})).filter(x=>Math.abs(x.b.saldo)>1e-9||x.b.venc);
   $('bhTab').innerHTML='<thead><tr><th>Empregado</th><th>Equipe</th><th class="n">Saldo</th><th class="n">Vencido (pagar 50%)</th><th>Próximo vencimento</th></tr></thead><tbody>'+(rows.length?rows.map(({e,b})=>`<tr><td>${esc(e.nome)}</td><td>${esc(e.equipe)}</td><td class="n">${hm(b.saldo)}</td><td class="n" style="${b.venc?'color:var(--pink);font-weight:800':''}">${fx(b.venc)}</td><td>${b.prox?br(b.prox.venc)+' · '+hm(b.prox.h):'—'}</td></tr>`).join(''):'<tr><td colspan="5">Nenhum saldo de banco de horas no filtro.</td></tr>')+'</tbody>';
@@ -568,7 +639,7 @@ function confere(e){
 async function carregaCad(){
   try{const r=await fetch('/api/jornada?conferir=1',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();
     CAD=new Map(d.colab.map(c=>[chp(c.chapa),c]));cadErro=''}catch(e){CAD=null;cadErro='Não foi possível ler o cadastro de colaboradores ('+(e.message||'erro')+').'}
-  if(view==='cadastro'){cfView();tpView()}}
+  if(view==='cadastro'||view==='tipos'){cfView();tpView()}}
 function cfView(){
   if(!$('cfTab'))return;
   if(!CAD){$('cfNote').textContent=cadErro||'Lendo o cadastro de colaboradores...';$('cfTab').innerHTML='';return}
@@ -581,8 +652,10 @@ $('cfTab').addEventListener('click',ev=>{const b=ev.target.closest('[data-cf]');
   const base=BASES.find(x=>nrm(x.replace(/^spot /i,''))===nrm(c.base_nome))||BASES.find(x=>nrm(x).startsWith(nrm(c.base_nome))||nrm(c.base_nome).startsWith(nrm(x)))||e.base;
   saveEmp({...e,nome:c.nome,base});render()});
 /* ---------- UI ---------- */
-function setView(){const h=(location.hash||'#grade').slice(1);view=['grade','ponto','banco','cadastro','regras'].includes(h)?h:'grade';
-  for(const v of['grade','ponto','banco','cadastro','regras'])$('v-'+v).classList.toggle('hide',v!==view);
+const VIEWS=['tipos','cadastro','grade','regras','conf','ponto','banco'];
+function setView(){const h=(location.hash||'#tipos').slice(1);view=VIEWS.includes(h)?h:'tipos';
+  for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
+  document.querySelector('.bar').style.display=['tipos','regras'].includes(view)?'none':'';$('kpis').style.display=['tipos','regras','conf'].includes(view)?'none':'';$('fMes').closest('label').style.display=view==='conf'?'none':'';$('fHoje').closest('label').style.display=view==='conf'?'none':'';
   for(const a of $('tabs').querySelectorAll('a'))a.classList.toggle('on',a.getAttribute('href')==='#'+view);render()}
 function pop(mat,n){const e=empOf(mat);if(!e)return;const o=EV.find(x=>x.e.mat===mat),d=o&&o.D[n],s=ds(n),b=base(e,n),c=d?d.c:b,aj=S.aj[mat]?.[s];
   const P=$('pop');P.classList.remove('hide');
