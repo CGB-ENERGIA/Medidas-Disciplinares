@@ -3055,7 +3055,7 @@ const ETAPAS=[
   {n:1,nm:'Atualizar o banco',sub:'Enviar arquivos e ver a situação das bases',ic:'upload',gs:[['',[['atualiz','Enviar arquivos'],['dados','Situação das bases']]]]},
   {n:2,nm:'Conferir e corrigir',sub:'Notas, lançamentos, imóveis e contas',ic:'cad',gs:[['Hospedagem e alimentação',[['verif','Notas'],['lancar','Lançar'],['controle','Pendências']]],['Vencimentos e alojamentos · lançar e conferir',[['loc-venc','Vencimentos'],['loc-cad','Imóveis e alojamentos'],['loc-aluguel','Aluguel'],['loc-agua','Água'],['loc-energia','Luz']]]]},
   {n:3,nm:'Painel financeiro',sub:'Gasto, meta, contas e vencimentos',ic:'moeda',gs:[['Hospedagem e alimentação',[['inicio','Painel geral']]],['Locação',[['loc-ger','Visão geral'],['fin-aluguel','Aluguel'],['fin-agua','Água'],['fin-luz','Luz'],['loc-alojp','Alojamentos'],['fin-venc','Vencimentos']]],['Equipe',[['eqp','Produtividade']]]]},
-  {n:4,nm:'Painel gerencial',sub:'Para coordenadores e supervisores',ic:'gasto',gs:[['',[['ger-res','Resumo'],['onde','Onde se gasta'],['ger-aloj','Alojamentos']]]]}];
+  {n:4,nm:'Painel gerencial',sub:'Hospedagem, alimentação e alojamentos',ic:'gasto',gs:[['',[['onde','Hospedagem e alimentação'],['ger-aloj','Alojamentos e locações']]]]}];
 const ETAPA_G=['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'];
 const etpTem=id=>(id!=='eqp'||caAdm())&&PAGS().some(p=>p.id===id);
 const etpAbas=e=>e.gs.map(([g,as])=>[g,as.filter(([id])=>etpTem(id))]).filter(([,as])=>as.length);
@@ -3698,7 +3698,7 @@ document.addEventListener('click',e=>{const v=e.target.closest('[data-lvis]');
    Mostra as mesmas telas do painel dos coordenadores (Onde se gasta e Alojamentos) com os dados completos do Financeiro. */
 let GSUB='res';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gsub]');if(!b)return;GSUB=b.dataset.gsub;render()});
-PG['ger-ir']=()=>{location.replace('#ger-res');return ''};
+PG['ger-ir']=()=>{location.replace('#onde');return ''};
 PG['ger-ir-antigo']=()=>'<div class="ger-seg">'+hSeg('data-gsub',GSUB,[['res','Resumo'],['onde','Hospedagem · Onde se gasta'],['aloj','Alojamentos']])+'</div>'+(GSUB==='aloj'?PG['ger-aloj']():GSUB==='res'?gerResumo():tx(PG.onde()));
 PG['loc-painel']=()=>{location.replace('#loc-ger');return ''};
 [['fin-aluguel','Aluguel','loc-aluguel'],['fin-agua','Água','loc-agua'],['fin-luz','Luz','loc-energia'],['fin-venc','Vencimentos','loc-venc']].forEach(([id,nm,de])=>{
@@ -6478,7 +6478,7 @@ const AREA=(()=>{let a='';try{a=(new URLSearchParams(location.search).get('area'
     ti:{nm:'Tecnologia (TI)',sub:'Custos, notas e aquisições',gs:['Setor de TI'],ini:'ti-custos'},
     atendimento:{nm:'Atendimento',sub:'Fale Conosco',gs:['Fale Conosco'],ini:'fc-painel'},
     /* Painel gerencial (coordenador, supervisor e gerente): as mesmas telas do Financeiro, com os dados só da equipe (o servidor já manda filtrado) */
-    gerencial:{nm:'Painel gerencial',sub:'Hospedagem e alojamentos da sua equipe',gs:[],ids:['ger-res','onde','ger-aloj'],ini:'ger-res'}};
+    gerencial:{nm:'Painel gerencial',sub:'Hospedagem e alojamentos da sua equipe',gs:[],ids:['onde','ger-aloj'],ini:'onde'}};
   return M[a]?Object.assign({id:a},M[a]):null})();
 /* Painel gerencial aberto por quem vê tudo (administrador e Financeiro): voltar ao Financeiro e "ver como" um coordenador ou supervisor */
 async function gerBarra(){const m=document.getElementById('main');if(!m||document.getElementById('gerComo'))return;const c=(window.CA_ACESSO||{}).como;
