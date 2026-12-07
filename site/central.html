@@ -691,6 +691,22 @@ html[data-tema="escuro"] body[data-ass="loc"] :is(.ass-v a,.ass-s a,.ass-t a,.lh
 .vbk .lhk-c{font:inherit;text-align:left;cursor:pointer;background:var(--surface,#fff);color:var(--fg);transition:border-color .18s ease,background-color .18s ease}
 .vbk .lhk-c:hover{background:color-mix(in srgb,var(--fg,#1d1d1f) 4%,var(--surface,#fff))}
 .vbl-h{margin:14px 0 6px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}.vbl-h small{font-weight:500;font-size:12px}
+
+/* ===== Fase 1 da modernização (07/12/2026) · piloto em Alojamentos e locações: fundo liso, cabeçalho compacto, letras mais leves ===== */
+body[data-ass="loc"] #fundoRede{display:none!important}
+body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub),body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub){background:none!important;color:var(--fg)!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:4px 2px 0!important;min-height:0!important}
+body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub)::before,body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub)::after{display:none!important}
+body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-ic,body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-tag{display:none!important}
+body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) h2,body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-t h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.015em!important;color:var(--fg)!important;margin:0!important}
+body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-t>span,body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-t span{font-size:13.5px!important;font-weight:400!important;color:var(--muted)!important}
+body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-t span b{color:var(--fg)!important;font-weight:600}
+body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-r .btn,body[data-ass="loc"] #main section.upbi>.ubar:not(.fcub) .ubar-r button{background:var(--surface,#fff)!important;color:var(--fg)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+body[data-ass="loc"] #main .panel h3,body[data-ass="loc"] #main .phd h3{font-weight:600!important;letter-spacing:-.01em}
+body[data-ass="loc"] #main .lhk-c span{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:500!important}
+body[data-ass="loc"] #main .lhk-c b{font-weight:600!important}
+body[data-ass="loc"] #main h4{font-weight:600}
+/* celular: os botões do topo não cabiam e cobriam o logo; o seletor Hospedagem/Alimentação/Horários desce para uma segunda linha */
+@media (max-width:560px){body:not(.pat):not(.area-gerencial) header.top .top-dir:has(.modo){flex-wrap:wrap!important;row-gap:6px}header.top .top-dir .modo{order:10;flex:1 0 100%;justify-content:center}body:not(.pat):not(.area-gerencial):has(header.top .top-dir .modo){--top-h:108px}}
 </style>
 <style>/* Layout: faixa vinho fixa com logo e menu lateral (igual Produção CGB e Contratações CGB); velocímetros no topo, estrutura e base, dia a dia, prefixos e envio do SIGA em páginas do menu.
    Identidade CGB: vinho #711424, vinho escuro #4A0B16. Tema único claro, como os demais sistemas. */
@@ -7436,7 +7452,7 @@ function ligarTI(){const m=$('main');if(!m)return;ligarAQ();document.querySelect
       const g=cx.createLinearGradient(tx,ty,x,y);g.addColorStop(0,'rgba('+P+',0)');g.addColorStop(1,'rgba('+P+','+(esc?.85:.7)+')');
       cx.strokeStyle=g;cx.lineWidth=2;cx.lineCap='round';cx.beginPath();cx.moveTo(tx,ty);cx.lineTo(x,y);cx.stroke();
       const r=cx.createRadialGradient(x,y,0,x,y,7);r.addColorStop(0,'rgba('+P+','+(esc?.9:.75)+')');r.addColorStop(1,'rgba('+P+',0)');cx.fillStyle=r;cx.beginPath();cx.arc(x,y,7,0,6.283);cx.fill()}}
-  function passo(t){if(!rodando)return;raf=requestAnimationFrame(passo);if(t-ult<33)return;const dt=Math.min(3,(t-ult)/16.7);ult=t;
+  function passo(t){if(!rodando)return;raf=requestAnimationFrame(passo);if(t-ult<33)return;if(document.body.dataset.ass==='loc')return;const dt=Math.min(3,(t-ult)/16.7);ult=t;
     for(const a of nos){a.x+=a.vx*dt;a.y+=a.vy*dt;if(a.x<-20||a.x>W+20)a.vx*=-1;if(a.y<-20||a.y>H+20)a.vy*=-1}
     if(Math.round(t/1500)!==Math.round((t-33)/1500))liga();
     for(let i=pulsos.length-1;i>=0;i--){const p=pulsos[i];p.t+=p.v*dt;if(p.t>=1){p.b.brilho=1;pulsos.splice(i,1);if(p.vidas>1){const nx=p.b.viz.filter(z=>z!==p.a);const q=nx.length?nx:p.b.viz;if(q.length)pulsos.push({a:p.b,b:q[Math.floor(Math.random()*q.length)],t:0,v:p.v,vidas:p.vidas-1})}}}
