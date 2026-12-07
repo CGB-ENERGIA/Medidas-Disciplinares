@@ -1119,6 +1119,21 @@ body.tal-aberto { overflow: hidden; }
 .cf-sol label { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; font-weight: 600; cursor: pointer; } .cf-sol label:hover { background: var(--accent-soft); }
 .cf-sol label span { flex: 1; } .cf-sol small { color: var(--muted); font-weight: 700; }
 .cf-solw .cf-sol { width: 100%; box-sizing: border-box; } .cf-solw .cf-sol label { display: flex; flex-direction: row; align-items: center; gap: 10px; } .cf-solw .cf-sol input[type=checkbox] { width: 16px; height: 16px; min-width: 16px; padding: 0; margin: 0; flex: none; accent-color: var(--accent); } .cf-solw .cf-sol small { flex: none; }
+.rt-box{display:grid;gap:6px}.rt-cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.rt-l{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.rt-l li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;padding:6px 10px;border:1px solid var(--line,#e6e1e3);border-radius:8px;font-size:13px}.rt-l li.atual{border-color:var(--acc,#8d1d31)}
+.rt-l li.s-nok span{color:#b3261e}.rt-l li.s-ok span{color:#1e7b34}.rt-l li b{min-width:120px}.rt-novo{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.tp-box summary{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;cursor:pointer}.tp-box summary h3{margin:0}.tp-w{overflow:auto;margin-top:8px}
+.tp-box,.tp-w{min-width:0;max-width:100%}.tp-box{grid-template-columns:minmax(0,1fr)}
+@media (max-width:600px){.tp-t,.tp-t tbody{display:block;width:100%;min-width:0!important}.tp-t thead{display:none}.tp-t tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line,#e6e1e3)}.tp-t td{border:0;padding:2px 8px;text-align:left!important}.tp-t td:first-child{grid-column:1/-1}.tp-t td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted,#6b6466);font-weight:600}}
+.tp-t{width:100%;border-collapse:collapse;font-size:13px}.tp-t th,.tp-t td{padding:6px 8px;border-bottom:1px solid var(--line,#e6e1e3);text-align:left;vertical-align:top}.tp-t .n{text-align:right}
+.tp-t tr.tp-at td{background:color-mix(in srgb,var(--acc,#8d1d31) 6%,transparent)}.tp-corr{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px}
+.cx-prev-w{margin:8px 0 0}.cx-rep{margin-top:8px}
+.xlm-ov{position:fixed;inset:0;background:rgba(20,10,12,.45);display:grid;place-items:center;z-index:1000;padding:12px}
+.xlm{background:var(--surface,#fff);color:var(--fg,inherit);border-radius:14px;width:min(780px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.xlm-h,.xlm-f{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line,#e8e1e3)}.xlm-h small{display:block}
+.xlm-f{border-bottom:0;border-top:1px solid var(--line,#e8e1e3);justify-content:flex-end}.xlm-b{overflow:auto;padding:12px 16px;display:grid;gap:10px}
+.xlm-g,.xlm-q{border:1px solid var(--line,#e8e1e3);border-radius:10px;padding:8px 12px;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
+.xlm-g legend,.xlm-q legend{font-weight:700;padding:0 4px}.xlm-at{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.xlm .check{display:flex;gap:8px;align-items:center;min-height:32px}
 </style>
 <style id="lk-css">
 /* ===== Links de inscrição ===== */
@@ -1482,7 +1497,63 @@ function rotuloAtual(c) {
   if (a.tipo === "pend") return [`${ENOME[a.k]} pendente`, "p-warn"];
   return [ENOME[a.k], "p-acc"];
 }
-const paradoHa = c => dias(c.atualizadoEm || c.data);
+/* ===== Dias parados em dias úteis e tempo em cada etapa (pedido de 07/12/2026) =====
+   Dias úteis = segunda a sexta. Quem entra numa etapa na sexta e ainda está nela na segunda conta 1 dia útil.
+   c.tempos guarda cada passagem por etapa: { k: etapa, de: entrada, ate: saída (vazio = etapa atual) }, com marcas:
+   est = estimado pelo histórico (processos de antes deste controle), desf = volta por "desfazer", corr = data corrigida à mão (guarda a original).
+   O registro só cresce: avançar, voltar ou desfazer fecha o período aberto e abre outro, nada é apagado. */
+const diaN = s => { const [y, m, d] = String(s).slice(0, 10).split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const uteisAte = n => { const sem = Math.floor((n + 1) / 7); let q = sem * 5; for (let x = sem * 7; x <= n; x++) { const w = ((x + 4) % 7 + 7) % 7; if (w !== 0 && w !== 6) q++; } return q; };   // dia 0 = 01/01/1970 (quinta)
+function diasUteis(a, b = HOJE) { if (!a) return null; const x = diaN(a), y = diaN(b || HOJE); return y <= x ? 0 : uteisAte(y) - uteisAte(x); }
+const tpChave = c => { const a = etapaAtual(c); return a.tipo === "pronto" ? "pronto" : a.k; };
+const tpNome = k => k === "pronto" ? "Pronto para admissão" : ENOME[k] || k || "—";
+const tpAtivo = c => c && (c.situacao === "andamento" || c.situacao === "suspenso");
+// Processos de antes deste controle: refaz a linha do tempo pelas alterações de etapa guardadas no histórico (valor de antes e de depois)
+function tpReconstroi(c) {
+  const S = JSON.parse(JSON.stringify(c.etapas || {})), pts = [], H = c.hist || [];
+  for (const h of H) {
+    if (h.tp !== "et" || !h.k || !h.d) continue;
+    pts.push({ d: h.d, k: tpChave({ ...c, etapas: S }) });
+    let ant;
+    if (h.rev) { const o = H.find(x => x.d === h.ref); if (!o) continue; ant = o.dep; } else ant = h.ant;
+    if (ant) S[h.k] = JSON.parse(JSON.stringify(ant)); else delete S[h.k];
+  }
+  const ini = (c.data || HOJE).slice(0, 10) + "T12:00:00.000Z";
+  const L = [{ k: tpChave({ ...c, etapas: S }), de: ini, est: 1 }];
+  pts.reverse().forEach(p => { const u = L[L.length - 1]; if (p.k !== u.k && p.d > u.de) { u.ate = p.d; L.push({ k: p.k, de: p.d, est: 1 }); } });
+  const u = L[L.length - 1];
+  // Alterações antigas (sem o "antes e depois") e a importação da planilha também podem ter mudado a etapa: por cautela,
+  // a entrada na etapa atual não fica antes da última delas (assim o tempo parado nunca sai maior do que o real)
+  const leg = H.filter(h => !h.tp && h.d && (/^Importado/.test(h.t || "") || (ETAPAS.some(e => String(h.t || "").startsWith(e.n + ":")) && !/: (observação|clínica|data da atualização|entrevistador|responsável)/i.test(h.t || "")))).map(h => h.d).sort().pop() || "";
+  if (u.de === ini && !leg && c.atualizadoEm && tpAtivo(c)) u.de = c.atualizadoEm.slice(0, 10) + "T12:00:00.000Z";   // sem nada registrado: vale a última movimentação, como era antes
+  else if (leg > u.de) { if (L.length > 1 && L[L.length - 2].ate === u.de) L[L.length - 2].ate = leg; u.de = leg; }
+  if (!tpAtivo(c) && c.situacao !== "banco") u.ate = (c.dataFim || c.atualizadoEm || HOJE).slice(0, 10) + "T12:00:00.000Z";
+  return L;
+}
+const TPC = new WeakMap();
+function tempos(c) {
+  if (!c) return [];
+  if (c.tempos && c.tempos.length) return c.tempos;
+  if (!TPC.has(c)) TPC.set(c, tpReconstroi(c));
+  return TPC.get(c);
+}
+// Período aberto da etapa atual (só se ainda bate com a etapa de agora)
+const tpAberto = c => { const L = tempos(c), u = L[L.length - 1]; return u && !u.ate && u.k === tpChave(c) ? u : null; };
+// Dias úteis parado na etapa atual (todas as telas, filtros, alertas e o Excel usam esta conta)
+const paradoHa = c => { if (!tpAtivo(c)) return dias(c.atualizadoEm || c.data); const u = tpAberto(c); return diasUteis(u ? u.de : (c.atualizadoEm || c.data)); };
+const paradoCorrido = c => { const u = tpAtivo(c) ? tpAberto(c) : null; return dias(u ? u.de : (c.atualizadoEm || c.data)); };
+const entradaEtapa = c => { const u = tpAtivo(c) ? tpAberto(c) : null; return u ? u.de.slice(0, 10) : ""; };
+// Próximo registro de tempos ao salvar: fecha o período aberto quando a etapa muda e abre o da nova etapa (sem duplicar)
+function tpProximo(velho, novo, hm) {
+  const L = (velho ? tempos(velho) : []).map(x => ({ ...x })), agora = new Date().toISOString();
+  const ab = L.length && !L[L.length - 1].ate ? L[L.length - 1] : null;
+  if (!tpAtivo(novo)) { if (ab) ab.ate = agora; return L; }
+  const k = tpChave(novo);
+  if (ab && ab.k === k) return L;
+  if (ab) ab.ate = agora;
+  L.push({ k, de: agora, ...(hm && hm.rev ? { desf: 1 } : {}) });
+  return L.slice(-120);
+}
 const diasTxt = p => p == null ? "—" : `${p} d`;
 function alertas(c) {
   const out = [], et = c.etapas || {};
@@ -1490,7 +1561,7 @@ function alertas(c) {
   const n = ETAPAS.find(e => et[e.k]?.s === "nok");
   if (n) out.push({ lv: "crit", t: `${n.n}: ${rotSt(n.k, "nok").toLowerCase()}. Encerre o processo ou registre nova avaliação` });
   const p = paradoHa(c);
-  if (!out.length && p != null && p > PARADO) out.push({ lv: "info", t: `Sem movimentação há ${p} dias` });
+  if (!out.length && p != null && p > PARADO) out.push({ lv: "info", t: `Parado há ${p} dias úteis na etapa atual` });
   return out;
 }
 const urgente = c => alertas(c).some(a => a.lv !== "info");
@@ -1663,6 +1734,7 @@ function salvarCand(c, txt, extra) {
   let hm = null; if (extra && extra._h) { hm = extra._h; extra = { ...extra }; delete extra._h; }   // _h: dados da alteração, para poder desfazer
   if (txt) { o.hist = [{ d: new Date().toISOString(), t: txt, u: uid || "", ...(hm || {}) }, ...(o.hist || [])].slice(0, 40); }
   Object.assign(o, extra || {});
+  if (!(extra && "tempos" in extra)) { try { o.tempos = tpProximo(getCand(c.id), { ...o, id: c.id }, hm); } catch (e) { }}
   const novo = { id: c.id, ...o };
   if (o.situacao === "andamento" || o.situacao === "suspenso" || o.situacao === "banco") { state.fin.delete(c.id); state.cand.set(c.id, novo); }
   else { state.cand.delete(c.id); state.fin.set(c.id, novo); }
@@ -1676,6 +1748,9 @@ const novoId = p => p + Date.now().toString(36) + Math.random().toString(36).sli
 
 /* ===================== Ações de negócio ===================== */
 // Única regra de ordem: a RP só recebe resultado, agendamento ou pendência depois que todas as etapas obrigatórias anteriores foram feitas (ou marcadas "não se aplica"). As demais etapas não têm restrição.
+// Todas as etapas obrigatórias anteriores à RP que ainda não foram feitas (aprovadas ou "não se aplica")
+function faltaRP(c) { const i = ETAPAS.findIndex(e => e.k === "req"); return ETAPAS.slice(0, i).filter(e => !e.opc && !feito(c.etapas?.[e.k])); }
+const faltaTxt = (c, e) => { const v = c.etapas?.[e.k]; return e.n + (!v ? " (sem registro)" : v.s === "nok" ? ` (${rotSt(e.k, "nok").toLowerCase()}${v.d ? " em " + br(v.d) : ""})` : v.s === "ag" ? " (agendada)" : v.s === "pend" ? " (pendente)" : ""); };
 function etapaBloqueante(c, k) {
   if (k !== "req") return null;
   const i = ETAPAS.findIndex(e => e.k === k);
@@ -1736,16 +1811,17 @@ function setEtapa(c, k, patch, silencioso) {
   const antes = et[k] || {};
   if (patch && patch.s && patch.s !== antes.s) {
     const b = etapaBloqueante(c, k);
-    if (b) { if (!silencioso) toast(`A RP só pode ser preenchida depois de concluir todas as etapas anteriores. Falta: "${b.n}" (ou marque como não se aplica).`); return false; }
+    if (b) { if (!silencioso) toast(`A RP só libera com as etapas anteriores concluídas. Falta: ${listaTxt(faltaRP(c).map(e => faltaTxt(c, e)))}.`); return false; }
   }
   let v;
   if (patch === null) { delete et[k]; v = null; }
-  else { v = { ...antes, ...patch }; if (v.s !== "ag" && patch.d === undefined) v.d = HOJE; if (!v.d) delete v.d; if (!v.t) delete v.t; if (!v.mot) delete v.mot; if (!v.sol) delete v.sol; et[k] = v; }
+  else { v = { ...antes, ...patch }; if (k === "ta" && antes.s === "ag" && antes.d && patch.s && patch.s !== "ag") v.ag = antes.d; if (patch.s === "ag") delete v.ag; if (v.s !== "ag" && patch.d === undefined) v.d = HOJE; if (!v.d) delete v.d; if (!v.t) delete v.t; if (!v.mot) delete v.mot; if (!v.sol) delete v.sol; et[k] = v; }
   const c2 = { ...c, etapas: et };
   const mA = metaAlt("et", k, c.etapas?.[k], v);
   let txt = `${ENOME[k]}: ` + (v ? (v.s === "ag" ? `agendado para ${br(v.d)}` : v.s === "pend" && v.sol && !v.mot ? `solicitado em ${br(v.d)}, aguardando retorno` : v.s === "pend" ? `pendente${v.mot ? `: ${v.mot}` : ""}${v.t ? ` (${v.t})` : ""}` : rotSt(k, v.s).toLowerCase()) : "resultado removido");
   if (patch && patch.t !== undefined && !patch.s) txt = `${ENOME[k]}: observação "${patch.t}"`;
   if (patch && patch.d !== undefined && !patch.s && v && v.s !== "ag") txt = `${ENOME[k]}: data da atualização ${patch.d ? br(patch.d) : "removida"}`;
+  if (k === "ta" && v && v.rt && patch && patch.s) txt = patch.rt ? `${ENOME[k]}: reteste ${v.rt} agendado para ${br(v.d)}` : `${ENOME[k]} (reteste ${v.rt}): ` + txt.slice(ENOME[k].length + 2);
   // Automação: Integração CGB realizada sem reprovações → conclui a contratação
   if (k === "icgb" && v?.s === "ok" && !ETAPAS.some(e => et[e.k]?.s === "nok") && c.situacao === "andamento" && !podeRestrita()) {
     salvarCand(c2, txt, mA);
@@ -1756,7 +1832,7 @@ function setEtapa(c, k, patch, silencioso) {
     return concluir(c2, txt + " · contratação concluída automaticamente", v.d);
   }
   salvarCand(c2, txt, mA);
-  if (!silencioso && v?.s === "nok") toast(`${ENOME[k]}: ${rotSt(k, "nok").toLowerCase()}. Use "Encerrar como reprovado" para fechar o processo.`);
+  if (!silencioso && v?.s === "nok") toast(k === "ta" && (v.rt || 0) < RT_MAX ? `${ENOME[k]}: reprovado. Se o candidato for refazer, agende o reteste ${(v.rt || 0) + 1} (restam ${RT_MAX - (v.rt || 0)}); senão, encerre o processo.` : `${ENOME[k]}: ${rotSt(k, "nok").toLowerCase()}. Use "Encerrar como reprovado" para fechar o processo.`);
 }
 // Qual vaga um candidato sem vínculo preenche: 1º mesmo CT e solicitante; 2º mesmo CT. Sem CT igual, não fecha nenhuma.
 const mesmoSol = (a, b) => { const x = norm(a), y = norm(b); return !!(x && y && (x.includes(y) || y.includes(x))); };
@@ -1783,9 +1859,12 @@ function concluir(c, txt, data, silencioso) {
   if (!silencioso) toast(`Contratação de ${c.nome.split(" ")[0]} concluída.${msgVaga}`);
 }
 function encerrar(c, motivo, etapa, texto) {
-  const t = motivo === "Reprovado na etapa" ? `Processo cancelado: reprovado em ${ENOME[etapa] || "etapa"}` : `Processo cancelado: ${motivo}${texto ? ` (${texto})` : ""}`;
   const extra = { situacao: "cancelado", dataFim: HOJE, motivoCancel: motivo, motivoTexto: texto || "" };
-  if (motivo === "Reprovado na etapa" && etapa) extra.etapaCancel = etapa; else extra.etapaCancel = "";
+  const rep = motivo === "Reprovado na etapa" ? repEscolhidas(c, etapa) : [];
+  extra.etapaCancel = rep.length ? rep[0].k : "";          // principal (relatórios antigos); todas ficam em reprovas
+  extra.reprovas = rep;
+  const desf = nokLista(c); if (desf.length) extra.desfavoraveis = desf;   // retrato de todos os resultados desfavoráveis no dia do encerramento
+  const t = "Processo cancelado: " + motivoTxt({ ...c, ...extra });
   salvarCand(c, t, extra);
   toast(`Processo de ${c.nome.split(" ")[0]} encerrado e enviado ao histórico.`);
 }
@@ -2049,7 +2128,7 @@ function resultadoTxt(x) {
   if (x.situacao === "suspenso") return "Suspenso";
   if (x.situacao === "banco") { const u = chegouAte(x); return `No Banco de talentos desde ${br(x.dataBanco)}${u ? `, aprovado até ${u.n}` : ""}`; }
   if (x.situacao === "concluido") { const a = state.rm.pronto ? admissaoDe(x) : null; return "Contratado" + (a ? `, admitido em ${br(a.adm)}` + (a.sit === "demitido" ? ` e desligado em ${br(a.dem)} (${motRM(a).toLowerCase()})` : ", segue na empresa") : ""); }
-  if (x.motivoCancel === "Reprovado na etapa" && x.etapaCancel) return `Reprovado em ${ENOME[x.etapaCancel]} (${rotSt(x.etapaCancel, "nok").toLowerCase()})`;
+  if (x.motivoCancel === "Reprovado na etapa") return motivoTxt(x).replace(/^Reprovado: /, "Reprovado em ").replace(/ · .*$/, "");
   if (!x.motivoCancel || x.motivoCancel === "Não informado") return "Cancelado, sem motivo registrado";
   return `Cancelado: ${x.motivoCancel.toLowerCase()}${x.motivoTexto ? ` (${x.motivoTexto})` : ""}`;
 }
@@ -3564,6 +3643,31 @@ const docsLista = () => (state.docsLista && state.docsLista.length ? state.docsL
 function msgEntrevista(c, v) {
   return `Olá, ${titulo(String(v.resp || "").split(" ")[0])}! Entrevista marcada com ${titulo(c.nome)}, candidato(a) à vaga de ${titulo(c.funcao || "")}${c.base ? " em " + titulo(baseNome(c.base)) : ""}, para ${v.d ? br(v.d) : "data a confirmar"}${v.hora ? " às " + v.hora : ""}. O RH acompanha pelo site Contratações CGB.`;
 }
+/* Retestes do Teste de atenção (psicotécnico): até 3, cada um com agendamento e resultado próprios, na mesma etapa.
+   A etapa guarda a tentativa atual (rt = número do reteste; 0 = avaliação inicial) e as anteriores em tent, sem sobrescrever. */
+const RT_MAX = 3;
+const tentTa = v => { v = v || {}; return [...(v.tent || []), ...(v.s ? [{ n: v.rt || 0, d: v.d, s: v.s, t: v.t, hora: v.hora, ag: v.ag, atual: 1 }] : [])]; };
+const rtRot = n => n ? `Reteste ${n}` : "Avaliação inicial";
+const rtRes = x => x.s === "ag" ? `Agendado para ${br(x.d)}${x.hora ? " às " + x.hora : ""}` : x.s === "ok" || x.s === "nok" ? rotSt("ta", x.s) + (x.d ? " · " + br(x.d) : "") + (x.ag ? ` (agendado para ${br(x.ag)})` : "") : x.s === "pend" ? "Pendente" : x.s === "na" ? "Não se aplica" : "—";
+const rtTxt = v => tentTa(v).map(x => `${rtRot(x.n)}: ${rtRes(x)}`).join("; ");
+function blocoRetestes(c, v, ed) {
+  v = v || {}; const usados = v.rt || 0;
+  if (!usados && v.s !== "nok") return "";                    // só aparece quando precisa
+  const novo = ed && v.s === "nok" && usados < RT_MAX, prox = usados + 1;
+  return `<div class="et-extra rt-box"><div class="rt-cab"><b>Tentativas</b><small class="muted">Retestes usados: ${usados} de ${RT_MAX} · ${RT_MAX - usados ? `restam ${RT_MAX - usados}` : "nenhum disponível"}</small></div>
+    <ol class="rt-l">${tentTa(v).map(x => `<li class="${x.atual ? "atual " : ""}s-${x.s || ""}"><b>${rtRot(x.n)}</b><span>${rtRes(x)}</span>${x.t ? `<small class="muted">${esc(x.t)}</small>` : ""}</li>`).join("")}</ol>
+    ${novo ? `<div class="rt-novo"><label>Data do reteste ${prox}<input type="date" id="rt-data"></label><button type="button" class="btn sm" data-reteste="${prox}">Agendar reteste ${prox}</button></div>` : ""}
+    ${v.s === "nok" && usados >= RT_MAX ? `<small class="pend-mot">Os ${RT_MAX} retestes já foram usados: reprovação definitiva. O motivo fica disponível para encerrar o processo.</small>` : ""}</div>`;
+}
+function agendarReteste(c, n, data) {
+  const v = c.etapas?.ta || {};
+  if (v.s !== "nok") { toast("O reteste só abre depois de um resultado reprovado."); return; }
+  if ((v.rt || 0) + 1 !== n || n > RT_MAX) { toast(`Limite de ${RT_MAX} retestes por candidato.`); return; }
+  if (!data) { toast("Escolha a data do reteste."); document.getElementById("rt-data")?.focus(); return; }
+  const ant = { n: v.rt || 0, s: v.s, ...(v.d ? { d: v.d } : {}), ...(v.ag ? { ag: v.ag } : {}), ...(v.t ? { t: v.t } : {}), ...(v.hora ? { hora: v.hora } : {}) };
+  setEtapa(c, "ta", { s: "ag", d: data, rt: n, tent: [...(v.tent || []), ant], t: "", hora: undefined });
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-reteste]"); if (!b || !state.sel) return; e.preventDefault(); if (!pode()) return; const c = getCand(state.sel); if (c) agendarReteste(c, +b.dataset.reteste, document.getElementById("rt-data")?.value || ""); });
 function extraEtapa(c, e, v) {
   v = v || {};
   if (e.k === "ent") return `<div class="et-extra"><label>Entrevistador<input type="text" id="en-resp" list="dl-sol" value="${esc(v.resp || "")}" placeholder="Quem vai entrevistar"></label>
@@ -4993,7 +5097,7 @@ function itemCand(c) {
   return `<div class="item" ${state.sel === c.id ? 'aria-current="true"' : ""}>
     ${pode() ? `<input type="checkbox" data-marca="${c.id}" ${state.marcados.has(c.id) ? "checked" : ""} aria-label="Marcar ${esc(c.nome)}">` : "<span></span>"}
     <div class="corpo" data-sel="${c.id}" role="button" tabindex="0">
-      <div class="lin"><strong>${esc(c.nome)}</strong><span class="dias ${p > PARADO ? "late" : ""}" title="${p == null ? "sem data registrada" : "dias sem movimentação"}">${diasTxt(p)}</span></div>
+      <div class="lin"><strong>${esc(c.nome)}</strong><span class="dias ${p > PARADO ? "late" : ""}" title="${p == null ? "sem data registrada" : "dias úteis (seg a sex) na etapa atual"}">${diasTxt(p)}</span></div>
       <span class="muted sm">${esc(c.funcao)} · ${esc(baseNome(c.base) || "sem base")}${c.ct ? ` · CT ${esc(c.ct)}` : ""}</span>
       ${miniBar(c)}
       <span><span class="pill ${cl}">${esc(r)}</span>${c.situacao === "suspenso" ? ` <span class="pill p-warn">Suspenso</span>` : ""}${admitidoRM(c) ? ` <span class="pill p-ok">Admitido no RM</span>` : ""}</span>
@@ -5015,7 +5119,7 @@ function linhaCand(c) {
     <td class="ck">${pode() ? `<input type="checkbox" data-marca="${c.id}" ${state.marcados.has(c.id) ? "checked" : ""} aria-label="Marcar ${esc(c.nome)}">` : ""}</td>
     <td data-sel="${c.id}" class="sel"><b>${esc(c.nome)}</b><span class="ult">${esc(c.funcao)} · ${esc(baseNome(c.base) || "sem base")}${c.situacao === "suspenso" ? " · suspenso" : ""}</span></td>
     <td data-sel="${c.id}" class="sel"><span class="pill ${cl}">${esc(r)}</span>${admitidoRM(c) ? ` <span class="pill p-ok">Admitido no RM</span>` : ""}${miniBar(c)}</td>
-    <td data-sel="${c.id}" class="sel n pr-d ${atr ? (p > 14 ? "crit" : "warn") : ""}" title="dias sem movimentação">${p == null ? "—" : p + " d"}</td>
+    <td data-sel="${c.id}" class="sel n pr-d ${atr ? (p > 14 ? "crit" : "warn") : ""}" title="${p == null ? "sem data" : `${p} dia(s) útil(eis) na etapa atual${entradaEtapa(c) ? ` · entrou em ${br(entradaEtapa(c))} · ${paradoCorrido(c)} dia(s) corrido(s)` : ""}`}">${p == null ? "—" : p + " d"}</td>
     <td class="prox">${proxAcao(c)}</td></tr>`;
 }
 function tabelaCand(cs) {
@@ -5056,16 +5160,17 @@ function detalhe(c) {
     ${state.editando ? formEditar(c) : `<dl class="kv">
       <div><dt>Abertura</dt><dd>${br(c.data)}</dd></div><div><dt>Solicitante</dt><dd>${esc(c.solicitante || "—")}</dd></div>
       <div><dt>Setor</dt><dd>${esc(c.setor || "—")}</dd></div><div><dt>Centro de custo</dt><dd>${esc(ccRot(c.ccusto) || "—")}</dd></div>
-      ${c.dataFim ? `<div><dt>Encerrado em</dt><dd>${br(c.dataFim)}</dd></div>` : ""}${c.motivoCancel ? `<div><dt>Motivo</dt><dd>${esc(c.motivoCancel === "Reprovado na etapa" && c.etapaCancel ? `Reprovado: ${ENOME[c.etapaCancel]}` : c.motivoCancel)}${c.motivoTexto ? ` · ${esc(c.motivoTexto)}` : ""}</dd></div>` : ""}
+      ${c.dataFim ? `<div><dt>Encerrado em</dt><dd>${br(c.dataFim)}</dd></div>` : ""}${c.motivoCancel ? `<div><dt>Motivo</dt><dd>${esc(motivoTxt(c))}</dd></div>` : ""}
       ${c.vagaId && state.vagas.get(c.vagaId) ? `<div><dt>Vaga</dt><dd>${br(state.vagas.get(c.vagaId).data)} · ${esc(state.vagas.get(c.vagaId).solicitante)}</dd></div>` : ""}
     </dl>${c.obs ? `<p class="muted" style="margin:0">${esc(c.obs)}</p>` : ""}`}
     ${ativo ? notaRM(c) : ""}
-    ${ed && nok ? `<div class="note crit"><span><b>${esc(nok.n)}: ${esc(rotSt(nok.k, "nok").toLowerCase())}.</b> Encerre o processo ou altere o resultado se o candidato for refazer a etapa.</span><button class="btn danger sm" data-encerrar-nok="${nok.k}">Encerrar como reprovado</button></div>` : ""}
+    ${ed && nok ? `<div class="note crit"><span><b>${esc(listaTxt(nokLista(c).map(nokItem)))}.</b> ${nok.k === "ta" && (c.etapas.ta.rt || 0) < RT_MAX && nokLista(c).length === 1 ? "Agende o reteste na etapa abaixo ou encerre o processo." : "Encerre o processo ou altere o resultado se o candidato for refazer a etapa."}</span><button class="btn danger sm" data-encerrar-nok="${nokLista(c).length > 1 ? "*" : nok.k}">Encerrar como reprovado</button></div>` : ""}
     ${ed && antigos.length ? `<div class="note info"><span><b>Registro:</b> ${antigos.map(e => `${e.n} foi agendado para ${br(c.etapas[e.k].d)} e ficou sem resultado registrado`).join("; ")}. Não aparece mais como pendência; se souber o resultado, lance abaixo.</span></div>` : ""}
     ${ed && venc.length ? `<div class="note warn"><span>${venc.map(e => `${e.n} estava agendado para ${br(c.etapas[e.k].d)}`).join("; ")}. Lance o resultado abaixo.</span></div>` : ""}
     ${ed && a.tipo === "pronto" ? `<div class="note ok"><span>Todas as etapas obrigatórias foram concluídas.${podeRestrita() ? "" : " A conclusão da contratação é feita pela Vanessa Oliveira Ventura Mendes."}</span>${podeRestrita() ? `<button class="btn primary sm" data-acao="concluir">Concluir contratação</button>` : ""}</div>` : ""}
     ${state.cancelando ? formCancelar(c) : ""}
     ${blocoFases(c, a, ed)}
+    ${blocoTempos(c, ed)}
     ${ed ? `<div class="actions">
       ${podeRestrita() && a.tipo !== "pronto" ? `<button class="btn" data-acao="concluir">Concluir contratação</button>` : ""}
       ${podeRestrita() ? `<button class="btn danger" data-acao="cancelar">Encerrar processo</button>` : ""}
@@ -5085,7 +5190,7 @@ function linhaEtapa(c, e, i, a, ed) {
   const v = c.etapas?.[e.k];
   const s = v?.s;
   const now = a.k === e.k && c.situacao === "andamento";
-  let st = !v ? `<small>${e.opc ? "Opcional" : etapaBloqueante(c, e.k) ? "Aguardando as etapas anteriores" : "Não registrado"}</small>` : `<small><span class="pill ${ST[s][1]}">${rotSt(e.k, s)}${v.d && s !== "ag" ? ` · ${br(v.d)}` : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
+  let st = !v ? `<small>${e.opc ? "Opcional" : etapaBloqueante(c, e.k) ? `Aguardando as etapas anteriores · falta: ${esc(listaTxt(faltaRP(c).map(x => faltaTxt(c, x))))}` : "Não registrado"}</small>` : `<small><span class="pill ${ST[s][1]}">${rotSt(e.k, s)}${v.d && s !== "ag" ? ` · ${br(v.d)}` : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
   if (s === "pend" && v.sol && !v.mot) st = `<small><span class="pill p-info">Solicitado${v.d ? ` · ${br(v.d)}` : ""}</span> aguardando retorno${v.t ? ` · ${esc(v.t)}` : ""}</small>`;
   if (s === "pend" && v.mot) st = `<small><span class="pill p-warn">Pendente${v.d ? ` · ${br(v.d)}` : ""}</span> <b class="pend-mot">${esc(v.mot)}</b>${v.t ? ` · ${esc(v.t)}` : ""}</small>`;
   if (s === "ag") st = agAntigo(v) ? `<small><span class="pill">Agendado para ${br(v.d)} · sem resultado registrado</span>${v.t ? ` ${esc(v.t)}` : ""}</small>` : `<small><span class="pill ${v.d < HOJE ? "p-warn" : "p-info"}">${v.d < HOJE ? "Atrasado" : "Agendado"} · ${br(v.d)}${v.hora ? " às " + esc(v.hora) : ""}</span>${v.t ? ` ${esc(v.t)}` : ""}</small>`;
@@ -5101,14 +5206,63 @@ function linhaEtapa(c, e, i, a, ed) {
     ${s === "pend" && !v.sol ? `<div class="et-obs et-pend"><label>Motivo da pendência<input type="text" id="pm-${e.k}" data-pendmot="${e.k}" value="${esc(v?.mot || "")}" placeholder="Ex.: falta certificado NR-35, aguardando retorno do candidato" aria-label="Motivo da pendência de ${esc(e.n)}"></label></div>` : ""}
     <div class="et-obs"><input type="text" id="ob-${e.k}" data-obs="${e.k}" value="${esc(v?.t || "")}" placeholder="Observação (ex.: reteste 2x, aguardando DP)" aria-label="Observação de ${esc(e.n)}"></div>
     ${selDemanda(c, e.k)}${btnDesfEtapa(c, e.k)}` : "";
-  return `<li class="et ${s ? "s-" + s : ""} ${now ? "now" : ""}"><span class="et-n">${i + 1}</span><span class="et-nome"><b>${esc(e.n)}</b>${e.dica ? `<small class="et-dica">${esc(e.dica)}</small>` : ""}${st}${!ed && e.k === "ent" && v?.resp ? `<small class="muted">Entrevistador: ${esc(v.resp)}</small>` : ""}${!ed && demDe(c, e.k) ? `<small class="muted">Responsável: ${esc(demDe(c, e.k).n)}</small>` : ""}</span>${ctl}${ed && e.k === "link" ? blocoLink(c) : ""}${e.k === "cv" ? blocoAnexos(c, ed) : e.k === "req" ? blocoRP(c, ed) : ed ? extraEtapa(c, e, v) : ""}</li>`;
+  return `<li class="et ${s ? "s-" + s : ""} ${now ? "now" : ""}"><span class="et-n">${i + 1}</span><span class="et-nome"><b>${esc(e.n)}</b>${e.dica ? `<small class="et-dica">${esc(e.dica)}</small>` : ""}${st}${!ed && e.k === "ent" && v?.resp ? `<small class="muted">Entrevistador: ${esc(v.resp)}</small>` : ""}${!ed && demDe(c, e.k) ? `<small class="muted">Responsável: ${esc(demDe(c, e.k).n)}</small>` : ""}</span>${ctl}${ed && e.k === "link" ? blocoLink(c) : ""}${e.k === "ta" ? blocoRetestes(c, v, ed) : ""}${e.k === "cv" ? blocoAnexos(c, ed) : e.k === "req" ? blocoRP(c, ed) : ed ? extraEtapa(c, e, v) : ""}</li>`;
 }
+// Todos os resultados desfavoráveis da ficha (reprovado, desfavorável, inapto, irregular...), na ordem do processo
+const nokLista = c => ETAPAS.filter(e => c.etapas?.[e.k]?.s === "nok").map(e => { const v = c.etapas[e.k]; return { k: e.k, res: rotSt(e.k, "nok"), ...(v.d ? { d: v.d } : {}), ...(v.t ? { t: v.t } : {}), ...(e.k === "ta" && v.rt ? { rt: v.rt } : {}) }; });
+const nokItem = x => `${ENOME[x.k] || x.k} (${String(x.res || rotSt(x.k, "nok")).toLowerCase()}${x.rt ? ` após ${x.rt} reteste${x.rt > 1 ? "s" : ""}` : ""})`;
+// Motivo do encerramento em texto: usa o que foi gravado no cancelamento; nos antigos, junta as outras reprovações da ficha (ex.: Análise interna)
+function motivoTxt(c) {
+  if (!c || !c.motivoCancel) return "";
+  if (c.motivoCancel === "Reprovado na etapa") {
+    const L = c.reprovas && c.reprovas.length ? c.reprovas : [...(c.etapaCancel ? [{ k: c.etapaCancel }] : []), ...nokLista(c).filter(x => x.k !== c.etapaCancel)];
+    return (L.length ? "Reprovado: " + listaTxt(L.map(nokItem)) : "Reprovado na etapa") + (c.motivoTexto ? ` · ${c.motivoTexto}` : "");
+  }
+  return c.motivoCancel + (c.motivoTexto ? ` · ${c.motivoTexto}` : "");
+}
+function motivoPrevia(c) {
+  const m = document.getElementById("cx-motivo")?.value, k = document.getElementById("cx-etapa")?.value, tx = (document.getElementById("cx-texto")?.value || "").trim();
+  return motivoTxt({ ...c, motivoCancel: m, motivoTexto: tx, etapaCancel: k === "*" ? "" : k, reprovas: m === "Reprovado na etapa" ? repEscolhidas(c, k) : [] });
+}
+const repEscolhidas = (c, k) => { const L = nokLista(c); return k === "*" ? L : L.filter(x => x.k === k).length ? L.filter(x => x.k === k) : (k ? [{ k, res: rotSt(k, "nok") }] : []); };
+document.addEventListener("change", e => { if (["cx-motivo", "cx-etapa"].includes(e.target.id)) { const c = getCand(state.sel), p = document.getElementById("cx-prev"); if (c && p) p.textContent = motivoPrevia(c); } });
+document.addEventListener("input", e => { if (e.target.id === "cx-texto") { const c = getCand(state.sel), p = document.getElementById("cx-prev"); if (c && p) p.textContent = motivoPrevia(c); } });
+const tpDh = x => /T12:00:00(.0+)?Z$/.test(x) ? br(x.slice(0, 10)) : dhLocal(x);
+function blocoTempos(c, ed) {
+  const L = tempos(c); if (!L.length) return "";
+  const aberto = tpAtivo(c) ? tpAberto(c) : null, tot = {};
+  L.forEach(x => { const u = diasUteis(x.de, x.ate || HOJE) || 0; tot[x.k] = (tot[x.k] || 0) + u; });
+  const marca = x => [x.est ? "estimado pelo histórico" : "", x.desf ? "volta por desfazer" : "", x.corr ? `entrada corrigida à mão (era ${br(x.corr.de0.slice(0, 10))}${x.corr.u && state.nomes[x.corr.u] ? ", por " + state.nomes[x.corr.u] : ""})` : ""].filter(Boolean).join(" · ");
+  const linhas = L.map(x => { const at = x === aberto; return `<tr class="${at ? "tp-at" : ""}"><td><b>${esc(tpNome(x.k))}</b>${at ? ' <span class="pill p-acc">atual</span>' : ""}${marca(x) ? `<br><small class="muted">${esc(marca(x))}</small>` : ""}</td><td data-l="Entrou">${dhLocal(x.de)}</td><td data-l="Saiu">${x.ate ? dhLocal(x.ate) : "—"}</td><td class="n" data-l="Dias úteis">${diasUteis(x.de, x.ate || HOJE)}</td><td class="n" data-l="Dias corridos">${dias(x.de, x.ate || HOJE)}</td></tr>`; }).reverse().join("");
+  const rep = Object.entries(tot).filter(([k]) => L.filter(x => x.k === k).length > 1);
+  return `<details class="sub-form tp-box" ${state.tpAb ? "open" : ""} data-tpbox="1"><summary><h3>Tempo em cada etapa</h3><small class="muted">${aberto ? `Na etapa atual há ${diasUteis(aberto.de)} dia(s) útil(eis) (${dias(aberto.de)} corrido(s))` : "Processo sem etapa em andamento"}</small></summary>
+    <div class="tp-w"><table class="tp-t"><thead><tr><th>Etapa</th><th>Entrou</th><th>Saiu</th><th class="n">Dias úteis</th><th class="n">Dias corridos</th></tr></thead><tbody>${linhas}</tbody></table></div>
+    ${rep.length ? `<p class="muted sm">Etapas com mais de uma passagem (soma em dias úteis): ${rep.map(([k, n]) => `${esc(tpNome(k))}: ${n}`).join(" · ")}</p>` : ""}
+    ${ed && aberto ? `<div class="tp-corr"><label>Corrigir a data de entrada na etapa atual<input type="date" id="tp-corr" value="${aberto.de.slice(0, 10)}" max="${HOJE}"></label><button type="button" class="btn sm" data-tpcorr="1">Corrigir</button><small class="muted">A data original fica guardada e a correção aparece marcada.</small></div>` : ""}
+    <p class="muted sm">Dias úteis contam de segunda a sexta (é a conta dos dias parados). Dias corridos contam todos os dias.</p></details>`;
+}
+document.addEventListener("toggle", e => { if (e.target.dataset && e.target.dataset.tpbox) state.tpAb = e.target.open; }, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-tpcorr]"); if (!b || !state.sel || !pode()) return; e.preventDefault();
+  const c = getCand(state.sel); if (!c) return; const v = document.getElementById("tp-corr")?.value || "";
+  if (!v || v > HOJE) { toast("Escolha uma data até hoje."); return; }
+  const L = tempos(c).map(x => ({ ...x })), u = L[L.length - 1];
+  if (!u || u.ate || u.k !== tpChave(c)) { toast("Não há etapa aberta para corrigir."); return; }
+  const ant = L.length > 1 ? L[L.length - 2] : null;
+  if (ant && v < ant.de.slice(0, 10)) { toast(`A entrada não pode ser antes da etapa anterior (${br(ant.de.slice(0, 10))}).`); return; }
+  if (v === u.de.slice(0, 10)) { toast("A data é a mesma."); return; }
+  const de0 = u.corr ? u.corr.de0 : u.de; u.corr = { de0, em: new Date().toISOString(), u: uid || "" }; u.de = v + "T12:00:00.000Z"; if (ant && !ant.ate) ant.ate = u.de;
+  salvarCand(c, `Tempo na etapa ${tpNome(u.k)}: entrada corrigida de ${br(de0.slice(0, 10))} para ${br(v)}`, { tempos: L });
+  toast("Data de entrada corrigida. A original ficou guardada.");
+});
 function formCancelar(c) {
-  const nok = ETAPAS.find(e => c.etapas?.[e.k]?.s === "nok");
+  const L = nokLista(c), nok = L.length ? ETAPAS.find(e => e.k === (state.cancelEtapa && L.some(x => x.k === state.cancelEtapa) ? state.cancelEtapa : L[0].k)) : null, todas = L.length > 1 && !state.cancelEtapa;
   return `<div class="sub-form"><h3>Encerrar processo</h3>
     <div class="form-grid"><label>Motivo<select id="cx-motivo">${SAIDAS.map(m => `<option ${nok && m === "Reprovado na etapa" ? "selected" : ""}>${m}</option>`).join("")}</select></label>
-    <label>Etapa<select id="cx-etapa">${ETAPAS.map(e => `<option value="${e.k}" ${nok?.k === e.k ? "selected" : ""}>${e.n}</option>`).join("")}</select></label>
+    <label>Etapa<select id="cx-etapa">${L.length > 1 ? `<option value="*" ${todas ? "selected" : ""}>Todas as desfavoráveis (${L.length})</option>` : ""}${ETAPAS.map(e => `<option value="${e.k}" ${!todas && nok?.k === e.k ? "selected" : ""}>${e.n}${L.some(x => x.k === e.k) ? " · " + rotSt(e.k, "nok").toLowerCase() : ""}</option>`).join("")}</select></label>
     <label>Detalhe<input type="text" id="cx-texto" placeholder="Opcional"></label></div>
+    ${L.length ? `<div class="note crit cx-rep"><span><b>Resultados desfavoráveis nesta ficha:</b> ${L.map(x => esc(nokItem(x)) + (x.d ? " em " + br(x.d) : "") + (x.t ? ` · "${esc(x.t)}"` : "")).join("; ")}</span></div>` : ""}
+    <p class="cx-prev-w"><small class="muted">Vai ficar registrado assim:</small><br><b id="cx-prev">${esc(motivoTxt({ ...c, motivoCancel: nok ? "Reprovado na etapa" : SAIDAS[0], etapaCancel: todas ? "" : nok?.k || "", reprovas: nok ? (todas ? L : L.filter(x => x.k === nok.k)) : [] }))}</b></p>
     <div class="actions"><button class="btn danger" data-acao="confirma-cancelar">Encerrar e mover para o histórico</button><button class="btn" data-acao="volta-cancelar">Voltar</button></div></div>`;
 }
 function formEditar(c) {
@@ -5711,7 +5865,7 @@ function vHistorico() {
   ${barraFiltros("h", ativosH, camposH, cs.length, todosH.length, "Histórico")}
   <section class="panel">
     ${cs.length ? `<div class="table-wrap"><table><thead><tr><th>Encerrado</th><th>Candidato</th><th>Função</th><th>Base</th><th>CT</th><th>Situação</th><th>Motivo / admissão</th></tr></thead><tbody>
-      ${pg.itens.map(c => `<tr data-abrir="${c.id}"><td class="num">${br(c.dataFim)}</td><td><b>${esc(c.nome)}</b></td><td>${esc(c.funcao)}</td><td>${esc(baseNome(c.base))}</td><td>${esc(c.ct)}</td><td><span class="pill ${SIT[c.situacao][1]}">${SIT[c.situacao][0]}</span></td><td class="muted">${esc(c.situacao === "cancelado" ? (c.motivoCancel === "Reprovado na etapa" && c.etapaCancel ? `Reprovado: ${ENOME[c.etapaCancel]}` : c.motivoCancel || "") : (() => { const a = state.rm.pronto ? admissaoDe(c) : null; return a ? `Admitido ${br(a.adm)} · ${a.sit === "demitido" ? `saiu ${br(a.dem)} (${motRM(a).toLowerCase()})` : RM_SIT[a.sit][0].toLowerCase()}` : c.dataAdmissao ? `Admitido ${br(c.dataAdmissao)}` : c.etapas?.icgb?.d ? `Integração ${br(c.etapas.icgb.d)}` : ""; })())}</td></tr>`).join("")}
+      ${pg.itens.map(c => `<tr data-abrir="${c.id}"><td class="num">${br(c.dataFim)}</td><td><b>${esc(c.nome)}</b></td><td>${esc(c.funcao)}</td><td>${esc(baseNome(c.base))}</td><td>${esc(c.ct)}</td><td><span class="pill ${SIT[c.situacao][1]}">${SIT[c.situacao][0]}</span></td><td class="muted">${esc(c.situacao === "cancelado" ? motivoTxt(c) : (() => { const a = state.rm.pronto ? admissaoDe(c) : null; return a ? `Admitido ${br(a.adm)} · ${a.sit === "demitido" ? `saiu ${br(a.dem)} (${motRM(a).toLowerCase()})` : RM_SIT[a.sit][0].toLowerCase()}` : c.dataAdmissao ? `Admitido ${br(c.dataAdmissao)}` : c.etapas?.icgb?.d ? `Integração ${br(c.etapas.icgb.d)}` : ""; })())}</td></tr>`).join("")}
     </tbody></table></div>${pg.nav}` : `<div class="empty">Nada encontrado.</div>`}
   </section>`;
 }
@@ -5755,7 +5909,7 @@ async function exportar() {
   if (!downloads || !window.XLSX) { toast("O download não está disponível nesta visualização."); return; }
   const cab = ["DATA ABERTURA", "CT ", "DATA", "SITUAÇÃO ", "FUNÇÃO", "SOLICITADA POR: ", "SETOR ", "C.CUSTO", "BASE", "MOTIVO", "CANDIDATO ", ...ETAPAS.map(e => e.n.toUpperCase()), "OBS", "MOTIVO DO ENCERRAMENTO", "DATA ENCERRAMENTO", "CPF", "TELEFONE", "E-MAIL", "CIDADE", "ESCOLARIDADE", "CNH (CURRÍCULO)", "CURSOS E CERTIFICADOS", "RESUMO DO CURRÍCULO", "CURRÍCULO ANEXADO", "ADMISSÃO (RM)", "SITUAÇÃO NO RM"];
   const sitTxt = { andamento: "EM ANDAMENTO", concluido: "CONCLUÍDO", cancelado: "CANCELADO", suspenso: "SUSPENSO" };
-  const linha = c => [brL(c.data), c.ct, brL(c.data), sitTxt[c.situacao], c.funcao, c.solicitante, c.setor, ccRot(c.ccusto), baseNome(c.base), c.motivo, c.nome, ...ETAPAS.map(e => VAL(c.etapas?.[e.k], e.k)), c.obs, c.motivoCancel ? (c.motivoCancel === "Reprovado na etapa" && c.etapaCancel ? `Reprovado: ${ENOME[c.etapaCancel]}` : c.motivoCancel) + (c.motivoTexto ? ` (${c.motivoTexto})` : "") : "", brL(c.dataFim), c.cpf || "", c.telefone || "", c.email || "", c.cidade || "", c.escolaridade || "", c.cnhCat || "", c.certificados || "", c.resumo || "", c.curriculo ? "SIM" : "", ...(() => { const a = state.rm.pronto ? (c.situacao === "concluido" ? admissaoDe(c) : admitidoRM(c)) : null; return a ? [brL(a.adm), RM_SIT[a.sit][0] + (a.dem ? ` (saiu ${brL(a.dem)})` : "")] : ["", ""]; })()];
+  const linha = c => [brL(c.data), c.ct, brL(c.data), sitTxt[c.situacao], c.funcao, c.solicitante, c.setor, ccRot(c.ccusto), baseNome(c.base), c.motivo, c.nome, ...ETAPAS.map(e => VAL(c.etapas?.[e.k], e.k)), c.obs, motivoTxt(c), brL(c.dataFim), c.cpf || "", c.telefone || "", c.email || "", c.cidade || "", c.escolaridade || "", c.cnhCat || "", c.certificados || "", c.resumo || "", c.curriculo ? "SIM" : "", ...(() => { const a = state.rm.pronto ? (c.situacao === "concluido" ? admissaoDe(c) : admitidoRM(c)) : null; return a ? [brL(a.adm), RM_SIT[a.sit][0] + (a.dem ? ` (saiu ${brL(a.dem)})` : "")] : ["", ""]; })()];
   const fin = [...state.fin.values()].sort((a, b) => (a.dataFim || "").localeCompare(b.dataFim || ""));
   const ac = [...state.cand.values()].sort((a, b) => (a.data || "").localeCompare(b.data || ""));
   const wb = XLSX.utils.book_new();
@@ -5791,7 +5945,7 @@ const EXB = {
     cols: [...exCandCols, ...exEtCols], sits: ["andamento", "suspenso"] },
   hist: { n: "Histórico", d: "Contratados e cancelados", dataRot: "Encerramento", dataDe: c => c.dataFim,
     linhas: () => [...state.fin.values()].filter(visivel),
-    cols: [...exCandCols, ["fim", "Encerrado em", c => brL(c.dataFim)], ["adm", "Admissão", c => brL(c.dataAdmissao || (c.situacao === "concluido" ? c.etapas?.icgb?.d : ""))], ["mcanc", "Motivo do encerramento", c => c.motivoCancel ? c.motivoCancel + (c.motivoTexto ? " - " + c.motivoTexto : "") : ""], ...exEtCols], sits: ["concluido", "cancelado"] },
+    cols: [...exCandCols, ["fim", "Encerrado em", c => brL(c.dataFim)], ["adm", "Admissão", c => brL(c.dataAdmissao || (c.situacao === "concluido" ? c.etapas?.icgb?.d : ""))], ["mcanc", "Motivo do encerramento", c => motivoTxt(c)], ...exEtCols], sits: ["concluido", "cancelado"] },
   banco: { n: "Processos guardados", d: "Movidos para o banco de talentos", dataRot: "Guardado em", dataDe: c => c.dataBanco || c.atualizadoEm,
     linhas: () => BANCO().filter(visivel),
     cols: [...exCandCols, ["dbanco", "Guardado em", c => brL(c.dataBanco || c.atualizadoEm)], ...exEtCols], sits: [] },
@@ -5830,6 +5984,77 @@ async function exportarVisao(ns) {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, E.titulo.slice(0, 31)); XLSX.utils.book_append_sheet(wb, wr, "Filtros aplicados");
   try { await downloads.save({ filename: `${E.titulo} ${hoje}.xlsx`, data: XLSX.write(wb, { type: "array", bookType: "xlsx" }) }); toast(`${E.linhas.length} registro(s) exportados, iguais ao que está na tela.`); }
+  catch (e) { toast("Não foi possível gerar o download agora."); }
+}
+/* ===== Exportar candidatos escolhendo as informações (pedido de 07/12/2026) =====
+   "Exportar Excel" da tela Candidatos abre uma janela: escolher quais candidatos (os da tela, com os filtros, ou só os marcados)
+   e quais informações. Sai só o que foi marcado, na ordem abaixo. A escolha fica guardada neste navegador para a próxima vez. */
+const cpfFmt = s => { const d = soDig(s); return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : String(s || ""); };
+const proxTxt = c => { if (c.situacao === "suspenso") return "Suspenso"; const a = etapaAtual(c), e = ETAPAS.find(x => x.k === a.k);
+  return a.tipo === "pronto" ? "Concluir contratação" : a.tipo === "nok" ? "Resolver reprovação" : a.tipo === "ag" ? "Lançar resultado" : a.tipo === "pend" ? "Dar retorno" : e && e.ag ? "Agendar" : "Concluir etapa"; };
+const tempoPorEtapa = c => { const tot = {}; tempos(c).forEach(x => { tot[x.k] = (tot[x.k] || 0) + (diasUteis(x.de, x.ate || HOJE) || 0); }); return Object.entries(tot).map(([k, n]) => `${tpNome(k)}: ${n} d úteis`).join("; "); };
+const histEtapas = c => tempos(c).map(x => `${tpNome(x.k)}: ${brL(x.de)} a ${x.ate ? brL(x.ate) : "hoje"}${x.est ? " (estimado)" : ""}${x.corr ? " (corrigido)" : ""}${x.desf ? " (desfeito)" : ""}`).join("; ");
+const docsFalta = c => { const v = c.etapas?.doc; if (!v) return ""; const rec = new Set(v.lista || []); return docsLista().filter(x => !rec.has(x)).join(", "); };
+const pendTxt = c => ETAPAS.filter(e => c.etapas?.[e.k]?.s === "pend").map(e => e.n + (c.etapas[e.k].mot ? `: ${c.etapas[e.k].mot}` : "")).join("; ");
+const obsTxt = c => [c.obs, ...ETAPAS.filter(e => c.etapas?.[e.k]?.t).map(e => `${e.n}: ${c.etapas[e.k].t}`)].filter(Boolean).join(" | ");
+const numOuVazio = v => v == null ? "" : v;
+const XL_GR = [
+  ["Dados do candidato", [["nome", "Nome completo", c => titulo(c.nome)], ["cpf", "CPF", c => cpfFmt(c.cpf)], ["tel", "Telefone", c => c.telefone || ""], ["email", "E-mail", c => c.email || ""], ["vaga", "Vaga (função)", c => c.funcao || ""], ["base", "Base", c => baseNome(c.base)], ["ct", "Contrato (CT)", c => c.ct || ""], ["sol", "Solicitante", c => c.solicitante || ""], ["setor", "Setor", c => c.setor || ""], ["cc", "Centro de custo", c => ccRot(c.ccusto)], ["abertura", "Data de abertura", c => brL(c.data)], ["cidade", "Cidade", c => c.cidade || ""]]],
+  ["Andamento do processo", [["etapa", "Etapa atual", c => exEtapa(c)], ["sit", "Situação do candidato", c => SITX[c.situacao] || c.situacao || ""], ["entrada", "Data de entrada na etapa", c => brL(entradaEtapa(c))], ["parado", "Dias parados (úteis)", c => numOuVazio(paradoHa(c))], ["corridos", "Dias na etapa (corridos)", c => numOuVazio(paradoCorrido(c))], ["tempoet", "Tempo de permanência por etapa", tempoPorEtapa], ["histet", "Histórico das etapas", histEtapas], ["prox", "Próxima ação", proxTxt], ["agend", "Etapas agendadas (datas)", c => exAgendadas(c)]]],
+  ["Resultados e pendências", [["res", "Resultado de cada etapa (uma coluna por etapa)", null], ["reprov", "Motivos de reprovação", c => listaTxt(nokLista(c).map(nokItem))], ["mcanc", "Motivo de cancelamento", c => motivoTxt(c)], ["pend", "Pendências", pendTxt], ["docs", "Documentos que faltam", docsFalta], ["aso", "ASO e clínica", c => { const v = c.etapas?.aso; return v ? VALX(v, "aso") + (v.clinica ? ` · clínica ${v.clinica}` : "") : ""; }], ["ta", "Teste de atenção (psicotécnico)", c => VALX(c.etapas?.ta, "ta")], ["ret", "Retestes e agendamentos", c => { const v = c.etapas?.ta; return v && (v.rt || v.tent) ? rtTxt(v) : ""; }]]],
+  ["Controle administrativo", [["resp", "Responsável pela etapa atual", c => { const a = etapaAtual(c), d = a.k && demDe(c, a.k); return d ? d.n : ""; }], ["atualiz", "Última atualização", c => brL(c.atualizadoEm)], ["obs", "Observações", obsTxt], ["fim", "Data de conclusão", c => brL(c.dataFim)]]],
+];
+const XL_PAD = ["nome", "cpf", "tel", "vaga", "base", "ct", "sol", "etapa", "sit", "entrada", "parado", "prox"];
+function xlAbrir() {
+  const E = EXP.c; if (!E) { toast("Nada para exportar nesta visão."); return; }
+  let sel; try { sel = new Set(JSON.parse(localStorage.getItem("ct-xl-cols") || "null") || XL_PAD); } catch (e) { sel = new Set(XL_PAD); }
+  const marc = [...state.marcados].map(getCand).filter(Boolean);
+  document.querySelector(".xlm-ov")?.remove();
+  const w = document.createElement("div"); w.className = "xlm-ov";
+  w.innerHTML = `<div class="xlm" role="dialog" aria-modal="true" aria-labelledby="xlm-t">
+    <div class="xlm-h"><div><b id="xlm-t">Exportar para Excel</b><small class="muted">Escolha quem e o que vai na planilha</small></div><button type="button" class="btn sm" data-xlm="fechar" aria-label="Fechar">×</button></div>
+    <div class="xlm-b">
+      <fieldset class="xlm-q"><legend>Quais candidatos</legend>
+        <label class="check"><input type="radio" name="xlm-q" value="f" ${marc.length ? "" : "checked"}><span>Os ${E.linhas.length} da tela${E.filtros.length > 1 ? ", com os filtros aplicados" : ""}</span></label>
+        ${marc.length ? `<label class="check"><input type="radio" name="xlm-q" value="m" checked><span>Só os ${marc.length} marcado${marc.length > 1 ? "s" : ""}</span></label>` : ""}
+      </fieldset>
+      <div class="xlm-at"><button type="button" class="btn sm" data-xlm="todos">Selecionar todos</button><button type="button" class="btn sm" data-xlm="limpar">Limpar seleção</button><span class="muted sm" id="xlm-n" aria-live="polite"></span></div>
+      ${XL_GR.map(([g, cols]) => `<fieldset class="xlm-g"><legend>${g}</legend>${cols.map(([k, n]) => `<label class="check"><input type="checkbox" data-xlc="${k}" ${sel.has(k) ? "checked" : ""}><span>${n}</span></label>`).join("")}</fieldset>`).join("")}
+    </div>
+    <div class="xlm-f"><button type="button" class="btn" data-xlm="fechar">Cancelar</button><button type="button" class="btn primary" data-xlm="ok">Exportar</button></div></div>`;
+  document.body.appendChild(w);
+  const conta = () => { const n = w.querySelectorAll("[data-xlc]:checked").length; w.querySelector("#xlm-n").textContent = n ? `${n} informaç${n > 1 ? "ões escolhidas" : "ão escolhida"}` : "Escolha pelo menos uma informação"; w.querySelector('[data-xlm="ok"]').disabled = !n; };
+  const tecla = e => { if (e.key === "Escape") fecha(); };
+  const fecha = () => { w.remove(); document.removeEventListener("keydown", tecla); document.querySelector('[data-xl="c"]')?.focus(); };
+  document.addEventListener("keydown", tecla); w.addEventListener("change", conta); conta();
+  w.addEventListener("click", e => {
+    if (e.target === w) return fecha();
+    const b = e.target.closest("[data-xlm]"); if (!b) return; const a = b.dataset.xlm;
+    if (a === "fechar") return fecha();
+    if (a === "todos" || a === "limpar") { w.querySelectorAll("[data-xlc]").forEach(x => { x.checked = a === "todos"; }); return conta(); }
+    if (a === "ok") { const ks = [...w.querySelectorAll("[data-xlc]:checked")].map(x => x.dataset.xlc); if (!ks.length) return; try { localStorage.setItem("ct-xl-cols", JSON.stringify(ks)); } catch (e) { }
+      const so = (w.querySelector('input[name="xlm-q"]:checked') || {}).value; fecha(); xlExportar(ks, so === "m" ? marc : E.linhas, so === "m"); }
+  });
+  setTimeout(() => w.querySelector("input")?.focus(), 0);
+}
+// Monta as colunas escolhidas (na ordem da janela) e as linhas
+function xlTabela(ks, linhas) {
+  const cols = []; XL_GR.forEach(([, cs]) => cs.forEach(c => { if (!ks.includes(c[0])) return; if (c[0] === "ta" && ks.includes("res")) return; /* já sai na coluna da etapa */ if (c[0] === "res") cols.push(...exEtCols); else cols.push(c); }));
+  return [cols.map(c => c[1]), ...linhas.map(x => cols.map(c => { const v = c[2](x); return v == null ? "" : v; }))];
+}
+async function xlExportar(ks, linhas, soMarc) {
+  const E = EXP.c;
+  if (!linhas.length) { toast("Nenhum candidato para exportar."); return; }
+  if (!downloads || !window.XLSX) { toast(!downloads ? "O download não está disponível nesta visualização." : "O gerador de Excel ainda não carregou. Tente de novo em alguns segundos."); return; }
+  const rows = xlTabela(ks, linhas), hoje = HOJE.split("-").reverse().join("-");
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(1, rows.length - 1), c: rows[0].length - 1 } }) };
+  ws["!freeze"] = { xSplit: 0, ySplit: 1 };
+  ws["!cols"] = rows[0].map((h, i) => ({ wch: Math.min(60, Math.max(10, ...rows.slice(0, 200).map(r => String(r[i] ?? "").length))) }));
+  const resumo = [["Visão", E.titulo], ["Gerado em", hoje], ["Candidatos exportados", linhas.length], ["Quais", soMarc ? "Só os marcados na tela" : "Os da tela, com os filtros"], ["Filtros aplicados", soMarc ? "Não se aplica (marcados à mão)" : E.filtros.join(" | ") || "Nenhum"], ["Informações", rows[0].join(", ")], ["Dias parados", "Dias úteis (segunda a sexta) na etapa atual"]];
+  const wr = XLSX.utils.aoa_to_sheet(resumo); wr["!cols"] = [{ wch: 24 }, { wch: 90 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Candidatos"); XLSX.utils.book_append_sheet(wb, wr, "Sobre esta planilha");
+  try { await downloads.save({ filename: `Candidatos em processo ${hoje}.xlsx`, data: XLSX.write(wb, { type: "array", bookType: "xlsx" }) }); toast(`${linhas.length} candidato(s) exportado(s) com ${rows[0].length} coluna(s).`); }
   catch (e) { toast("Não foi possível gerar o download agora."); }
 }
 const exPadrao = () => ({ b: "cand", de: "", ate: "", base: "", ct: "", sit: "", func: "", sol: "", etapa: "", q: "", cols: {} });
@@ -6039,7 +6264,7 @@ document.addEventListener("click", e => {
   if (d.candfiltro) { const [fn, b] = d.candfiltro.split("|"); state.filtro = { ...state.filtro, chip: "todos", funcao: fn, base: b, etapa: "", q: "" }; return ir("candidatos"); }
   if (d.abrir) { const c = getCand(d.abrir); if (!c) return; if (c.situacao === "banco") return ir("banco", c.id); if (state.cand.has(c.id)) { if (c.situacao === "suspenso") state.filtro.chip = "suspenso"; return ir("candidatos", c.id); } return ir("historico", c.id); }
   if (d.sel) { state.sel = d.sel; state.cancelando = false; state.editando = false; render(); if (innerWidth < 900) document.querySelector(".dupla > section:last-child")?.scrollIntoView({ behavior: "smooth" }); return; }
-  if (d.xl) { exportarVisao(d.xl); return; }
+  if (d.xl) { if (d.xl === "c") xlAbrir(); else exportarVisao(d.xl); return; }
   if (d.fase) { state.filtro.fase = state.filtro.fase === d.fase ? "" : d.fase; render(); return; }
   if (d.prox) { const [id, k] = d.prox.split("|"), x = getCand(id); if (x) comDesfazer(`${ENOME[k]} concluída: ${x.nome}.`, () => setEtapa(x, k, { s: "ok", d: HOJE }, true)); return; }
   if (d.chip) { state.filtro.chip = d.chip; render(); return; }
@@ -6082,7 +6307,7 @@ document.addEventListener("click", e => {
   if (d.agc) { const c = getCand(d.agc); setEtapa(c, d.et, { s: d.v, d: c.etapas[d.et].d <= HOJE ? c.etapas[d.et].d : HOJE }); return; }
   if (d.et && d.v) { const c = getCand(state.sel); if (!c) return; const cur = c.etapas?.[d.et]?.s; setEtapa(c, d.et, cur === d.v ? null : { s: d.v, sol: false }); if (d.v === "pend" && cur !== "pend") setTimeout(() => document.getElementById("pm-" + d.et)?.focus(), 60); return; }
   if ((d.encerrarNok || d.concluirm || d.talexcl || d.padr || d.sol) && !podeRestrita()) { toast(AVISO_RESTRITA); return; }
-  if (d.encerrarNok) { encerrar(getCand(state.sel), "Reprovado na etapa", d.encerrarNok); return; }
+  if (d.encerrarNok) { state.cancelEtapa = d.encerrarNok === "*" ? "" : d.encerrarNok; state.cancelando = true; render(); document.querySelector(".sub-form #cx-motivo")?.closest(".sub-form")?.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
   const c = getCand(state.sel);
   if (d.acao && ACOES_RESTRITAS.has(d.acao) && !podeRestrita()) { toast(AVISO_RESTRITA); return; }
   switch (d.acao) {
@@ -6109,7 +6334,7 @@ document.addEventListener("click", e => {
     case "concluir": concluir(c); return;
     case "cancelar": state.cancelando = true; render(); return;
     case "volta-cancelar": state.cancelando = false; render(); return;
-    case "confirma-cancelar": encerrar(c, $("#cx-motivo").value, $("#cx-etapa").value, $("#cx-texto").value.trim()); state.cancelando = false; return;
+    case "confirma-cancelar": encerrar(c, $("#cx-motivo").value, $("#cx-etapa").value, $("#cx-texto").value.trim()); state.cancelando = false; state.cancelEtapa = ""; return;
     case "banco-um": moverParaBanco([c]); state.sel = null; render(); return;
     case "retomar-banco": salvarCand(c, "Retomado do Banco de talentos", { situacao: "andamento" }); state.filtro.chip = "todos"; toast("Processo retomado de onde parou."); ir("candidatos", c.id); return;
     case "suspender": salvarCand(c, "Processo suspenso", { situacao: "suspenso" }); toast("Processo suspenso."); return;
