@@ -2904,7 +2904,20 @@ header.top>.top-in{position:relative;z-index:1}
 .ah-sb{display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(170px,auto);align-items:center;gap:6px 16px;padding:8px 0}.ah-sb+.ah-sb{border-top:1px solid var(--line)}.ah-sbk b{display:block;font-size:13px;font-weight:700}.ah-sbk small{font-size:12px;color:var(--muted)}.ah-sbt{display:flex;gap:2px;height:30px;border-radius:10px;overflow:hidden;background:rgba(0,0,0,.05)}.ah-sbt i{display:flex;align-items:center;justify-content:center;background:var(--ahc);min-width:3px}.ah-sbt i b{font-size:12px;font-weight:800;color:#fff}.ah-vz{font-size:12px;color:var(--muted);padding:0 10px;align-self:center}.ah-sbv{display:flex;gap:14px;font-size:12px;color:var(--muted)}.ah-sbv b{color:inherit;font-weight:800}.ah-sbv em{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ahc);margin-right:5px}@media (max-width:900px){.ah-sb{grid-template-columns:minmax(0,1fr)}}
 .hvw{overflow-x:auto}.hvt{width:100%;border-collapse:separate;border-spacing:4px;font-size:13px}.hvt th{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:4px 2px;letter-spacing:.04em}.hvt tbody th{text-align:left;font-size:13px;color:inherit;padding-right:10px;white-space:nowrap}.hv,.hv-e{text-align:center;padding:9px 4px;border-radius:8px;font-weight:800;font-size:12.5px;min-width:54px}.hv-e{color:var(--muted);background:rgba(0,0,0,.04);font-weight:600}.hv.c1,.hvl i.c1{background:#2e8b3e;color:#fff}.hv.c2,.hvl i.c2{background:#3b78c9;color:#fff}.hv.c3,.hvl i.c3{background:#d99a1e;color:#fff}.hv.c4,.hvl i.c4{background:#d63b3b;color:#fff}.hv-t{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}.hvl{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 6px;font-size:12px;color:var(--muted)}.hvl i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}html[data-tema="escuro"] .hv.c1,html[data-tema="escuro"] .hvl i.c1{background:#3aa84d}html[data-tema="escuro"] .hv.c2,html[data-tema="escuro"] .hvl i.c2{background:#4a8ee0}html[data-tema="escuro"] .hv.c3,html[data-tema="escuro"] .hvl i.c3{background:#c98a14}html[data-tema="escuro"] .hv.c4,html[data-tema="escuro"] .hvl i.c4{background:#e04a4a}html[data-tema="escuro"] .hv-e{background:rgba(255,255,255,.05)}
 .ah-como{margin-top:14px}.ah-como summary{cursor:pointer;font-size:14px;font-weight:700}.ah-reg{margin:10px 0;padding-left:18px;font-size:13px;line-height:1.6}.ah-fer{margin:4px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 16px;font-size:12px;color:var(--muted)}.ah-fer b{color:inherit;font-weight:800;margin-right:6px}
-</style><style id="conf-editavel">
+</style><style id="eqp-layout">
+body.area-financeiro #main .eqp .eqp-ub{background:none!important;border:0!important;box-shadow:none!important;padding:6px 2px 0!important;margin:0 0 6px!important;min-height:0!important;color:var(--fg)!important}
+body.area-financeiro #main .eqp .eqp-ub::before,body.area-financeiro #main .eqp .eqp-ub::after{display:none!important}
+body.area-financeiro #main .eqp .eqp-ub .ubar-ic{display:none!important}
+body.area-financeiro #main .eqp .eqp-ub h2{font-size:22px!important;font-weight:600!important;letter-spacing:-.01em!important;color:var(--fg)!important;margin:0 0 2px!important}
+body.area-financeiro #main .eqp .eqp-ub .ubar-t>span{color:var(--muted)!important;font-size:14px!important;font-weight:400!important}
+body.area-financeiro #main .eqp .eqp-fil{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:8px 0 14px}
+body.area-financeiro #main .eqp .eqp-fil select{min-width:210px}
+body.area-financeiro #main .eqp .eqp-lhk{margin:0 0 18px}
+body.area-financeiro #main .eqp .vx-tag{display:none!important}
+body.area-financeiro #main .eqp .vx-card{background:var(--surface,#fff)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(0,0,0,.03)!important}
+body.area-financeiro #main .eqp .vx-card::before{display:none!important}
+</style>
+<style id="conf-editavel">
 .vtab td:nth-child(4){min-width:150px}
 .ved{display:inline-flex;align-items:center;gap:6px;margin-left:10px}.ved small{color:var(--muted);font-size:12px}
 .ved input{width:64px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--surface,#fff);color:inherit}
@@ -3266,8 +3279,8 @@ const ASSUNTOS=[
     ['Painel financeiro','gasto',[['Visão geral',['loc-ger']],['Contas',['fin-aluguel','fin-agua','fin-luz']],['Alojamentos',['loc-alojp']],['Vencimentos',['fin-venc']]]],
     ['Painel gerencial','pin',[['Alojamentos da equipe',['ger-aloj']]]],
     ['Lançar e conferir','cad',[['Vencimentos',['loc-venc']],['Contas do mês',['loc-aluguel','loc-agua','loc-energia']],['Imóveis e alojamentos',['loc-cad']]]]]},
-  {k:'banco',nm:'Banco de dados',sub:'Enviar arquivos e ver as bases',ic:'upload',vs:[['','',[['Enviar arquivos',['atualiz']],['Situação das bases',['dados']]]]]},
-  {k:'eqp',nm:'Produtividade da equipe',sub:'acesso autorizado',ic:'equipe',vs:[['','',[['Produtividade',['eqp']]]]]}];
+  {k:'eqp',nm:'Produtividade da equipe',sub:'acesso autorizado',ic:'equipe',vs:[['','',[['Produtividade',['eqp']]]]]},
+  {k:'banco',nm:'Banco de dados',sub:'Enviar arquivos e ver as bases',ic:'upload',vs:[['','',[['Enviar arquivos',['atualiz']],['Situação das bases',['dados']]]]]}];
 const ASS_NOME={'fin-aluguel':'Aluguel','fin-agua':'Água','fin-luz':'Luz','loc-aluguel':'Aluguel','loc-agua':'Água','loc-energia':'Luz'};
 const ETAPA_G=['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'];
 const etpTem=id=>(id!=='eqp'||caAdm())&&PAGS().some(p=>p.id===id);
@@ -3279,7 +3292,7 @@ function etapaBar(p){const x=etapaDe(p);if(!x)return '';const V=assVis(x.a),ir=i
   const vis=V.length>1?'<div class="ass-v" role="tablist" aria-label="'+esc(x.a.nm)+'">'+V.map(v=>'<a role="tab" href="#'+ir(v[2][0][1])+'"'+(v[0]===x.v[0]?' class="on" aria-selected="true"':' aria-selected="false"')+'>'+ico(v[1])+'<span class="ass-lg">'+esc(v[0])+'</span><span class="ass-sh">'+esc({"Painel financeiro":"Financeiro","Painel gerencial":"Gerencial","Lançar e conferir":"Conferir"}[v[0]]||v[0])+'</span>'+(v[2].some(ab=>ab[1].includes('controle'))?cnt('controle'):'')+'</a>').join('')+'</div>':'';
   const abas=x.v[2].length>1?'<div class="ass-s">'+x.v[2].map(ab=>'<a href="#'+ir(ab[1])+'"'+(ab===x.ab?' class="on" aria-current="page"':'')+'>'+esc(ab[0])+cnt(ab[1][0])+'</a>').join('')+'</div>':'';
   const troca=x.ab[1].length>1?'<div class="ass-t" role="radiogroup" aria-label="Escolha a conta">'+x.ab[1].map(id=>'<a role="radio" href="#'+id+'"'+(id===x.id?' class="on" aria-checked="true"':' aria-checked="false"')+'>'+esc(ASS_NOME[id]||id)+'</a>').join('')+'</div>':'';
-  if(!vis&&!abas&&!troca)return '';
+  if(!vis&&!abas&&!troca&&x.a.k!=='eqp')return '';
   return '<nav class="ass" aria-label="'+esc(x.a.nm)+'"><div class="ass-h"><span class="ass-ic">'+ico(x.a.ic)+'</span><b>'+esc(x.a.nm)+'</b>'+vis+'</div>'+(abas||troca?'<div class="ass-b">'+abas+troca+'</div>':'')+'</nav>'}
 let LGRAF=0;   /* 1 = a tela está sendo mostrada no Painel financeiro (só gráficos) */
 const lIrGraf=id=>'<a class="etp-ir" href="#'+id+'">'+ico('gasto')+'<span>Os gráficos desta conta estão no <b>Painel financeiro</b></span><b>Ver gráficos →</b></a>';
@@ -6409,10 +6422,13 @@ PG.eqp=()=>{
   const passados=ms.filter(k=>k<cur),ult=passados[passados.length-1],pen=passados[passados.length-2];
   const var_=ult&&pen?(()=>{const a=EQ.reduce((s,u)=>s+((D.M[u]||{})[ult]||[0])[0],0),b=EQ.reduce((s,u)=>s+((D.M[u]||{})[pen]||[0])[0],0);return b?a/b-1:null})():null;
   let h='<div class="aj eqp">';
-  h+='<div class="aj-hero"><div class="aj-hl"><span class="aj-tag">'+ico('equipe')+' Produtividade da equipe · acesso autorizado</span><h2>Lançamentos no Contas a Pagar</h2><p>Quantos documentos cada pessoa da equipe lançou, de quais tipos e quanto já foi pago. Fonte: '+VX.esc(D.fonte)+', atualizado em '+D.at.split('-').reverse().join('/')+'.</p>'+
-    '<div class="aj-hb"><label class="eqp-sel"><span>Mês</span><select data-eqpmes><option value="">Ano todo</option>'+ms.map(k=>'<option value="'+k+'"'+(k===mes?' selected':'')+'>'+mesNm(k)+(k>cur?' (a vencer)':k===cur?' (em andamento)':'')+'</option>').join('')+'</select></label>'+up+'</div></div>'+
-    '<div class="aj-hr"><div class="aj-hk"><b>'+T[0].toLocaleString('pt-BR')+'</b><span>documentos'+(mes?' em '+mesNm(mes):' no ano')+'</span></div><div class="aj-hk"><b>'+VX.brl(T[1])+'</b><span>valor lançado</span></div><div class="aj-hk"><b>'+Math.round(T[0]/ativos).toLocaleString('pt-BR')+'</b><span>média por pessoa</span></div></div></div>';
-  h+='<div class="eqp-k">'+[['Pessoas na equipe',EQ.length,'com lançamentos no período: '+P.filter(p=>p.docs>0).length],['Quem mais lançou',top?EQP.curto(top.u):'–',top?top.docs.toLocaleString('pt-BR')+' documentos · '+VX.pc(top.docs/(T[0]||1))+' do total':''],['Já pagos',VX.pc(T[0]?T[2]/T[0]:null),T[2].toLocaleString('pt-BR')+' de '+T[0].toLocaleString('pt-BR')+' documentos'],['Último mês fechado',ult?EQ.reduce((s,u)=>s+((D.M[u]||{})[ult]||[0])[0],0).toLocaleString('pt-BR'):'–',ult?mesNm(ult)+(var_!=null?' · '+(var_>=0?'▲ +':'▼ ')+Math.round(var_*100)+'% vs '+mesC(pen):''):'']].map(k=>'<div class="eqp-kc"><span>'+k[0]+'</span><b>'+k[1]+'</b><small>'+k[2]+'</small></div>').join('')+'</div>';
+  h+='<div class="ubar eqp-ub"><div class="ubar-l"><span class="ubar-ic">'+ico('equipe')+'</span><div class="ubar-t"><h2>Lançamentos no Contas a Pagar</h2><span>Quantos documentos cada pessoa da equipe lançou, de quais tipos e quanto já foi pago · '+VX.esc(D.fonte)+', atualizado em '+D.at.split('-').reverse().join('/')+'</span></div></div></div>';
+  h+='<div class="eqp-fil"><label class="lsel"><small>Mês</small><select data-eqpmes><option value="">Ano todo</option>'+ms.map(k=>'<option value="'+k+'"'+(k===mes?' selected':'')+'>'+mesNm(k)+(k>cur?' (a vencer)':k===cur?' (em andamento)':'')+'</option>').join('')+'</select></label>'+up+'</div>';
+  const kc=(t,v,s)=>'<div class="lhk-c"><span>'+t+'</span><b>'+v+'</b><small>'+s+'</small></div>';
+  h+='<div class="lhk eqp-lhk">'+kc('Documentos'+(mes?' em '+mesNm(mes):' no ano'),T[0].toLocaleString('pt-BR'),'lançados no Contas a Pagar')+kc('Valor lançado',VX.brl(T[1]),mes?mesNm(mes):'no ano')+
+    kc('Média por pessoa',Math.round(T[0]/ativos).toLocaleString('pt-BR'),EQ.length+' pessoas na equipe · '+P.filter(p=>p.docs>0).length+' com lançamentos')+kc('Quem mais lançou',top?EQP.curto(top.u):'–',top?top.docs.toLocaleString('pt-BR')+' documentos · '+VX.pc(top.docs/(T[0]||1))+' do total':'')+
+    kc('Já pagos',VX.pc(T[0]?T[2]/T[0]:null),T[2].toLocaleString('pt-BR')+' de '+T[0].toLocaleString('pt-BR')+' documentos')+
+    kc('Último mês fechado',ult?EQ.reduce((s,u)=>s+((D.M[u]||{})[ult]||[0])[0],0).toLocaleString('pt-BR'):'–',ult?mesNm(ult)+(var_!=null?' · '+(var_>=0?'▲ +':'▼ ')+Math.round(var_*100)+'% vs '+mesC(pen):''):'')+'</div>';
   // ranking
   const mx=Math.max(...P.map(p=>p.docs),1);
   h+='<div class="vx vx2 eqp-g"><div class="vx-card"><div class="vx-h"><span class="vx-tag">Ranking</span><h3>Documentos lançados por pessoa'+(mes?' · '+mesNm(mes):'')+'</h3><small>Barra = documentos; ao lado, o valor e a participação no total. Clique numa pessoa para o resumo.</small></div><div class="eqp-rk">'+
