@@ -1,16 +1,22 @@
 // Controle de Jornada (escalas de 42h, Termo Aditivo à CCT 2026): armazém de documentos da tela site/jornada.html.
-// A tela guarda empregados, ciclos, feriados, ajustes de dia, batidas e banco de horas em coleções (emps, cic, fer, aj, bh, pt),
+// A tela guarda empregados, ciclos, feriados, ajustes de dia, batidas e banco de horas em coleções (emps, cic, fer, aj, bh, pt e tp = escala padrão de cada tipo de equipe),
 // cada uma com documentos em JSON. As regras (folga obrigatória, repousos, interjornada...) rodam na própria tela.
 //   GET  /api/jornada?col=emps               → { docs: [{ id, data }] }   (pt aceita &ym=2027-01,2027-02: só esses meses)
+//   GET  /api/jornada?conferir=1              → { colab: [...] }  cadastro de colaboradores (chapa, nome, base, sexo, ativo, equipe, tipo) para a tela conferir as escalas
 //   POST /api/jornada { op, col, id, data }  → op "set" (substitui), "update" (mescla; chave com null é removida) ou "delete"
 // Ver: qualquer pessoa com Horas Extras. Gravar: só o nível "gestor" de Horas Extras.
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 
-const COLS = ["emps", "cic", "fer", "aj", "bh", "pt"];
+const COLS = ["emps", "cic", "fer", "aj", "bh", "pt", "tp"];
 const LIMITE = 300000;   // bytes de JSON por documento
 
 export const GET = rota(comLogin(async (_req, q) => {
+  if (q.get("conferir")) {
+    const colab = await consulta(`select c.chapa, c.nome, c.funcao, c.base, b.nome as base_nome, c.sexo, c.ativo, e.equipe, e.tipo_equipe as tipo, e.supervisor, e.coordenador, e.setor
+      from colaboradores c left join bases b on b.sigla = c.base left join equipes e on e.chapa = c.chapa order by c.chapa`);
+    return ok({ colab });
+  }
   const col = String(q.get("col") || "");
   if (!COLS.includes(col)) return erro("Coleção inválida.", 400);
   const meses = String(q.get("ym") || "").split(",").filter(m => /^\d{4}-\d{2}$/.test(m)).slice(0, 12);
@@ -22,6 +28,17 @@ export const GET = rota(comLogin(async (_req, q) => {
 
 export const POST = rota(comLogin(async (request, _q, u) => {
   const c = await lerJSON(request);
+  if (c && c.op === "setmany" && COLS.includes(c.col) && Array.isArray(c.docs)) {
+    // Vários documentos de uma vez (alocação de equipes do cadastro): substitui cada um
+    if (c.docs.length > 1000) return erro("Documentos demais de uma vez.", 413);
+    const docs = c.docs.filter(d => d && /^[\w.-]{1,80}$/.test(String(d.id)) && d.data && typeof d.data === "object" && !Array.isArray(d.data)).map(d => ({ id: String(d.id), data: d.data }));
+    const json = JSON.stringify(docs);
+    if (json.length > 3000000) return erro("Documentos grandes demais.", 413);
+    if (docs.length) await consulta(`insert into jornada_docs (col, id, data, atualizado_por)
+        select $1, x.id, jsonb_strip_nulls(x.data), $3 from jsonb_to_recordset($2::jsonb) as x(id text, data jsonb)
+        on conflict (col, id) do update set data = excluded.data, atualizado_por = excluded.atualizado_por, atualizado_em = now()`, [c.col, json, u.nome]);
+    return ok({ ok: true, n: docs.length });
+  }
   if (!c || !["set", "update", "delete"].includes(c.op)) return erro("Operação inválida.", 400);
   if (!COLS.includes(c.col)) return erro("Coleção inválida.", 400);
   const id = String(c.id || "");

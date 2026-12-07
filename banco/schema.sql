@@ -724,7 +724,7 @@ alter table usuarios add constraint usuarios_ger_check check (ger_papel is null 
 -- Escalas de 42h do Termo Aditivo à CCT 2026: a tela site/jornada.html guarda empregados, ciclos, feriados, ajustes, batidas e banco de horas
 -- como documentos JSON por coleção (emps, cic, fer, aj, bh, pt). Tudo é acréscimo; pode rodar de novo. Só este bloco: npm run db:jornada
 create table if not exists jornada_docs (
-  col            text not null check (col in ('emps', 'cic', 'fer', 'aj', 'bh', 'pt')),
+  col            text not null,
   id             text not null,
   ym             text,
   data           jsonb not null default '{}',
@@ -732,6 +732,8 @@ create table if not exists jornada_docs (
   atualizado_em  timestamptz not null default now(),
   primary key (col, id)
 );
+alter table jornada_docs drop constraint if exists jornada_docs_col_check;
+alter table jornada_docs add constraint jornada_docs_col_check check (col in ('emps', 'cic', 'fer', 'aj', 'bh', 'pt', 'tp'));
 create index if not exists jornada_docs_ym_idx on jornada_docs (col, ym);
 
 -- Mescla b em a: objetos se fundem, o resto é substituído, chave com null é removida
