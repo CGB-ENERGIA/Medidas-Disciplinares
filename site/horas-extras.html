@@ -231,6 +231,27 @@ tr[data-ch]:hover{background:var(--soft)}
     </div>
     <div class="card hidden" id="resul"></div>
     <div class="card"><h2>O que o banco tem</h2><div id="resumo" class="note">Carregando…</div></div>
+    <div class="card" id="cbCard"><h2>Colaboradores da base de dados</h2>
+      <div class="note" style="margin-bottom:8px">Todos os colaboradores que estão na base de dados. A busca olha chapa, nome, função, tipo, seção, situação, admissão e rateio; para várias chapas de uma vez, cole-as separadas por espaço, vírgula ou linha. Quem tem medida ou outro registro ligado não sai da base: fica inativo.</div>
+      <div class="row">
+        <label>Buscar<input id="cbq" size="44" placeholder="chapas (ex.: 13795 23288 12853) ou nome, função, seção..." autocomplete="off"></label>
+        <button id="cbAdd" type="button">Adicionar colaborador</button>
+        <button id="cbDel" type="button" disabled>Excluir selecionados</button>
+        <span class="note" id="cbMsg"></span>
+      </div>
+      <form id="cbForm" class="row" hidden style="margin:8px 0;align-items:flex-end">
+        <label>Chapa<input id="cfChapa" size="8" required></label>
+        <label>Nome<input id="cfNome" size="28" required></label>
+        <label>Função<input id="cfFun" size="22"></label>
+        <label>Tipo<select id="cfTipo"><option value="DIRETO">DIRETO</option><option value="INDIRETO">INDIRETO</option></select></label>
+        <label>Seção<input id="cfSec" size="14" placeholder="ex.: BACABAL"></label>
+        <label>Situação<input id="cfSit" size="10" value="ATIVO"></label>
+        <label>Admissão<input id="cfAdm" type="date"></label>
+        <label>Rateio<input id="cfRat" size="9" placeholder="2.127.05"></label>
+        <button class="pri" type="submit">Salvar</button><button type="button" id="cfCancel">Cancelar</button>
+      </form>
+      <div class="tbl" style="max-height:520px;margin-top:8px" id="cbTab">Abra esta aba para carregar.</div>
+    </div>
     <div class="card"><h2>Últimas cargas</h2><div class="tbl" style="max-height:none" id="cargas"></div></div>
     <div class="card"><h2>Correções do banco de horas</h2><div class="note" style="margin-bottom:6px">Fechamentos reenviados com valores diferentes: o novo substitui o antigo e o que era fica aqui. O histórico não pode ser alterado nem apagado.</div><div class="tbl" id="ajBanco"></div></div>
     <div class="card"><h2>Últimos ajustes</h2><div class="note" style="margin-bottom:6px">Linhas que vieram diferentes do que já estava no banco. O histórico não pode ser alterado nem apagado.</div><div class="tbl" id="ajustes"></div></div>
@@ -942,11 +963,39 @@ async function carregarCadastro(){
     $('#cadGrupos').innerHTML='<table><thead><tr><th>Grupo</th><th class="num">Colaboradores</th></tr></thead><tbody>'+[...gr.entries()].sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<tr><td>${esc(g)}</td><td class="num">${N(n)}</td></tr>`).join('')+'</tbody></table>';
   }catch(e){$('#cadBases').textContent='Não foi possível carregar: '+e.message}
 }
+/* ===== Colaboradores da base de dados (aba Carga da base) ===== */
+let CB=[],CBOK=false;const CBSEL=new Set();
+const cbH=c=>norm([c.chapa,c.nome,c.funcao,c.tipo_funcao,c.secao,c.situacao,c.admissao?dbr(c.admissao):'',c.rateio].join(' '));
+function cbFiltra(){const q=$('#cbq').value.trim(),tk=q.split(/[\s,;]+/).filter(Boolean);if(!tk.length)return CB;
+  if(tk.length>1&&tk.every(x=>/^\d+$/.test(x))){const S=new Set(tk);return CB.filter(c=>S.has(String(c.chapa)))}
+  const T=tk.map(norm).filter(Boolean);return T.length?CB.filter(c=>{const h=c._h||(c._h=cbH(c));return T.every(x=>h.includes(x))}):CB}
+function cbView(){const L=cbFiltra(),max=300,V=L.slice(0,max);
+  const todos=L.length>0&&L.every(c=>CBSEL.has(c.chapa));
+  $('#cbDel').disabled=!CBSEL.size;$('#cbDel').textContent=CBSEL.size?`Excluir selecionados (${CBSEL.size})`:'Excluir selecionados';
+  $('#cbTab').innerHTML=`<div class="note" style="padding:4px 0">${N(L.length)} de ${N(CB.length)} colaboradores${L.length>max?` · mostrando os ${max} primeiros: refine a busca`:''}</div>`+
+    '<table><thead><tr><th><input type="checkbox" id="cbAll"'+(todos?' checked':'')+' aria-label="Selecionar todos os encontrados"></th><th>Chapa</th><th>Nome</th><th>Função</th><th>Tipo</th><th>Seção</th><th>Situação</th><th>Admissão</th><th>Rateio</th></tr></thead><tbody>'+
+    (V.length?V.map(c=>`<tr${c.ativo?'':' style="opacity:.55"'}><td><input type="checkbox" data-cb="${esc(c.chapa)}"${CBSEL.has(c.chapa)?' checked':''}></td><td>${esc(c.chapa)}</td><td>${esc(c.nome)}</td><td>${esc(c.funcao||'—')}</td><td>${esc(c.tipo_funcao||'—')}</td><td>${esc(c.secao||'—')}</td><td>${esc(c.situacao||'—')}${c.ativo?'':' <span class="tag">inativo</span>'}</td><td>${c.admissao?dbr(c.admissao):'—'}</td><td>${esc(c.rateio||'—')}</td></tr>`).join(''):'<tr><td colspan="9">Nenhum colaborador encontrado.</td></tr>')+'</tbody></table>'}
+async function cbCarregar(forca){if(CBOK&&!forca)return;$('#cbMsg').textContent='Carregando…';
+  try{const r=await api('/api/he-colaboradores');CB=r.colaboradores;CBOK=true;$('#cbMsg').textContent='';cbView()}catch(e){$('#cbMsg').textContent='Não foi possível carregar: '+e.message}}
+$('#cbq').oninput=cbView;
+$('#cbTab').addEventListener('change',ev=>{const t=ev.target;if(t.id==='cbAll'){cbFiltra().forEach(c=>t.checked?CBSEL.add(c.chapa):CBSEL.delete(c.chapa));cbView()}else if(t.dataset.cb!=null){t.checked?CBSEL.add(t.dataset.cb):CBSEL.delete(t.dataset.cb);cbView()}});
+$('#cbAdd').onclick=()=>{$('#cbForm').hidden=!$('#cbForm').hidden;if(!$('#cbForm').hidden)$('#cfChapa').focus()};
+$('#cfCancel').onclick=()=>{$('#cbForm').hidden=true};
+$('#cbForm').onsubmit=async ev=>{ev.preventDefault();
+  try{await api('/api/he-colaboradores','POST',{acao:'adicionar',chapa:$('#cfChapa').value,nome:$('#cfNome').value,funcao:$('#cfFun').value,tipo_funcao:$('#cfTipo').value,secao:$('#cfSec').value,situacao:$('#cfSit').value,admissao:$('#cfAdm').value,rateio:$('#cfRat').value});
+    $('#cbForm').reset();$('#cfSit').value='ATIVO';$('#cbForm').hidden=true;await cbCarregar(true);$('#cbMsg').textContent='Colaborador adicionado.'}
+  catch(e){$('#cbMsg').textContent=e.message}};
+$('#cbDel').onclick=async()=>{const ch=[...CBSEL];if(!ch.length)return;
+  if(!confirm(`Excluir ${ch.length} colaborador(es) da base de dados?\n\nIsso não pode ser desfeito. Quem tiver medida ou outro registro ligado não é apagado: fica inativo.`))return;
+  try{const r=await api('/api/he-colaboradores','POST',{acao:'excluir',chapas:ch});CBSEL.clear();
+    await cbCarregar(true);$('#cbMsg').textContent=`${r.excluidos.length} excluído(s)`+(r.desativados.length?` · ${r.desativados.length} ficaram inativos por terem registros ligados (${r.desativados.join(', ')})`:'')}
+  catch(e){$('#cbMsg').textContent=e.message}};
 function ir(v){
   if(v==='carga'&&NIVEL!=='gestor')v='analise';
   VISTA=v;
   $('#vAnalise').classList.toggle('hidden',v!=='analise'||!ANALISE_PRONTA);
   $('#vCarga').classList.toggle('hidden',v!=='carga');
+  if(v==='carga')cbCarregar();
   $('#vCadastro').classList.toggle('hidden',v!=='cadastro');
   $('#tabA').classList.toggle('pri',v==='analise');$('#tabC').classList.toggle('pri',v==='carga');$('#tabK').classList.toggle('pri',v==='cadastro');
   if(v==='analise'){if(!ANALISE_PRONTA)carregarAnalise();else $('#aviso').classList.add('hidden')}

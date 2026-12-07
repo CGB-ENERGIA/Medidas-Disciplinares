@@ -8,6 +8,7 @@
     "db:schema": "node --env-file=.env banco/rodar.mjs schema",
     "db:importar": "node --env-file=.env banco/rodar.mjs importar",
     "db:baixada": "node --env-file=.env banco/rodar.mjs baixada",
+    "db:colabdados": "node --env-file=.env banco/rodar.mjs colabdados",
     "db:jornada": "node --env-file=.env banco/rodar.mjs jornada",
     "db:gerencial": "node --env-file=.env banco/rodar.mjs gerencial",
     "usuario:criar": "node --env-file=.env --no-warnings banco/criar-usuario.mjs",

@@ -750,3 +750,11 @@ begin
   end loop;
   return r;
 end $$;
+
+-- ---------- Colaboradores: dados do cadastro (dez/2026)
+-- Colunas da aba "Colaboradores" do base-resumo, mostradas na lista da aba Carga da base (Horas Extras). Só acréscimo; pode rodar de novo. Só este bloco: npm run db:colabdados
+alter table colaboradores add column if not exists tipo_funcao text;
+alter table colaboradores add column if not exists secao       text;
+alter table colaboradores add column if not exists situacao    text;
+alter table colaboradores add column if not exists admissao    date;
+alter table colaboradores add column if not exists rateio      text;
