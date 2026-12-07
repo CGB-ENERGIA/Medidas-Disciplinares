@@ -1719,17 +1719,18 @@ button.gu-cel:not(:disabled):hover { border-color: var(--accent); }
 /* Financeiro (07/12/2026): cabeçalho e menu do site principal com as cores do manual da CGB, como dentro da Central */
 :root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login){--accent:#B92454;--accent-2:#9F183C;--accent-soft:#FBEBF0}
 :root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login)::before{display:none!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top{background:#fff!important;background-image:none!important;color:#4A4A49!important;box-shadow:none!important;border-bottom:1px solid #E6E6E6!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::before,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::after{display:none!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .logo-img{content:url(img/logo-cor.png)}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .eyebrow{color:#8a8a89!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top h1{color:#1d1d1d!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub *:not(.selo-teste){color:#6b6b6a!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip){background:#fff!important;border:1px solid #E2E2E2!important;color:#4A4A49!important;box-shadow:none!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip):hover,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip[aria-expanded="true"]{background:#F6F6F6!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .menu-btn .ico{stroke:#4A4A49!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip :is(small,b,.chev){color:#4A4A49!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip .avatar{background:#B92454!important;color:#fff!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top{position:relative!important;isolation:isolate;background:linear-gradient(90deg,#7D162A 0%,#9F183C 50%,#B92454 100%)!important;color:#f2eeef!important;box-shadow:none!important;border-bottom:0!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::after{display:none!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;width:55%!important;height:auto!important;aspect-ratio:auto!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;z-index:-1!important;pointer-events:none;opacity:1!important;transform:none!important;border-radius:0!important;background:linear-gradient(90deg,rgba(255,255,255,0) 0 8.33%,rgba(255,255,255,.05) 8.33% 16.66%,rgba(255,255,255,.02) 16.66% 25%,rgba(255,255,255,.08) 25% 33.33%,rgba(255,255,255,.04) 33.33% 41.66%,rgba(255,255,255,.11) 41.66% 50%,rgba(255,255,255,.06) 50% 58.33%,rgba(255,255,255,.14) 58.33% 66.66%,rgba(255,255,255,.08) 66.66% 75%,rgba(255,255,255,.17) 75% 83.33%,rgba(255,255,255,.1) 83.33% 91.66%,rgba(255,255,255,.2) 91.66% 100%)!important;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%)!important;mask-image:linear-gradient(90deg,transparent 0%,#000 45%)!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .eyebrow{color:#f3d6de!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top h1{color:#fff!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub *:not(.selo-teste){color:#f3d6de!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;box-shadow:none!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip):hover,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip[aria-expanded="true"]{background:rgba(255,255,255,.2)!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .menu-btn .ico,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .tema-btn .ico{stroke:#fff!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip :is(small,b,.chev){color:#fff!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip small{color:#f3d6de!important}
+:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip .avatar{background:#fff!important;color:#B92454!important}
 :root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"]{background:#FBEBF0!important}
 :root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"] b{color:#7D162A!important}
 :root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"] .mi{background:#B92454!important;color:#fff!important}
@@ -3239,25 +3240,29 @@ window.addEventListener("message", e => {
 const HE_TELAS = [
   ["he:analise", "Análise", "Quem faz HE, onde e quando", "Horas extras", "todos"],
   ["he:cadastro", "Cadastro", "Bases e filiação dos colaboradores", "Base", "todos"],
-  ["he:carga", "Carga da base", "Enviar planilhas e ver os ajustes", "Base", "gestor"]
+  ["he:carga", "Carga da base", "Enviar planilhas e ver os ajustes", "Base", "gestor"],
+  ["he:jornada", "Controle de jornada", "Escalas de 42h, folgas e repousos (Termo Aditivo)", "Jornada 42h", "todos"]
 ];
-const HE_VIEW = { "he:analise": "analise", "he:cadastro": "cadastro", "he:carga": "carga" };
+const HE_VIEW = { "he:analise": "analise", "he:cadastro": "cadastro", "he:carga": "carga", "he:jornada": "jornada" };
+// O controle de jornada é uma página própria (jornada.html); as demais telas ficam em horas-extras.html
+const hePagina = v => (v === "jornada" ? "jornada.html" : "horas-extras.html");
 function menuHoras() {
   const gestor = state.user.modulos.horas.nivel === "gestor", grupos = [];
   HE_TELAS.filter(t => gestor || t[4] === "todos").forEach(([k, n, d, g]) => { let x = grupos.find(y => y[0] === g); if (!x) grupos.push(x = [g, []]); x[1].push([k, n, d]); });
   return grupos;
 }
-let heVista = "";
+let heVista = "", hePag = "";
 const heFrame = () => document.getElementById("he-frame");
 function heEnviar(msg) { const f = heFrame(); if (f && f.contentWindow) f.contentWindow.postMessage(msg, location.origin); }
 function heMostrar() {
   const host = document.getElementById("he-host"), view = HE_VIEW[state.tab] || "analise";
   let f = heFrame();
   if (!f) {
-    f = document.createElement("iframe"); f.id = "he-frame"; f.title = "Horas Extras"; f.src = "horas-extras.html#" + view; heVista = view;
+    f = document.createElement("iframe"); f.id = "he-frame"; f.title = "Horas Extras"; f.src = hePagina(view) + "#" + view; heVista = view; hePag = hePagina(view);
     host.appendChild(f);
     f.addEventListener("load", () => { heEnviar({ tipo: "tema", tema: document.documentElement.getAttribute("data-tema") }); });
-  } else if (view !== heVista) { heVista = view; heEnviar({ tipo: "ir", view }); }
+  } else if (hePagina(view) !== hePag) { hePag = hePagina(view); heVista = view; f.src = hePag + "#" + view; }
+  else if (view !== heVista) { heVista = view; heEnviar({ tipo: "ir", view }); }
 }
 
 // Telas do módulo Controle de Folgas: página própria (baixada.html), aberta num quadro como Horas Extras
