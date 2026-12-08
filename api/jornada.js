@@ -29,6 +29,16 @@ export const GET = rota(comLogin(async (_req, q) => {
         case when b.grupo = 'Indireto' then 'ADMINISTRATIVO' else b.tipo_equipe end as tipo,
         case when b.grupo = 'Indireto' then b.responsavel else b.supervisor end as supervisor, b.coordenador, b.setor, b.grupo, b.situacao
       from he_base b where b.grupo in ('Alocado', 'Indireto') order by b.chapa`);
+    // Supervisor/coordenador às vezes chegam abreviados (ex.: "CLIMACO"): troca pelo nome completo quando só um nome completo o contém como palavra
+    const norm = t => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().trim();
+    const completos = [...new Set(colab.flatMap(r => [r.supervisor, r.coordenador]).filter(v => v && v.trim().split(/\s+/).length >= 2))];
+    const cache = new Map();
+    const completa = v => {
+      if (!v || v.trim().split(/\s+/).length >= 2) return v;
+      if (!cache.has(v)) { const k = norm(v), h = completos.filter(n => norm(n).split(/\s+/).includes(k)); cache.set(v, h.length === 1 ? h[0] : v); }
+      return cache.get(v);
+    };
+    for (const r of colab) { r.supervisor = completa(r.supervisor); r.coordenador = completa(r.coordenador); }
     // Pendências: sem vínculo e não alocados (para vincular a uma equipe ou a um responsável dentro da Jornada)
     const semv = await consulta(`select chapa, nome, funcao, grupo, situacao, tipo_funcao, base, setor from he_base
       where grupo in ('Sem vínculo', 'Não alocado') and coalesce(desligamento, '') = '' order by grupo, nome`);

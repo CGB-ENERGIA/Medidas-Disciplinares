@@ -104,6 +104,7 @@ h3{font-size:17px;margin:0 0 8px}
 .cyc .cell{width:34px;margin:0}
 .rules li{margin-bottom:8px}
 .hide{display:none!important}
+@media(min-width:601px){#colBox table{font-size:13px}#colBox th,#colBox td{white-space:nowrap;padding:6px 8px;text-align:left}#colBox th{text-align:center}#colBox td:first-child,#colBox th:first-child{width:1%}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.grid .nm{min-width:130px}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:up .18s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
 </style>
@@ -793,7 +794,7 @@ function colRows(){if(!CAD)return[];const fer=new Map();
     if(!a||(cur&&!a.cur)||(!a.cur&&fut&&(!a.fut||r.ini<a.ini)))fer.set(k,{ini:r.ini,fim:r.fim,cur,fut})}
   const L=[];
   for(const c of CAD.values()){const adm=c.grupo==='Indireto',f=fer.get(chp(c.chapa));
-    L.push({chapa:c.chapa,nome:c.nome||'',funcao:c.funcao||'',base:c.base?baseDe(c):'',setor:c.setor||'',coord:c.coordenador||'',sup:adm?'':(c.supervisor||''),resp:adm?(c.supervisor||''):'',tipo:tipoDe(c),eq:adm?'':String(c.equipe||''),
+    L.push({chapa:c.chapa,nome:c.nome||'',funcao:c.funcao||'',base:c.base?baseDe(c):'',setor:c.setor||'',coord:c.coordenador||(adm?c.supervisor||'':''),sup:adm?'':(c.supervisor||''),resp:adm?(c.supervisor||''):'',tipo:tipoDe(c),eq:adm?'':String(c.equipe||''),
       sit:c.ativo===false?'Inativo':ehFora(c.chapa)?'Fora de escala':'Na escala',fer:f&&f.fut?f:null})}
   for(const x of SEMV){if(CAD.has(chp(x.chapa)))continue;L.push({chapa:x.chapa,nome:x.nome||'',funcao:x.funcao||'',base:x.base||'',setor:x.setor||'',coord:'',sup:'',resp:'',tipo:'',eq:'',sit:x.grupo==='Não alocado'?'Não alocado':'Sem vínculo',fer:null})}
   return L}
