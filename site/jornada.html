@@ -128,7 +128,7 @@ h3{font-size:17px;margin:0 0 8px}
     <label>Data de referência<input type="date" id="fHoje"></label>
     <label class="ckl" style="display:flex;gap:6px;align-items:center;min-height:44px;color:#fff"><input type="checkbox" id="fAl" style="min-height:0;width:20px;height:20px"> Só com alertas</label>
     <button type="button" id="bLimpa">Limpar filtros</button>
-    <button id="bCsv">Exportar CSV</button>
+    <button id="bCsv">Exportar Excel</button><button id="bPdf" type="button">Relatório (PDF)</button>
   </div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" id="tabs">
@@ -615,7 +615,6 @@ async function connect(){
   carregaCad();
   try{db=await claude.use('db')}catch(e){db=null}
   try{dl=await claude.use('downloads')}catch(e){dl=null}
-  if(!dl)$('bCsv').textContent='Copiar CSV';
   if(!db){banner('Não foi possível conectar ao banco: os lançamentos não serão salvos.');return}
   const tm=setTimeout(()=>banner('Ainda conectando à base de dados; os números podem estar incompletos.'),10000);
   let n=0;const done=()=>{if(++n>=5){clearTimeout(tm);if($('conn').textContent.startsWith('Ainda'))banner('')}};
@@ -958,9 +957,68 @@ $('eImp').onclick=()=>{let n=0,bad=0;for(const l of $('eCsv').value.split(/\r?\n
   const bs=BASES.find(b=>b.toLowerCase()===p[3].toLowerCase());if(!bs){bad++;continue}const tm=x=>/^\d{1,2}:\d{2}$/.test(x||'')?x.padStart(5,'0'):null;
   saveEmp({mat:p[0].replace(/[^\w.-]/g,''),nome:p[1],sexo:/^f/i.test(p[2])?'F':'M',base:bs,equipe:p[4],regime:/^eq/i.test(p[5]||'')?'EQ':'CC',ciclo:S.cic.some(c=>c.id===p[6])?p[6]:S.cic[0]?.id,off:Math.max(0,(+p[7]||1)-1),h1:tm(p[8])||'07:00',h2:tm(p[9])||'12:00',h3:tm(p[10])||'14:00',h4:tm(p[11])||'17:24',dest:/^b/i.test(p[12]||'')?'banco':'pagar',ex:false});n++}
   opts();render();$('eImpMsg').textContent=n+' importados'+(bad?', '+bad+' linhas ignoradas (base ou formato inválido)':'')};
-$('bCsv').onclick=async()=>{const data=csv(),fn='controle-jornada-'+mes+'.csv';
-  if(dl){try{await dl.save({filename:fn,data});return}catch(e){if(e&&e.code==='declined')return}}
-  try{await navigator.clipboard.writeText(data);$('bCsv').textContent='CSV copiado';setTimeout(()=>$('bCsv').textContent=dl?'Exportar CSV':'Copiar CSV',2000)}catch(e){banner('Não foi possível exportar neste navegador.')}};
+/* ---------- Exportação: Excel (.xlsx) e relatório em PDF por supervisor e equipe ---------- */
+const CORES={T:['CFEEDB','0F5132'],F:['FFD84D','4A3A00'],SA:['FFE98A','4A3A00'],AR:['D6246E','FFFFFF'],FO:['FFF0E0','B45309'],FC:['1E6FD9','FFFFFF'],FE:['6D3FC0','FFFFFF'],TF:['E6DCFA','4B2A96'],SB:['FFFFFF','000000'],FER:['0B8F9C','FFFFFF'],AF:['55555C','FFFFFF'],FJ:['E8710A','FFFFFF'],FI:['C00000','FFFFFF']};
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipar(arqs){const enc=new TextEncoder(),P=[],C=[];let off=0;
+  const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>24&255];
+  for(const f of arqs){const nome=enc.encode(f.nome),d=enc.encode(f.dados),crc=crc32(d);
+    const lh=[0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nome.length),...u16(0)];
+    P.push(new Uint8Array(lh),nome,d);
+    C.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(d.length),...u32(d.length),...u16(nome.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nome);
+    off+=lh.length+nome.length+d.length}
+  let tc=0;for(const c of C)tc+=c.length;
+  const fim=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(arqs.length),...u16(arqs.length),...u32(tc),...u32(off),...u16(0)]);
+  return new Blob([...P,...C,fim],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const xe=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+const xcol=i=>{let s='';for(i++;i>0;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+function xlsxMes(){const R=rng(mes),days=[];for(let n=R.ma;n<=R.mb;n++)days.push(n);
+  const cods=Object.keys(CORES),sid=c=>4+cods.indexOf(c);
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="${3+cods.length}"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="10"/><name val="Calibri"/></font>${cods.map(c=>`<font><b/><sz val="10"/><color rgb="FF${CORES[c][1]}"/><name val="Calibri"/></font>`).join('')}</fonts><fills count="${3+cods.length}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF711622"/></patternFill></fill>${cods.map(c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${CORES[c][0]}"/></patternFill></fill>`).join('')}</fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="${4+cods.length}"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf fontId="0" borderId="1" applyBorder="1"/><xf fontId="2" borderId="1" applyFont="1" applyBorder="1"/>${cods.map((c,i)=>`<xf fontId="${3+i}" fillId="${3+i}" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>`).join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const cel=(r,c,v,s)=>{const ref=xcol(c)+r;return v===''||v==null?`<c r="${ref}" s="${s}"/>`:typeof v==='number'?`<c r="${ref}" s="${s}"><v>${v}</v></c>`:`<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`};
+  const cab=['Matrícula','Nome','Base','Tipo','Equipe','Supervisor','Coordenador','Ciclo',...days.map(n=>WDN[wd(n)]+' '+brs(n)),'Trabalhados','Repousos','Mínimo','Domingos','Máx. seq.','Alertas'],nf=8;
+  const lin=[`<row r="1" ht="30" customHeight="1">${cab.map((v,i)=>cel(1,i,v,1)).join('')}</row>`];let r=2;
+  for(const o of EV){const e=o.e,v=[e.mat,e.nome,e.base,String(e.tpe||'').toUpperCase(),e.equipe,e.sup||'',e.coord||'',e.ciclo];
+    let h=v.map((x,i)=>cel(r,i,x,2)).join('');days.forEach((n,i)=>{const c=o.codes[n];h+=cel(r,nf+i,c,CORES[c]?sid(c):2)});
+    const t=[o.trab,o.rep,o.min,o.dom,o.seq,o.al.filter(x=>x.sev!=='i').map(x=>x.quando+' '+x.txt).join(' | ')];t.forEach((x,i)=>h+=cel(r,nf+days.length+i,x,2));
+    lin.push(`<row r="${r}">${h}</row>`);r++}
+  const W=[10,34,16,14,16,26,26,11,...days.map(()=>6),11,10,8,9,9,60];
+  const ns='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const sh1=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${ns}><sheetViews><sheetView workbookViewId="0"><pane xSplit="2" ySplit="1" topLeftCell="C2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${lin.join('')}</sheetData><autoFilter ref="A1:${xcol(cab.length-1)}${Math.max(1,r-1)}"/></worksheet>`;
+  const leg=[`<row r="1">${cel(1,0,'Código',1)}${cel(1,1,'Significado',1)}</row>`,...cods.map((c,i)=>`<row r="${i+2}">${cel(i+2,0,c,sid(c))}${cel(i+2,1,COD[c]||c,2)}</row>`)].join('');
+  const sh2=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet ${ns}><cols><col min="1" max="1" width="10" customWidth="1"/><col min="2" max="2" width="40" customWidth="1"/></cols><sheetData>${leg}</sheetData></worksheet>`;
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zipar([
+    {nome:'[Content_Types].xml',dados:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {nome:'_rels/.rels',dados:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {nome:'xl/workbook.xml',dados:H+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Escala" sheetId="1" r:id="rId1"/><sheet name="Legenda" sheetId="2" r:id="rId2"/></sheets></workbook>'},
+    {nome:'xl/_rels/workbook.xml.rels',dados:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {nome:'xl/styles.xml',dados:styles},{nome:'xl/worksheets/sheet1.xml',dados:sh1},{nome:'xl/worksheets/sheet2.xml',dados:sh2}])}
+function baixa(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+$('bPdf').onclick=relatorioPdf;
+$('bCsv').onclick=()=>{try{baixa(xlsxMes(),'controle-jornada-'+mes+'.xlsx')}catch(e){banner('Não foi possível gerar o Excel: '+(e.message||e))}};
+function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador'],['fSup','Supervisor'],['fTipo','Tipo'],['fEq','Equipe']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
+function relatorioPdf(){const R=rng(mes),days=[];for(let n=R.a;n<=R.b;n++)days.push(n);
+  if(!EV.length){banner('Nenhum empregado neste filtro para o relatório.');return}
+  const S2=new Map();for(const o of EV){const s=o.e.sup||'Sem supervisor';(S2.get(s)||S2.set(s,new Map()).get(s));const T=S2.get(s),k=gk(o.e);(T.get(k)||T.set(k,[]).get(k)).push(o)}
+  const css=Object.entries(CORES).map(([c,[b,f]])=>`.c-${c}{background:#${b};color:#${f}}`).join('');
+  const sups=[...S2.keys()].sort((a,b)=>a.localeCompare(b,'pt'));
+  const corpo=sups.map(s=>{const T=S2.get(s),tot=[...T.values()].reduce((a,l)=>a+l.length,0),cd=[...new Set([...T.values()].flat().map(o=>o.e.coord).filter(Boolean))].join(', ');
+    return`<section><h2>Supervisor: ${xe(s)}</h2><p class="sub">${xe(mesExt(mes))} · ${tot} colaborador(es) em ${T.size} equipe(s)${cd?' · Coordenação: '+xe(cd):''}</p>`+[...T.keys()].sort((a,b)=>a.localeCompare(b,'pt')).map(k=>{const L=T.get(k),e0=L[0].e;
+      return`<table><caption>${xe(k)} <small>${xe(String(e0.tpe||'').toUpperCase())} · ciclo ${xe([...new Set(L.map(o=>o.e.ciclo))].join(', '))}</small></caption><thead><tr><th class="nm">Colaborador</th>${days.map(n=>`<th class="${wd(n)===6?'dom':''}${n<R.a||n>R.b?' pre':''}">${WDN[wd(n)].slice(0,1)}<br>${+ds(n).slice(8)}</th>`).join('')}<th>Trab.</th><th>Rep.</th></tr></thead><tbody>${L.map(o=>`<tr><td class="nm">${xe(o.e.nome)}</td>${days.map(n=>{const c=o.codes[n];return`<td class="c c-${xe(c)}${n<R.a||n>R.b?' pre':''}">${xe(c)}</td>`}).join('')}<td class="n">${o.trab}</td><td class="n">${o.rep}</td></tr>`).join('')}</tbody></table>`}).join('')+'</section>'}).join('');
+  const leg=Object.keys(CORES).map(c=>`<span><i class="c c-${c}">${c}</i> ${xe(COD[c]||c)}</span>`).join('');
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Escala ${xe(mes)}</title><style>
+@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font:9px/1.25 Arial,Helvetica,sans-serif;color:#1c1c1c;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header{border-bottom:3px solid #711622;margin-bottom:6px;padding-bottom:4px}header b{font-size:14px;color:#711622}header span{display:block;color:#555;margin-top:2px}
+section{page-break-before:always}section:first-of-type{page-break-before:auto}h2{font-size:13px;margin:6px 0 0;color:#711622}.sub{margin:2px 0 6px;color:#555}
+table{border-collapse:collapse;width:100%;margin-bottom:8px;page-break-inside:avoid}caption{text-align:left;font-weight:bold;font-size:10px;padding:3px 0}caption small{font-weight:normal;color:#555}
+th,td{border:1px solid #bbb;padding:1px 0;text-align:center}th{background:#711622;color:#fff;font-size:7px;font-weight:bold}th.dom{background:#a33}th.nm,td.nm{text-align:left;padding:1px 4px;width:190px;white-space:nowrap}td.n{width:24px}td.c{font-weight:bold;font-size:7.5px;width:19px}.pre{opacity:.45}
+.leg{margin-top:8px;display:flex;flex-wrap:wrap;gap:3px 12px}.leg i{font-style:normal;font-weight:bold;padding:0 4px;border:1px solid #999}${css}
+</style></head><body><header><b>CGB Energia · Escala de jornada — ${xe(mesExt(mes))}</b><span>${xe(escopoTxt())} · gerado em ${br(HOJE)}</span></header>${corpo}<div class="leg">${leg}</div></body></html>`;
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+  const d=f.contentWindow.document;d.open();d.write(html);d.close();
+  setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){banner('Não foi possível abrir a impressão: '+(e.message||e))}setTimeout(()=>f.remove(),60000)},400)}
 addEventListener('keydown',ev=>{if(ev.key==='Escape')$('pop').classList.add('hide')});
 addEventListener('hashchange',setView);
 S.cic=DEFC.map(c=>({...c}));S.fer=DEFF.map(f=>({...f}));
