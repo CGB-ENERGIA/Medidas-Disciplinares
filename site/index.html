@@ -1715,26 +1715,6 @@ button.gu-cel:not(:disabled):hover { border-color: var(--accent); }
 @media (max-width: 720px) { .gu-gaveta { width: 100vw; } .gu-c-ult, .gu-tab th:nth-child(5) { display: none; } .gu-c-per, .gu-tab th:nth-child(3) { display: none; } .gu-busca { max-width: none; } }
 </style>
 
-<style id="tema-fin-shell">
-/* Financeiro (07/12/2026): cabeçalho e menu do site principal com as cores do manual da CGB, como dentro da Central */
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login){--accent:#B92454;--accent-2:#9F183C;--accent-soft:#FBEBF0}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login)::before{display:none!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top{position:relative!important;isolation:isolate;background:linear-gradient(90deg,#7D162A 0%,#9F183C 50%,#B92454 100%)!important;color:#f2eeef!important;box-shadow:none!important;border-bottom:0!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::after{display:none!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top::before{content:""!important;display:block!important;position:absolute!important;top:0!important;bottom:0!important;right:0!important;left:auto!important;width:55%!important;height:auto!important;aspect-ratio:auto!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important;z-index:-1!important;pointer-events:none;opacity:1!important;transform:none!important;border-radius:0!important;background:linear-gradient(90deg,rgba(255,255,255,0) 0 8.33%,rgba(255,255,255,.05) 8.33% 16.66%,rgba(255,255,255,.02) 16.66% 25%,rgba(255,255,255,.08) 25% 33.33%,rgba(255,255,255,.04) 33.33% 41.66%,rgba(255,255,255,.11) 41.66% 50%,rgba(255,255,255,.06) 50% 58.33%,rgba(255,255,255,.14) 58.33% 66.66%,rgba(255,255,255,.08) 66.66% 75%,rgba(255,255,255,.17) 75% 83.33%,rgba(255,255,255,.1) 83.33% 91.66%,rgba(255,255,255,.2) 91.66% 100%)!important;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 45%)!important;mask-image:linear-gradient(90deg,transparent 0%,#000 45%)!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .eyebrow{color:#f3d6de!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top h1{color:#fff!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .marca-sub *:not(.selo-teste){color:#f3d6de!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;box-shadow:none!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top :is(.menu-btn,.tema-btn,.perfil-chip):hover,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip[aria-expanded="true"]{background:rgba(255,255,255,.2)!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .menu-btn .ico,:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .tema-btn .ico{stroke:#fff!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip :is(small,b,.chev){color:#fff!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip small{color:#f3d6de!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) header.top .perfil-chip .avatar{background:#fff!important;color:#B92454!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"]{background:#FBEBF0!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"] b{color:#7D162A!important}
-:root:not([data-tema="escuro"]) body[data-mod="financeiro"]:not(.em-hub):not(.tela-login) .side .menu-it[aria-current="page"] .mi{background:#B92454!important;color:#fff!important}
-</style>
   <header class="top">
     <button type="button" class="menu-btn" id="menu-btn" data-act="menu-abrir" aria-controls="tabs" aria-expanded="false" aria-label="Abrir menu" title="Menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="marca">

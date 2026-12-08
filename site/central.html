@@ -2910,11 +2910,7 @@ header.top>.top-in{position:relative;z-index:1}
 </style>
 <style id="dt-tema">
 /* painel lateral (detalhe) com as cores do Financeiro: cabeçalho framboesa e números em cartões vivos; gráficos sem mudança */
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-hd{background:linear-gradient(135deg,#C8285C 0%,#9F183C 100%)!important;background-image:linear-gradient(135deg,#C8285C 0%,#9F183C 100%)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-hd .dt-tag{color:rgba(255,255,255,.85)!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:12.5px!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-hd .dt-x{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.35)!important;color:#fff!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-fr{border:1px solid #F1D3DD!important;border-left:1px solid #F1D3DD!important;background:#FBEBF0!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-ks .dt-k{position:relative;overflow:hidden;border:0!important;color:#fff!important;background:linear-gradient(135deg,#C8285C 0%,#9F183C 100%)!important;box-shadow:0 6px 18px -10px rgba(159,24,60,.6)!important}
+html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-ks .dt-k{position:relative;overflow:hidden;border:0!important;color:#fff!important;background:linear-gradient(135deg,#9B2238 0%,#6D0F22 100%)!important;box-shadow:0 6px 18px -10px rgba(109,15,34,.55)!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-ks .dt-k:nth-child(3n+2){background:linear-gradient(135deg,#8E1D45 0%,#6A0F2C 100%)!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-ks .dt-k:nth-child(3n){background:linear-gradient(135deg,#5A5A59 0%,#3A3A39 100%)!important;box-shadow:0 6px 18px -10px rgba(0,0,0,.45)!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) aside.dt-p .dt-ks .dt-k.ok{background:linear-gradient(135deg,#2FA65A 0%,#1E7A3E 100%)!important}
@@ -2948,14 +2944,11 @@ button.ldot.lalm{border:0;padding:0;cursor:pointer;font:inherit}button.ldot.lalm
 .lalm-f input{width:150px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--surface,#fff);color:inherit}
 </style>
 <style id="tema-financeiro">
+/* 08/12/2026: moldura (cabeçalho, menu, botões, fundo, fonte) voltou ao padrão dos outros indicadores; gráficos com as mesmas cores; cartões framboesa viraram o vinho da moldura (#9B2238→#6D0F22, opção A dele), verde/laranja/vermelho/cinza iguais. A cor das linhas de grade dos gráficos fica a mesma. */
+body.area-financeiro:not(.area-gerencial){--line:#E4E1E2}
 /* ===== Financeiro com a paleta do manual de comunicação da CGB (Orientação para utilização dos modelos de informes, 07/12/2026)
    framboesa #B92454 · vinho #9F183C e #7D162A · grafite #4A4A49 · cinza #A6A6A6 · cinza claro #F3F3F3 · creme #FFFBF6 · fonte Inter.
    Cartões com cores vivas (pedido dele). As cores dos gráficos NÃO mudam. ===== */
-@font-face{font-family:"Inter";src:url(fonts/inter-variable.woff2) format("woff2");font-weight:400 800;font-display:swap}
-body.area-financeiro:not(.area-gerencial){--fx:#B92454;--fx-2:#9F183C;--fx-3:#7D162A;--fx-ink:#4A4A49;--fx-cinza:#A6A6A6;--fx-creme:#FFFBF6;--fx-soft:#FBEBF0;--sel:#B92454;--sel-fg:#fff}
-body.area-financeiro:not(.area-gerencial)[data-ass]{--sel:#B92454;--sel-fg:#fff}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial){--bg:#F3F3F3;--line:#E4E1E2;--accent:#B92454;--accent-2:#9F183C;--accent-bg:#B92454;--accent-bg-2:#9F183C;--accent-soft:#FBEBF0;--line-accent:#F1C9D6;--body:"Inter","Plus Jakarta Sans",Arial,sans-serif;font-family:var(--body)}
-body.area-financeiro:not(.area-gerencial) #fundoRede{display:none!important}
 
 body.area-financeiro:not(.area-gerencial){--sel:#6D001A;--sel-fg:#fff;--sel-h:color-mix(in srgb,var(--fg,#1d1d1f) 6%,transparent)}
 body.area-financeiro:not(.area-gerencial) .ass-v{background:var(--surface,#fff);border:1px solid var(--line);padding:3px;border-radius:10px;gap:2px}
@@ -2990,43 +2983,12 @@ body.area-financeiro:not(.area-gerencial) #main .lhk-c span{text-transform:none!
 body.area-financeiro:not(.area-gerencial) #main .lhk-c b{font-weight:600!important}
 body.area-financeiro:not(.area-gerencial) #main h4{font-weight:600}
 
-/* topo branco com o logo colorido */
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top{background:#fff!important;background-image:none!important;box-shadow:none!important;border-bottom:1px solid var(--line)!important;color:var(--fx-ink)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .topoCirc{display:none!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .logo-img{content:url(img/logo-cor.png)}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .marca-txt{border-left-color:var(--line)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .top-in :is(p,span,b,small,strong,h1,h2,div){color:inherit!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .marca-txt .eyebrow{color:#7a7a79!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top :is(.tbtn,.cmd-btn){background:#fff!important;border:1px solid var(--line)!important;color:var(--fx-ink)!important;box-shadow:none!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top :is(.tbtn,.cmd-btn):hover{background:#F6F6F6!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .tbtn.solid{background:var(--fx)!important;border-color:var(--fx)!important;color:#fff!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .modo{background:#F3F3F3!important;border:1px solid var(--line)!important;color:var(--fx-ink)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .modo button{color:var(--fx-ink)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top .modo button.on{background:var(--fx)!important;color:#fff!important;box-shadow:none!important}
-/* menu lateral claro */
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail{background:#fff!important;background-image:none!important;box-shadow:none!important;border-right:1px solid var(--line)!important;color:var(--fx-ink)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail :is(a,button,b,span,small){color:inherit}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail a{color:var(--fx-ink)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail .mi{background:#F3F3F3!important;border-color:transparent!important;color:var(--fx-ink)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail a[aria-current]{background:var(--fx-soft)!important;border-color:transparent!important;box-shadow:none!important;color:var(--fx-3)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail a[aria-current] .mi{background:var(--fx)!important;color:#fff!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail button{color:var(--fx-ink)!important;border-color:var(--line)!important;background:#fff!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail hr,html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail .sep{border-color:var(--line)!important;background:var(--line)!important}
-/* barra do assunto e painéis */
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) .ass{background:#fff!important;border-color:var(--line)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) .ass-h .ass-ic{background:var(--fx)!important;color:#fff!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main :is(.panel,.vx-card){background:#fff!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:14px!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .btn.primary{background:var(--fx)!important;border-color:var(--fx)!important;box-shadow:none!important;color:#fff!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .btn.primary:hover{background:var(--fx-2)!important;border-color:var(--fx-2)!important}
-/* painel de Hospedagem: o bloco do topo vira a peça de marca, framboesa liso */
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .vgh{background:linear-gradient(135deg,#C2275A 0%,#B92454 45%,#9F183C 100%)!important;box-shadow:none!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .vgh::before,html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .vgh::after{display:none!important}
 /* ===== cartões com cores vivas ===== */
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk{gap:12px}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c{position:relative;overflow:hidden;border:0!important;border-radius:14px!important;color:#fff!important;background:linear-gradient(135deg,#C8285C 0%,#9F183C 100%)!important;box-shadow:0 6px 18px -8px rgba(159,24,60,.55)!important;padding:14px 16px!important}
+html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c{position:relative;overflow:hidden;border:0!important;border-radius:14px!important;color:#fff!important;background:linear-gradient(135deg,#9B2238 0%,#6D0F22 100%)!important;box-shadow:0 6px 18px -8px rgba(109,15,34,.5)!important;padding:14px 16px!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c:nth-child(4n+2){background:linear-gradient(135deg,#8E1D45 0%,#6A0F2C 100%)!important;box-shadow:0 6px 18px -8px rgba(106,15,44,.55)!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c:nth-child(4n+3){background:linear-gradient(135deg,#5B5B5A 0%,#3A3A39 100%)!important;box-shadow:0 6px 18px -8px rgba(40,40,40,.5)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c:nth-child(4n){background:linear-gradient(135deg,#E0336A 0%,#B92454 100%)!important;box-shadow:0 6px 18px -8px rgba(185,36,84,.55)!important}
+html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c:nth-child(4n){background:linear-gradient(135deg,#9B2238 0%,#6D0F22 100%)!important;box-shadow:0 6px 18px -8px rgba(109,15,34,.5)!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;background:rgba(255,255,255,.10);transform:rotate(45deg);pointer-events:none}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c :is(span,small,b){color:#fff!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lhk-c span{opacity:.9}
@@ -3044,14 +3006,10 @@ html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .vbk .lhk-c{transition:transform .18s ease,box-shadow .18s ease}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .vbk .lhk-c:hover{transform:translateY(-2px);background-color:transparent}
 @media (prefers-reduced-motion:reduce){html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .vbk .lhk-c{transition:none}html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .vbk .lhk-c:hover{transform:none}}
-/* pontos de atenção: número em framboesa sobre creme */
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lat-i{background:var(--fx-creme)!important;border:1px solid #F1D9DF!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lat-i>b{color:var(--fx)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .lat-i:hover{border-color:var(--fx)!important}
 /* cartões do painel de Hospedagem */
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main .icard{background:#fff!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:0 1px 2px rgba(0,0,0,.03)!important}
 /* cartões da Hospedagem: cores vivas (gráficos dentro ficam com as mesmas cores, sobre fundo branco) */
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]){--iv1:#C8285C;--iv2:#9F183C;--ivf:#fff;background:linear-gradient(140deg,var(--iv1) 0%,var(--iv2) 100%)!important;background-color:var(--iv2)!important;border:0!important;border-top:0!important;box-shadow:0 10px 24px -14px color-mix(in srgb,var(--iv2) 80%,transparent)!important;color:var(--ivf)!important;overflow:hidden;transition:transform .18s ease-out,box-shadow .18s ease-out}
+html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]){--iv1:#9B2238;--iv2:#6D0F22;--ivf:#fff;background:linear-gradient(140deg,var(--iv1) 0%,var(--iv2) 100%)!important;background-color:var(--iv2)!important;border:0!important;border-top:0!important;box-shadow:0 10px 24px -14px color-mix(in srgb,var(--iv2) 80%,transparent)!important;color:var(--ivf)!important;overflow:hidden;transition:transform .18s ease-out,box-shadow .18s ease-out}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]):has(.ic-v.ate){--iv1:#2FA65A;--iv2:#1E7A3E;background:linear-gradient(140deg,var(--iv1) 0%,var(--iv2) 100%)!important;background-color:var(--iv2)!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]):has(.ic-v.par){--iv1:#FF8A2B;--iv2:#E8590C;--ivf:#1d1d1d;background:linear-gradient(140deg,var(--iv1) 0%,var(--iv2) 100%)!important;background-color:var(--iv2)!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]):has(.ic-v.nao){--iv1:#E23744;--iv2:#B3122A;background:linear-gradient(140deg,var(--iv1) 0%,var(--iv2) 100%)!important;background-color:var(--iv2)!important}
@@ -3068,17 +3026,12 @@ html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]) svg.icx-sp{background:#fff;border-radius:10px;padding:4px 6px;box-sizing:border-box}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]) .icx-ch{box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]):hover{transform:none}}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail .mi svg.ico{color:var(--fx-ink)!important;stroke:var(--fx-ink)!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail a[aria-current] .mi svg.ico,html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail .mg.cur>.mg-hd .mi svg.ico,html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail .mg.aberto>.mg-hd .mi svg.ico{color:#fff!important;stroke:#fff!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail .mg.cur>.mg-hd .mi,html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #rail.rail .mg.aberto>.mg-hd .mi{background:var(--fx)!important;border-color:transparent!important;color:#fff!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]) svg.icx-ring{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]) span.icx-var.icx-var{background:#fff!important;color:#4A4A49!important;font-weight:700}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]) span.icx-var.icx-var.nao{color:#B3122A!important}
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a.icard.icard:not([data-ind]) span.icx-var.icx-var.ate{color:#1E7A3E!important}
 /* cores dos gráficos mantidas como antes */
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) .spk circle{fill:#711424}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top #hamb.hamb{background:#fff!important;border:1px solid #E2E2E2!important;color:var(--fx-ink)!important;backdrop-filter:none!important}
-html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) header.top #hamb.hamb:hover{background:#F3F3F3!important}
 </style>
 <style id="fin-cliques-css">
 /* Financeiro (07/12/2026): cartões e gráficos clicáveis — só visual do clique */
