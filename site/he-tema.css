@@ -130,7 +130,14 @@ select,input:not([type=checkbox]):not([type=file]){border-radius:var(--r-sm)}
 
 /* Escala do mês: cores por situação (guia do Farol) */
 .grid td,.grid .nm{background:var(--surface)}
-.grid tr.grp td{background:var(--accent-soft);color:var(--accent)}
+.grid tr.grp td{background:#f1f1f2;color:var(--accent)}
+html[data-tema="escuro"] .grid tr.grp td{background:var(--sunken)}
+.grid tr.grp:hover td{background:#e8e8ea}
+html[data-tema="escuro"] .grid tr.grp:hover td{background:#33333a}
+.grid .cell{box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.grid .cell:not([class*="c-"]){border-color:#a9a3a6;background:var(--surface)}
+html[data-tema="escuro"] .grid .cell{box-shadow:0 1px 3px rgba(0,0,0,.7)}
+html[data-tema="escuro"] .grid .cell:not([class*="c-"]){border-color:#5a5a62}
 .grid tr.grp .nm small,.grid tr.grp td small{color:var(--muted);font-weight:600}
 .cell{background:var(--surface);color:var(--muted);border-color:var(--line);font-weight:700}
 .c-T{background:var(--ate-soft);color:var(--ate);border-color:transparent}
