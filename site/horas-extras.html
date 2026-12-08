@@ -191,16 +191,30 @@ tr[data-ch]:hover{background:var(--soft)}
   </section>
 
   <section id="vCadastro" class="hidden">
-    <div class="card"><h2>Colaboradores e vínculos</h2>
-      <div class="note" style="margin-bottom:8px">Todos os colaboradores do banco, com a filiação de cada um. <b>Editar</b> grava o vínculo no banco e o protege: a próxima carga do base-resumo não o sobrescreve. Cada edição fica registrada.</div>
-      <div class="row">
-        <label>Buscar<input id="cq" placeholder="nome ou chapa" size="18"></label>
-        <label>Grupo<select id="cg"></select></label>
-        <label>Base<select id="cb"></select></label>
-        <label>Situação<select id="cs"><option value="">Todos</option><option value="sem">Sem cadastro</option><option value="man">Editados à mão</option></select></label>
-        <span class="note" id="cn"></span>
+    <div class="card" id="ubCard"><h2>Cadastro de colaboradores e filiação</h2>
+      <div class="note" style="margin-bottom:8px">Tudo vem da planilha <b>base-resumo</b> (abas Pessoas alocadas, Pessoas não alocadas, Indiretos e Colaboradores) e fica gravado por inteiro. Cada chapa está em um grupo: <b>Alocado</b> (equipe, tipo de equipe, supervisor e coordenador), <b>Indireto</b> (só o responsável), <b>Não alocado</b> ou <b>Sem vínculo</b>, que dá para vincular aqui. O que for editado à mão fica protegido da próxima importação.</div>
+      <div class="row" id="ubGestor" hidden>
+        <button class="pri" id="ubImp" type="button">Importar base-resumo</button><input type="file" id="ubFile" accept=".xlsx,.xls" hidden>
+        <button id="ubAdd" type="button">Adicionar colaborador</button>
+        <button id="ubDel" type="button" disabled>Excluir selecionados</button>
       </div>
-      <div class="tbl" style="max-height:560px;margin-top:10px" id="cadLista"></div>
+      <div class="note" id="ubUlt" style="margin:6px 0"></div>
+      <div id="ubPrev" class="card" hidden style="margin:8px 0"><div id="ubPrevTxt"></div><div class="row" style="margin-top:8px"><button class="pri" id="ubOk" type="button" disabled>Confirmar e gravar</button><button id="ubNo" type="button">Cancelar</button><span class="note" id="ubPrevMsg"></span></div></div>
+      <form id="ubForm" class="row" hidden style="margin:8px 0;align-items:flex-end">
+        <label>Chapa<input id="uaChapa" size="8" required></label><label>Nome<input id="uaNome" size="28" required></label><label>Função<input id="uaFun" size="22"></label>
+        <label>Tipo<select id="uaTipo"><option>DIRETO</option><option>INDIRETO</option></select></label><label>Seção<input id="uaSec" size="14"></label>
+        <label>Situação<input id="uaSit" size="10" value="ATIVO"></label><label>Admissão<input id="uaAdm" type="date"></label><label>Rateio<input id="uaRat" size="9"></label>
+        <button class="pri" type="submit">Salvar</button><button type="button" id="uaCancel">Cancelar</button>
+      </form>
+      <div id="ubChips" class="row" style="margin:8px 0"></div>
+      <div class="row" style="align-items:flex-end">
+        <label>Buscar<input id="ubq" size="40" placeholder="chapas (ex.: 13795 23288) ou nome, função, equipe..." autocomplete="off"></label>
+        <label>Grupo<select id="ubg"></select></label><label>Base<select id="ubb"></select></label><label>Tipo de equipe<select id="ubt"></select></label>
+        <label>Setor<select id="ubs"></select></label><label>Coordenador<select id="ubc"></select></label><label>Supervisor / responsável<select id="ubv"></select></label>
+        <label>Equipe<select id="ube"></select></label><label>Direto / indireto<select id="ubd"></select></label><label>Situação<select id="ubu"></select></label>
+        <button id="ubLimpa" type="button">Limpar filtros</button><span class="note" id="ubn"></span>
+      </div>
+      <div class="tbl" style="max-height:560px;margin-top:10px" id="ubTab">Carregando…</div>
     </div>
     <div class="card"><h2>Bases do cadastro</h2>
       <div class="note" style="margin-bottom:8px">O <b>base-resumo</b> traz a mesma base escrita de formas diferentes (BCB e BACABAL, PDT e PEDREIRAS…). A análise usa o <b>nome padronizado</b> abaixo, o mesmo das Premissas da planilha de controle. Confira se cada sigla está ligada à base certa.</div>
@@ -231,27 +245,6 @@ tr[data-ch]:hover{background:var(--soft)}
     </div>
     <div class="card hidden" id="resul"></div>
     <div class="card"><h2>O que o banco tem</h2><div id="resumo" class="note">Carregando…</div></div>
-    <div class="card" id="cbCard"><h2>Colaboradores da base de dados</h2>
-      <div class="note" style="margin-bottom:8px">Todos os colaboradores que estão na base de dados. A busca olha chapa, nome, função, tipo, seção, situação, admissão e rateio; para várias chapas de uma vez, cole-as separadas por espaço, vírgula ou linha. Quem tem medida ou outro registro ligado não sai da base: fica inativo.</div>
-      <div class="row">
-        <label>Buscar<input id="cbq" size="44" placeholder="chapas (ex.: 13795 23288 12853) ou nome, função, seção..." autocomplete="off"></label>
-        <button id="cbAdd" type="button">Adicionar colaborador</button>
-        <button id="cbDel" type="button" disabled>Excluir selecionados</button>
-        <span class="note" id="cbMsg"></span>
-      </div>
-      <form id="cbForm" class="row" hidden style="margin:8px 0;align-items:flex-end">
-        <label>Chapa<input id="cfChapa" size="8" required></label>
-        <label>Nome<input id="cfNome" size="28" required></label>
-        <label>Função<input id="cfFun" size="22"></label>
-        <label>Tipo<select id="cfTipo"><option value="DIRETO">DIRETO</option><option value="INDIRETO">INDIRETO</option></select></label>
-        <label>Seção<input id="cfSec" size="14" placeholder="ex.: BACABAL"></label>
-        <label>Situação<input id="cfSit" size="10" value="ATIVO"></label>
-        <label>Admissão<input id="cfAdm" type="date"></label>
-        <label>Rateio<input id="cfRat" size="9" placeholder="2.127.05"></label>
-        <button class="pri" type="submit">Salvar</button><button type="button" id="cfCancel">Cancelar</button>
-      </form>
-      <div class="tbl" style="max-height:520px;margin-top:8px" id="cbTab">Abra esta aba para carregar.</div>
-    </div>
     <div class="card"><h2>Últimas cargas</h2><div class="tbl" style="max-height:none" id="cargas"></div></div>
     <div class="card"><h2>Correções do banco de horas</h2><div class="note" style="margin-bottom:6px">Fechamentos reenviados com valores diferentes: o novo substitui o antigo e o que era fica aqui. O histórico não pode ser alterado nem apagado.</div><div class="tbl" id="ajBanco"></div></div>
     <div class="card"><h2>Últimos ajustes</h2><div class="note" style="margin-bottom:6px">Linhas que vieram diferentes do que já estava no banco. O histórico não pode ser alterado nem apagado.</div><div class="tbl" id="ajustes"></div></div>
@@ -262,10 +255,11 @@ tr[data-ch]:hover{background:var(--soft)}
   <div class="row" style="justify-content:space-between"><b id="pvT"></b><button id="pvX">Fechar</button></div>
   <div class="tbl" style="margin-top:10px;max-height:70vh"><table id="pvC"></table></div>
 </div></div>
-<div id="modalEd" style="position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:10"><div class="card" style="max-width:560px;width:100%;margin:0">
-  <div class="row" style="justify-content:space-between"><b id="edT"></b><button id="edX">Fechar</button></div>
-  <div id="edC" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px"></div>
-  <div class="row" style="margin-top:12px"><button class="pri" id="edS">Salvar vínculo</button><span class="note" id="edM"></span></div>
+<div id="ubModal" style="position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:10"><div class="card" style="max-width:860px;width:100%;margin:0">
+  <div class="row" style="justify-content:space-between"><b id="umT"></b><button id="umX" type="button">Fechar</button></div>
+  <div id="umC" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px"></div>
+  <div class="row" style="margin-top:12px"><button class="pri" id="umS" type="button">Salvar vínculo</button><span class="note" id="umM"></span></div>
+  <h3 style="margin-top:16px">Tudo o que veio do base-resumo</h3><div class="tbl" style="max-height:40vh"><table id="umB"></table></div>
 </div></div>
 <div id="modal"><div class="card"><div class="row" style="justify-content:space-between"><b id="mt"></b><button id="mc">Fechar</button></div><div class="tbl" style="margin-top:10px;max-height:70vh"><table id="dt"></table></div></div></div>
 
@@ -743,9 +737,7 @@ async function lerArquivos(files){
   for(const f of files){
     try{
       const wb=XLSX.read(new Uint8Array(await lerArq(f)),{type:'array'});
-      if(ehCadastro(wb)){const m=lerCadastro(wb);UP.cadastro={arquivo:f.name,linhas:[...m.values()]};
-        const g={};for(const c of UP.cadastro.linhas)g[c.grupo]=(g[c.grupo]||0)+1;
-        msgs.push(`<b>Cadastro</b> · ${esc(f.name)} · ${N(m.size)} chapas (${Object.entries(g).map(([k,v])=>`${esc(k)}: ${N(v)}`).join(', ')})`)}
+      if(ehCadastro(wb)){msgs.push(`<span class="bad-txt">${esc(f.name)}: o base-resumo agora é importado na aba <b>Cadastro</b> (botão Importar base-resumo), que guarda todas as colunas.</span>`)}
       else if(wb.SheetNames.some(n=>/BANCO|PREMISSAS/.test(norm(n)))&&!wb.SheetNames.every(n=>norm(n)==='BATIDAS')){
         const abas=[];
         for(const sn of wb.SheetNames){if(norm(sn)==='PREMISSAS')continue;const din=/DINAMICA/.test(norm(sn)),l=din?lerDinAba(wb.Sheets[sn]):lerBancoAba(wb.Sheets[sn]);if(l&&l.length)abas.push({aba:sn.trim(),linhas:l,tipo:din?'bancodin':'banco'})}
@@ -906,96 +898,145 @@ $('#drop').addEventListener('drop',e=>e.dataTransfer.files.length&&lerArquivos([
 
 /* ===== Telas e integração com o index.html ===== */
 let NIVEL=null,VISTA='';
-/* ----- lista de colaboradores e edição de vínculos ----- */
-let CADL=[];const CF=['grupo','base','setor','coord','sup','eq','teq','tf'],CFN={grupo:'Grupo',base:'Base',setor:'Setor',coord:'Coordenador',sup:'Supervisor / responsável',eq:'Equipe',teq:'Tipo de equipe',tf:'Direto / Indireto'};
-function montarLista(colabs,cad){
-  const m=new Map(cad.map(r=>[r.chapa,r])),vistos=new Set(),L=[];
-  const linha=(chapa,nome,funcao)=>{const r=m.get(chapa);vistos.add(chapa);
-    L.push({chapa,nome,funcao,tem:!!r,manual:!!(r&&r.manual),...Object.fromEntries(CF.map(k=>[k,r?(k==='base'?baseOk(V(r.base)):V(r[k])):'—']))})};
-  for(const [chapa,nome,funcao] of colabs)linha(chapa,nome,funcao);
-  for(const r of cad)if(!vistos.has(r.chapa))linha(r.chapa,'(sem batidas no banco)','');
-  return L.sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt-BR'));
-}
-function desenharLista(){
-  const q=norm($('#cq').value),qs=$('#cq').value.trim(),g=$('#cg').value,b=$('#cb').value,s=$('#cs').value;
-  const L=CADL.filter(x=>(!q||norm(x.nome).includes(q)||x.chapa.includes(qs))&&(!g||x.grupo===g)&&(!b||x.base===b)&&(s!=='sem'||!x.tem)&&(s!=='man'||x.manual));
-  $('#cn').textContent=`${N(L.length)} de ${N(CADL.length)} colaboradores`+(L.length>500?' · mostrando os 500 primeiros; use a busca e os filtros':'');
-  const ed=NIVEL==='gestor';
-  $('#cadLista').innerHTML='<table><thead><tr><th>Chapa</th><th>Colaborador</th><th>Função</th>'+CF.map(k=>`<th>${CFN[k]}</th>`).join('')+(ed?'<th></th>':'')+'</tr></thead><tbody>'+
-    L.slice(0,500).map(x=>`<tr><td>${esc(x.chapa)}</td><td>${esc(x.nome)}${x.manual?' <span class="tag">editado</span>':''}${x.tem?'':' <span class="tag bad">sem cadastro</span>'}</td><td>${esc(x.funcao)}</td>${CF.map(k=>`<td>${esc(k==='sup'||k==='coord'?nome2(x[k]):x[k])}</td>`).join('')}${ed?`<td><button data-ed="${esc(x.chapa)}">Editar</button></td>`:''}</tr>`).join('')+'</tbody></table>';
-}
-function abrirEdicao(chapa){
-  const x=CADL.find(c=>c.chapa===chapa);if(!x)return;
-  $('#edT').textContent=`${x.chapa} — ${x.nome}`;$('#edM').textContent='';
-  $('#edC').innerHTML=CF.map(k=>{const vals=[...new Set(CADL.map(c=>c[k]).filter(v=>v&&v!=='—'))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-    return `<label>${CFN[k]}<input data-k="${k}" list="dl_${k}" value="${esc(x[k]==='—'?'':x[k])}"><datalist id="dl_${k}">${vals.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>`}).join('');
-  $('#edS').dataset.ch=chapa;$('#modalEd').style.display='flex';
-}
-$('#cadLista').addEventListener('click',e=>{const b=e.target.closest('button[data-ed]');if(b)abrirEdicao(b.dataset.ed)});
-$('#edX').onclick=()=>$('#modalEd').style.display='none';
-$('#edS').onclick=async()=>{
-  const chapa=$('#edS').dataset.ch,corpo={chapa};
-  document.querySelectorAll('#edC input').forEach(i=>{corpo[i.dataset.k]=i.value.trim()});
-  corpo.base=baseOk(corpo.base);
-  $('#edS').disabled=true;$('#edM').textContent='Salvando…';
-  try{
-    const r=await api('/api/he-cadastro','POST',corpo);
-    const x=CADL.find(c=>c.chapa===chapa);for(const k of CF)x[k]=corpo[k]||'—';x.tem=true;if(r.campos.length)x.manual=true;
-    ANALISE_PRONTA=false;   // a análise precisa reler o cadastro
-    $('#modalEd').style.display='none';desenharLista();
-  }catch(e){$('#edM').textContent='Não foi possível salvar: '+e.message}
-  finally{$('#edS').disabled=false}
-};
-['cq','cg','cb','cs'].forEach(id=>$('#'+id).addEventListener('input',desenharLista));
+/* ----- aba Cadastro: lista unificada (código abaixo) + resumo das bases ----- */
 async function carregarCadastro(){
-  try{
-    const [d,cb]=await Promise.all([api('/api/he-dados?tipo=cadastro'),api('/api/he-dados?tipo=colabs')]);
-    const L=d.cadastro;
-    CADL=montarLista(cb.colabs,L);
-    const opt=(arr,rot)=>`<option value="">${rot}</option>`+arr.map(v=>`<option>${esc(v)}</option>`).join('');
-    $('#cg').innerHTML=opt([...new Set(CADL.map(x=>x.grupo))].sort(),'Todos');$('#cb').innerHTML=opt([...new Set(CADL.map(x=>x.base))].sort((a,b)=>a.localeCompare(b,'pt-BR')),'Todas');
-    desenharLista();
-    const por=new Map(),gr=new Map();
-    for(const r of L){const o=V(r.base),k=o+'|'+baseOk(o);por.set(k,(por.get(k)||0)+1);const g=r.grupo||'—';gr.set(g,(gr.get(g)||0)+1)}
-    const ls=[...por.entries()].map(([k,n])=>{const [o,p]=k.split('|');return {o,p,n}}).sort((a,b)=>a.p.localeCompare(b.p,'pt-BR')||b.n-a.n);
-    $('#cadBases').innerHTML='<table><thead><tr><th>Nome no base-resumo</th><th>Nome padronizado</th><th class="num">Colaboradores</th><th></th></tr></thead><tbody>'+
-      ls.map(x=>`<tr><td>${esc(x.o)}</td><td><b>${esc(x.p)}</b></td><td class="num">${N(x.n)}</td><td>${x.o!==x.p?'<span class="tag">sigla ou grafia unificada</span>':''}</td></tr>`).join('')+'</tbody></table>';
-    $('#cadGrupos').innerHTML='<table><thead><tr><th>Grupo</th><th class="num">Colaboradores</th></tr></thead><tbody>'+[...gr.entries()].sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<tr><td>${esc(g)}</td><td class="num">${N(n)}</td></tr>`).join('')+'</tbody></table>';
-  }catch(e){$('#cadBases').textContent='Não foi possível carregar: '+e.message}
+  $('#ubGestor').hidden=NIVEL!=='gestor';
+  await ubCarregar();
+  const por=new Map();
+  for(const r of UB){const o=r.base||'—',k=o+'|'+baseOk(o);por.set(k,(por.get(k)||0)+1)}
+  const ls=[...por.entries()].map(([k,n])=>{const [o,p]=k.split('|');return {o,p,n}}).sort((a,b)=>a.p.localeCompare(b.p,'pt-BR')||b.n-a.n);
+  $('#cadBases').innerHTML='<table><thead><tr><th>Nome no base-resumo</th><th>Nome padronizado</th><th class="num">Colaboradores</th><th></th></tr></thead><tbody>'+
+    ls.map(x=>`<tr><td>${esc(x.o)}</td><td><b>${esc(x.p)}</b></td><td class="num">${N(x.n)}</td><td>${x.o!==x.p?'<span class="tag">sigla ou grafia unificada</span>':''}</td></tr>`).join('')+'</tbody></table>';
+  const gr=new Map();for(const r of UB)gr.set(r.grupo,(gr.get(r.grupo)||0)+1);
+  $('#cadGrupos').innerHTML='<table><thead><tr><th>Grupo</th><th class="num">Colaboradores</th></tr></thead><tbody>'+[...gr.entries()].sort((a,b)=>b[1]-a[1]).map(([g,n])=>`<tr><td>${esc(g)}</td><td class="num">${N(n)}</td></tr>`).join('')+'</tbody></table>';
 }
-/* ===== Colaboradores da base de dados (aba Carga da base) ===== */
-let CB=[],CBOK=false;const CBSEL=new Set();
-const cbH=c=>norm([c.chapa,c.nome,c.funcao,c.tipo_funcao,c.secao,c.situacao,c.admissao?dbr(c.admissao):'',c.rateio].join(' '));
-function cbFiltra(){const q=$('#cbq').value.trim(),tk=q.split(/[\s,;]+/).filter(Boolean);if(!tk.length)return CB;
-  if(tk.length>1&&tk.every(x=>/^\d+$/.test(x))){const S=new Set(tk);return CB.filter(c=>S.has(String(c.chapa)))}
-  const T=tk.map(norm).filter(Boolean);return T.length?CB.filter(c=>{const h=c._h||(c._h=cbH(c));return T.every(x=>h.includes(x))}):CB}
-function cbView(){const L=cbFiltra(),max=300,V=L.slice(0,max);
-  const todos=L.length>0&&L.every(c=>CBSEL.has(c.chapa));
-  $('#cbDel').disabled=!CBSEL.size;$('#cbDel').textContent=CBSEL.size?`Excluir selecionados (${CBSEL.size})`:'Excluir selecionados';
-  $('#cbTab').innerHTML=`<div class="note" style="padding:4px 0">${N(L.length)} de ${N(CB.length)} colaboradores${L.length>max?` · mostrando os ${max} primeiros: refine a busca`:''}</div>`+
-    '<table><thead><tr><th><input type="checkbox" id="cbAll"'+(todos?' checked':'')+' aria-label="Selecionar todos os encontrados"></th><th>Chapa</th><th>Nome</th><th>Função</th><th>Tipo</th><th>Seção</th><th>Situação</th><th>Admissão</th><th>Rateio</th></tr></thead><tbody>'+
-    (V.length?V.map(c=>`<tr${c.ativo?'':' style="opacity:.55"'}><td><input type="checkbox" data-cb="${esc(c.chapa)}"${CBSEL.has(c.chapa)?' checked':''}></td><td>${esc(c.chapa)}</td><td>${esc(c.nome)}</td><td>${esc(c.funcao||'—')}</td><td>${esc(c.tipo_funcao||'—')}</td><td>${esc(c.secao||'—')}</td><td>${esc(c.situacao||'—')}${c.ativo?'':' <span class="tag">inativo</span>'}</td><td>${c.admissao?dbr(c.admissao):'—'}</td><td>${esc(c.rateio||'—')}</td></tr>`).join(''):'<tr><td colspan="9">Nenhum colaborador encontrado.</td></tr>')+'</tbody></table>'}
-async function cbCarregar(forca){if(CBOK&&!forca)return;$('#cbMsg').textContent='Carregando…';
-  try{const r=await api('/api/he-colaboradores');CB=r.colaboradores;CBOK=true;$('#cbMsg').textContent='';cbView()}catch(e){$('#cbMsg').textContent='Não foi possível carregar: '+e.message}}
-$('#cbq').oninput=cbView;
-$('#cbTab').addEventListener('change',ev=>{const t=ev.target;if(t.id==='cbAll'){cbFiltra().forEach(c=>t.checked?CBSEL.add(c.chapa):CBSEL.delete(c.chapa));cbView()}else if(t.dataset.cb!=null){t.checked?CBSEL.add(t.dataset.cb):CBSEL.delete(t.dataset.cb);cbView()}});
-$('#cbAdd').onclick=()=>{$('#cbForm').hidden=!$('#cbForm').hidden;if(!$('#cbForm').hidden)$('#cfChapa').focus()};
-$('#cfCancel').onclick=()=>{$('#cbForm').hidden=true};
-$('#cbForm').onsubmit=async ev=>{ev.preventDefault();
-  try{await api('/api/he-colaboradores','POST',{acao:'adicionar',chapa:$('#cfChapa').value,nome:$('#cfNome').value,funcao:$('#cfFun').value,tipo_funcao:$('#cfTipo').value,secao:$('#cfSec').value,situacao:$('#cfSit').value,admissao:$('#cfAdm').value,rateio:$('#cfRat').value});
-    $('#cbForm').reset();$('#cfSit').value='ATIVO';$('#cbForm').hidden=true;await cbCarregar(true);$('#cbMsg').textContent='Colaborador adicionado.'}
-  catch(e){$('#cbMsg').textContent=e.message}};
-$('#cbDel').onclick=async()=>{const ch=[...CBSEL];if(!ch.length)return;
-  if(!confirm(`Excluir ${ch.length} colaborador(es) da base de dados?\n\nIsso não pode ser desfeito. Quem tiver medida ou outro registro ligado não é apagado: fica inativo.`))return;
-  try{const r=await api('/api/he-colaboradores','POST',{acao:'excluir',chapas:ch});CBSEL.clear();
-    await cbCarregar(true);$('#cbMsg').textContent=`${r.excluidos.length} excluído(s)`+(r.desativados.length?` · ${r.desativados.length} ficaram inativos por terem registros ligados (${r.desativados.join(', ')})`:'')}
-  catch(e){$('#cbMsg').textContent=e.message}};
+/* ===== Cadastro unificado (tabela he_base, vinda do base-resumo) ===== */
+let UB=[],UBOK=false,UBPEND=null;const UBSEL=new Set();
+const GRP=['Alocado','Indireto','Não alocado','Sem vínculo'];
+const ubTxt=v=>{if(v==null)return '';if(v instanceof Date)return isNaN(v)?'':v.toISOString().slice(0,10);return String(v).trim()};
+const ubIso=v=>{const s=ubTxt(v),m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(s);return m?`${m[3]}-${m[2]}-${m[1]}`:(/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):'')};
+function ubAba(wb,nome){
+  const n=wb.SheetNames.find(x=>norm(x)===nome);if(!n)return {nome:null,linhas:[]};
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:false});
+  const h=rows.findIndex(r=>r.some(c=>norm(c)==='CHAPA'));if(h<0)return {nome:n.trim(),linhas:[]};
+  const rot=rows[h].map(c=>ubTxt(c)),hd=rot.map(norm),ic=hd.indexOf('CHAPA');
+  const linhas=rows.slice(h+1).filter(r=>r[ic]!=null&&r[ic]!=='').map(r=>{const o={k:{},bruto:{}};hd.forEach((k,i)=>{if(!rot[i])return;o.k[k]=ubTxt(r[i]);o.bruto[rot[i]]=ubTxt(r[i])});o.chapa=ubTxt(r[ic]);return o});
+  return {nome:n.trim(),linhas};
+}
+function lerBaseResumo(wb){
+  const A=ubAba(wb,'PESSOAS ALOCADAS'),N=ubAba(wb,'PESSOAS NAO ALOCADAS'),I=ubAba(wb,'INDIRETOS'),C=ubAba(wb,'COLABORADORES');
+  if(!C.linhas.length&&!A.linhas.length)throw new Error('não encontrei as abas do base-resumo (Pessoas alocadas, Indiretos, Colaboradores)');
+  const M=new Map(),get=ch=>{if(!M.has(ch))M.set(ch,{chapa:ch,grupo:'Sem vínculo',bruto:{}});return M.get(ch)};
+  const f=(o,k,v)=>{if(v!==''&&v!=null)o[k]=v};
+  for(const r of A.linhas){const o=get(r.chapa),k=r.k;o.grupo='Alocado';o.bruto[A.nome]=r.bruto;
+    f(o,'nome',k['COLABORADOR']);f(o,'funcao',k['FUNCAO NO CADASTRO']);f(o,'base',k['BASE']);f(o,'equipe',k['EQUIPE']);f(o,'tipo_equipe',k['TIPO EQUIPE']);f(o,'funcao_vaga',k['FUNCAO DA VAGA']);f(o,'vaga',k['VAGA']);
+    f(o,'setor',k['SETOR']);f(o,'supervisor',k['SUPERVISOR']);f(o,'coordenador',k['COORDENADOR']);f(o,'secao',k['SECAO']);f(o,'tipo_ccusto',k['TIPO CCUSTO']);f(o,'rateio',k['RATEIO_FUNCIONARIO']);
+    f(o,'grpccusto',k['GRPCCUSTO']);f(o,'situacao',k['SITUACAO']);f(o,'admissao',ubIso(k['ADMISSAO']));f(o,'observacao',k['OBSERVACAO'])}
+  for(const r of I.linhas){const o=get(r.chapa),k=r.k;o.bruto[I.nome]=r.bruto;if(o.grupo!=='Alocado')o.grupo='Indireto';
+    f(o,'nome',k['COLABORADOR']);f(o,'funcao',k['FUNCAO NO CADASTRO']);if(!o.base)f(o,'base',k['BASE']);if(!o.setor)f(o,'setor',k['SETOR']);f(o,'subsetor',k['SUBSETOR']);f(o,'funcao_setor',k['FUNCAO NO SETOR']);
+    f(o,'chapa_responsavel',k['CHAPA RESPONSAVEL']);f(o,'responsavel',k['RESPONSAVEL']);f(o,'chapa_chefe',k['CHAPA CHEFE IMEDIATO']);f(o,'chefe_imediato',k['CHEFE IMEDIATO']);
+    f(o,'alocado_por',k['ALOCADO POR']);f(o,'alocado_em',k['ALOCADO EM']);if(!o.observacao)f(o,'observacao',k['OBSERVACAO'])}
+  for(const r of N.linhas){const o=get(r.chapa),k=r.k;o.bruto[N.nome]=r.bruto;if(o.grupo==='Sem vínculo')o.grupo='Não alocado';
+    f(o,'nome',k['COLABORADOR']);f(o,'funcao',k['FUNCAO NO CADASTRO']);if(!o.base)f(o,'base',k['BASE CADASTRO']);f(o,'secao',k['SECAO']);f(o,'tipo_ccusto',k['TIPO CCUSTO']);f(o,'rateio',k['RATEIO_FUNCIONARIO']);
+    f(o,'grpccusto',k['GRPCCUSTO']);f(o,'situacao',k['SITUACAO']);f(o,'admissao',ubIso(k['ADMISSAO']));f(o,'observacao',k['OBSERVACAO']);
+    f(o,'fora_operacao',k['FORA DE OPERACAO']);f(o,'justificativa',k['JUSTIFICATIVA']);f(o,'justificado_por',k['JUSTIFICADO POR']);f(o,'data_justificativa',k['DATA DA JUSTIFICATIVA'])}
+  for(const r of C.linhas){const o=get(r.chapa),k=r.k;o.bruto[C.nome]=r.bruto;
+    if(!o.nome)f(o,'nome',k['NOME']);if(!o.funcao)f(o,'funcao',k['FUNCAO']);f(o,'tipo_funcao',k['TIPO_FUNCAO']);if(!o.secao)f(o,'secao',k['SECAO']);if(!o.situacao)f(o,'situacao',k['SITUACAO']);
+    if(!o.admissao)f(o,'admissao',ubIso(k['ADMISSAO']));if(!o.rateio)f(o,'rateio',k['RATEIO_FUNCIONARIO']);if(!o.grpccusto)f(o,'grpccusto',k['GRPCCUSTO']);
+    f(o,'afastado',k['AFASTADO']);f(o,'desligamento',k['DESLIGAMENTO']);if(!o.observacao)f(o,'observacao',k['OBSERVACAO'])}
+  return [...M.values()];
+}
+const ubV=(c,k)=>{const v=c[k];return v==null||v===''?'':String(v)};
+const ubSup=c=>c.grupo==='Indireto'?ubV(c,'responsavel'):ubV(c,'supervisor');
+function ubFiltra(){
+  const q=$('#ubq').value.trim(),tk=q.split(/[\s,;]+/).filter(Boolean),sel={g:$('#ubg').value,b:$('#ubb').value,t:$('#ubt').value,s:$('#ubs').value,c:$('#ubc').value,v:$('#ubv').value,e:$('#ube').value,d:$('#ubd').value,u:$('#ubu').value};
+  let S=null,T=null;if(tk.length>1&&tk.every(x=>/^\d+$/.test(x)))S=new Set(tk);else T=tk.map(norm).filter(Boolean);
+  return UB.filter(c=>(!sel.g||c.grupo===sel.g)&&(!sel.b||c.base===sel.b)&&(!sel.t||c.tipo_equipe===sel.t)&&(!sel.s||c.setor===sel.s)&&(!sel.c||c.coordenador===sel.c)&&(!sel.v||ubSup(c)===sel.v)&&(!sel.e||c.equipe===sel.e)&&(!sel.d||c.tipo_funcao===sel.d)&&(!sel.u||c.situacao===sel.u)
+    &&(S?S.has(String(c.chapa)):(!T||!T.length||T.every(x=>(c._h||(c._h=norm([c.chapa,c.nome,c.funcao,c.tipo_funcao,c.grupo,c.base,c.equipe,c.tipo_equipe,c.setor,c.supervisor,c.coordenador,c.responsavel,c.subsetor,c.secao,c.situacao,c.rateio,c.admissao?dbr(c.admissao):''].join(' ')))).includes(x)))))
+}
+function ubOpcoes(){
+  const fill=(id,rot,k,fn)=>{const el=$('#'+id),v=el.value,vals=[...new Set(UB.map(fn||(c=>c[k])).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
+    el.innerHTML=`<option value="">${rot}</option>`+vals.map(x=>`<option>${esc(x)}</option>`).join('');if(vals.includes(v))el.value=v};
+  fill('ubg','Todos','grupo');fill('ubb','Todas','base');fill('ubt','Todos','tipo_equipe');fill('ubs','Todos','setor');fill('ubc','Todos','coordenador');fill('ubv','Todos',null,ubSup);fill('ube','Todas','equipe');fill('ubd','Todos','tipo_funcao');fill('ubu','Todas','situacao');
+}
+function ubView(){
+  const L=ubFiltra(),max=400,ed=NIVEL==='gestor',todos=L.length>0&&L.every(c=>UBSEL.has(c.chapa));
+  const cont={};for(const c of UB)cont[c.grupo]=(cont[c.grupo]||0)+1;
+  $('#ubChips').innerHTML=GRP.map(g=>`<button type="button" class="${$('#ubg').value===g?'pri':''}" data-g="${esc(g)}">${g}: ${N(cont[g]||0)}</button>`).join('');
+  $('#ubn').textContent=`${N(L.length)} de ${N(UB.length)} colaboradores`+(L.length>max?` · mostrando os ${max} primeiros: refine a busca`:'');
+  $('#ubDel').disabled=!UBSEL.size;$('#ubDel').textContent=UBSEL.size?`Excluir selecionados (${UBSEL.size})`:'Excluir selecionados';
+  $('#ubTab').innerHTML='<table><thead><tr>'+(ed?`<th><input type="checkbox" id="ubAll"${todos?' checked':''} aria-label="Selecionar todos os encontrados"></th>`:'')+'<th>Chapa</th><th>Nome</th><th>Função</th><th>Direto / indireto</th><th>Grupo</th><th>Base</th><th>Equipe</th><th>Tipo de equipe</th><th>Setor</th><th>Supervisor / responsável</th><th>Coordenador</th><th>Situação</th><th>Admissão</th><th>Rateio</th></tr></thead><tbody>'+
+    (L.length?L.slice(0,max).map(c=>`<tr data-ub="${esc(c.chapa)}" style="cursor:pointer">${ed?`<td><input type="checkbox" data-sel="${esc(c.chapa)}"${UBSEL.has(c.chapa)?' checked':''}></td>`:''}<td>${esc(c.chapa)}</td><td>${esc(c.nome||'—')}${c.manual?' <span class="tag">editado</span>':''}</td><td>${esc(c.funcao||'—')}</td><td>${esc(c.tipo_funcao||'—')}</td><td>${c.grupo==='Sem vínculo'?'<span class="tag bad">Sem vínculo</span>':esc(c.grupo)}</td><td>${esc(c.base?baseOk(c.base):'—')}</td><td>${esc(c.equipe||'—')}</td><td>${esc(c.tipo_equipe||'—')}</td><td>${esc(c.setor||'—')}</td><td>${esc(nome2(ubSup(c))||'—')}</td><td>${esc(nome2(c.coordenador||'')||'—')}</td><td>${esc(c.situacao||'—')}</td><td>${c.admissao?dbr(c.admissao):'—'}</td><td>${esc(c.rateio||'—')}</td></tr>`).join(''):'<tr><td colspan="15">Nenhum colaborador encontrado.</td></tr>')+'</tbody></table>';
+}
+async function ubCarregar(forca){
+  if(UBOK&&!forca)return;
+  try{const r=await api('/api/he-base');UB=r.linhas;UBOK=true;ubOpcoes();ubView();
+    $('#ubUlt').textContent=r.ultima?`Última importação: ${r.ultima.arquivo||'—'} · ${quando(r.ultima.quando)}${r.ultima.usuario?' · '+r.ultima.usuario:''} · ${N(r.ultima.linhas)} chapas.`:(UB.length?'':'Ainda não há importação: use "Importar base-resumo".');
+  }catch(e){$('#ubTab').textContent='Não foi possível carregar: '+e.message}
+}
+['ubq','ubg','ubb','ubt','ubs','ubc','ubv','ube','ubd','ubu'].forEach(id=>$('#'+id).addEventListener('input',ubView));
+$('#ubLimpa').onclick=()=>{['ubq','ubg','ubb','ubt','ubs','ubc','ubv','ube','ubd','ubu'].forEach(id=>$('#'+id).value='');ubView()};
+$('#ubChips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;$('#ubg').value=$('#ubg').value===b.dataset.g?'':b.dataset.g;ubView()});
+$('#ubTab').addEventListener('change',e=>{const t=e.target;if(t.id==='ubAll'){ubFiltra().forEach(c=>t.checked?UBSEL.add(c.chapa):UBSEL.delete(c.chapa));ubView()}else if(t.dataset.sel!=null){t.checked?UBSEL.add(t.dataset.sel):UBSEL.delete(t.dataset.sel);ubView()}});
+$('#ubTab').addEventListener('click',e=>{if(e.target.closest('input'))return;const tr=e.target.closest('tr[data-ub]');if(tr)ubAbrir(tr.dataset.ub)});
+/* importação */
+$('#ubImp').onclick=()=>$('#ubFile').click();
+$('#ubFile').onchange=async()=>{const f=$('#ubFile').files[0];$('#ubFile').value='';if(!f)return;
+  $('#ubPrev').hidden=false;$('#ubOk').disabled=true;$('#ubPrevMsg').textContent='';$('#ubPrevTxt').textContent='Lendo a planilha… (alguns segundos)';
+  try{const wb=XLSX.read(new Uint8Array(await lerArq(f)),{type:'array'}),L=lerBaseResumo(wb),g={};for(const c of L)g[c.grupo]=(g[c.grupo]||0)+1;
+    let nv=0,al=0,ig=0,pr=0;
+    for(let i=0;i<L.length;i+=300){const r=await api('/api/he-base','POST',{acao:'previa',linhas:L.slice(i,i+300)});nv+=r.novas;al+=r.alteradas;ig+=r.iguais;pr+=r.protegidas;$('#ubPrevTxt').textContent=`Comparando com o banco… ${N(Math.min(i+300,L.length))} de ${N(L.length)}`}
+    const fora=UB.filter(c=>!L.some(x=>x.chapa===c.chapa)).length;
+    UBPEND={arquivo:f.name,linhas:L,nv,al,ig};
+    $('#ubPrevTxt').innerHTML=`<b>${esc(f.name)}</b> · ${N(L.length)} chapas (${GRP.map(k=>`${k}: ${N(g[k]||0)}`).join(' · ')})<br>Novas: <b>${N(nv)}</b> · alteradas: <b>${N(al)}</b> · iguais: ${N(ig)}${pr?` · com vínculo editado à mão (mantido): ${N(pr)}`:''}${fora?` · no banco e fora da planilha (ficam como estão): ${N(fora)}`:''}`;
+    $('#ubOk').disabled=!(nv||al)}
+  catch(e){$('#ubPrevTxt').innerHTML='<span class="bad-txt">'+esc(f.name)+': '+esc(e.message)+'</span>'}};
+$('#ubNo').onclick=()=>{UBPEND=null;$('#ubPrev').hidden=true};
+$('#ubOk').onclick=async()=>{if(!UBPEND)return;$('#ubOk').disabled=true;const P=UBPEND;
+  try{const {carga}=await api('/api/he-base','POST',{acao:'iniciar',arquivo:P.arquivo});
+    for(let i=0;i<P.linhas.length;i+=300){await api('/api/he-base','POST',{acao:'lote',carga,linhas:P.linhas.slice(i,i+300)});$('#ubPrevMsg').textContent=`Gravando… ${N(Math.min(i+300,P.linhas.length))} de ${N(P.linhas.length)}`}
+    await api('/api/he-base','POST',{acao:'concluir',carga,linhas:P.linhas.length,novas:P.nv,alteradas:P.al,iguais:P.ig});
+    UBPEND=null;ANALISE_PRONTA=false;$('#ubPrev').hidden=true;await ubCarregar(true);cadResumo()}
+  catch(e){$('#ubPrevMsg').textContent='Não foi possível gravar: '+e.message;$('#ubOk').disabled=false}};
+/* adicionar e excluir */
+$('#ubAdd').onclick=()=>{$('#ubForm').hidden=!$('#ubForm').hidden;if(!$('#ubForm').hidden)$('#uaChapa').focus()};
+$('#uaCancel').onclick=()=>{$('#ubForm').hidden=true};
+$('#ubForm').onsubmit=async ev=>{ev.preventDefault();
+  try{await api('/api/he-base','POST',{acao:'adicionar',chapa:$('#uaChapa').value,nome:$('#uaNome').value,funcao:$('#uaFun').value,tipo_funcao:$('#uaTipo').value,secao:$('#uaSec').value,situacao:$('#uaSit').value,admissao:$('#uaAdm').value,rateio:$('#uaRat').value});
+    $('#ubForm').reset();$('#uaSit').value='ATIVO';$('#ubForm').hidden=true;ANALISE_PRONTA=false;await ubCarregar(true);$('#ubUlt').textContent='Colaborador adicionado em "Sem vínculo": abra a linha para vincular.'}
+  catch(e){$('#ubUlt').textContent=e.message}};
+$('#ubDel').onclick=async()=>{const ch=[...UBSEL];if(!ch.length)return;
+  if(!confirm(`Excluir ${ch.length} colaborador(es) do cadastro?\n\nIsso não pode ser desfeito. Uma nova importação do base-resumo traz de volta quem ainda estiver na planilha.`))return;
+  try{const r=await api('/api/he-base','POST',{acao:'excluir',chapas:ch});UBSEL.clear();ANALISE_PRONTA=false;await ubCarregar(true);$('#ubUlt').textContent=`${r.excluidos.length} excluído(s).`}catch(e){$('#ubUlt').textContent=e.message}};
+/* detalhe e vínculo */
+const UBCAMPOS={Alocado:[['base','Base'],['equipe','Equipe (prefixo)'],['tipo_equipe','Tipo de equipe'],['setor','Setor'],['supervisor','Supervisor'],['coordenador','Coordenador'],['funcao_vaga','Função da vaga'],['vaga','Vaga']],
+  Indireto:[['base','Base'],['setor','Setor'],['subsetor','Subsetor'],['funcao_setor','Função no setor'],['responsavel','Responsável']]};
+async function ubAbrir(chapa){
+  const c=UB.find(x=>x.chapa===chapa);if(!c)return;
+  $('#umT').textContent=`${c.chapa} — ${c.nome||''} · ${c.grupo}`;$('#umM').textContent='';$('#umB').innerHTML='';$('#umC').innerHTML='Carregando…';$('#ubModal').style.display='flex';
+  const ed=NIVEL==='gestor';$('#umS').style.display=ed?'':'none';
+  let linha=c;try{linha=(await api('/api/he-base?chapa='+encodeURIComponent(chapa))).linha}catch(e){}
+  let campos=c.grupo==='Indireto'?UBCAMPOS.Indireto:UBCAMPOS.Alocado;
+  const tipoSV=c.grupo==='Sem vínculo'?(linha.tipo_funcao==='INDIRETO'?UBCAMPOS.Indireto:UBCAMPOS.Alocado):campos;
+  campos=tipoSV;
+  const vals=k=>[...new Set(UB.map(x=>x[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
+  $('#umC').innerHTML=(c.grupo==='Sem vínculo'?'<div class="note" style="grid-column:1/-1">Sem vínculo: preencha '+(linha.tipo_funcao==='INDIRETO'?'o responsável (e o setor)':'a equipe (e base, setor, supervisor, coordenador)')+' e salve para vincular.</div>':'')+
+    campos.map(([k,rot])=>`<label>${rot}<input data-k="${k}" list="ul_${k}" value="${esc(linha[k]||'')}"${ed?'':' disabled'}><datalist id="ul_${k}">${vals(k).map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>`).join('');
+  const b=linha.bruto||{};
+  $('#umB').innerHTML=Object.keys(b).length?Object.entries(b).map(([aba,o])=>`<thead><tr><th colspan="2">Aba ${esc(aba)}</th></tr></thead><tbody>${Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v||'—')}</td></tr>`).join('')}</tbody>`).join(''):'<tbody><tr><td>Sem dados da planilha (colaborador adicionado na tela).</td></tr></tbody>';
+  $('#umS').dataset.ch=chapa;
+}
+$('#umX').onclick=()=>$('#ubModal').style.display='none';
+$('#umS').onclick=async()=>{const chapa=$('#umS').dataset.ch,campos={};document.querySelectorAll('#umC input').forEach(i=>{campos[i.dataset.k]=i.value.trim()});
+  $('#umS').disabled=true;$('#umM').textContent='Salvando…';
+  try{await api('/api/he-base','POST',{acao:'editar',chapa,campos});ANALISE_PRONTA=false;$('#ubModal').style.display='none';await ubCarregar(true)}
+  catch(e){$('#umM').textContent='Não foi possível salvar: '+e.message}finally{$('#umS').disabled=false}};
+function cadResumo(){}
 function ir(v){
   if(v==='carga'&&NIVEL!=='gestor')v='analise';
   VISTA=v;
   $('#vAnalise').classList.toggle('hidden',v!=='analise'||!ANALISE_PRONTA);
   $('#vCarga').classList.toggle('hidden',v!=='carga');
-  if(v==='carga')cbCarregar();
   $('#vCadastro').classList.toggle('hidden',v!=='cadastro');
   $('#tabA').classList.toggle('pri',v==='analise');$('#tabC').classList.toggle('pri',v==='carga');$('#tabK').classList.toggle('pri',v==='cadastro');
   if(v==='analise'){if(!ANALISE_PRONTA)carregarAnalise();else $('#aviso').classList.add('hidden')}
