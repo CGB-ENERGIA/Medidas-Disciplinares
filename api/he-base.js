@@ -93,7 +93,7 @@ export const POST = rota(comLogin(async (request, _q, u) => {
     for (const k of EDITAVEIS) if (k in campos) novo[k] = k === "base" ? txt(padronizarBase(campos[k]), 80) : txt(campos[k], k === "setor" || k === "subsetor" ? 80 : 120);
     // Quem estava sem vínculo passa a Alocado (ganhou equipe) ou Indireto (ganhou responsável ou subsetor)
     const eq = "equipe" in novo ? novo.equipe : antes.equipe, resp = "responsavel" in novo ? novo.responsavel : antes.responsavel, sub = "subsetor" in novo ? novo.subsetor : antes.subsetor;
-    if (antes.grupo === "Sem vínculo") novo.grupo = eq ? "Alocado" : (resp || sub) ? "Indireto" : antes.grupo;
+    if (antes.grupo === "Sem vínculo" || antes.grupo === "Não alocado") novo.grupo = eq ? "Alocado" : (resp || sub) ? "Indireto" : antes.grupo;
     const mudou = Object.keys(novo).filter(k => String(antes[k] ?? "") !== String(novo[k] ?? ""));
     if (!mudou.length) return ok({ ok: true, campos: [] });
     const set = mudou.map((k, i) => `${k} = $${i + 3}`).join(", ");

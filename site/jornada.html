@@ -108,6 +108,8 @@ h3{font-size:17px;margin:0 0 8px}
 @media(prefers-reduced-motion:no-preference){.pop{animation:up .18s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="he-tema.css"><script src="he-tema.js"></script>
 </head>
 <body>
 <header class="band top">
@@ -116,14 +118,15 @@ h3{font-size:17px;margin:0 0 8px}
   <div class="bar">
     <label>Mês de apuração<select id="fMes"></select></label>
     <label>Base<select id="fBase"></select></label>
-    <label>Equipe<select id="fEq"></select></label>
-    <label>Tipo de equipe<select id="fTipo"></select></label>
     <label>Setor<select id="fSetor"></select></label>
     <label>Coordenador<select id="fCoord"></select></label>
     <label>Supervisor<select id="fSup"></select></label>
+    <label>Tipo de equipe<select id="fTipo"></select></label>
+    <label>Equipe<select id="fEq"></select></label>
     <label>Buscar<input id="fBusca" placeholder="Nome ou matrícula"></label>
     <label>Data de referência<input type="date" id="fHoje"></label>
     <label class="ckl" style="display:flex;gap:6px;align-items:center;min-height:44px;color:#fff"><input type="checkbox" id="fAl" style="min-height:0;width:20px;height:20px"> Só com alertas</label>
+    <button type="button" id="bLimpa">Limpar filtros</button>
     <button id="bCsv">Exportar CSV</button>
   </div>
   <div class="kpis" id="kpis"></div>
@@ -138,6 +141,7 @@ h3{font-size:17px;margin:0 0 8px}
 
   <section id="v-grade" class="sec">
     <div>
+      <div id="gPend"></div>
       <div style="margin-bottom:8px"><button type="button" id="gExp">Abrir todas as equipes</button> <button type="button" id="gRec">Recolher todas</button></div>
       <div class="scroll"><table class="grid" id="grid"></table></div>
       <div class="leg" id="leg"></div>
@@ -223,6 +227,7 @@ h3{font-size:17px;margin:0 0 8px}
       <div><button class="pri" type="button" id="fvAdd">Lançar férias</button> <span class="note" id="fvMsg"></span></div>
       <div class="scroll" style="margin-top:8px"><table class="stack" id="fvTab"></table></div>
     </details>
+    <div id="pend" style="margin-bottom:16px"></div>
     <div class="two">
       <div>
       <details style="margin-bottom:12px"><summary>Cadastro rápido de equipe (exceções)</summary>
@@ -578,9 +583,12 @@ function cadView(){
   $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td><button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
 function opts(){syncCad();
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
-  fill($('fBase'),[['','Todas'],...BASES.map(b=>[b,b])]);
-  const eqs=[...new Set(S.emps.filter(e=>!$('fBase').value||e.base===$('fBase').value).map(e=>e.equipe))].sort();fill($('fEq'),[['','Todas'],...eqs.map(x=>[x,x])]);
-  const ds_=k=>[...new Set(S.emps.map(e=>e[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));fill($('fTipo'),[['','Todos'],...ds_('tpe').map(x=>[x,x.toUpperCase()])]);fill($('fSetor'),[['','Todos'],...[...new Set(S.emps.map(setorOf).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')).map(x=>[x,x])]);fill($('fCoord'),[['','Todos'],...ds_('coord').map(x=>[x,x])]);fill($('fSup'),[['','Todos'],...ds_('sup').map(x=>[x,x])]);
+  const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',e=>e.coord],['fSup',e=>e.sup],['fTipo',e=>e.tpe],['fEq',e=>e.equipe]];
+  for(let volta=0;volta<2;volta++)for(const[id,get]of FAC){const sel=Object.fromEntries(FAC.map(([i,g])=>[i,$(i).value])),L=S.emps.filter(e=>FAC.every(([i,g])=>i===id||!sel[i]||g(e)===sel[i])),m=new Map();
+    for(const e of L){const v=get(e);if(v)m.set(v,(m.get(v)||0)+1)}
+    const ks=[...m.keys()].sort((a,b)=>id==='fBase'?(BASES.indexOf(a)<0?99:BASES.indexOf(a))-(BASES.indexOf(b)<0?99:BASES.indexOf(b))||a.localeCompare(b,'pt'):a.localeCompare(b,'pt'));
+    fill($(id),[['',id==='fBase'||id==='fEq'?'Todas':'Todos'],...ks.map(k=>[k,(id==='fTipo'?String(k).toUpperCase():k)+' ('+m.get(k)+')'])]);if($(id).value&&!m.has($(id).value))$(id).value=''}
+  pendView();
   fill($('bhEmp'),[...S.emps].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(e=>[e.mat,e.nome+' · '+e.equipe]));
   fill($('eBase'),BASES.map(b=>[b,b]));fill($('rBase'),BASES.map(b=>[b,b]));if(!$('rInfo').innerHTML)rTipoCh();fill($('feBase'),[['Todas','Todas as bases'],...BASES.map(b=>[b,b])]);fill($('eCic'),S.cic.map(c=>[c.id,c.id+' · '+c.nome]))}
 /* ---------- persistence ---------- */
@@ -615,12 +623,12 @@ async function connect(){
   sub('bh',L=>{S.bh={};for(const x of L){const o={};for(const[k,v]of Object.entries(x.v?.items||{}))if(v&&v.mat)o[k]=v;S.bh[x.id]=o}});
   subPt()}
 /* ---------- Conferência com o cadastro de colaboradores (banco da Gestão Administrativa) ---------- */
-let CAD=null,cadErro='';
+let CAD=null,cadErro='',SEMV=[];
 const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const chp=m=>String(m||'').replace(/\D/g,'').replace(/^0+/,'');
 async function carregaCad(){
   try{const r=await fetch('/api/jornada?conferir=1',{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();
-    CAD=new Map(d.colab.map(c=>[chp(c.chapa),c]));cadErro='';opts();render()}catch(e){CAD=null;cadErro='Não foi possível ler o cadastro de colaboradores ('+(e.message||'erro')+').'}
+    CAD=new Map(d.colab.map(c=>[chp(c.chapa),c]));SEMV=d.semv||[];cadErro='';opts();render()}catch(e){CAD=null;cadErro='Não foi possível ler o cadastro de colaboradores ('+(e.message||'erro')+').'}
   if(view==='cadastro'||view==='tipos'){tpView()}}
 /* ---------- UI ---------- */
 const VIEWS=['tipos','feriados','cadastro','grade','regras','conf','ponto','banco'];
@@ -689,10 +697,10 @@ function tpView(){
   const tipos=tiposCad(),fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
   const act=[...CAD.values()].filter(c=>c.ativo!==false),U=t=>String(t).toUpperCase();
   const cicOpt=(sel,vazio)=>(vazio?'<option value="">(manter)</option>':'')+S.cic.map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}${vazio?'':` title="${esc(c.nome)}"`}>${vazio?esc(c.id)+' · '+esc(c.nome):esc(c.id)}</option>`).join('');
-  $('tpTab').innerHTML='<thead><tr><th>Tipo de equipe</th><th class="n">No cadastro</th><th class="n">Na escala</th><th>Escala de folga (ciclo)</th><th>Entrada</th><th>Saída int.</th><th>Retorno</th><th>Saída</th><th></th></tr></thead><tbody>'+tipos.map(t=>{const f=cfgTipo(t),k=tkey(t),n=act.filter(c=>tipoDe(c)===t).length,a=S.emps.filter(e=>e.tpe===t).length,cy=S.cic.find(c=>c.id===f.ciclo)||{},turnos=!!(cy.tA||cy.tB),i=fl=>`<td><input type="time" data-k="${esc(k)}" data-t="${esc(t)}" data-f="${fl}" value="${esc(f[fl])}" style="width:118px"></td>`,
+  $('tpTab').innerHTML='<thead><tr><th>Tipo de equipe</th><th class="n">No cadastro</th><th class="n">Na escala</th><th class="n" title="Pessoas que a equipe deve ter; menos que isso gera alerta de equipe incompleta">Pessoas por equipe</th><th>Escala de folga (ciclo)</th><th>Entrada</th><th>Saída int.</th><th>Retorno</th><th>Saída</th><th></th></tr></thead><tbody>'+tipos.map(t=>{const f=cfgTipo(t),k=tkey(t),n=act.filter(c=>tipoDe(c)===t).length,a=S.emps.filter(e=>e.tpe===t).length,cy=S.cic.find(c=>c.id===f.ciclo)||{},turnos=!!(cy.tA||cy.tB),i=fl=>`<td><input type="time" data-k="${esc(k)}" data-t="${esc(t)}" data-f="${fl}" value="${esc(f[fl])}" style="width:118px"></td>`,
       ti=(X,j)=>`<input type="time" data-k="${esc(k)}" data-t="${esc(t)}" data-f="t${X}${j}" value="${esc((f['t'+X]||cy['t'+X]||['',''])[j])}" style="width:118px">`,
       hrs=turnos?`<td colspan="4"><b>Manhã (M)</b> ${ti('A',0)} às ${ti('A',1)} &nbsp; <b>Tarde (T)</b> ${ti('B',0)} às ${ti('B',1)}</td>`:i('h1')+i('h2')+i('h3')+i('h4');
-    return`<tr><td>${esc(U(t))}${f.pad?' <span class="note">(padrão)</span>':''}</td><td class="n">${n}</td><td class="n">${a}</td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="ciclo" style="width:118px" title="${esc((S.cic.find(c=>c.id===f.ciclo)||{}).nome||'')}">${cicOpt(f.ciclo)}</select></td>${hrs}</tr>`}).join('')+'</tbody>';
+    return`<tr><td>${esc(U(t))}${f.pad?' <span class="note">(padrão)</span>':''}</td><td class="n">${n}</td><td class="n">${a}</td><td class="n"><input type="number" min="0" max="30" data-k="${esc(k)}" data-t="${esc(t)}" data-f="n" value="${tamEsp(t)||''}" placeholder="–" style="width:64px"></td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="ciclo" style="width:118px" title="${esc((S.cic.find(c=>c.id===f.ciclo)||{}).nome||'')}">${cicOpt(f.ciclo)}</select></td>${hrs}</tr>`}).join('')+'</tbody>';
   $('tpLeg').innerHTML='<b>Legenda dos ciclos:</b> '+S.cic.map(c=>`<b>${esc(c.id)}</b> = ${esc(c.nome)}`).join(' · ')+'.<br><b>Siglas:</b> SD = sábado e domingo de repouso · SEG = domingo e segunda de repouso · DS = descanso · SS = cobre o domingo · ROD = domingo livre em rodízio (1 vez a cada 4 semanas) · QZ = domingo livre quinzenal · 5x2, 4x2, 2x1 = dias de trabalho x dias de folga · PL16 / PL8 = plantão de 16h / de 8h · 6S = ciclo de 6 semanas.';
   rTipoOpts(tipos)}
 const grupoEmp=e=>{const c=CAD&&CAD.get(chp(e.mat));return c?grupoDe(c):''};
@@ -717,8 +725,50 @@ $('fvAdd').onclick=()=>{const mat=$('fvEmp').value.split(' · ')[0].trim(),e=emp
 $('fvTab').addEventListener('click',ev=>{const b=ev.target.closest('[data-fv]');if(!b)return;const[m,i,f]=b.dataset.fv.split('|');fvAplica(m,i,f,true)});
 function rTipoOpts(tipos){const el=$('rTipo'),v=el.value;if(el.dataset.cad===String(tipos.length))return;el.dataset.cad=String(tipos.length);
   el.innerHTML=tipos.map(t=>`<option value="tp:${esc(t)}">${esc(String(t).toUpperCase())}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v;rTipoCh()}
-$('tpTab').addEventListener('change',ev=>{const s=ev.target;const i=ev.target.closest('[data-f]');if(!i)return;const k=i.dataset.k,f={...cfgTipo(i.dataset.t)};delete f.pad;const mt=/^t([AB])([01])$/.exec(i.dataset.f);if(mt){const cy=S.cic.find(c=>c.id===f.ciclo)||{},a=[...(f['t'+mt[1]]||cy['t'+mt[1]]||['07:00','15:00'])];a[+mt[2]]=i.value;f['t'+mt[1]]=a}else f[i.dataset.f]=i.value;
+$('tpTab').addEventListener('change',ev=>{const s=ev.target;const i=ev.target.closest('[data-f]');if(!i)return;const k=i.dataset.k,f={...cfgTipo(i.dataset.t)};delete f.pad;const mt=/^t([AB])([01])$/.exec(i.dataset.f);if(mt){const cy=S.cic.find(c=>c.id===f.ciclo)||{},a=[...(f['t'+mt[1]]||cy['t'+mt[1]]||['07:00','15:00'])];a[+mt[2]]=i.value;f['t'+mt[1]]=a}else f[i.dataset.f]=i.dataset.f==='n'?(i.value===''?null:Math.max(0,Math.min(30,+i.value||0))):i.value;
   S.tp[k]=f;w('tp/'+k,()=>up('tp/cfg',{t:{[k]:f}}));tpView()});
+/* ---------- Pendências do cadastro: equipes incompletas e colaboradores sem vínculo ---------- */
+function tamEsp(t){const f=cfgTipo(t);if(f.n!=null&&f.n!=='')return+f.n||0;const o=OFFS[f.ciclo];return o&&o.length>1?o.length:0}
+function incompletas(){const out=[];if(!CAD)return out;
+  for(const[k,a]of gIdx()){const i=k.indexOf('|'),t=k.slice(0,i),g=k.slice(i+1);if(!t||t.toUpperCase()==='ADMINISTRATIVO'||/^FOLGUISTA/i.test(g.split('|').slice(1).join('|')))continue;
+    const n=tamEsp(t);if(n>1&&a.length<n)out.push({t,g,tem:a.length,n,a})}
+  return out.sort((x,y)=>x.t.localeCompare(y.t,'pt')||x.g.localeCompare(y.g,'pt'))}
+const vazio=g=>g.split('|').join(' · ');
+function pendView(){const el=$('pend'),gp=$('gPend');if(!el)return;if(!CAD){el.innerHTML='';if(gp)gp.innerHTML='';return}
+  const I=incompletas(),V=SEMV,tb=(h,rows)=>'<div class="scroll"><table class="stack"><thead><tr>'+h+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+  if(gp)gp.innerHTML=I.length||V.length?`<p class="msg" style="padding:8px 12px;margin:0 0 8px">${I.length?`<b>${I.length}</b> equipe(s) incompleta(s)`:''}${I.length&&V.length?' · ':''}${V.length?`<b>${V.length}</b> colaborador(es) sem vínculo`:''}: <a href="#cadastro">resolver em Colaboradores</a></p>`:'';
+  el.innerHTML=`<div class="two"><details open><summary>Equipes incompletas (${I.length})</summary><p class="note">Equipe com menos pessoas que o definido em Tipos de equipe. O ideal é completar no Gerenciador de Equipes (a atualização vem para cá); se precisar, complete aqui mesmo.</p>`+
+    (I.length?tb('<th>Tipo</th><th>Base · equipe</th><th class="n">Pessoas</th><th></th>',I.map((x,i)=>`<tr><td>${esc(x.t.toUpperCase())}</td><td>${esc(vazio(x.g))}</td><td class="n"><span class="st a">${x.tem} de ${x.n}</span></td><td><button class="lnk" data-comp="${i}">Completar</button></td></tr>`).join('')):'<p class="empty">Nenhuma equipe incompleta.</p>')+
+    `</details><details open><summary>Sem vínculo (${V.length})</summary><p class="note">Colaboradores sem equipe nem responsável: vincule a uma equipe ou, se for administrativo, a um responsável.</p><div style="margin-bottom:8px"><button type="button" id="svNovo">Cadastrar colaborador</button></div>`+
+    (V.length?tb('<th>Chapa</th><th>Nome</th><th>Função</th><th>Situação</th><th></th>',V.map(x=>`<tr><td>${esc(x.chapa)}</td><td>${esc(x.nome)}</td><td>${esc(x.funcao||'')}</td><td>${esc(x.grupo)}</td><td><button class="lnk" data-vinc="${esc(x.chapa)}">Vincular</button></td></tr>`).join('')):'<p class="empty">Ninguém sem vínculo.</p>')+'</details></div>';
+  window.__pendI=I}
+async function chamaBase(corpo){const r=await fetch('/api/he-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});let d={};try{d=await r.json()}catch(e){}
+  if(r.status===403)throw new Error('Só quem tem nível gestor em Horas Extras pode alterar o cadastro.');if(!r.ok)throw new Error(d.erro||d.error||('erro '+r.status));return d}
+function vincForm(chapa,pre){pre=pre||{};const P=$('pop');P.classList.remove('hide');
+  const tipos=[...tiposCad()];if(!tipos.some(t=>String(t).toUpperCase()==='ADMINISTRATIVO'))tipos.push('ADMINISTRATIVO');
+  const sel=(id,arr,v)=>`<select id="${id}">${arr.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
+  P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><b>Vincular colaborador</b><button class="lnk" id="pX" type="button">Fechar</button></div>
+  <div class="row" style="margin-top:8px"><label>Colaborador${sel('vcP',SEMV.map(x=>[x.chapa,x.chapa+' · '+x.nome]),chapa)}</label><label>Tipo de equipe${sel('vcT',tipos.map(t=>[t,String(t).toUpperCase()]),pre.tipo)}</label>
+  <label><span id="vcEl">Equipe</span><input id="vcE" list="vcEL" value="${esc(pre.equipe||'')}" autocomplete="off"></label><datalist id="vcEL"></datalist>
+  <label>Base${sel('vcB',BASES.map(b=>[b,b]),pre.base)}</label><label>Setor<input id="vcS" value="${esc(pre.setor||'')}"></label><label>Coordenador<input id="vcC" value="${esc(pre.coord||'')}"></label><label>Supervisor<input id="vcU" value="${esc(pre.sup||'')}"></label></div>
+  <div style="margin-top:8px"><button class="pri" id="vcOk" type="button">Vincular</button> <span class="note" id="vcM"></span></div>`;
+  const adm=()=>String($('vcT').value).toUpperCase()==='ADMINISTRATIVO',
+    lista=()=>{const t=$('vcT').value,s=new Set();for(const c of CAD.values())if(c.ativo!==false&&tipoDe(c)===t&&c.equipe)s.add(c.equipe);$('vcEL').innerHTML=[...s].sort().map(v=>`<option value="${esc(v)}">`).join('');$('vcEl').textContent=adm()?'Responsável':'Equipe';$('vcU').closest('label').style.display=adm()?'none':''};
+  lista();$('vcT').onchange=lista;$('pX').onclick=()=>P.classList.add('hide');
+  $('vcOk').onclick=async()=>{const M=$('vcM'),eq=$('vcE').value.trim(),ch=$('vcP').value;if(!ch){M.textContent='Ninguém sem vínculo para adicionar: use "Cadastrar colaborador".';return}if(!eq){M.textContent=adm()?'Informe o responsável.':'Informe a equipe.';return}
+    const campos=adm()?{responsavel:eq,base:$('vcB').value,setor:$('vcS').value,coordenador:$('vcC').value}:{equipe:eq,tipo_equipe:$('vcT').value,base:$('vcB').value,setor:$('vcS').value,coordenador:$('vcC').value,supervisor:$('vcU').value};
+    M.textContent='Salvando…';try{await chamaBase({acao:'editar',chapa:ch,campos});P.classList.add('hide');await carregaCad();pendView()}catch(e){M.textContent=e.message||'Não foi possível salvar.'}}}
+function novoColabForm(){const P=$('pop');P.classList.remove('hide');
+  P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><b>Cadastrar colaborador</b><button class="lnk" id="pX" type="button">Fechar</button></div>
+  <div class="row" style="margin-top:8px"><label>Chapa<input id="ncC" autocomplete="off"></label><label>Nome<input id="ncN" autocomplete="off"></label><label>Função<input id="ncF" autocomplete="off"></label><label>Tipo<select id="ncT"><option value="DIRETO">Direto</option><option value="INDIRETO">Indireto</option></select></label></div>
+  <div style="margin-top:8px"><button class="pri" id="ncOk" type="button">Cadastrar e vincular</button> <span class="note" id="ncM"></span></div>`;
+  $('pX').onclick=()=>P.classList.add('hide');
+  $('ncOk').onclick=async()=>{const M=$('ncM'),ch=$('ncC').value.trim();if(!ch||!$('ncN').value.trim()){M.textContent='Informe chapa e nome.';return}
+    M.textContent='Salvando…';try{await chamaBase({acao:'adicionar',chapa:ch,nome:$('ncN').value,funcao:$('ncF').value,tipo_funcao:$('ncT').value});await carregaCad();vincForm(ch)}catch(e){M.textContent=e.message||'Não foi possível cadastrar.'}}}
+$('pend').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='svNovo'){novoColabForm();return}
+  if(b.dataset.vinc){vincForm(b.dataset.vinc);return}
+  if(b.dataset.comp!=null){const x=(window.__pendI||[])[+b.dataset.comp];if(!x)return;const c=x.a[0]||{};vincForm(SEMV[0]&&SEMV[0].chapa,{tipo:x.t,equipe:c.equipe,base:baseDe(c),setor:c.setor,coord:c.coordenador,sup:c.supervisor})}});
 function saveLocal(e){const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e)}
 const tipoOf=()=>{const v=$('rTipo').value;if(v.startsWith('tp:')&&CAD){const tp=v.slice(3),f=cfgTipo(tp),o=OFFS[f.ciclo]||[0];return{id:v,tpe:tp,nome:tp,sg:nrm(tp).replace(/[^a-z0-9]/g,'').slice(0,3).toUpperCase()||'EQP',ciclo:f.ciclo,reg:f.regime,n:o.length>1?o.length:1,off:o,h:[f.h1,f.h2,f.h3,f.h4],dest:f.dest}}return TIPOS.find(t=>t.id===v)||TIPOS[0]};
 function rInfo(){const t=tipoOf(),n=Math.max(1,+$('rN').value||1),c=S.cic.find(x=>x.id===t.ciclo);
@@ -757,7 +807,7 @@ $('fMes').innerHTML=MESES.map(m=>{const[y,mm]=m.split('-');return`<option value=
 mes=HOJE.slice(0,7)<'2026-12'?'2026-12':HOJE.slice(0,7)>'2028-01'?'2028-01':HOJE.slice(0,7);$('fMes').value=mes;$('fHoje').value=HOJE;
 $('fMes').onchange=()=>{mes=$('fMes').value;subPt();render()};
 $('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
-$('fBase').onchange=()=>{opts();render()};$('fEq').onchange=render;for(const id of['fTipo','fSetor','fCoord','fSup'])$(id).onchange=render;$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
+$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(!b)return;if(b.dataset.gd!=null)popGrupo(b.dataset.gd,+b.dataset.d);else pop(b.dataset.m,+b.dataset.d)});
 $('fPt').onsubmit=ev=>{ev.preventDefault();const t=$('ptCsv').value;if(t.trim())importPt(t).then(()=>{$('ptCsv').value=''})};

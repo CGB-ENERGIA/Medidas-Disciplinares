@@ -1,0 +1,130 @@
+/* Tema do ambiente Horas Extras (Horas Extras + Controle de Jornada): segue o GUIA-DE-ESTILO do Farol de Indicadores.
+   Carregado depois do <style> de cada página: só variáveis do guia e componentes comuns; nada de cor fixa em componente novo. */
+:root{
+  color-scheme:light;
+  --accent-bg:#711424; --accent-bg-2:#4a0b16;
+  --bg:#f4f4f4; --surface:#ffffff; --sunken:#eaeaea; --line:#dedadb;
+  --fg:#2b2a2a; --muted:#6b6a6a; --soft:#a0a0a0;
+  --accent:#711424; --accent-2:#4a0b16; --accent-soft:#f6e9ec; --line-accent:#e8cdd3;
+  --sup:#2b7a0f; --sup-soft:#e3f3dc;
+  --ate:#3C9E18; --ate-soft:#eef8e9;
+  --par:#a35a00; --par-soft:#fff3e0;
+  --nao:#C00000; --nao-soft:#fbe5e5;
+  --nd:#8a7f82;  --nd-soft:#f1eded;
+  --info:#1e5fa6; --info-soft:#e9f1fb;
+  --body:"Plus Jakarta Sans",Arial,"Helvetica Neue",Helvetica,sans-serif;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --sh-1:0 1px 2px rgba(37,30,32,.05),0 4px 14px rgba(37,30,32,.04);
+}
+html[data-tema="escuro"]{
+  color-scheme:dark;
+  --bg:#151517; --surface:#1f1f22; --sunken:#2a2a2e; --line:#37373c;
+  --fg:#d9d9dd; --muted:#9d9da3; --soft:#76767c;
+  --accent:#dcdce0; --accent-2:#b4b4ba; --accent-bg:#3a3a3f; --accent-bg-2:#1b1b1e;
+  --accent-soft:#2a2a2e; --line-accent:#444449;
+  --sup:#86c96a; --sup-soft:#1f2e1a; --ate:#74c056; --ate-soft:#1c2819;
+  --par:#e0ae5c; --par-soft:#352b17; --nao:#e88282; --nao-soft:#372123;
+  --nd:#9d9da2; --nd-soft:#2b2b2e; --info:#7aa7e0; --info-soft:#1c2a3b;
+  --sh-1:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.35);
+}
+/* ligação das variáveis antigas de cada página aos tokens do guia (vale também no tema escuro da página) */
+:root,:root[data-tema="escuro"]{
+  /* Horas Extras */
+  --card:var(--surface); --ink:var(--fg); --mut:var(--muted); --acc:var(--accent);
+  --linha-forte:var(--line-accent); --marca-clara:var(--accent); --marca-texto:var(--accent); --titulo:var(--accent);
+  --grad:linear-gradient(135deg,var(--accent-bg),var(--accent-bg-2)); --grad-th:var(--accent-bg);
+  --ent:var(--info); --alm:var(--par); --sai:var(--ate); --bad:var(--nao); --pos:var(--sup);
+  --raio:var(--r-lg); --sombra:var(--sh-1); --fonte-ui:var(--body); --fonte-texto:var(--body);
+  /* Controle de Jornada */
+  --panel:var(--sunken); --sea:var(--accent-bg); --sky:var(--accent); --pink:var(--nao);
+  --warn:var(--par); --ok:var(--ate); --w:var(--accent-soft); --r:var(--surface);
+}
+html{font-family:var(--body)}
+body{font-family:var(--body);font-size:14px;line-height:1.5;color:var(--fg)}
+button,input,select,textarea{font-family:var(--body)}
+.hidden{display:none!important}
+
+/* campos e filtros: rótulo em caixa alta 10,5 px + controle de 38 px */
+.bar label,.row>label,form.f>label,form.f .row>label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+select,input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea{
+  background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:var(--r-sm);
+  min-height:38px;height:auto;padding:6px 10px;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+select.on,select:not([value=""]):focus{border-color:var(--accent)}
+/* botões */
+button:not(.cell):not(.lnk):not(.chip){
+  min-height:38px;height:auto;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;letter-spacing:0}
+button:not(.cell):not(.lnk):not(.chip):hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--surface)}
+button.pri,button.pri:hover:not(:disabled){background:var(--accent-bg);border-color:var(--accent-bg);color:#fff;filter:none}
+button.pri:hover:not(:disabled){background:var(--accent-bg-2)}
+.lnk{color:var(--accent);font-weight:700}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
+
+/* cartões */
+.card,details,form.f,.f,.scroll,.tbl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+.card,details,form.f,.f{padding:20px}
+.scroll,.tbl{padding:0;border-radius:var(--r-md);box-shadow:none}
+details>summary{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);cursor:pointer}
+details[open]>summary{margin-bottom:10px}
+h2{font-size:15px;font-weight:800;color:var(--fg);letter-spacing:0;margin:0 0 8px}
+h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.note,.sub{font-size:12.5px;color:var(--muted)}
+.msg{background:var(--par-soft);color:var(--par);border-left:4px solid var(--par);border-radius:var(--r-md);font-weight:600}
+.empty{border:1px dashed var(--line);border-radius:var(--r-md);color:var(--muted);text-align:center;padding:20px}
+
+/* tabelas: cabeçalho vinho com texto branco, 10,5 px; células 12,5 px */
+table{font-variant-numeric:tabular-nums}
+th{background:var(--accent-bg);color:#fff;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;border-bottom:0;padding:7px 8px}
+th.dom,.grid thead th.dom{color:#ffd0d6}
+td{font-size:12.5px;padding:5px 8px;border-bottom:1px solid var(--line)}
+tr:hover td{background:var(--accent-soft)}
+.grid tr.grp td{background:var(--sunken);color:var(--fg)}
+.grid .nm{background:var(--surface)}
+.grid tr:hover td{background:inherit}
+.grid tr.grp:hover td{background:var(--accent-soft)}
+
+/* números de destaque */
+.kpi{border-radius:var(--r-md)}
+.kpi b,.kpi .v{font-weight:900;letter-spacing:-.02em}
+/* pílulas de situação */
+.pill,.tag,.st{font-weight:800}
+.pill.v,.tag.bad{background:var(--nao-soft);color:var(--nao)}
+.pill.a{background:var(--par-soft);color:var(--par)}
+.pill.i{background:var(--info-soft);color:var(--info)}
+.pill.o,.tag.ok{background:var(--ate-soft);color:var(--ate)}
+.st.v{color:var(--nao)}.st.a{color:var(--par)}.st.o{color:var(--ate)}
+
+/* Controle de Jornada: faixa do topo e abas */
+.top.band{background:linear-gradient(135deg,var(--accent-bg),var(--accent-bg-2));color:#fff;box-shadow:0 4px 16px rgba(74,11,22,.22);border-radius:0 0 var(--r-lg) var(--r-lg);padding-block:20px 0}
+.top h1{font-size:22px;font-style:italic;font-weight:900;letter-spacing:-.01em;line-height:1.2;margin:0 0 4px}
+.top p{color:rgba(255,255,255,.78);font-size:12.5px;margin:0}
+.top .bar label{color:rgba(255,255,255,.75)}
+.top select,.top input:not([type=checkbox]){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28)}
+.top select option{background:#fff;color:#2b2a2a}
+.top input::placeholder{color:rgba(255,255,255,.6)}
+.top button:not(.cell){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+.top button:not(.cell):hover:not(:disabled){background:#fff;color:var(--accent-bg);border-color:#fff}
+.top .kpis{background:none;border:0;gap:12px;overflow:visible}
+.top .kpi{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);padding:12px 14px}
+.top .kpi b{font-size:28px;color:#fff}
+.top .kpi span{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.8)}
+.top .kpi.bad b{color:#ffb4b4}
+.tabs a{color:rgba(255,255,255,.88);font-size:13px}
+.tabs a.on{background:var(--bg);color:var(--accent)}
+.tabs .amb{color:rgba(255,255,255,.6);font-size:10.5px;font-weight:800;letter-spacing:.1em}
+main.band{background:var(--bg)}
+body{background:var(--bg)}
+.pop{background:var(--surface);border-radius:var(--r-lg)}
+.c-FE{background:var(--info-soft);color:var(--info)}
+.c-FC{color:#fff}
+.c-TF,.c-AR,.c-FO,.c-SB{color:var(--nao)}
+.c-AR{color:#fff}
+
+/* Horas Extras: campos arredondados como no guia (8 px) */
+select,input:not([type=checkbox]):not([type=file]){border-radius:var(--r-sm)}
+
+/* formulários dentro do painel flutuante (vincular, cadastrar): um campo por linha, rótulo em cima */
+.pop .row{display:grid;gap:10px}
+.pop label{display:flex;flex-direction:column;gap:4px}
+.pop select,.pop input{width:100%}

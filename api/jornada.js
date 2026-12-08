@@ -2,7 +2,7 @@
 // A tela guarda empregados, ciclos, feriados, ajustes de dia, batidas e banco de horas em coleções (emps, cic, fer, aj, bh, pt e tp = escala padrão de cada tipo de equipe),
 // cada uma com documentos em JSON. As regras (folga obrigatória, repousos, interjornada...) rodam na própria tela.
 //   GET  /api/jornada?col=emps               → { docs: [{ id, data }] }   (pt aceita &ym=2027-01,2027-02: só esses meses)
-//   GET  /api/jornada?conferir=1              → { colab: [...] }  cadastro de colaboradores (chapa, nome, base, sexo, ativo, equipe, tipo) para a tela conferir as escalas
+//   GET  /api/jornada?conferir=1              → { colab: [...] }  cadastro de colaboradores (chapa, nome, base, sexo, ativo, equipe, tipo) para a tela conferir as escalas, mais semv = sem vínculo / não alocados
 //   GET  /api/jornada?batidas=2026-11          → { linhas: [[chapa, data, [batidas em minutos]]], chapas: [...], ultimo }  batidas do banco de ponto (he_batidas) de um mês, para a conferência
 //   POST /api/jornada { op, col, id, data }  → op "set" (substitui), "update" (mescla; chave com null é removida) ou "delete"
 // Ver: qualquer pessoa com Horas Extras. Gravar: só o nível "gestor" de Horas Extras.
@@ -29,7 +29,10 @@ export const GET = rota(comLogin(async (_req, q) => {
         case when b.grupo = 'Indireto' then 'ADMINISTRATIVO' else b.tipo_equipe end as tipo,
         case when b.grupo = 'Indireto' then b.responsavel else b.supervisor end as supervisor, b.coordenador, b.setor, b.grupo, b.situacao
       from he_base b where b.grupo in ('Alocado', 'Indireto') order by b.chapa`);
-    return ok({ colab });
+    // Pendências: sem vínculo e não alocados (para vincular a uma equipe ou a um responsável dentro da Jornada)
+    const semv = await consulta(`select chapa, nome, funcao, grupo, situacao, tipo_funcao, base, setor from he_base
+      where grupo in ('Sem vínculo', 'Não alocado') and coalesce(desligamento, '') = '' order by grupo, nome`);
+    return ok({ colab, semv });
   }
   const col = String(q.get("col") || "");
   if (!COLS.includes(col)) return erro("Coleção inválida.", 400);
