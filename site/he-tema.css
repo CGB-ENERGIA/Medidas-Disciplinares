@@ -81,7 +81,6 @@ td{font-size:12.5px;padding:5px 8px;border-bottom:1px solid var(--line)}
 tr:hover td{background:var(--accent-soft)}
 .grid tr.grp td{background:var(--sunken);color:var(--fg)}
 .grid .nm{background:var(--surface)}
-.grid tr:hover td{background:inherit}
 .grid tr.grp:hover td{background:var(--accent-soft)}
 
 /* números de destaque */
@@ -151,6 +150,59 @@ select,input:not([type=checkbox]):not([type=file]){border-radius:var(--r-sm)}
 .grid thead th.dom{color:#ffd0d6}
 .codes button[class^="c-"]{min-width:44px;min-height:34px;padding:0 8px}
 /* indicador que é botão (violações): mesmo visual dos demais indicadores */
-.top .kpis button.kpi,.top .kpis button.kpi:hover:not(:disabled){background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);padding:12px 14px;min-height:0;height:auto;font-weight:400}
-.top .kpis button.kpi:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.top .kpis button.kpi{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:var(--r-md);padding:12px 14px;min-height:0;height:auto;font-weight:400;text-align:left}
+.top .kpis button.kpi:hover:not(:disabled){background:rgba(255,255,255,.18)!important}
+.top .kpis button.kpi.bad b{color:#ffb4b4}
+.top .kpis button.kpi span{color:rgba(255,255,255,.8)}
 .top .kpis button.kpi b{display:block}
+
+/* Escala do mês: paleta de alto contraste, uma cor por situação (valem também na legenda e nos botões do painel) */
+:root{
+  --k-t-bg:#cfeedb;--k-t-fg:#0f5132;           /* T trabalho: verde claro */
+  --k-f-bg:#ffd84d;--k-f-fg:#4a3a00;           /* F repouso: amarelo */
+  --k-ar:#d6246e;                              /* AR trabalho em repouso: magenta */
+  --k-fo-bg:#fff0e0;--k-fo-fg:#b45309;--k-fo:#e8710a; /* FO folga obrigatória: laranja claro tracejado */
+  --k-fc:#1e6fd9;                              /* FC folga compensatória: azul */
+  --k-fe:#6d3fc0;--k-tf-bg:#e6dcfa;--k-tf-fg:#4b2a96; /* FE feriado / TF trabalho em feriado: roxo */
+  --k-fer:#0b8f9c;                             /* FER férias: turquesa */
+  --k-af:#55555c;                              /* AF afastamento: cinza escuro */
+  --k-fj:#e8710a;                              /* FJ falta justificada: laranja */
+  --k-fi:#c00000;                              /* FI falta injustificada: vermelho */
+}
+html[data-tema="escuro"]{--k-t-bg:#1f4030;--k-t-fg:#9be8b6;--k-f-bg:#7a6410;--k-f-fg:#ffe98a;--k-fo-bg:#3d2b17;--k-fo-fg:#ffb866;--k-tf-bg:#32285a;--k-tf-fg:#cdbdfc;--k-af:#8a8a92}
+.c-T{background:var(--k-t-bg);color:var(--k-t-fg);border-color:transparent}
+.c-F{background:var(--k-f-bg);color:var(--k-f-fg);border-color:transparent;font-weight:800}
+.c-SA{background:repeating-linear-gradient(135deg,var(--k-f-bg) 0 5px,var(--surface) 5px 8px);color:var(--k-f-fg);border-color:var(--k-f-bg)}
+.c-AR{background:var(--k-ar);color:#fff;border-color:var(--k-ar)}
+.c-FO{background:var(--k-fo-bg);color:var(--k-fo-fg);border:2px dashed var(--k-fo)}
+.c-FC{background:var(--k-fc);color:#fff;border-color:var(--k-fc)}
+.c-FE{background:var(--k-fe);color:#fff;border-color:var(--k-fe)}
+.c-TF{background:var(--k-tf-bg);color:var(--k-tf-fg);border:2px solid var(--k-fe)}
+.c-SB{background:var(--surface);color:var(--fg);border:2px dotted var(--fg)}
+.c-FER{background:var(--k-fer);color:#fff;border:1px solid var(--k-fer)}
+.c-AF{background:var(--k-af);color:#fff;border:1px solid var(--k-af)}
+.c-FJ{background:var(--k-fj);color:#fff;border:1px solid var(--k-fj)}
+.c-FI{background:var(--k-fi);color:#fff;border:1px solid var(--k-fi)}
+.cell.pre{opacity:.5}
+.cell.bad{outline:3px solid var(--k-fi);outline-offset:1px}
+.cell.aj{box-shadow:inset 0 -4px 0 var(--fg)}
+
+/* cabeçalhos de todas as tabelas do ambiente centralizados */
+th,.grid thead th,.grid thead th.nm{text-align:center!important}
+/* escala do mês: coluna do nome sempre opaca (inclusive com o mouse em cima) e textos numa linha só */
+.grid td.nm{background:var(--surface)}
+.grid tr:hover td.nm{background:var(--accent-soft)}
+.grid tr.grp td.nm,.grid tr.grp:hover td.nm{background:var(--accent-soft)}
+.grid .nm{min-width:250px;max-width:330px;padding-left:10px}
+.grid .nm b,.grid .nm small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid .nm small input{display:inline-block;vertical-align:middle;margin-left:6px}
+/* pendências do cadastro: uma tabela embaixo da outra, textos numa linha, sem espaço sobrando */
+#pend .two{display:grid;grid-template-columns:1fr;gap:16px}
+#pend details{padding:16px 20px}
+#pend table{width:100%;table-layout:auto}
+#pend th,#pend td{white-space:nowrap;vertical-align:middle}
+#pend th{padding:8px 12px}
+#pend td{padding:7px 12px}
+#pend td:last-child{text-align:right}
+#pend input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;vertical-align:middle;accent-color:var(--accent)}
+#pend #svQ{min-width:280px}

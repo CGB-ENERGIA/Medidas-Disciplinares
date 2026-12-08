@@ -49,7 +49,7 @@ reset('2027-01-01');e=put(E());P('1','2027-01-31',...N4);P('1','2027-02-06',...N
 ok('S13','7 dias seguidos de 31/01 a 06/02 detectados na apuração de fevereiro',al(o,'7º dia consecutivo','v').some(x=>x.quando==='06/02'),o.al);
 // S14 semana com 1 repouso
 reset('2027-01-01');e=put(E());P('1','2027-01-10',...N4);o=ev(e,'2027-01');
-ok('S14','Semana com 1 repouso gera aviso de compensação',al(o,'Semana com 1 repouso','i').length===1,o.al);
+ok('S14','Semana com 1 repouso gera atenção de compensação',al(o,'Semana com 1 repouso','a').length===1,o.al);
 // S15 domingos
 const sweepDom=(ciclo,sexo)=>{reset('2026-12-01');const e=put(E({ciclo,sexo}));let n=0;for(const m of ['2027-01','2027-02','2027-03','2027-04','2027-05','2027-06','2027-07','2027-08','2027-09','2027-10','2027-11','2027-12'])n+=al(ev(e,m),'domingo de repouso').length;return n};
 ok('S15a','Ciclo SS-ROD homem: nenhum alerta de domingo em 2027',sweepDom('SS-ROD','M')===0,sweepDom('SS-ROD','M'));
@@ -134,4 +134,7 @@ ok('S31','Cadastro: 9h30/dia viola 9h; 8h45×5 = 43h45 viola 42h; 8h×5 ok',j1==
 reset('2027-01-01');S.fer.push({id:'m',data:'2027-01-11',desc:'Municipal',base:'Bacabal'});e=put(E());const e2=put(E({mat:'2',base:'Pedreiras'}));P('1','2027-01-10',...N4);P('2','2027-01-10',...N4);o=ev(e,'2027-01');const o3=ev(e2,'2027-01');
 ok('S32','Feriado municipal só vale para a base: em Bacabal a FO pula para terça, em Pedreiras fica na segunda',code(o,'2027-01-11')==='FE'&&code(o,'2027-01-12')==='FO'&&code(o3,'2027-01-11')==='FO',[code(o,'2027-01-11'),code(o,'2027-01-12'),code(o3,'2027-01-11')]);
 // S33 empregada trabalhando no repouso de domingo e FO
+// S34 dez/2026 parcial: sábado trabalhado deixa 3 repousos em 16 dias; mínimo proporcional 4 (Cl. 16 §5; Cl. 5ª I)
+{reset('2026-12-08');const e=put(E({mat:'34',nome:'ADM',ciclo:'5x2-SD',equipe:'ADM-34'}));const n=ev(e,'2026-12');A('34','2026-12-26',{c:'T',t:1});const o=ev(e,'2026-12');
+ok('S34','Dez/2026: escala padrão não gera violação; sábado trabalhado fica abaixo do mínimo proporcional de repousos',al(n,'Só ','v').length===0&&al(o,'mínimo proporcional','v').length===1&&o.rep===3&&o.minP===4,[n.rep,o.rep,o.minP]);}
 return out})()

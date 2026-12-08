@@ -212,7 +212,7 @@ h3{font-size:17px;margin:0 0 8px}
         <h3>Feriados</h3>
         <div class="row"><label>Data<input type="date" id="feData" required></label><label>Vale para<select id="feBase"></select></label></div>
         <label>Descrição<input id="feDesc" required></label>
-        <button class="pri" type="submit">Adicionar</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit" id="feOk">Adicionar</button><button type="button" id="feCancel" class="hide">Cancelar edição</button></div>
         <p class="note">Lista inicial de feriados nacionais e estadual para conferir; o resumo do projeto deixa os feriados de cada base como pendência. Feriado em dia de trabalho vira FE e não conta como repouso (Cl. 4ª §5). Feriado em dia de repouso não gera folga extra. Inclua os municipais de cada base.</p>
       </form>
       <div class="scroll"><table class="stack" id="ferTab"></table></div>
@@ -285,7 +285,7 @@ h3{font-size:17px;margin:0 0 8px}
         <li><b>Batida em dia de repouso</b> vira trabalho em repouso (AR). O painel agenda a folga obrigatória (FO) no primeiro dia de trabalho seguinte sem batida, dentro do mesmo mês-calendário (em até 10 dias no regime Equatorial). Se o empregado bater ponto na FO, ela é remarcada. Sem dia disponível no prazo, as horas vão para 100%. Cl. 5ª §3–4; Cl. 6ª; Cl. 10 §2 V.</li>
         <li><b>Folga escolhida pelo gestor</b>: marque FC no dia desejado e o painel usa essa folga em vez da automática.</li>
         <li><b>Convocação</b> para trabalho em repouso exige 48h de antecedência, salvo emergência (art. 61). Marque "emergência" no dia quando for o caso. Cl. 6ª.</li>
-        <li><b>Repousos no mês</b>: mínimo de 9 nos meses de 30/31 dias e 8 em fevereiro (2 × dias ÷ 7, arredondado para cima). No regime Equatorial vale sempre (Cl. 10 §2 III). Na Construção é condição do regime compensatório (Cl. 5ª caput): é cobrado no mês em que algum repouso foi trabalhado, compensado ou alguma semana ficou com menos de 2 repousos. Feriado não conta como repouso (Cl. 4ª §5). Em dez/2026 (vigência a partir do dia 16) e jan/2028 (planejamento até o dia 15) o mês não está inteiro, então só as regras semanais são conferidas. Cl. 5ª I; Cl. 10 §2 III.</li>
+        <li><b>Repousos no mês</b>: mínimo de 9 nos meses de 30/31 dias e 8 em fevereiro (2 × dias ÷ 7, arredondado para cima). No regime Equatorial vale sempre (Cl. 10 §2 III). Na Construção é condição do regime compensatório (Cl. 5ª caput): é cobrado no mês em que algum repouso foi trabalhado, compensado ou alguma semana ficou com menos de 2 repousos. Feriado não conta como repouso (Cl. 4ª §5). Em dez/2026 (vigência a partir do dia 16) e jan/2028 (planejamento até o dia 15) o mês não está inteiro: o mínimo é proporcional ao período, 2 × dias ÷ 7 (arredondado para baixo, para não cobrar além do que a escala padrão entrega). Cl. 16 §5; Cl. 5ª I; Cl. 10 §2 III.</li>
         <li><b>Ao menos 1 repouso em cada semana</b> (segunda a domingo); semana com só 1 repouso precisa de compensação no mês. Cl. 5ª II.</li>
         <li><b>No máximo 6 dias consecutivos de trabalho</b>, inclusive entre meses. Cl. 5ª III.</li>
         <li><b>Domingo</b>: para quem trabalha aos domingos, repouso dominical ao menos 1 vez a cada 4 semanas, e a cada 2 semanas para empregadas. Como o aditivo diz "preferencialmente", para homens o painel mostra atenção; para empregadas, violação (art. 386 CLT citado na cláusula). Cl. 4ª §6.</li>
@@ -430,12 +430,14 @@ function evalEmp(e,ym){
     let au=0;for(let k=m;k<=su;k++)if(AUS.has(C(k)))au++;if(r<2&&w>0&&!au)comp=true;
     let lv=0;for(let k=m;k<=su;k++)if(C(k)==='FER'||C(k)==='AF')lv++;
     if(r===0&&w>0&&!lv)add('v',q,'Semana sem nenhum repouso','Cl. 5ª II',su);
-    else if(r===1&&w>0&&!lv)add('i',q,'Semana com 1 repouso: compensação no mês','Cl. 5ª');
+    else if(r===1&&w>0&&!lv)add('a',q,'Semana com 1 repouso: precisa de compensação no mês','Cl. 5ª II');
     if(sa>0&&r-sa<1)add('v',q,'Sobreaviso em todos os repousos da semana','Cl. 10 §2 VI',su);
     if(fi>0)add('i',q,'Falta injustificada: perde a remuneração do repouso da semana','Cl. 4ª §4');
     if(worksSun&&WORK.has(C(su))){let ok=false;for(let j=0;j<N;j++)if(!WORK.has(C(su-7*j)))ok=true;
       if(!ok)add(e.sexo==='F'?'v':'a',q,'Sem domingo de repouso nas últimas '+N+' semanas'+(e.sexo==='F'?' (empregada: quinzenal, art. 386 CLT)':' (aditivo: preferencialmente 1 a cada 4 semanas)'),'Cl. 4ª §6',e.sexo==='F'?su:null)}}
-  if(!R.full)add('i','mês','Mês parcial na vigência ('+brs(R.a)+' a '+brs(R.b)+'): o mínimo mensal de repousos vale para o mês-calendário inteiro; aqui a conferência é semana a semana','Cl. 2ª; Cl. 5ª I');
+  if(!R.full){const dias=R.b-R.a+1,mp=Math.floor(2*dias/7);o.minP=mp;
+    if(o.rep<mp&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+mp+' (mínimo proporcional de '+brs(R.a)+' a '+brs(R.b)+'), com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 16 §5; Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos de '+brs(R.a)+' a '+brs(R.b)+'; mínimo proporcional '+mp+' ('+dias+' dias × 2 ÷ 7)','Cl. 16 §5; Cl. 5ª I')}
+    else add('i','mês','Mês parcial na vigência ('+brs(R.a)+' a '+brs(R.b)+'): o mínimo de repousos é proporcional ao período ('+mp+' em '+dias+' dias)','Cl. 16 §5; Cl. 5ª I')}
   else if(o.rep<o.min&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+o.min+' mínimos, com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos no mês; mínimo '+o.min,(e.regime==='EQ'?'Cl. 10 §2 III':'Cl. 5ª I'))}
   if(e.regime==='EQ'&&R.full){const d=R.mb-R.ma+1,mx=d<=29?20:d===30?21:22;const t=Object.values(o.codes).filter(k=>k==='T'||k==='TF').length;if(t>mx)add('v','mês',t+' dias de trabalho; máximo '+mx+' no regime Equatorial','Cl. 10 §2 II')}
   for(let n=R.a;n<=R.b;n++){const d=D[n],k=d.c,s=ds(n),em=!!(d.aj&&d.aj.em);
@@ -481,7 +483,7 @@ function render(){
   const nv=EV.filter(o=>o.sev==='v').length,fo=EV.reduce((s,o)=>s+o.fo,0),h50=EV.reduce((s,o)=>s+o.he50,0),h100=EV.reduce((s,o)=>s+o.he100,0),bv=E.reduce((s,e)=>s+banco(e).venc,0);
   $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0]].map(([v,l,b])=>l==='com violação no mês'?`<button type="button" class="kpi${b?' bad':''}" data-vio style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-expanded="${vioAberto}"><b>${esc(v)}</b><span>${l} · ${vioAberto?'ocultar':'ver quais'}</span></button>`:`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   vioView();
-  if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro'||view==='tipos'){cadView();fvView()}else if(view==='conf')cpView()}
+  if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro'||view==='tipos'||view==='feriados'){cadView();fvView()}else if(view==='conf')cpView()}
 let vioAberto=false;
 function vioView(){const box=$('vioBox');box.classList.toggle('hide',!vioAberto);if(!vioAberto)return;
   const L=EV.filter(o=>o.sev==='v');
@@ -491,7 +493,7 @@ $('gExp').onclick=()=>{gKeys.forEach(k=>gOpen.add(k));render()};$('gRec').onclic
 $('kpis').addEventListener('click',ev=>{if(ev.target.closest('[data-vio]')){vioAberto=!vioAberto;render()}});
 let gOpen=new Set(),gKeys=[];const gk=e=>e.base+' · '+(ehFolg(e.equipe)?'FOLGUISTA '+String(e.tpe||'').toUpperCase():e.equipe);
 function grpRow(k,L,op,days,R){const e0=L[0].e,gi=grupoEmp(e0),tp=e0.tpe?String(e0.tpe).toUpperCase()+' · ':'',U=[...new Set(L.map(o=>o.e.ciclo))],uni=L.every(o=>days.every(n=>o.codes[n]===L[0].codes[n])),ns=L.filter(o=>o.sev==='v').length,na=L.filter(o=>o.sev==='a').length;
-  return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><b>${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)</small><small>Início da contagem <input type="date" data-ini="${esc(gi)}" value="${esc(S.tp['ini|'+gi]?.ini||'')}" style="width:140px;min-height:0;padding:2px 4px"${gi?'':' disabled'}></small></td>`+days.map(n=>`<td><button type="button" class="cell${uni?' c-'+esc(L[0].codes[n]):''}${n<R.a||n>R.b?' pre':''}" data-gd="${esc(k)}" data-d="${n}" title="Editar este dia para toda a equipe">${uni?esc(L[0].codes[n]):'·'}</button></td>`).join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap"><span class="st ${ns?'v':na?'a':'o'}">${ns?ns+' c/ violação':na?na+' c/ atenção':'Conforme'}</span></td></tr>`}
+  return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><b title="${esc(k)}">${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)</small><small>Início da contagem <input type="date" data-ini="${esc(gi)}" value="${esc(S.tp['ini|'+gi]?.ini||'')}" style="width:140px;min-height:0;padding:2px 4px"${gi?'':' disabled'}></small></td>`+days.map(n=>`<td><button type="button" class="cell${uni?' c-'+esc(L[0].codes[n]):''}${n<R.a||n>R.b?' pre':''}" data-gd="${esc(k)}" data-d="${n}" title="Editar este dia para toda a equipe">${uni?esc(L[0].codes[n]):'·'}</button></td>`).join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap"><span class="st ${ns?'v':na?'a':'o'}">${ns?ns+' c/ violação':na?na+' c/ atenção':'Conforme'}</span></td></tr>`}
 function grade(R,ev){
   const GR=new Map();for(const o of ev){const k=gk(o.e);(GR.get(k)||GR.set(k,[]).get(k)).push(o)}
   gKeys=[...GR.keys()];const forced=!!$('fBusca').value.trim()||$('fAl').checked;
@@ -506,13 +508,13 @@ function grade(R,ev){
       const tip=brs(n)+' · '+(COD[c]||c)+(d&&d.P.length?' · batidas '+d.P.map(tt).join(' '):'')+(d&&d.de!=null?' · compensa '+brs(d.de):'')+(d&&d.folga!=null?' · folga em '+brs(d.folga):'');
       h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${out?' pre':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
     const ns=o.al.filter(x=>x.sev==='v').length,na=o.al.filter(x=>x.sev==='a').length;
-    h+=`<td class="sum n">${o.trab}</td><td class="sum n" style="${R.full&&o.rep<o.min?'color:var(--pink);font-weight:800':''}">${o.rep}/${R.full?o.min:'–'}</td><td class="sum n">${o.dom}</td><td class="sum n" style="${o.seq>6?'color:var(--pink);font-weight:800':''}">${o.seq}</td><td style="padding:0 8px;white-space:nowrap"><span class="st ${o.sev}">${ns?ns+(ns>1?' violações':' violação'):na?na+' atenção':'Conforme'}</span></td></tr>`}
+    h+=`<td class="sum n">${o.trab}</td><td class="sum n" style="${o.rep<(R.full?o.min:(o.minP||0))?'color:var(--pink);font-weight:800':''}">${o.rep}/${R.full?o.min:(o.minP??'–')}</td><td class="sum n">${o.dom}</td><td class="sum n" style="${o.seq>6?'color:var(--pink);font-weight:800':''}">${o.seq}</td><td style="padding:0 8px;white-space:nowrap"><span class="st ${o.sev}">${ns?ns+(ns>1?' violações':' violação'):na?na+' atenção':'Conforme'}</span></td></tr>`}
   if(!ev.length)h+=`<tr><td colspan="${days.length+6}" style="padding:24px">${S.emps.length?'Nenhum empregado neste filtro.':'Nenhum empregado cadastrado. Vá em Cadastro para incluir ou importar.'}</td></tr>`;
   $('grid').innerHTML=h+'</tbody>';
   const rk={v:0,a:1,i:2};
   const all=ev.flatMap(o=>o.al.map(x=>({...x,o}))).sort((x,y)=>rk[x.sev]-rk[y.sev]||(x.dia??0)-(y.dia??0));
   $('alTit').textContent=all.length?'Alertas do mês ('+all.length+')':'Alertas do mês';
-  $('alerts').innerHTML='<thead><tr><th>Nível</th><th>Empregado</th><th>Quando</th><th>Situação</th><th>Base legal</th></tr></thead><tbody>'+(all.length?all.slice(0,400).map(x=>`<tr><td><span class="pill ${x.sev}">${x.sev==='v'?'Violação':x.sev==='a'?'Atenção':'Info'}</span></td><td>${esc(x.o.e.nome)}<br><small class="note">${esc(x.o.e.equipe)}</small></td><td style="white-space:nowrap">${esc(x.quando)}</td><td>${esc(x.txt)}</td><td>${esc(x.cl)}</td></tr>`).join(''):'<tr><td colspan="5">Nenhum alerta para o filtro e o mês escolhidos.</td></tr>')+'</tbody>'}
+  $('alerts').innerHTML='<thead><tr><th>Nível</th><th>Empregado</th><th>Quando</th><th>Situação</th><th>Base legal</th></tr></thead><tbody>'+(all.length?(window.__al=all.slice(0,400)).map((x,i)=>`<tr data-al="${i}" tabindex="0" style="cursor:pointer" title="Clique para ver a regra e como corrigir"><td><span class="pill ${x.sev}">${x.sev==='v'?'Violação':x.sev==='a'?'Atenção':'Info'}</span></td><td>${esc(x.o.e.nome)}<br><small class="note">${esc(x.o.e.equipe)}</small></td><td style="white-space:nowrap">${esc(x.quando)}</td><td>${esc(x.txt)}</td><td>${esc(x.cl)}</td></tr>`).join(''):'<tr><td colspan="5">Nenhum alerta para o filtro e o mês escolhidos.</td></tr>')+'</tbody>'}
 function ptView(ev){
   const all=$('ptAll').checked,TP={T:'Dia de trabalho',AR:'Trabalho em repouso',TF:'Trabalho em feriado'};
   const rows=ev.flatMap(o=>o.days.map(r=>({...r,e:o.e}))).filter(r=>all||r.al.length||Math.abs(r.he)>1e-9||r.k!=='T').sort((x,y)=>x.n-y.n);
@@ -580,7 +582,7 @@ function cadView(){
     <p class="note">Média de ${k.med.toFixed(1).replace('.',',')} repousos por semana (mínimo ${k.minw} em qualquer 7 dias) · até ${k.mx} dias seguidos · até ${k.dom} domingo(s) seguido(s) de trabalho · <span class="st ${k.okM?'o':k.okB?'a':'v'}">${k.okM?'atende':k.okB?'atende, mas domingo livre só a cada '+(k.dom+1)+' semanas':'não atende'}</span> · <span class="st ${k.okF?'o':'v'}">${k.okF?'serve para empregadas':'não serve para empregadas'}</span></p>
     <button class="lnk" data-cydel="${esc(c.id)}">Excluir ciclo</button></div>`}).join('');
   const F=[...S.fer].sort((x,y)=>x.data<y.data?-1:1);
-  $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td><button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
+  $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td style="white-space:nowrap"><button class="lnk" data-fere="${esc(f.id)}">Editar</button> · <button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
 function opts(){syncCad();
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
   const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',e=>e.coord],['fSup',e=>e.sup],['fTipo',e=>e.tpe],['fEq',e=>e.equipe]];
@@ -638,13 +640,44 @@ function setView(){const h=(location.hash||'#tipos').slice(1);view=VIEWS.include
   for(const a of $('tabs').querySelectorAll('a'))a.classList.toggle('on',a.getAttribute('href')==='#'+view);render()}
 const CODS=['T','F','SA','FC','FE','FER','AF','FJ','FI'];
 function ajLote(mats,s,fn){for(const m of mats){const v=fn(m);(S.aj[m]=S.aj[m]||{})[s]=v;w('aj/'+m,()=>up('aj/'+m,{m:{[s]:v}}))}render()}
+/* Alerta clicável: mostra a regra infringida (texto da aba Regras aplicadas) e como corrigir */
+const REGRAS=[
+ [/^Semana sem nenhum repouso/,'Ao menos 1 repouso em cada semana (segunda a domingo).','Marque um repouso (F) ou folga compensatória (FC) em algum dia dessa semana, clicando no dia da pessoa. Se a semana é de férias ou afastamento, lance FER ou AF.'],
+ [/^Semana com 1 repouso/,'Ao menos 1 repouso por semana; a semana com só 1 repouso precisa de compensação no mês.','Confira se o mês tem os repousos mínimos (9 em meses de 30/31 dias, 8 em fevereiro). Para compensar, marque uma folga (FC) em outra semana. Em mês parcial (dez/2026 e jan/2028) a conferência mensal não é feita, por isso fica como atenção.'],
+ [/^7º dia consecutivo/,'No máximo 6 dias consecutivos de trabalho, inclusive entre meses.','Coloque um repouso (F ou FC) antes do 7º dia seguido, clicando no dia da pessoa.'],
+ [/^Só \d+ repousos de /,'Mês parcial (dezembro de 2026 a partir do dia 16): os limites e as médias mensais são medidos proporcionalmente ao período (Cl. 16 §5). Mínimo de repousos = 2 × dias do período ÷ 7. Vale quando há compensação de repouso entre semanas (Cl. 5ª I).','Marque folgas (FC) dentro do período até atingir o mínimo proporcional, ou volte o dia de trabalho extra para repouso. O dia trabalhado no repouso (ex.: sábado) só é compensado com folga de dia inteiro no mesmo mês.'],
+ [/^Só \d+ repousos no mês/,'Mínimo de repousos no mês: 9 em meses de 30/31 dias e 8 em fevereiro (2 × dias ÷ 7, arredondado para cima).','Marque folgas (FC) até completar o mínimo do mês. Feriado não conta como repouso.'],
+ [/dias de trabalho;/,'Limite de dias de trabalho no mês do regime Equatorial: 21 (30 dias), 22 (31 dias) e 20 (fevereiro).','Troque dias de trabalho por folga (FC) até ficar dentro do limite.'],
+ [/^Repousos \d+ de \d+ mínimos/,'Mínimo de repousos no mês, com dias de ausência ou sem batida no período.','Confira os dias sem batida e as ausências; lance o código correto (falta, afastamento, férias) ou a folga que falta.'],
+ [/^Sobreaviso em todos os repousos/,'Sobreaviso (Equatorial) só em um dos repousos da semana.','Deixe ao menos um repouso da semana sem sobreaviso (troque SA por F).'],
+ [/^Interjornada/,'Interjornada de 11h entre a última batida de um dia e a primeira do seguinte.','Ajuste o horário do dia seguinte ou a escala para garantir 11h de descanso entre as jornadas.'],
+ [/^Sem domingo de repouso/,'Quem trabalha aos domingos precisa de repouso dominical ao menos 1 vez a cada 4 semanas (a cada 2 para empregadas).','Marque um domingo de repouso (F) dentro do período indicado.'],
+ [/^Dia de trabalho sem batida/,'Dia de trabalho sem batida é sinalizado: falta, abono ou esquecimento. Falta injustificada tira a remuneração do repouso da semana.','Lance a batida, ou mude o dia para falta justificada (FJ), falta injustificada (FI), afastamento (AF) ou férias (FER).'],
+ [/^Falta injustificada/,'Falta injustificada tira a remuneração do repouso da semana.','Registro para a folha; confirme se a falta é injustificada ou lance FJ se houver justificativa.'],
+ [/^Escala alterada/,'Mudança de escala lançada com menos de 48h, sem emergência, é sinalizada.','Se foi emergência, marque "emergência" no dia; senão, avise com 48h de antecedência.'],
+ [/^Folga obrigatória em/,'Trabalho em repouso gera folga obrigatória no primeiro dia de trabalho seguinte sem batida, dentro do mesmo mês-calendário (Cl. 6ª).','O painel já agendou a folga (FO). Para escolher outra data, marque FC no dia desejado.'],
+ [/^Trabalho no repouso sem dia de trabalho/,'Sem dia disponível no prazo para a folga obrigatória, as horas vão para 100%.','Abra um dia de folga dentro do prazo (marque FC) ou pague as horas com 100%.'],
+ [/^Trabalho em feriado/,'Feriado trabalhado (TF): tratar pela Cl. 33ª da CCT. Só plantão 16h e plantão 8h têm escala no feriado.','Se a pessoa não deveria trabalhar no feriado, mude o dia para FE.'],
+ [/^Mês parcial/,'No mês parcial o mínimo de repousos é proporcional ao período (Cl. 16 §5).','Nada a corrigir: é só um registro.'],
+ [/^Batida em dia marcado/,'Batida em dia marcado como repouso ou ausência.','Confirme se a pessoa trabalhou; se sim, o dia vira trabalho em repouso (AR) com folga obrigatória.'],
+ [/turno\(s\) acima de 6h sem intervalo/,'Intervalo mínimo de 1h em jornada acima de 6h (art. 71 da CLT); no regime Equatorial, gera a Hora Descanso indenizatória.','Registro para a folha.']
+];
+function popAlerta(i){const x=(window.__al||[])[i];if(!x)return;const R=REGRAS.find(r=>r[0].test(x.txt))||[null,x.cl?'Base legal: '+x.cl+'.':'Sem regra cadastrada para este alerta.','Confira o dia e a escala da pessoa.'],P=$('pop');P.classList.remove('hide');
+  P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><span class="pill ${x.sev}">${x.sev==='v'?'Violação':x.sev==='a'?'Atenção':'Info'}</span><br><b>${esc(x.o.e.nome)}</b><br><span class="note">${esc(x.o.e.equipe)} · ${esc(x.quando)}</span></div><button class="lnk" id="pX" type="button">Fechar</button></div>
+  <p style="margin:10px 0 0"><b>O que o painel viu</b><br>${esc(x.txt)}</p>
+  <p style="margin:10px 0 0"><b>Regra</b>${x.cl?' <span class="note">('+esc(x.cl)+')</span>':''}<br>${esc(R[1])}</p>
+  <p style="margin:10px 0 0"><b>Como corrigir</b><br>${esc(R[2])}</p>
+  ${x.dia!=null?'<div style="margin-top:10px"><button id="pDia" type="button">Abrir o dia</button></div>':''}`;
+  $('pX').onclick=()=>P.classList.add('hide');if($('pDia'))$('pDia').onclick=()=>pop(x.o.e.mat,x.dia)}
+$('alerts').addEventListener('click',ev=>{const t=ev.target.closest('[data-al]');if(t)popAlerta(+t.dataset.al)});
+$('alerts').addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){const t=ev.target.closest('[data-al]');if(t){ev.preventDefault();popAlerta(+t.dataset.al)}}});
 function pop(mat,n){const e=empOf(mat);if(!e)return;const o=EV.find(x=>x.e.mat===mat),d=o&&o.D[n],s=ds(n),b=base(e,n),c=d?d.c:b,aj=S.aj[mat]?.[s];
   const P=$('pop');P.classList.remove('hide');
   P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(e.nome)}</b><br><span class="note">${WDN[wd(n)]} ${br(s)} · escala prevista: ${esc(COD[b]||b)}</span></div><button class="lnk" id="pX">Fechar</button></div>
   <p style="margin:8px 0 0">Situação: <b>${esc(COD[c]||c)}</b>${aj&&aj.c?' (ajuste manual)':''}${d&&d.de!=null?' · compensa o repouso trabalhado em '+brs(d.de):''}${d&&d.folga!=null?' · folga obrigatória em '+brs(d.folga):''}</p>
   <p class="note" style="margin:12px 0 0">Mudar o dia desta pessoa:</p>
   <div class="codes">${CODS.map(k=>`<button data-k="${k}" title="${esc(COD[k])}" class="c-${k}">${k}</button>`).join('')}</div>
-  ${aj&&aj.c?'<div><button id="pRm">Voltar à escala</button></div>':''}`;
+  ${aj&&aj.c?'<div><button id="pRm">Voltar à escala</button></div>':''}${o&&o.al.filter(a=>a.dia===n).length?'<p class="note" style="margin:12px 0 0"><b>Alertas deste dia</b><br>'+o.al.filter(a=>a.dia===n).map(a=>esc(a.txt)+' ('+esc(a.cl)+')').join('<br>')+'</p>':''}`;
   const close=()=>P.classList.add('hide');
   $('pX').onclick=close;
   if($('pRm'))$('pRm').onclick=()=>{saveAj(mat,s,aj&&aj.em?{em:true}:null);close()};
@@ -684,7 +717,8 @@ function gIdx(){if(GCAD!==CAD){GCAD=CAD;GIDX=new Map();for(const x of CAD.values
   for(const a of GIDX.values())a.sort((a,b)=>(a.equipe||'').localeCompare(b.equipe||'')||a.chapa.localeCompare(b.chapa))}return GIDX}
 /* A escala acompanha o cadastro: quem está numa equipe já entra com o ciclo e o horário do tipo e o início da equipe; só quem foi editado à mão (man) fica como está */
 function syncCad(){if(!CAD)return;const seen=new Set(),L=[];
-  for(const e of S.emps){const k=chp(e.mat),c=CAD.get(k);seen.add(k);L.push(c&&c.ativo!==false&&tipoDe(c)&&!e.man&&!e.ex?montaEmp(c,e):e)}
+  for(const e of S.emps){const k=chp(e.mat),c=CAD.get(k),ok=!!(c&&c.ativo!==false&&tipoDe(c));seen.add(k);
+    if(ok&&!e.man&&!e.ex)L.push(montaEmp(c,e));else if(ok||e.man||e.ex)L.push(e)}  // quem veio de importação antiga e não está no cadastro (ou saiu dele) não aparece: a escala vem do cadastro
   for(const c of CAD.values())if(c.ativo!==false&&tipoDe(c)&&!seen.has(chp(c.chapa)))L.push(montaEmp(c));
   S.emps=L}
 function montaEmp(c,old){const t=tipoDe(c),f=cfgTipo(t),offs=OFFS[f.ciclo]||[0],L0=(S.cic.find(x=>x.id===f.ciclo)||{p:[0]}).p.length,oi=offIni(f.ciclo,iniEq(c));
@@ -832,13 +866,22 @@ $('eNovo').onclick=()=>empForm(null);
 $('rTipo').innerHTML=TIPOS.map(t=>`<option value="${t.id}">${esc(t.nome)}</option>`).join('');$('rTipo').onchange=rTipoCh;$('rN').oninput=rInfo;$('fRap').onsubmit=rSave;
 $('eDel').onclick=()=>{const b=$('eDel');if(!editEmp)return;if(b.dataset.c){delEmp(editEmp);opts();render();empForm(null)}else{b.dataset.c=1;b.textContent='Confirmar exclusão'}};
 $('empTab').addEventListener('click',ev=>{const r=ev.target.closest('[data-emp]');if(r){empForm(empOf(r.dataset.emp));$('dEmp').open=true;$('dEmp').scrollIntoView({block:'start',behavior:'smooth'})}});
-$('v-cadastro').addEventListener('click',ev=>{const t=ev.target;
+document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.dataset)return;
   if(t.id==='exDel'){if(!t.dataset.c){t.dataset.c=1;t.textContent='Confirmar: excluir todos os exemplos';return}for(const e of S.emps.filter(e=>e.ex))delEmp(e.mat);opts();render();return}
   if(t.dataset.cy){const c={...S.cic.find(x=>x.id===t.dataset.cy)},i=+t.dataset.i;const seq=['T','F',...['A','B'].filter(x=>c['t'+x])],nx=seq[(seq.indexOf(c.p[i])+1)%seq.length];c.p=c.p.slice(0,i)+nx+c.p.slice(i+1);saveCic(c)}
   if(t.dataset.cydel){const id=t.dataset.cydel;if(S.emps.some(e=>e.ciclo===id)){banner('O ciclo '+id+' está em uso; troque o ciclo desses empregados antes de excluir.');return}const pad=DEFC.some(c=>c.id===id);S.cic=S.cic.filter(c=>c.id!==id);opts();render();if(db)w('cic/'+id,()=>pad?db.doc('cic/'+id).set({id,excl:true}):db.doc('cic/'+id).delete())}
-  if(t.dataset.ferm){const id=t.dataset.ferm,f=S.fer.find(x=>x.id===id);S.fer=S.fer.filter(x=>x.id!==id);render();const pad=f&&DEFF.some(d=>d.data===f.data&&nrm(d.base)===nrm(f.base));if(db)w('fer/'+id,()=>pad?db.doc('fer/'+sid(id)).set({...f,excl:true}):db.doc('fer/'+sid(id)).delete())}});
+  if(t.dataset.ferm){ferRemove(t.dataset.ferm);if(editFer===t.dataset.ferm)ferCancela()}
+  if(t.dataset.fere)ferEdita(t.dataset.fere);
+  if(t.id==='feCancel')ferCancela()});
 $('cAdd').onclick=()=>{const id=sid($('cNovo').value.trim());if(!$('cNovo').value.trim()||S.cic.some(c=>c.id===id))return;const L=Math.min(56,Math.max(2,+$('cTam').value||28));saveCic({id,nome:'Novo ciclo',p:L%7===0?'TTTTTFF'.repeat(L/7):'T'.repeat(L-Math.ceil(L*2/7))+'F'.repeat(Math.ceil(L*2/7))});$('cNovo').value=''};
-$('fFer').onsubmit=ev=>{ev.preventDefault();const d=$('feData').value,b=$('feBase').value;if(!d)return;const f={id:d+'-'+sid(b),data:d,desc:$('feDesc').value.trim(),base:b};S.fer=S.fer.filter(x=>x.id!==f.id).concat(f);render();if(db)w('fer/'+f.id,()=>db.doc('fer/'+sid(f.id)).set(f));$('fFer').reset()};
+let editFer=null;
+const ehPadraoFer=f=>!!f&&DEFF.some(d=>d.data===f.data&&nrm(d.base)===nrm(f.base));
+function ferRemove(id){const f=S.fer.find(x=>x.id===id);S.fer=S.fer.filter(x=>x.id!==id);render();const pad=ehPadraoFer(f);if(db)w('fer/'+id,()=>pad?db.doc('fer/'+sid(id)).set({...f,excl:true}):db.doc('fer/'+sid(id)).delete())}
+function ferCancela(){editFer=null;$('fFer').reset();$('feOk').textContent='Adicionar';$('feCancel').classList.add('hide')}
+function ferEdita(id){const f=S.fer.find(x=>x.id===id);if(!f)return;editFer=id;$('feData').value=f.data;$('feBase').value=f.base;$('feDesc').value=f.desc||'';$('feOk').textContent='Salvar alteração';$('feCancel').classList.remove('hide');$('fFer').scrollIntoView({block:'center',behavior:'smooth'})}
+$('fFer').onsubmit=ev=>{ev.preventDefault();const d=$('feData').value,b=$('feBase').value;if(!d)return;const f={id:d+'-'+sid(b),data:d,desc:$('feDesc').value.trim(),base:b};
+  if(editFer&&editFer!==f.id)ferRemove(editFer);
+  S.fer=S.fer.filter(x=>x.id!==f.id).concat(f);render();if(db)w('fer/'+f.id,()=>db.doc('fer/'+sid(f.id)).set(f));ferCancela()};
 $('eImp').onclick=()=>{let n=0,bad=0;for(const l of $('eCsv').value.split(/\r?\n/)){const p=l.split(/[;\t]/).map(x=>x.trim());if(p.length<5||!p[0]){if(l.trim())bad++;continue}
   const bs=BASES.find(b=>b.toLowerCase()===p[3].toLowerCase());if(!bs){bad++;continue}const tm=x=>/^\d{1,2}:\d{2}$/.test(x||'')?x.padStart(5,'0'):null;
   saveEmp({mat:p[0].replace(/[^\w.-]/g,''),nome:p[1],sexo:/^f/i.test(p[2])?'F':'M',base:bs,equipe:p[4],regime:/^eq/i.test(p[5]||'')?'EQ':'CC',ciclo:S.cic.some(c=>c.id===p[6])?p[6]:S.cic[0]?.id,off:Math.max(0,(+p[7]||1)-1),h1:tm(p[8])||'07:00',h2:tm(p[9])||'12:00',h3:tm(p[10])||'14:00',h4:tm(p[11])||'17:24',dest:/^b/i.test(p[12]||'')?'banco':'pagar',ex:false});n++}
