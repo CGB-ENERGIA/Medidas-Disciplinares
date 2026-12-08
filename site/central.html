@@ -3403,7 +3403,7 @@ const ASSUNTOS=[
   {k:'banco',nm:'Banco de dados',sub:'Enviar arquivos e ver as bases',ic:'upload',vs:[['','',[['Enviar arquivos',['atualiz']],['Situação das bases',['dados']]]]]}];
 const ASS_NOME={'fin-aluguel':'Aluguel','fin-agua':'Água','fin-luz':'Luz','loc-aluguel':'Aluguel','loc-agua':'Água','loc-energia':'Luz'};
 const ETAPA_G=['Hospedagem / Alimentação','Controle de Locação','Equipe','Banco de dados'];
-const etpTem=id=>(id!=='eqp'||caAdm())&&PAGS().some(p=>p.id===id);
+const etpTem=id=>(id!=='eqp'||caEqp())&&PAGS().some(p=>p.id===id);
 /* visões e abas que a pessoa pode abrir (some o que ela não tem acesso) */
 const assVis=a=>a.vs.map(([nm,ic,abas])=>[nm,ic,abas.map(([n,ids])=>[n,ids.filter(etpTem)]).filter(([,ids])=>ids.length)]).filter(([,,abas])=>abas.length);
 const etapaDe=p=>{if(!p||(AREA&&AREA.id==='gerencial'))return null;
