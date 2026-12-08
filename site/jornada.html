@@ -228,6 +228,7 @@ h3{font-size:17px;margin:0 0 8px}
       <div class="scroll" style="margin-top:8px"><table class="stack" id="fvTab"></table></div>
     </details>
     <div id="pend" style="margin-bottom:16px"></div>
+    <div id="fora" style="margin-bottom:16px"></div>
     <div class="two">
       <div>
       <details style="margin-bottom:12px"><summary>Cadastro rápido de equipe (exceções)</summary>
@@ -503,7 +504,7 @@ function grade(R,ev){
   for(const o of ev){const e=o.e,k=gk(e),op=forced||gOpen.has(k);if(k!==g){g=k;h+=grpRow(k,GR.get(k),op,days,R)}
     if(!op)continue;
     const H=hor(e);
-    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
+    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · <button type="button" class="lnk" data-fora="${esc(e.mat)}" title="Tirar da escala (ex.: coordenador)">fora de escala</button> · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
     for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
       const tip=brs(n)+' · '+(COD[c]||c)+(d&&d.P.length?' · batidas '+d.P.map(tt).join(' '):'')+(d&&d.de!=null?' · compensa '+brs(d.de):'')+(d&&d.folga!=null?' · folga em '+brs(d.folga):'');
       h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${out?' pre':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
@@ -712,14 +713,15 @@ function tiposCad(){const s=new Set();for(const c of CAD.values()){if(c.ativo===
 /* Início da escala por equipe: a equipe começa o dia 1 do ciclo na data escolhida (padrão: a âncora, segunda 14/12/2026) */
 const iniKey=c=>'ini|'+grupoDe(c),iniEq=c=>S.tp[iniKey(c)]?.ini||'';
 function offIni(ciclo,ini){const L=(S.cic.find(x=>x.id===ciclo)||{p:[0]}).p.length;if(!ini)return 0;return(((-(dn(ini)-dn(ANC)))%L)+L)%L}
-let GIDX=null,GCAD=null;
-function gIdx(){if(GCAD!==CAD){GCAD=CAD;GIDX=new Map();for(const x of CAD.values()){if(x.ativo===false)continue;const k=tipoDe(x)+'|'+grupoDe(x);(GIDX.get(k)||GIDX.set(k,[]).get(k)).push(x)}
+let GIDX=null,GCAD=null,GFORA='';
+const foraChaves=()=>Object.keys(S.tp).filter(k=>k.startsWith('fora|')&&S.tp[k]).join(),ehFora=m=>!!S.tp['fora|'+chp(m)];
+function gIdx(){const fk=foraChaves();if(GCAD!==CAD||GFORA!==fk){GCAD=CAD;GFORA=fk;GIDX=new Map();for(const x of CAD.values()){if(x.ativo===false||ehFora(x.chapa))continue;const k=tipoDe(x)+'|'+grupoDe(x);(GIDX.get(k)||GIDX.set(k,[]).get(k)).push(x)}
   for(const a of GIDX.values())a.sort((a,b)=>(a.equipe||'').localeCompare(b.equipe||'')||a.chapa.localeCompare(b.chapa))}return GIDX}
 /* A escala acompanha o cadastro: quem está numa equipe já entra com o ciclo e o horário do tipo e o início da equipe; só quem foi editado à mão (man) fica como está */
 function syncCad(){if(!CAD)return;const seen=new Set(),L=[];
-  for(const e of S.emps){const k=chp(e.mat),c=CAD.get(k),ok=!!(c&&c.ativo!==false&&tipoDe(c));seen.add(k);
+  for(const e of S.emps){const k=chp(e.mat),c=CAD.get(k),ok=!!(c&&c.ativo!==false&&tipoDe(c));seen.add(k);if(ehFora(e.mat))continue;
     if(ok&&!e.man&&!e.ex)L.push(montaEmp(c,e));else if(ok||e.man||e.ex)L.push(e)}  // quem veio de importação antiga e não está no cadastro (ou saiu dele) não aparece: a escala vem do cadastro
-  for(const c of CAD.values())if(c.ativo!==false&&tipoDe(c)&&!seen.has(chp(c.chapa)))L.push(montaEmp(c));
+  for(const c of CAD.values())if(c.ativo!==false&&tipoDe(c)&&!seen.has(chp(c.chapa))&&!ehFora(c.chapa))L.push(montaEmp(c));
   S.emps=L}
 function montaEmp(c,old){const t=tipoDe(c),f=cfgTipo(t),offs=OFFS[f.ciclo]||[0],L0=(S.cic.find(x=>x.id===f.ciclo)||{p:[0]}).p.length,oi=offIni(f.ciclo,iniEq(c));
   const g=gIdx().get(t+'|'+grupoDe(c))||[],i=Math.max(0,g.findIndex(x=>x.chapa===c.chapa));
@@ -781,7 +783,7 @@ function pendView(){const el=$('pend'),gp=$('gPend');if(!el)return;if(!CAD){el.i
   el.innerHTML=`<div class="two"><details open><summary>Equipes incompletas (${I.length})</summary><p class="note">Equipe com menos pessoas que o definido em Tipos de equipe. O ideal é completar no Gerenciador de Equipes (a atualização vem para cá); se precisar, complete aqui mesmo.</p>`+
     (I.length?tb('<th>Tipo</th><th>Base · equipe</th><th class="n">Pessoas</th><th></th>',I.map((x,i)=>`<tr><td>${esc(x.t.toUpperCase())}</td><td>${esc(vazio(x.g))}</td><td class="n"><span class="st a">${x.tem} de ${x.n}</span></td><td><button class="lnk" data-comp="${i}">Completar</button></td></tr>`).join('')):'<p class="empty">Nenhuma equipe incompleta.</p>')+
     `</details><details open><summary>Sem vínculo (${V.length})</summary><p class="note">Colaboradores sem equipe nem responsável. Marque um ou vários e vincule de uma vez a uma equipe ou, se for administrativo, a um responsável. Clique no título da coluna para ordenar.</p><div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="svNovo">Cadastrar colaborador</button><button type="button" class="pri" id="svVinc">Vincular selecionados</button><input id="svQ" placeholder="Filtrar por nome, chapa ou função" value="${esc(svQ)}" style="max-width:260px"></div><div id="svBox"></div></details></div>`;svTabela();
-  window.__pendI=I}
+  window.__pendI=I;foraView()}
 async function chamaBase(corpo){const r=await fetch('/api/he-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});let d={};try{d=await r.json()}catch(e){}
   if(r.status===403)throw new Error('Só quem tem nível gestor em Horas Extras pode alterar o cadastro.');if(!r.ok)throw new Error(d.erro||d.error||('erro '+r.status));return d}
 function vincForm(chapa,pre){pre=pre||{};const multi=Array.isArray(chapa)&&chapa.length>1;if(Array.isArray(chapa))chapa=chapa[0];const sels=multi?[...svSel]:null;const P=$('pop');P.classList.remove('hide');
@@ -812,6 +814,23 @@ $('pend').addEventListener('click',ev=>{const o=ev.target.closest('[data-ord]');
   if(b.id==='svNovo'){novoColabForm();return}
   if(b.dataset.vinc){vincForm(b.dataset.vinc);return}
   if(b.dataset.comp!=null){const x=(window.__pendI||[])[+b.dataset.comp];if(!x)return;const c=x.a[0]||{};vincForm(SEMV[0]&&SEMV[0].chapa,{tipo:x.t,equipe:c.equipe,base:baseDe(c),setor:c.setor,coord:c.coordenador,sup:c.supervisor})}});
+/* ---------- Fora de escala: quem não faz escala (coordenadores, gerentes...) sai da Escala do mês e dos alertas ---------- */
+const FUNC_COORD=/coordenador|gerente|diretor|presidente/i;
+function foraView(){const el=$('fora');if(!el)return;if(!CAD){el.innerHTML='';return}
+  const L=Object.keys(S.tp).filter(k=>k.startsWith('fora|')&&S.tp[k]).map(k=>{const c=CAD.get(k.slice(5))||{};return{chapa:k.slice(5),nome:c.nome||'(fora do cadastro)',funcao:c.funcao||'',motivo:S.tp[k].m||''}}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  const sug=[...CAD.values()].filter(c=>c.ativo!==false&&FUNC_COORD.test(c.funcao||'')&&!ehFora(c.chapa));
+  el.innerHTML=`<details open><summary>Fora de escala (${L.length})</summary><p class="note">Quem não faz escala (coordenadores, gerentes e outros) sai da Escala do mês, dos alertas e da contagem das equipes. Também dá para marcar direto na Escala do mês, no link "fora de escala" do nome.</p>
+  <div class="row"><label>Colaborador (chapa ou nome)<input id="foEmp" list="foList" placeholder="ex.: 23847 ou Afonso" autocomplete="off"></label><label>Motivo<select id="foMot"><option>Coordenação</option><option>Gerência</option><option>Administrativo sem escala</option><option>Outro</option></select></label></div><datalist id="foList"></datalist>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="pri" type="button" id="foAdd">Marcar como fora de escala</button>${sug.length?`<button type="button" id="foSug" title="Função com coordenador, gerente, diretor ou presidente">Marcar quem tem função de coordenação (${sug.length})</button>`:''}<span class="note" id="foMsg"></span></div>
+  ${L.length?'<div class="scroll"><table class="stack"><thead><tr><th>Chapa</th><th>Nome</th><th>Função</th><th>Motivo</th><th></th></tr></thead><tbody>'+L.map(x=>`<tr><td>${esc(x.chapa)}</td><td>${esc(x.nome)}</td><td>${esc(x.funcao)}</td><td>${esc(x.motivo)}</td><td><button class="lnk" data-fvolta="${esc(x.chapa)}">Voltar à escala</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="empty">Ninguém marcado como fora de escala.</p>'}</details>`}
+function setFora(chapas,v,motivo){const o={};for(const c of chapas){const k='fora|'+chp(c);if(v){S.tp[k]={m:motivo||''};o[k]=S.tp[k]}else{delete S.tp[k];o[k]=null}}
+  if(!Object.keys(o).length)return;if(db)w('tp/fora',()=>up('tp/cfg',{t:o}));opts();render();foraView()}
+$('fora').addEventListener('input',ev=>{if(ev.target.id!=='foEmp')return;const q=nrm(ev.target.value);$('foList').innerHTML=q.length<2||!CAD?'':[...CAD.values()].filter(c=>c.ativo!==false&&nrm(c.nome+' '+c.chapa).includes(q)).slice(0,30).map(c=>`<option value="${esc(c.chapa+' · '+c.nome)}">`).join('')});
+$('fora').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.fvolta){setFora([b.dataset.fvolta],false);return}
+  if(b.id==='foAdd'){const ch=chp($('foEmp').value.split(' · ')[0]),M=$('foMsg');if(!ch||!CAD.get(ch)){M.textContent='Escolha o colaborador na lista.';return}setFora([ch],true,$('foMot').value);return}
+  if(b.id==='foSug'){const L=[...CAD.values()].filter(c=>c.ativo!==false&&FUNC_COORD.test(c.funcao||'')&&!ehFora(c.chapa));if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar: marcar '+L.length+' pessoa(s)';return}setFora(L.map(c=>c.chapa),true,'Coordenação')}});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fora]');if(b){ev.stopPropagation();setFora([b.dataset.fora],true,'Fora de escala')}});
 function saveLocal(e){const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e)}
 const tipoOf=()=>{const v=$('rTipo').value;if(v.startsWith('tp:')&&CAD){const tp=v.slice(3),f=cfgTipo(tp),o=OFFS[f.ciclo]||[0];return{id:v,tpe:tp,nome:tp,sg:nrm(tp).replace(/[^a-z0-9]/g,'').slice(0,3).toUpperCase()||'EQP',ciclo:f.ciclo,reg:f.regime,n:o.length>1?o.length:1,off:o,h:[f.h1,f.h2,f.h3,f.h4],dest:f.dest}}return TIPOS.find(t=>t.id===v)||TIPOS[0]};
 function rInfo(){const t=tipoOf(),n=Math.max(1,+$('rN').value||1),c=S.cic.find(x=>x.id===t.ciclo);
