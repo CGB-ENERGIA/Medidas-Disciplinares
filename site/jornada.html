@@ -734,30 +734,36 @@ function incompletas(){const out=[];if(!CAD)return out;
     const n=tamEsp(t);if(n>1&&a.length<n)out.push({t,g,tem:a.length,n,a})}
   return out.sort((x,y)=>x.t.localeCompare(y.t,'pt')||x.g.localeCompare(y.g,'pt'))}
 const vazio=g=>g.split('|').join(' · ');
+let svQ='',svOrd={k:'nome',d:1};const svSel=new Set();
+function svTabela(){const box=$('svBox');if(!box)return;for(const c of[...svSel])if(!SEMV.some(x=>x.chapa===c))svSel.delete(c);
+  const q=nrm(svQ),K={chapa:x=>x.chapa,nome:x=>x.nome,funcao:x=>x.funcao||'',grupo:x=>x.grupo},f=K[svOrd.k]||K.nome;
+  const L=SEMV.filter(x=>!q||nrm(x.chapa+' '+x.nome+' '+(x.funcao||'')).includes(q)).sort((a,b)=>String(f(a)).localeCompare(String(f(b)),'pt',{numeric:true})*svOrd.d);
+  const th=(k,t)=>`<th data-ord="${k}" style="cursor:pointer" aria-sort="${svOrd.k===k?(svOrd.d>0?'ascending':'descending'):'none'}">${t}${svOrd.k===k?(svOrd.d>0?' ▲':' ▼'):''}</th>`;
+  box.innerHTML=L.length?`<div class="scroll"><table class="stack"><thead><tr><th><input type="checkbox" id="svAll" title="Marcar todos os listados"${L.every(x=>svSel.has(x.chapa))?' checked':''}></th>${th('chapa','Chapa')}${th('nome','Nome')}${th('funcao','Função')}${th('grupo','Situação')}<th></th></tr></thead><tbody>${L.map(x=>`<tr><td><input type="checkbox" data-sv="${esc(x.chapa)}"${svSel.has(x.chapa)?' checked':''}></td><td>${esc(x.chapa)}</td><td>${esc(x.nome)}</td><td>${esc(x.funcao||'')}</td><td>${esc(x.grupo)}</td><td><button class="lnk" data-vinc="${esc(x.chapa)}">Vincular</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Ninguém sem vínculo.</p>';
+  $('svVinc').textContent='Vincular selecionados ('+svSel.size+')';$('svVinc').disabled=!svSel.size;window.__svL=L}
 function pendView(){const el=$('pend'),gp=$('gPend');if(!el)return;if(!CAD){el.innerHTML='';if(gp)gp.innerHTML='';return}
   const I=incompletas(),V=SEMV,tb=(h,rows)=>'<div class="scroll"><table class="stack"><thead><tr>'+h+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
   if(gp)gp.innerHTML=I.length||V.length?`<p class="msg" style="padding:8px 12px;margin:0 0 8px">${I.length?`<b>${I.length}</b> equipe(s) incompleta(s)`:''}${I.length&&V.length?' · ':''}${V.length?`<b>${V.length}</b> colaborador(es) sem vínculo`:''}: <a href="#cadastro">resolver em Colaboradores</a></p>`:'';
   el.innerHTML=`<div class="two"><details open><summary>Equipes incompletas (${I.length})</summary><p class="note">Equipe com menos pessoas que o definido em Tipos de equipe. O ideal é completar no Gerenciador de Equipes (a atualização vem para cá); se precisar, complete aqui mesmo.</p>`+
     (I.length?tb('<th>Tipo</th><th>Base · equipe</th><th class="n">Pessoas</th><th></th>',I.map((x,i)=>`<tr><td>${esc(x.t.toUpperCase())}</td><td>${esc(vazio(x.g))}</td><td class="n"><span class="st a">${x.tem} de ${x.n}</span></td><td><button class="lnk" data-comp="${i}">Completar</button></td></tr>`).join('')):'<p class="empty">Nenhuma equipe incompleta.</p>')+
-    `</details><details open><summary>Sem vínculo (${V.length})</summary><p class="note">Colaboradores sem equipe nem responsável: vincule a uma equipe ou, se for administrativo, a um responsável.</p><div style="margin-bottom:8px"><button type="button" id="svNovo">Cadastrar colaborador</button></div>`+
-    (V.length?tb('<th>Chapa</th><th>Nome</th><th>Função</th><th>Situação</th><th></th>',V.map(x=>`<tr><td>${esc(x.chapa)}</td><td>${esc(x.nome)}</td><td>${esc(x.funcao||'')}</td><td>${esc(x.grupo)}</td><td><button class="lnk" data-vinc="${esc(x.chapa)}">Vincular</button></td></tr>`).join('')):'<p class="empty">Ninguém sem vínculo.</p>')+'</details></div>';
+    `</details><details open><summary>Sem vínculo (${V.length})</summary><p class="note">Colaboradores sem equipe nem responsável. Marque um ou vários e vincule de uma vez a uma equipe ou, se for administrativo, a um responsável. Clique no título da coluna para ordenar.</p><div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="svNovo">Cadastrar colaborador</button><button type="button" class="pri" id="svVinc">Vincular selecionados</button><input id="svQ" placeholder="Filtrar por nome, chapa ou função" value="${esc(svQ)}" style="max-width:260px"></div><div id="svBox"></div></details></div>`;svTabela();
   window.__pendI=I}
 async function chamaBase(corpo){const r=await fetch('/api/he-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});let d={};try{d=await r.json()}catch(e){}
   if(r.status===403)throw new Error('Só quem tem nível gestor em Horas Extras pode alterar o cadastro.');if(!r.ok)throw new Error(d.erro||d.error||('erro '+r.status));return d}
-function vincForm(chapa,pre){pre=pre||{};const P=$('pop');P.classList.remove('hide');
+function vincForm(chapa,pre){pre=pre||{};const multi=Array.isArray(chapa)&&chapa.length>1;if(Array.isArray(chapa))chapa=chapa[0];const sels=multi?[...svSel]:null;const P=$('pop');P.classList.remove('hide');
   const tipos=[...tiposCad()];if(!tipos.some(t=>String(t).toUpperCase()==='ADMINISTRATIVO'))tipos.push('ADMINISTRATIVO');
   const sel=(id,arr,v)=>`<select id="${id}">${arr.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
   P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><b>Vincular colaborador</b><button class="lnk" id="pX" type="button">Fechar</button></div>
-  <div class="row" style="margin-top:8px"><label>Colaborador${sel('vcP',SEMV.map(x=>[x.chapa,x.chapa+' · '+x.nome]),chapa)}</label><label>Tipo de equipe${sel('vcT',tipos.map(t=>[t,String(t).toUpperCase()]),pre.tipo)}</label>
+  <div class="row" style="margin-top:8px"><label>Colaborador${multi?`<span class="note">${sels.length} selecionados: ${esc(sels.map(c=>(SEMV.find(x=>x.chapa===c)||{}).nome||c).slice(0,4).join(', '))}${sels.length>4?'…':''}</span>`+sel('vcP',[[chapa,'']],chapa).replace('<select','<select hidden'):sel('vcP',SEMV.map(x=>[x.chapa,x.chapa+' · '+x.nome]),chapa)}</label><label>Tipo de equipe${sel('vcT',tipos.map(t=>[t,String(t).toUpperCase()]),pre.tipo)}</label>
   <label><span id="vcEl">Equipe</span><input id="vcE" list="vcEL" value="${esc(pre.equipe||'')}" autocomplete="off"></label><datalist id="vcEL"></datalist>
   <label>Base${sel('vcB',BASES.map(b=>[b,b]),pre.base)}</label><label>Setor<input id="vcS" value="${esc(pre.setor||'')}"></label><label>Coordenador<input id="vcC" value="${esc(pre.coord||'')}"></label><label>Supervisor<input id="vcU" value="${esc(pre.sup||'')}"></label></div>
   <div style="margin-top:8px"><button class="pri" id="vcOk" type="button">Vincular</button> <span class="note" id="vcM"></span></div>`;
   const adm=()=>String($('vcT').value).toUpperCase()==='ADMINISTRATIVO',
     lista=()=>{const t=$('vcT').value,s=new Set();for(const c of CAD.values())if(c.ativo!==false&&tipoDe(c)===t&&c.equipe)s.add(c.equipe);$('vcEL').innerHTML=[...s].sort().map(v=>`<option value="${esc(v)}">`).join('');$('vcEl').textContent=adm()?'Responsável':'Equipe';$('vcU').closest('label').style.display=adm()?'none':''};
   lista();$('vcT').onchange=lista;$('pX').onclick=()=>P.classList.add('hide');
-  $('vcOk').onclick=async()=>{const M=$('vcM'),eq=$('vcE').value.trim(),ch=$('vcP').value;if(!ch){M.textContent='Ninguém sem vínculo para adicionar: use "Cadastrar colaborador".';return}if(!eq){M.textContent=adm()?'Informe o responsável.':'Informe a equipe.';return}
+  $('vcOk').onclick=async()=>{const M=$('vcM'),eq=$('vcE').value.trim(),ch=multi?sels[0]:$('vcP').value;if(!ch){M.textContent='Ninguém sem vínculo para adicionar: use "Cadastrar colaborador".';return}if(!eq){M.textContent=adm()?'Informe o responsável.':'Informe a equipe.';return}
     const campos=adm()?{responsavel:eq,base:$('vcB').value,setor:$('vcS').value,coordenador:$('vcC').value}:{equipe:eq,tipo_equipe:$('vcT').value,base:$('vcB').value,setor:$('vcS').value,coordenador:$('vcC').value,supervisor:$('vcU').value};
-    M.textContent='Salvando…';try{await chamaBase({acao:'editar',chapa:ch,campos});P.classList.add('hide');await carregaCad();pendView()}catch(e){M.textContent=e.message||'Não foi possível salvar.'}}}
+    M.textContent='Salvando…';try{let ok=0;for(const c of multi?sels:[ch]){await chamaBase({acao:'editar',chapa:c,campos});svSel.delete(c);ok++;M.textContent='Salvando… '+ok+' de '+(multi?sels.length:1)}P.classList.add('hide');await carregaCad();pendView()}catch(e){M.textContent=(e.message||'Não foi possível salvar.')+(multi?' Os já gravados foram vinculados.':'');await carregaCad()}}}
 function novoColabForm(){const P=$('pop');P.classList.remove('hide');
   P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><b>Cadastrar colaborador</b><button class="lnk" id="pX" type="button">Fechar</button></div>
   <div class="row" style="margin-top:8px"><label>Chapa<input id="ncC" autocomplete="off"></label><label>Nome<input id="ncN" autocomplete="off"></label><label>Função<input id="ncF" autocomplete="off"></label><label>Tipo<select id="ncT"><option value="DIRETO">Direto</option><option value="INDIRETO">Indireto</option></select></label></div>
@@ -765,7 +771,10 @@ function novoColabForm(){const P=$('pop');P.classList.remove('hide');
   $('pX').onclick=()=>P.classList.add('hide');
   $('ncOk').onclick=async()=>{const M=$('ncM'),ch=$('ncC').value.trim();if(!ch||!$('ncN').value.trim()){M.textContent='Informe chapa e nome.';return}
     M.textContent='Salvando…';try{await chamaBase({acao:'adicionar',chapa:ch,nome:$('ncN').value,funcao:$('ncF').value,tipo_funcao:$('ncT').value});await carregaCad();vincForm(ch)}catch(e){M.textContent=e.message||'Não foi possível cadastrar.'}}}
-$('pend').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+$('pend').addEventListener('input',ev=>{if(ev.target.id==='svQ'){svQ=ev.target.value;svTabela()}});
+$('pend').addEventListener('change',ev=>{const t=ev.target;if(t.id==='svAll'){for(const x of window.__svL||[])t.checked?svSel.add(x.chapa):svSel.delete(x.chapa);svTabela()}else if(t.dataset.sv){t.checked?svSel.add(t.dataset.sv):svSel.delete(t.dataset.sv);svTabela()}});
+$('pend').addEventListener('click',ev=>{const o=ev.target.closest('[data-ord]');if(o){const k=o.dataset.ord;svOrd=svOrd.k===k?{k,d:-svOrd.d}:{k,d:1};svTabela();return}const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='svVinc'){if(svSel.size)vincForm([...svSel]);return}
   if(b.id==='svNovo'){novoColabForm();return}
   if(b.dataset.vinc){vincForm(b.dataset.vinc);return}
   if(b.dataset.comp!=null){const x=(window.__pendI||[])[+b.dataset.comp];if(!x)return;const c=x.a[0]||{};vincForm(SEMV[0]&&SEMV[0].chapa,{tipo:x.t,equipe:c.equipe,base:baseDe(c),setor:c.setor,coord:c.coordenador,sup:c.supervisor})}});

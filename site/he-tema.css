@@ -52,10 +52,10 @@ select,input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea{
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
 select.on,select:not([value=""]):focus{border-color:var(--accent)}
 /* botões */
-button:not(.cell):not(.lnk):not(.chip){
+button:not(.cell):not(.lnk):not(.chip):not([class^="c-"]){
   min-height:38px;height:auto;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-sm);
   background:var(--surface);color:var(--fg);font-weight:700;font-size:13px;letter-spacing:0}
-button:not(.cell):not(.lnk):not(.chip):hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--surface)}
+button:not(.cell):not(.lnk):not(.chip):not([class^="c-"]):hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--surface)}
 button.pri,button.pri:hover:not(:disabled){background:var(--accent-bg);border-color:var(--accent-bg);color:#fff;filter:none}
 button.pri:hover:not(:disabled){background:var(--accent-bg-2)}
 .lnk{color:var(--accent);font-weight:700}
@@ -128,3 +128,29 @@ select,input:not([type=checkbox]):not([type=file]){border-radius:var(--r-sm)}
 .pop .row{display:grid;gap:10px}
 .pop label{display:flex;flex-direction:column;gap:4px}
 .pop select,.pop input{width:100%}
+
+/* Escala do mês: cores por situação (guia do Farol) */
+.grid td,.grid .nm{background:var(--surface)}
+.grid tr.grp td{background:var(--accent-soft);color:var(--accent)}
+.grid tr.grp .nm small,.grid tr.grp td small{color:var(--muted);font-weight:600}
+.cell{background:var(--surface);color:var(--muted);border-color:var(--line);font-weight:700}
+.c-T{background:var(--ate-soft);color:var(--ate);border-color:transparent}
+.c-F{background:var(--accent-soft);color:var(--accent);border-color:var(--line-accent)}
+.c-SA{background:repeating-linear-gradient(135deg,var(--surface) 0 4px,var(--line) 4px 6px);color:var(--fg)}
+.c-FC{background:var(--info);color:#fff;border-color:var(--info)}
+.c-FE{background:var(--par-soft);color:var(--par);border-color:transparent}
+.c-AR{background:var(--nao);color:#fff;border-color:var(--nao)}
+.c-TF{background:var(--ate-soft);color:var(--nao);border:2px solid var(--nao)}
+.c-FO{background:var(--surface);color:var(--nao);border:2px dashed var(--nao)}
+.c-SB{background:var(--surface);color:var(--par);border:2px dotted var(--par)}
+.c-FER,.c-AF,.c-FJ{background:var(--nd-soft);color:var(--nd);border:1px dashed var(--nd)}
+.c-FI{background:var(--nao);color:#fff}
+.cell.pre{opacity:.55}
+.cell.bad{outline:2px solid var(--nao)}
+.grid thead th{background:var(--accent-bg);color:#fff}
+.grid thead th.dom{color:#ffd0d6}
+.codes button[class^="c-"]{min-width:44px;min-height:34px;padding:0 8px}
+/* indicador que é botão (violações): mesmo visual dos demais indicadores */
+.top .kpis button.kpi,.top .kpis button.kpi:hover:not(:disabled){background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);padding:12px 14px;min-height:0;height:auto;font-weight:400}
+.top .kpis button.kpi:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.top .kpis button.kpi b{display:block}
