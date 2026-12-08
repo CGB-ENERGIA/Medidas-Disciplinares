@@ -342,7 +342,7 @@ const claude = (() => {
       if (h !== o.ultimo) { o.ultimo = h; o.ok({ docs, metadata: { fromCache: false } }); }
       else if (!o.avisou) { o.ok({ docs, metadata: { fromCache: false } }); }
       o.avisou = true;
-    } catch (e) { if (o.err) o.err(e); }
+    } catch (e) { console.error(e); if (o.err) o.err(e); }
   }
   const todas = forcar => escuta.forEach(o => atualizar(o, forcar));
   setInterval(() => { if (!document.hidden) todas(false); }, 20000);
@@ -740,10 +740,12 @@ function saveEmp(e){e.man=true;e.equipe=String(e.equipe||'').toUpperCase();const
 function delEmp(m){S.emps=S.emps.filter(e=>e.mat!==m);if(db)w('emps/'+m,()=>db.doc('emps/'+sid(m)).delete())}
 function saveCic(c){const i=S.cic.findIndex(x=>x.id===c.id);if(i>=0)S.cic[i]=c;else S.cic.push(c);opts();render();if(db)w('cic/'+c.id,()=>db.doc('cic/'+c.id).set(c))}
 const sid=s=>String(s).normalize('NFD').replace(/[^\w.-]/g,'').slice(0,60)||('x'+Date.now());
-function subPt(){if(!db)return;const y=[ymAdd(mes,-1),mes,ymAdd(mes,1)];if(y.join()===ptYms)return;ptYms=y.join();if(ptUnsub)ptUnsub();
+/* Controle de batidas desativado por enquanto: a conferência usa só a escala (sem ler o ponto). Para religar, trocar por true. */
+const BATIDAS=false;
+function subPt(){if(!BATIDAS||!db)return;const y=[ymAdd(mes,-1),mes,ymAdd(mes,1)];if(y.join()===ptYms)return;ptYms=y.join();if(ptUnsub)ptUnsub();
   ptUnsub=db.collection('pt').where('ym','in',y).onSnapshot(s=>{const P={};for(const d of s.docs){const v=d.data();if(!v||!v.mat)continue;const o=P[v.mat]||(P[v.mat]={});for(const[k,l]of Object.entries(v.d||{}))if(Array.isArray(l))o[k]=l}
     for(const[m,o]of Object.entries(S.pt))for(const[k,l]of Object.entries(o))if(!y.includes(k.slice(0,7))){(P[m]=P[m]||{})[k]=l}
-    S.pt=P;render()},err=>banner('Falha ao ler as batidas: '+(err&&err.code||'')))}
+    S.pt=P;render()},err=>banner('Falha ao ler as batidas: '+(err&&(err.code||err.message)||'')+(err&&!err.code&&err.stack?' · '+String(err.stack).split('\n').slice(0,2).join(' ').trim().slice(-120):'')))}
 async function connect(){
   carregaCad();
   try{db=await claude.use('db')}catch(e){db=null}
@@ -751,7 +753,7 @@ async function connect(){
   if(!db){banner('Não foi possível conectar ao banco: os lançamentos não serão salvos.');return}
   const tm=setTimeout(()=>banner('Ainda conectando à base de dados; os números podem estar incompletos.'),10000);
   let n=0;const done=()=>{if(++n>=5){clearTimeout(tm);if($('conn').textContent.startsWith('Ainda'))banner('')}};
-  const sub=(col,fn)=>{let f=0;db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,v:d.data()})));if(!s.metadata.fromCache&&!f++)done();opts();render()},err=>{done();banner('Falha ao ler '+col+': '+(err&&err.code||''))})};
+  const sub=(col,fn)=>{let f=0;db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,v:d.data()})));if(!s.metadata.fromCache&&!f++)done();opts();render()},err=>{done();banner('Falha ao ler '+col+': '+(err&&(err.code||err.message)||'')+(err&&!err.code&&err.stack?' · '+String(err.stack).split('\n').slice(0,2).join(' ').trim().slice(-120):''))})};
   sub('emps',L=>{S.emps=L.map(x=>x.v).filter(v=>v&&v.mat).map(v=>({...v,regime:'CC',equipe:String(v.equipe||'').toUpperCase()}))});
   sub('tp',L=>{S.tp=L.find(x=>x.id==='cfg')?.v?.t||{}});
   sub('cic',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.id&&v.p&&v.p.length>=1&&v.p.length<=56),dos=new Set(v.map(c=>c.id)),ex=new Set(L.map(x=>x.v).filter(c=>c&&c.excl).map(c=>c.id));S.cic=DEFC.filter(c=>!dos.has(c.id)&&!ex.has(c.id)).map(c=>({...c})).concat(v.filter(c=>!c.excl))});

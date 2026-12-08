@@ -219,3 +219,11 @@ th,.grid thead th,.grid thead th.nm{text-align:center!important}
 .tsb{overflow-x:auto;overflow-y:hidden;height:16px;margin-bottom:4px}.tsb>div{height:1px}
 main.band{padding-inline:max(1.2vw,10px)}
 #colTab>details{padding:14px}
+
+/* canto do cabeçalho (coluna Empregado) com a mesma cor dos dias */
+.grid thead th.nm{background:var(--accent-bg);color:#fff}
+/* linha da equipe: cinza bem claro também na coluna do nome e no hover */
+.grid tr.grp td.nm,.grid tr.grp td{background:#f1f1f2}
+.grid tr.grp:hover td.nm,.grid tr.grp:hover td{background:#e8e8ea}
+html[data-tema="escuro"] .grid tr.grp td.nm,html[data-tema="escuro"] .grid tr.grp td{background:var(--sunken)}
+html[data-tema="escuro"] .grid tr.grp:hover td.nm,html[data-tema="escuro"] .grid tr.grp:hover td{background:#33333a}
