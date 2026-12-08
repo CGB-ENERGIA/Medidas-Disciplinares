@@ -18,6 +18,7 @@
     "horas:liberar": "node --env-file=.env --no-warnings banco/liberar-horas.mjs",
     "teste": "node testes/teste_api.mjs",
     "teste:baixada": "node --test testes/baixada.test.mjs",
+    "teste:hesync": "node --test testes/he-sync.test.mjs",
     "central:tabelas": "node --env-file=.env central-administrativa/publicar.mjs tabelas",
     "central:site": "node central-administrativa/publicar.mjs site",
     "central:banco": "node --env-file=.env central-administrativa/publicar.mjs banco",

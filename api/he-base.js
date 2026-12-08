@@ -11,46 +11,10 @@ import { consulta, rota } from "./_lib/db.js";
 import { padronizarBase } from "./_lib/bases.js";
 import { auditar } from "./_lib/auditoria.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
+import { VINCULO, EDITAVEIS, txt, data, normalizar, igual, SINCRONIZAR, SINCRONIZAR_MANUAL } from "./_lib/he-base-lib.js";
 
-const GRUPOS = ["Alocado", "Indireto", "Não alocado", "Sem vínculo"];
-const TEXTOS = ["nome", "funcao", "tipo_funcao", "secao", "situacao", "rateio", "grpccusto", "tipo_ccusto", "observacao", "afastado", "desligamento",
-  "base", "equipe", "tipo_equipe", "funcao_vaga", "vaga", "setor", "supervisor", "coordenador", "subsetor", "funcao_setor",
-  "chapa_responsavel", "responsavel", "chapa_chefe", "chefe_imediato", "alocado_por", "alocado_em", "fora_operacao", "justificativa", "justificado_por", "data_justificativa"];
-const VINCULO = ["grupo", "base", "equipe", "tipo_equipe", "funcao_vaga", "vaga", "setor", "supervisor", "coordenador", "subsetor", "funcao_setor", "chapa_responsavel", "responsavel", "chapa_chefe", "chefe_imediato"];
-const EDITAVEIS = ["base", "equipe", "tipo_equipe", "funcao_vaga", "vaga", "setor", "supervisor", "coordenador", "subsetor", "funcao_setor", "responsavel"];
-const txt = (v, n = 200) => { const s = String(v ?? "").trim().slice(0, n); return s || null; };
-const data = v => { const s = txt(v, 10); return s && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s)) ? s : null; };
 const MAX_LOTE = 400;
 const OPCOES_GRAVAR = { modulo: "horas", nivel: ["gestor"], perm: "horas.editar" };
-
-function normalizar(r) {
-  if (!r || typeof r !== "object") return null;
-  const chapa = txt(r.chapa, 20);
-  if (!chapa) return null;
-  const o = { chapa, grupo: GRUPOS.includes(r.grupo) ? r.grupo : "Sem vínculo", admissao: data(r.admissao) };
-  for (const k of TEXTOS) o[k] = txt(r[k]);
-  if (o.base) o.base = padronizarBase(o.base);
-  o.bruto = r.bruto && typeof r.bruto === "object" && !Array.isArray(r.bruto) ? r.bruto : {};
-  return o;
-}
-const CAMPOS_COMPARA = ["grupo", "admissao", ...TEXTOS];
-const igual = (a, b) => CAMPOS_COMPARA.every(k => String(a[k] ?? "") === String(b[k] ?? ""));
-
-// Mantém he_cadastro (usado pela análise) a partir de he_base, sem tocar no que foi editado à mão ali
-const SINCRONIZAR = `
-  insert into he_cadastro (chapa, grupo, base, setor, coord, sup, eq, teq, tf)
-  select b.chapa, case b.grupo when 'Sem vínculo' then 'Só no cadastro geral' else b.grupo end,
-         coalesce(nullif(b.base, ''), '—'), coalesce(nullif(b.setor, ''), '—'),
-         case when b.grupo = 'Indireto' then '—' else coalesce(nullif(b.coordenador, ''), '—') end,
-         case when b.grupo = 'Indireto' then coalesce(nullif(b.responsavel, ''), '—') else coalesce(nullif(b.supervisor, ''), '—') end,
-         coalesce(nullif(b.equipe, ''), '—'), coalesce(nullif(b.tipo_equipe, ''), '—'), coalesce(nullif(b.tipo_funcao, ''), '—')
-    from he_base b where b.chapa = any($1::text[])
-  on conflict (chapa) do update set grupo = excluded.grupo, base = excluded.base, setor = excluded.setor, coord = excluded.coord,
-    sup = excluded.sup, eq = excluded.eq, teq = excluded.teq, tf = excluded.tf, atualizado_em = now()
-  where he_cadastro.manual is not true`;
-
-const SINCRONIZAR_MANUAL = SINCRONIZAR.replace("where he_cadastro.manual is not true", "")
-  .replace("tf = excluded.tf, atualizado_em = now()", "tf = excluded.tf, manual = true, editado_em = now(), editado_por = $2, atualizado_em = now()");
 
 export const GET = rota(comLogin(async (_req, q) => {
   const chapa = q.get("chapa");

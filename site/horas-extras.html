@@ -192,14 +192,16 @@ tr[data-ch]:hover{background:var(--soft)}
 
   <section id="vCadastro" class="hidden">
     <div class="card" id="ubCard"><h2>Cadastro de colaboradores e filiação</h2>
-      <div class="note" style="margin-bottom:8px">Tudo vem da planilha <b>base-resumo</b> (abas Pessoas alocadas, Pessoas não alocadas, Indiretos e Colaboradores) e fica gravado por inteiro. Cada chapa está em um grupo: <b>Alocado</b> (equipe, tipo de equipe, supervisor e coordenador), <b>Indireto</b> (só o responsável), <b>Não alocado</b> ou <b>Sem vínculo</b>, que dá para vincular aqui. O que for editado à mão fica protegido da próxima importação.</div>
+      <div class="note" style="margin-bottom:8px">Tudo vem da planilha <b>base-resumo</b> (abas Pessoas alocadas, Pessoas não alocadas, Indiretos e Colaboradores) e fica gravado por inteiro. Cada chapa está em um grupo: <b>Alocado</b> (equipe, tipo de equipe, supervisor e coordenador), <b>Indireto</b> (só o responsável), <b>Não alocado</b> ou <b>Sem vínculo</b>, que dá para vincular aqui. O que for editado à mão fica protegido da próxima importação. Em vez da planilha, dá para <b>sincronizar com o Gerenciador de Equipes</b>: o sistema busca o vínculo atual de lá, mostra o que mudou e só grava o que você confirmar (nada daqui volta para o Gerenciador).</div>
       <div class="row" id="ubGestor" hidden>
-        <button class="pri" id="ubImp" type="button">Importar base-resumo</button><input type="file" id="ubFile" accept=".xlsx,.xls" hidden>
+        <button class="pri" id="ubSync" type="button">Sincronizar com o Gerenciador de Equipes</button>
+        <button id="ubImp" type="button">Importar base-resumo</button><input type="file" id="ubFile" accept=".xlsx,.xls" hidden>
         <button id="ubAdd" type="button">Adicionar colaborador</button>
         <button id="ubDel" type="button" disabled>Excluir selecionados</button>
       </div>
       <div class="note" id="ubUlt" style="margin:6px 0"></div>
       <div id="ubPrev" class="card" hidden style="margin:8px 0"><div id="ubPrevTxt"></div><div class="row" style="margin-top:8px"><button class="pri" id="ubOk" type="button" disabled>Confirmar e gravar</button><button id="ubNo" type="button">Cancelar</button><span class="note" id="ubPrevMsg"></span></div></div>
+      <div id="syPrev" class="card" hidden style="margin:8px 0"><div id="syTxt"></div><div class="tbl" id="syLista" style="max-height:380px;margin-top:8px" hidden></div><div class="row" style="margin-top:8px"><button class="pri" id="syOk" type="button" disabled>Aplicar as marcadas</button><button id="syNo" type="button">Fechar</button><span class="note" id="syMsg"></span></div></div>
       <form id="ubForm" class="row" hidden style="margin:8px 0;align-items:flex-end">
         <label>Chapa<input id="uaChapa" size="8" required></label><label>Nome<input id="uaNome" size="28" required></label><label>Função<input id="uaFun" size="22"></label>
         <label>Tipo<select id="uaTipo"><option>DIRETO</option><option>INDIRETO</option></select></label><label>Seção<input id="uaSec" size="14"></label>
@@ -998,6 +1000,39 @@ $('#ubOk').onclick=async()=>{if(!UBPEND)return;$('#ubOk').disabled=true;const P=
     await api('/api/he-base','POST',{acao:'concluir',carga,linhas:P.linhas.length,novas:P.nv,alteradas:P.al,iguais:P.ig});
     UBPEND=null;ANALISE_PRONTA=false;$('#ubPrev').hidden=true;await ubCarregar(true);cadResumo()}
   catch(e){$('#ubPrevMsg').textContent='Não foi possível gravar: '+e.message;$('#ubOk').disabled=false}};
+/* sincronização com o Gerenciador de Equipes (só de lá para cá; confere antes de gravar) */
+const SYROT={grupo:'Grupo',admissao:'Admissão',nome:'Nome',funcao:'Função',tipo_funcao:'Direto/indireto',secao:'Seção',situacao:'Situação',rateio:'Rateio',grpccusto:'Grupo C. custo',tipo_ccusto:'Tipo C. custo',observacao:'Observação',
+  base:'Base',equipe:'Equipe',tipo_equipe:'Tipo de equipe',funcao_vaga:'Função da vaga',vaga:'Vaga',setor:'Setor',supervisor:'Supervisor',coordenador:'Coordenador',subsetor:'Subsetor',funcao_setor:'Função no setor',
+  chapa_responsavel:'Chapa do responsável',responsavel:'Responsável',chapa_chefe:'Chapa do chefe',chefe_imediato:'Chefe imediato',alocado_por:'Alocado por',alocado_em:'Alocado em',fora_operacao:'Fora de operação'};
+let SYPEND=null;
+const syMarcadas=()=>[...document.querySelectorAll('#syLista input[data-sy]:checked')].map(i=>i.dataset.sy);
+function syConta(){const n=syMarcadas().length;$('#syOk').disabled=!n;$('#syOk').textContent=n?`Aplicar as marcadas (${N(n)})`:'Aplicar as marcadas'}
+function syMostrar(r){
+  const conf=r.alteradas.filter(x=>x.conflito).length;
+  $('#syTxt').innerHTML=`<b>Gerenciador de Equipes</b> · ${N(r.total)} chapas · ${quando(r.gerado_em)}<br>Novas: <b>${N(r.novas.length)}</b> · com mudança: <b>${N(r.alteradas.length)}</b>${conf?` (<b>${N(conf)}</b> com vínculo editado à mão aqui: escolha qual vale)`:''} · sem mudança: ${N(r.iguais)}${r.ausentes.length?` · aqui e fora do Gerenciador (ficam como estão): ${N(r.ausentes.length)}`:''}`;
+  const L=[...r.alteradas.map(x=>({...x,k:'alt'})),...r.novas.map(x=>({...x,k:'nova'}))];
+  if(!L.length){$('#syLista').hidden=true;$('#syTxt').innerHTML+='<br><b>Tudo igual: não há nada para atualizar.</b>';syConta();return}
+  const det=x=>x.k==='nova'?`<span class="tag">nova chapa</span> ${esc([x.grupo,x.base,x.equipe].filter(Boolean).join(' · '))}`:x.mudancas.map(m=>`${esc(SYROT[m.campo]||m.campo)}: <s>${esc(m.antes||'—')}</s> → <b>${esc(m.depois||'—')}</b>`).join('<br>');
+  $('#syLista').hidden=false;
+  $('#syLista').innerHTML='<table><thead><tr><th><input type="checkbox" id="syAll" checked aria-label="Marcar todas"></th><th>Chapa</th><th>Nome</th><th>Grupo</th><th>O que muda</th><th>Vínculo editado aqui</th></tr></thead><tbody>'+
+    L.map(x=>`<tr><td><input type="checkbox" data-sy="${esc(x.chapa)}" checked></td><td>${esc(x.chapa)}</td><td>${esc(x.nome||'—')}</td><td>${esc(x.grupo||'—')}</td><td>${det(x)}</td><td>${x.conflito?`<select data-syd="${esc(x.chapa)}"><option value="manter">Manter o meu</option><option value="sobrescrever">Usar o do Gerenciador</option></select>`:(x.manual?'<span class="note">editado, sem conflito</span>':'')}</td></tr>`).join('')+'</tbody></table>';
+  syConta();
+}
+$('#ubSync').onclick=async()=>{
+  $('#syPrev').hidden=false;$('#syLista').hidden=true;$('#syOk').disabled=true;$('#syMsg').textContent='';$('#syTxt').textContent='Consultando o Gerenciador de Equipes…';
+  try{SYPEND=await api('/api/he-sync','POST',{acao:'previa'});syMostrar(SYPEND)}
+  catch(e){SYPEND=null;$('#syTxt').innerHTML='<span class="bad-txt">'+esc(e.message)+'</span>'}};
+$('#syLista').addEventListener('change',e=>{const t=e.target;if(t.id==='syAll'){document.querySelectorAll('#syLista input[data-sy]').forEach(i=>i.checked=t.checked)}syConta()});
+$('#syNo').onclick=()=>{SYPEND=null;$('#syPrev').hidden=true};
+$('#syOk').onclick=async()=>{const chapas=syMarcadas();if(!chapas.length)return;
+  const decisoes={};document.querySelectorAll('#syLista select[data-syd]').forEach(s=>{if(s.value==='sobrescrever')decisoes[s.dataset.syd]='sobrescrever'});
+  const subst=chapas.filter(c=>decisoes[c]).length;
+  if(subst&&!confirm(`${subst} colaborador(es) vão perder o vínculo editado à mão aqui e passar a ter o do Gerenciador de Equipes. Continuar?`))return;
+  $('#syOk').disabled=true;$('#syMsg').textContent='Gravando…';
+  try{const r=await api('/api/he-sync','POST',{acao:'aplicar',chapas,decisoes});
+    SYPEND=null;ANALISE_PRONTA=false;$('#syPrev').hidden=true;await ubCarregar(true);cadResumo();
+    $('#ubUlt').textContent=`Sincronizado: ${N(r.novas)} nova(s), ${N(r.alteradas)} atualizada(s)${r.mantidas?` (${N(r.mantidas)} com o vínculo daqui mantido)`:''}${r.substituidas?` · ${N(r.substituidas)} com o vínculo do Gerenciador`:''}.`}
+  catch(e){$('#syMsg').textContent='Não foi possível gravar: '+e.message;syConta()}};
 /* adicionar e excluir */
 $('#ubAdd').onclick=()=>{$('#ubForm').hidden=!$('#ubForm').hidden;if(!$('#ubForm').hidden)$('#uaChapa').focus()};
 $('#uaCancel').onclick=()=>{$('#ubForm').hidden=true};
