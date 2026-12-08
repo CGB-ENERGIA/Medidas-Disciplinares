@@ -573,7 +573,7 @@ function dBarView(){let b=$('dBar');
     b.innerHTML='<b id="dbN"></b><span class="note">mudar para:</span><span class="codes" style="display:inline-flex;gap:4px;flex-wrap:wrap">'+CODS.map(c=>`<button type="button" data-dk="${c}" title="${esc(COD[c])}" class="c-${c}">${c}</button>`).join('')+'</span><button type="button" data-dk="BR">Em branco</button><button type="button" data-dk="_ciclo">Voltar à escala</button><button type="button" class="lnk" data-dk="_limpa">Limpar seleção</button>';
     ($('gBar')||$('gExp').parentNode).after(b)}
   b.style.display=cSel.size?'flex':'none';$('dbN').textContent=cSel.size+(cSel.size===1?' dia selecionado':' dias selecionados');
-  const m=$('gMode');if(m){m.classList.toggle('pri',dMode);m.textContent=dMode?'Selecionando dias: clique ou arraste nas células (sair)':'Selecionar dias (lote)'}
+  const m=$('gMode');if(m){m.classList.toggle('pri',dMode);m.textContent=dMode?'Selecionando dias: clique, arraste (retângulo) ou Shift+clique (sair)':'Selecionar dias (lote)'}
   $('grid').classList.toggle('sel-mode',dMode)}
 function dToggle(btn,on){const k=btn.dataset.m+'|'+btn.dataset.d;if(btn.classList.contains('pre'))return;on?cSel.add(k):cSel.delete(k);btn.classList.toggle('sel',on)}
 function dAplica(c){const por=new Map();for(const k of cSel){const[m,n]=k.split('|');(por.get(m)||por.set(m,[]).get(m)).push(+n)}
@@ -584,11 +584,18 @@ function dAplica(c){const por=new Map();for(const k of cSel){const[m,n]=k.split(
 $('gExp').parentNode.insertAdjacentHTML('beforeend',' <button type="button" id="gMode">Selecionar dias (lote)</button>');
 $('gMode').onclick=()=>{dMode=!dMode;dBarView()};
 const cellOf=t=>t.closest&&t.closest('#grid .cell');
+let dAnchor=null;
+const dPos=c=>{const tr=c.closest('tr');return{r:[...tr.parentNode.children].indexOf(tr),d:+c.dataset.d}};
+function dRect(a,b,on,snap){const r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r),d1=Math.min(a.d,b.d),d2=Math.max(a.d,b.d);cSel.clear();for(const k of snap)cSel.add(k);
+  for(const c of $('grid').querySelectorAll('.cell[data-m]')){const p=dPos(c);if(c.classList.contains('pre'))continue;if(p.r>=r1&&p.r<=r2&&p.d>=d1&&p.d<=d2){const k=c.dataset.m+'|'+c.dataset.d;on?cSel.add(k):cSel.delete(k)}}
+  for(const c of $('grid').querySelectorAll('.cell[data-m]'))c.classList.toggle('sel',cSel.has(c.dataset.m+'|'+c.dataset.d));dBarView()}
 $('grid').addEventListener('mousedown',ev=>{if(!dMode||ev.button!==0)return;const c=cellOf(ev.target);if(!c)return;ev.preventDefault();ev.stopPropagation();
   if(c.dataset.gd!=null){const rows=EV.filter(o=>gk(o.e)===c.dataset.gd).map(o=>o.e.mat),d=c.dataset.d,all=rows.every(m=>cSel.has(m+'|'+d));
     for(const m of rows){const k=m+'|'+d;all?cSel.delete(k):cSel.add(k)}render();return}
-  const on=!cSel.has(c.dataset.m+'|'+c.dataset.d);dDrag={on};dToggle(c,on);dBarView()},true);
-$('grid').addEventListener('mouseover',ev=>{if(!dDrag)return;const c=cellOf(ev.target);if(!c||c.dataset.m==null)return;dToggle(c,dDrag.on);dBarView()});
+  const p=dPos(c),on=ev.shiftKey&&dAnchor?true:!cSel.has(c.dataset.m+'|'+c.dataset.d),snap=new Set(cSel);
+  if(ev.shiftKey&&dAnchor){dRect(dAnchor,p,true,snap);dDrag=null;return}
+  dAnchor=p;dDrag={on,snap,a:p};dRect(p,p,on,snap)},true);
+document.addEventListener('mousemove',ev=>{if(!dDrag)return;if(!(ev.buttons&1)){dDrag=null;return}const el=document.elementFromPoint(ev.clientX,ev.clientY),c=el&&cellOf(el);if(!c||c.dataset.m==null)return;dRect(dDrag.a,dPos(c),dDrag.on,dDrag.snap)});
 document.addEventListener('mouseup',()=>{dDrag=null});
 $('grid').addEventListener('click',ev=>{if(!dMode)return;const th=ev.target.closest('th[data-dh]');
   if(th){ev.stopPropagation();const n=th.dataset.dh,cs=[...$('grid').querySelectorAll('.cell[data-m][data-d="'+n+'"]')].filter(b=>!b.classList.contains('pre')),all=cs.every(b=>cSel.has(b.dataset.m+'|'+n));for(const b of cs)dToggle(b,!all);dBarView();return}
