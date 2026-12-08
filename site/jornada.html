@@ -575,7 +575,7 @@ function cadView(){
     <button class="lnk" data-cydel="${esc(c.id)}">Excluir ciclo</button></div>`}).join('');
   const F=[...S.fer].sort((x,y)=>x.data<y.data?-1:1);
   $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td><button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
-function opts(){
+function opts(){syncCad();
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
   fill($('fBase'),[['','Todas'],...BASES.map(b=>[b,b])]);
   const eqs=[...new Set(S.emps.filter(e=>!$('fBase').value||e.base===$('fBase').value).map(e=>e.equipe))].sort();fill($('fEq'),[['','Todas'],...eqs.map(x=>[x,x])]);
@@ -663,7 +663,8 @@ const PADRAO={'emerg 16h':['p16'],'emerg 8h':['p8'],'construcao':['emg'],'constr
 const tkey=t=>nrm(t).replace(/ /g,'_')||'sem_tipo';
 const ehFolg=eq=>/^folguista/i.test(eq||''),tipoDe=c=>c.tipo||'';
 function cfgTipo(t){const s=S.tp[tkey(t)];if(s&&s.ciclo)return{...s,regime:'CC'};const[p]=PADRAO[nrm(t)]||['com'],P=PRES()[p];return{ciclo:P.ciclo,regime:'CC',h1:P.h[0],h2:P.h[1],h3:P.h[2],h4:P.h[3],pad:true}}
-function baseDe(c){const n=nrm(c.base_nome);if(!n)return BASES[0];const b=BASES.find(x=>nrm(x.replace(/^spot /i,''))===n)||BASES.find(x=>{const y=nrm(x.replace(/^spot /i,''));return y.startsWith(n)||n.startsWith(y)});if(b)return b;BASES.push(c.base_nome);return c.base_nome}
+const tituloBase=t=>String(t).toLowerCase().split(' ').map(w=>/^(do|da|de|dos|das)$/.test(w)||!w?w:w[0].toUpperCase()+w.slice(1)).join(' ');
+function baseDe(c){const n=nrm(c.base_nome);if(!n)return BASES[0];const al={'spot sti':'SPOT Santa Inês','sti':'Santa Inês'},b=BASES.find(x=>nrm(x)===n)||(al[n]?BASES.find(x=>x===al[n]):null);if(b)return b;const nome=tituloBase(c.base_nome);if(!BASES.includes(nome))BASES.push(nome);return nome}
 const grupoDe=c=>(c.base||'')+'|'+(ehFolg(c.equipe)?'FOLGUISTA '+String(c.tipo||'').toUpperCase():String(c.equipe||'').toUpperCase().replace(/[MT]$/,''));
 function tiposCad(){const s=new Set();for(const c of CAD.values()){if(c.ativo===false)continue;const t=tipoDe(c);if(t)s.add(t)}return[...s].sort((a,b)=>a.localeCompare(b,'pt'))}
 /* Início da escala por equipe: a equipe começa o dia 1 do ciclo na data escolhida (padrão: a âncora, segunda 14/12/2026) */
