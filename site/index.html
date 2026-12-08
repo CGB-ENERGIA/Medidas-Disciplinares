@@ -3070,7 +3070,7 @@ const MODULOS = {
   medidas: { nome: "Gestão Administrativa", desc: "Fluxo das medidas disciplinares", eyebrow: "Sistema de Gestão Administrativa", titulo: "Gestão Administrativa", sub: "Política de Consequências · PG.001.SGI 019 · versão 06", ico: "mod-medidas", inicio: "inicio" },
   contratacoes: { nome: "Contratações", desc: "Recrutamento e seleção de pessoal", eyebrow: "Sistema de Recrutamento e Seleção", titulo: "Contratações CGB", sub: "Contratos CT 127 · 169 · 170", ico: "mod-contratacoes", inicio: "ct:inicio" },
   // Só aparece para quem foi liberado na aba Usuários (usuarios.horas_extras); o administrador não ganha sozinho
-  horas: { nome: "Horas Extras", desc: "Análise e carga da base de batidas", eyebrow: "Controle de Horas Extras", titulo: "Horas Extras CGB", sub: "Análise de batidas e banco de horas", ico: "mod-horas", inicio: "he:analise" },
+  horas: { nome: "Controle de Jornada", desc: "Escalas de 42h, folgas e repousos", eyebrow: "Controle de Jornada", titulo: "Controle de Jornada CGB", sub: "Escalas · repousos · análise de batidas", ico: "mod-horas", inicio: "he:jornada" },
   // Controle de Folgas: quem tem a Gestão Administrativa tem acesso; todos veem todos os colaboradores (sem restrição por equipe)
   baixada: { nome: "Controle de Folgas", desc: "Ciclos de trabalho, folgas e vencimentos", eyebrow: "Gestão Administrativa", titulo: "Controle de Folgas", sub: "Ciclo de trabalho e folga · programação e histórico", ico: "mod-baixada", inicio: "bx:painel" },
   // Central Administrativa: uma página só (central.html), aberta já filtrada na área (central.html?area=...)
@@ -5677,9 +5677,9 @@ async function iniciar() {
     const eu = await re.json();
     state.user = { id: eu.usuario, uid: eu.id, k: eu.usuario, nome: eu.nome, role: eu.perfil, admin: !!eu.admin, modulos: eu.modulos || {}, bases: "todas", chave: eu.chave, trocarSenha: eu.trocar_senha };
     state.role = eu.perfil;
-    { let guardado = null; try { guardado = localStorage.getItem("cgb-modulo-" + eu.usuario); } catch {} state.modulo = modulosDoUsuario().includes(guardado) ? guardado : modulosDoUsuario()[0]; }
+    { let guardado = null; try { guardado = localStorage.getItem("cgb-modulo-" + eu.usuario); } catch {} state.modulo = modulosDoUsuario().includes("horas") ? "horas" : modulosDoUsuario().includes(guardado) ? guardado : modulosDoUsuario()[0]; }   // Controle de Jornada é a tela principal de quem tem Horas Extras
     if (!modulosDoUsuario().length && !eu.trocar_senha) { v.innerHTML = `<section class="panel"><h2>Sem acesso</h2><p class="muted" style="margin:0">Seu usuário ainda não tem acesso a nenhum módulo. Peça ao administrador para liberar.</p><div class="actions" style="margin-top:12px"><button class="btn" data-act="sair">Sair</button></div></section>`; return; }
-    { let h = false; try { h = sessionStorage.getItem("cgb-hub") === "1"; sessionStorage.removeItem("cgb-hub"); } catch {} state.hub = h && modulosDoUsuario().length > 0; } // tela de ambientes logo após o login (para todos)
+    { let h = false; try { h = sessionStorage.getItem("cgb-hub") === "1"; sessionStorage.removeItem("cgb-hub"); } catch {} state.hub = h && modulosDoUsuario().length > 0 && !modulosDoUsuario().includes("horas"); } // tela de ambientes logo após o login (para todos)
     state.pessoa = null; // todos os perfis veem todas as bases e equipes
     if (eu.trocar_senha) { render(); return; }
     if (!eu.modulos || !eu.modulos.medidas) { limparDadosLocais(); render(); return; } // sem Gestão Administrativa: não há o que carregar dele

@@ -83,15 +83,15 @@ export async function usuarioDaSessao(request) {
 //   Contratações          → usuario = solicitante; gestor = Recrutamento
 //   Central Administrativa → financeiro, patrimonio, atendimento, ti: usuario = consulta; gestor = lança e atualiza (colunas usuarios.ca_*)
 //   Horas Extras          → usuario = analisa; gestor = também carrega a base. Ambiente de testes: só quem tem a coluna
-//                           usuarios.horas_extras preenchida; o administrador NÃO ganha este módulo sozinho.
+//                           usuarios.horas_extras preenchida; o administrador também entra (Controle de Jornada é a tela principal).
 export function modulosDe(u) {
   const m = {};
-  if (u.admin) { m.medidas = { nivel: "gestor", perfil: "dp" }; m.contratacoes = { nivel: "gestor" }; }
+  if (u.admin) { m.medidas = { nivel: "gestor", perfil: "dp" }; m.contratacoes = { nivel: "gestor" }; m.horas = { nivel: "gestor" }; }   // administrador entra no Controle de Jornada (tela principal)
   else {
     if (u.perfil) m.medidas = { nivel: u.perfil === "dp" ? "gestor" : "usuario", perfil: u.perfil };
     if (u.contratacoes) m.contratacoes = { nivel: u.contratacoes };
   }
-  if (u.horas_extras) m.horas = { nivel: u.horas_extras };
+  if (u.horas_extras && !u.admin) m.horas = { nivel: u.horas_extras };
   // Controle de Baixada: vem junto com a Gestão Administrativa, com o mesmo papel (supervisor, coordenador ou DP; administrador = DP)
   if (m.medidas) m.baixada = { nivel: m.medidas.nivel, perfil: m.medidas.perfil };
   // Painel gerencial (dentro do Financeiro): quem tem o Financeiro e o administrador veem tudo; os outros, pelo papel escolhido em Usuários
@@ -109,6 +109,7 @@ export function modulosDe(u) {
 //   opcoes.nivel    níveis aceitos naquele módulo (ex.: ["gestor"])
 //   opcoes.perfis   perfis aceitos em Gestão Administrativa (ex.: ["dp"]); o administrador conta como DP
 //   opcoes.admin    só o administrador
+//   opcoes.adminTambem  o administrador passa mesmo sem ter o módulo/nível (os demais seguem as regras do módulo)
 //   opcoes.perm     permissão "modulo.acao" desta rota: se o administrador RETIROU dela, recusa; se CONCEDEU, aceita quem tem o módulo
 //                   mesmo sem o nível (a rota continua aplicando as próprias regras de negócio por dentro)
 // Enquanto a pessoa estiver com senha temporária, só pode trocar a senha (opcoes.liberaTrocaSenha).
@@ -120,7 +121,7 @@ export const comLogin = (fn, opcoes = {}) => async (request, params) => {
   if (opcoes.perm && negado(u, opcoes.perm)) return erro(MSG_NEGADO, 403);
   const extra = !!(opcoes.perm && concedido(u, opcoes.perm));
   const modulo = opcoes.modulo === undefined ? "medidas" : opcoes.modulo;
-  if (modulo) {
+  if (modulo && !(opcoes.adminTambem && u.admin)) {   // adminTambem: o administrador passa mesmo sem o módulo (ex.: gravar o cadastro de colaboradores)
     const m = u.modulos[modulo];
     if (!m) return erro("Seu acesso não inclui este módulo.", 403);
     if (opcoes.nivel && !opcoes.nivel.includes(m.nivel) && !extra) return erro("Seu nível de acesso não permite isto.", 403);

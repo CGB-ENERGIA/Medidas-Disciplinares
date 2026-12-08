@@ -5,7 +5,7 @@
 //   GET  /api/jornada?conferir=1              → { colab: [...] }  cadastro de colaboradores (chapa, nome, base, sexo, ativo, equipe, tipo) para a tela conferir as escalas, mais semv = sem vínculo / não alocados
 //   GET  /api/jornada?batidas=2026-11          → { linhas: [[chapa, data, [batidas em minutos]]], chapas: [...], ultimo }  batidas do banco de ponto (he_batidas) de um mês, para a conferência
 //   POST /api/jornada { op, col, id, data }  → op "set" (substitui), "update" (mescla; chave com null é removida) ou "delete"
-// Ver: qualquer pessoa com Horas Extras. Gravar: só o nível "gestor" de Horas Extras.
+// Ver: qualquer pessoa com Horas Extras. Gravar a escala: qualquer pessoa com Horas Extras (gestor ou usuário, ex.: supervisores) e o administrador. O cadastro de colaboradores (he-base) continua só para gestor e administrador.
 import { consulta, rota } from "./_lib/db.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 
@@ -85,4 +85,4 @@ export const POST = rota(comLogin(async (request, _q, u) => {
         ym = coalesce(excluded.ym, jornada_docs.ym), atualizado_por = excluded.atualizado_por, atualizado_em = now()`,
     [c.col, id, ym, json, u.nome]);
   return ok({ ok: true });
-}, { modulo: "horas", nivel: ["gestor"], perm: "horas.editar" }));
+}, { modulo: "horas", nivel: ["gestor", "usuario"], perm: "horas.editar", adminTambem: true }));

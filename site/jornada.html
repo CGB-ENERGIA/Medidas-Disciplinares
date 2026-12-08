@@ -450,8 +450,10 @@ function evalEmp(e,ym){
       if(!ok)add(e.sexo==='F'?'v':'a',q,'Sem domingo de repouso nas últimas '+N+' semanas'+(e.sexo==='F'?' (empregada: quinzenal, art. 386 CLT)':' (aditivo: preferencialmente 1 a cada 4 semanas)'),'Cl. 4ª §6',e.sexo==='F'?su:null)}}
   if(!R.full){const dias=R.b-R.a+1,mp=Math.ceil(2*dias/7);o.minP=mp;
     if(o.rep<mp&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+mp+' (mínimo proporcional de '+brs(R.a)+' a '+brs(R.b)+'), com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 16 §5; Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos de '+brs(R.a)+' a '+brs(R.b)+'; mínimo proporcional '+mp+' ('+dias+' dias × 2 ÷ 7)','Cl. 16 §5; Cl. 5ª I')}
+    else if(o.rep<mp)add('a','mês','Só '+o.rep+' repousos de '+brs(R.a)+' a '+brs(R.b)+'; mínimo proporcional '+mp+' ('+dias+' dias × 2 ÷ 7), sem compensação registrada: confira a escala','Cl. 16 §5; Cl. 5ª I');
     else add('i','mês','Período parcial ('+brs(R.a)+' a '+brs(R.b)+'): o mínimo de repousos é proporcional ao período ('+mp+' em '+dias+' dias)','Cl. 16 §5; Cl. 5ª I')}
   else if(o.rep<o.min&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+o.min+' mínimos, com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos no mês; mínimo '+o.min,(e.regime==='EQ'?'Cl. 10 §2 III':'Cl. 5ª I'))}
+  if(R.full&&o.rep<o.min&&!(e.regime==='EQ'||comp))add('a','mês','Só '+o.rep+' repousos no mês; mínimo '+o.min+', sem compensação registrada: confira se a escala cumpre o mínimo','Cl. 5ª I');
   if(e.regime==='EQ'&&R.full){const d=R.mb-R.ma+1,mx=d<=29?20:d===30?21:22;const t=Object.values(o.codes).filter(k=>k==='T'||k==='TF').length;if(t>mx)add('v','mês',t+' dias de trabalho; máximo '+mx+' no regime Equatorial','Cl. 10 §2 II')}
   for(let n=R.a;n<=R.b;n++){const d=D[n],k=d.c,s=ds(n),em=!!(d.aj&&d.aj.em);
     if(d.aj&&d.aj.c&&d.aj.t&&d.aj.c!==d.b&&(WORK.has(d.aj.c)||WORK.has(d.b))&&!em){const lead=(n*1440+H.ent)-(Math.floor(d.aj.t/6e4)-now.getTimezoneOffset());if(lead<48*60)add('a',brs(n),'Escala alterada ('+d.b+'→'+d.aj.c+') com menos de 48h','Cl. 5ª IV')}
@@ -618,7 +620,7 @@ function grade(R,ev){
   for(const o of ev){const e=o.e,k=gk(e),op=forced||gOpen.has(k);if(k!==g){g=k;h+=grpRow(k,GR.get(k),op,days,R)}
     if(!op)continue;
     const H=hor(e);
-    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · ${eqJunta(e)!==e.equipe?esc(e.equipe)+' · ':''}<button type="button" class="lnk" data-fora="${esc(e.mat)}" title="Tira da escala de ciclo e leva para a tabela Definir folga (ex.: coordenador, administrativo)">definir folga</button> · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
+    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · Equipe ${esc(e.equipe)} · <button type="button" class="lnk" data-fora="${esc(e.mat)}" title="Tira da escala de ciclo e leva para a tabela Definir folga (ex.: coordenador, administrativo)">definir folga</button> · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
     for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
       const tip=brs(n)+' · '+(COD[c]||c)+(d&&d.P.length?' · batidas '+d.P.map(tt).join(' '):'')+(d&&d.de!=null?' · compensa '+brs(d.de):'')+(d&&d.folga!=null?' · folga em '+brs(d.folga):'');
       h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${out?' pre':''}${cSel.has(e.mat+'|'+n)?' sel':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
@@ -953,7 +955,7 @@ $('colTab').addEventListener('click',ev=>{if(ev.target.id==='colLimpa'){for(cons
   if(a){[acao,ch]=a.dataset.ca.split('|');ch=[ch]}else if(b){acao=b.dataset.cb;if(acao==='mais'){colMax+=150;colView();return}if(acao==='limpa'){colSel.clear();colView();return}ch=[...colSel];if(!ch.length)return}else return;
   if(acao==='fer')colFerForm(ch);else if(acao==='vinc')vincForm(ch);else if(acao==='fora'){const ok=ch.filter(c=>{const x=CAD.get(chp(c));return x&&x.ativo!==false&&!ehFora(c)}),ig=ch.length-ok.length;colMsg=ig?ig+' ignorado(s): já estavam em Definir folga, sem vínculo ou inativos.':'';setFora(ok,true,'Definir folga');colSel.clear();colView()}else if(acao==='volta'){colMsg='';setFora(ch.filter(c=>ehFora(c)),false);colSel.clear();colView()}});
 async function chamaBase(corpo){const r=await fetch('/api/he-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});let d={};try{d=await r.json()}catch(e){}
-  if(r.status===403)throw new Error('Só quem tem nível gestor em Horas Extras pode alterar o cadastro.');if(!r.ok)throw new Error(d.erro||d.error||('erro '+r.status));return d}
+  if(r.status===403)throw new Error((d.erro||d.error||'Sem permissão')+' (só o administrador ou o nível gestor de Horas Extras altera o cadastro).');if(!r.ok)throw new Error(d.erro||d.error||('erro '+r.status));return d}
 function vincForm(chapa,pre){const multi=Array.isArray(chapa)&&chapa.length>1;const sels=multi?chapa.slice():null;if(Array.isArray(chapa))chapa=chapa[0];const cc=CAD&&CAD.get(chp(chapa));
   if(!pre&&cc&&!multi)pre={tipo:tipoDe(cc),equipe:cc.equipe||'',base:cc.base?baseDe(cc):'',setor:cc.setor,coord:cc.coordenador,sup:cc.grupo==='Indireto'?'':cc.supervisor};pre=pre||{};const P=$('pop');P.classList.remove('hide');
   const tipos=[...tiposCad()];if(!tipos.some(t=>String(t).toUpperCase()==='ADMINISTRATIVO'))tipos.push('ADMINISTRATIVO');

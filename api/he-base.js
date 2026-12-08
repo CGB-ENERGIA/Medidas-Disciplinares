@@ -6,7 +6,7 @@
 //   POST { acao: "lote", carga, linhas } → { novas, alteradas, iguais, protegidas }   grava (linha editada à mão mantém o vínculo)
 //   POST { acao: "concluir", carga }     → { ok }
 //   POST { acao: "editar", chapa, campos } · { acao: "adicionar", ... } · { acao: "excluir", chapas }
-// Só o nível "gestor" grava. Cada lote também mantém he_cadastro, que alimenta a análise de horas extras.
+// Só o nível "gestor" (ou o administrador) grava. Cada lote também mantém he_cadastro, que alimenta a análise de horas extras.
 import { consulta, rota } from "./_lib/db.js";
 import { padronizarBase } from "./_lib/bases.js";
 import { auditar } from "./_lib/auditoria.js";
@@ -14,7 +14,7 @@ import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 import { VINCULO, EDITAVEIS, txt, data, normalizar, igual, SINCRONIZAR, SINCRONIZAR_MANUAL } from "./_lib/he-base-lib.js";
 
 const MAX_LOTE = 400;
-const OPCOES_GRAVAR = { modulo: "horas", nivel: ["gestor"], perm: "horas.editar" };
+const OPCOES_GRAVAR = { modulo: "horas", nivel: ["gestor"], perm: "horas.editar", adminTambem: true };
 
 export const GET = rota(comLogin(async (_req, q) => {
   const chapa = q.get("chapa");
