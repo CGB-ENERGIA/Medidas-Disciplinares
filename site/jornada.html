@@ -104,6 +104,7 @@ h3{font-size:17px;margin:0 0 8px}
 .cyc .cell{width:34px;margin:0}
 .rules li{margin-bottom:8px}
 .hide{display:none!important}
+#colFil{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;align-items:end}#colFil label{display:flex;flex-direction:column;gap:4px;min-width:0}#colFil select,#colFil input{width:100%;min-height:36px}#colBox input[type=checkbox]{min-height:0;width:16px;height:16px;margin:0;padding:0}#colBox td,#colBox th{vertical-align:middle}
 @media(min-width:601px){#colBox table{font-size:13px}#colBox th,#colBox td{white-space:nowrap;padding:6px 8px;text-align:left}#colBox th{text-align:center}#colBox td:first-child,#colBox th:first-child{width:1%}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.grid .nm{min-width:130px}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:up .18s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
@@ -801,7 +802,7 @@ function pendView(){const el=$('pend'),gp=$('gPend');if(!el)return;if(!CAD){el.i
     `</details><details open><summary>Sem vínculo (${V.length})</summary><p class="note">Colaboradores sem equipe nem responsável. Marque um ou vários e vincule de uma vez a uma equipe ou, se for administrativo, a um responsável. Clique no título da coluna para ordenar.</p><div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="svNovo">Cadastrar colaborador</button><button type="button" class="pri" id="svVinc">Vincular selecionados</button><input id="svQ" placeholder="Filtrar por nome, chapa ou função" value="${esc(svQ)}" style="max-width:260px"></div><div id="svBox"></div></details></div>`;svTabela();
   window.__pendI=I;foraView();colView()}
 /* ---------- Lista completa de colaboradores (Cadastro): férias, vínculo e fora de escala ---------- */
-let colQ='',colF={sit:'',base:'',setor:'',coord:'',sup:'',tipo:'',eq:''},colOrd={k:'nome',d:1},colMax=150;const colSel=new Set();
+let colMsg='',colQ='',colF={sit:'',base:'',funcao:'',setor:'',coord:'',sup:'',tipo:'',eq:''},colOrd={k:'nome',d:1},colMax=150;const colSel=new Set();
 const empC=ch=>S.emps.find(e=>chp(e.mat)===chp(ch));
 function colRows(){if(!CAD)return[];const fer=new Map();
   for(const r of feriasRuns()){const k=chp(r.mat),a=fer.get(k);const cur=dn(r.ini)<=NH&&NH<=dn(r.fim),fut=dn(r.fim)>=NH;
@@ -810,7 +811,7 @@ function colRows(){if(!CAD)return[];const fer=new Map();
   for(const c of CAD.values()){const adm=c.grupo==='Indireto',f=fer.get(chp(c.chapa));
     L.push({chapa:c.chapa,nome:c.nome||'',funcao:c.funcao||'',base:c.base?baseDe(c):'',setor:c.setor||'',coord:c.coordenador||(adm?c.supervisor||'':''),sup:adm?'':(c.supervisor||''),resp:adm?(c.supervisor||''):'',tipo:tipoDe(c),eq:adm?'':String(c.equipe||''),
       sit:c.ativo===false?'Inativo':ehFora(c.chapa)?'Fora de escala':'Na escala',fer:f&&f.fut?f:null})}
-  for(const x of SEMV){if(CAD.has(chp(x.chapa)))continue;L.push({chapa:x.chapa,nome:x.nome||'',funcao:x.funcao||'',base:x.base||'',setor:x.setor||'',coord:'',sup:'',resp:'',tipo:'',eq:'',sit:x.grupo==='Não alocado'?'Não alocado':'Sem vínculo',fer:null})}
+  for(const x of SEMV){if(CAD.has(chp(x.chapa)))continue;L.push({chapa:x.chapa,nome:x.nome||'',funcao:x.funcao||'',base:x.base?baseDe({base_nome:x.base}):'',setor:x.setor||'',coord:'',sup:'',resp:'',tipo:'',eq:'',sit:x.grupo==='Não alocado'?'Não alocado':'Sem vínculo',fer:null})}
   return L}
 const colVal=(x,k)=>k==='fer'?(x.fer?x.fer.ini:'~'):k==='eq'?(x.eq||x.resp):(x[k]||'');
 function colView(){const el=$('colTab');if(!el)return;if(!CAD){el.innerHTML=cadErro?`<p class="msg">${esc(cadErro)}</p>`:'';return}
@@ -818,19 +819,19 @@ function colView(){const el=$('colTab');if(!el)return;if(!CAD){el.innerHTML=cadE
   <p class="note">Todos os colaboradores do cadastro. Marque um ou vários para lançar férias, editar o vínculo (equipe, tipo, base, coordenador, supervisor) ou marcar como fora de escala. Clique no título da coluna para ordenar.</p>
   <div id="colFil" class="row" style="margin-bottom:8px"></div>
   <div id="colBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="colBox"></div></details>`}
-  const R=colRows(),uniq=k=>[...new Set(R.map(x=>x[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt',{numeric:true}));
+  const R=colRows(),uniq=k=>[...new Map(R.map(x=>x[k]).filter(Boolean).map(v=>[nrm(v),v])).values()].sort((a,b)=>a.localeCompare(b,'pt',{numeric:true}));
   const sels=(id,lab,arr)=>`<label>${lab}<select data-cf="${id}"><option value="">Todos</option>${arr.map(v=>`<option${v===colF[id]?' selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
   const fil=$('colFil'),foco=document.activeElement&&document.activeElement.id==='colQ';
-  fil.innerHTML=`<label>Buscar<input id="colQ" placeholder="Nome, chapa ou função" value="${esc(colQ)}" autocomplete="off"></label>`+sels('sit','Situação',['Na escala','Fora de escala','De férias','Sem vínculo','Não alocado','Inativo'])+sels('base','Base',uniq('base'))+sels('setor','Setor',uniq('setor'))+sels('coord','Coordenador',uniq('coord'))+sels('sup','Supervisor',uniq('sup'))+sels('tipo','Tipo',uniq('tipo'))+sels('eq','Equipe',uniq('eq'));
+  fil.innerHTML=`<label>Buscar<input id="colQ" placeholder="Nome, chapa ou função" value="${esc(colQ)}" autocomplete="off"></label>`+sels('sit','Situação',['Na escala','Fora de escala','De férias','Sem vínculo','Não alocado','Inativo'])+sels('base','Base',uniq('base'))+sels('funcao','Função',uniq('funcao'))+sels('setor','Setor',uniq('setor'))+sels('coord','Coordenador',uniq('coord'))+sels('sup','Supervisor',uniq('sup'))+sels('tipo','Tipo',uniq('tipo'))+sels('eq','Equipe',uniq('eq'));
   if(foco){const i=$('colQ');i.focus();i.setSelectionRange(colQ.length,colQ.length)}
   const q=nrm(colQ),hoje=x=>x.fer&&x.fer.cur;
-  const L=R.filter(x=>(!q||nrm(x.chapa+' '+x.nome+' '+x.funcao).includes(q))&&(!colF.sit||(colF.sit==='De férias'?hoje(x):x.sit===colF.sit))&&['base','setor','coord','sup','tipo','eq'].every(k=>!colF[k]||x[k]===colF[k]))
+  const L=R.filter(x=>(!q||nrm(x.chapa+' '+x.nome+' '+x.funcao).includes(q))&&(!colF.sit||(colF.sit==='De férias'?hoje(x):x.sit===colF.sit))&&['base','funcao','setor','coord','sup','tipo','eq'].every(k=>!colF[k]||nrm(x[k])===nrm(colF[k])))
     .sort((a,b)=>String(colVal(a,colOrd.k)).localeCompare(String(colVal(b,colOrd.k)),'pt',{numeric:true})*colOrd.d||a.nome.localeCompare(b.nome,'pt'));
   for(const c of[...colSel])if(!R.some(x=>x.chapa===c))colSel.delete(c);
   window.__colL=L;const V=L.slice(0,colMax);$('colN').textContent=R.length;
   const th=(k,t)=>`<th data-cord="${k}" style="cursor:pointer" aria-sort="${colOrd.k===k?(colOrd.d>0?'ascending':'descending'):'none'}">${t}${colOrd.k===k?(colOrd.d>0?' ▲':' ▼'):''}</th>`;
   const st=x=>x.sit==='Na escala'?'<span class="st i">Na escala</span>':x.sit==='Inativo'?'<span class="st">Inativo</span>':x.sit==='Fora de escala'?'<span class="st a">Fora de escala</span>':'<span class="st v">'+esc(x.sit)+'</span>';
-  $('colBar').innerHTML=`<span class="note"><b>${L.length}</b> listado(s)${colSel.size?' · <b>'+colSel.size+'</b> marcado(s)':''}</span><button type="button" data-cb="fer"${colSel.size?'':' disabled'}>Lançar férias</button><button type="button" data-cb="vinc"${colSel.size?'':' disabled'}>Editar vínculo</button><button type="button" data-cb="fora"${colSel.size?'':' disabled'}>Marcar fora de escala</button><button type="button" data-cb="volta"${colSel.size?'':' disabled'}>Voltar à escala</button>${colSel.size?'<button class="lnk" type="button" data-cb="limpa">Limpar seleção</button>':''}`;
+  $('colBar').innerHTML=`<span class="note"><b>${L.length}</b> listado(s)${colSel.size?' · <b>'+colSel.size+'</b> marcado(s)':''}${colMsg?' · '+esc(colMsg):''}</span><button type="button" data-cb="fer"${colSel.size?'':' disabled'}>Lançar férias</button><button type="button" data-cb="vinc"${colSel.size?'':' disabled'}>Editar vínculo</button><button type="button" data-cb="fora"${colSel.size?'':' disabled'}>Marcar fora de escala</button><button type="button" data-cb="volta"${colSel.size?'':' disabled'}>Voltar à escala</button>${colSel.size?'<button class="lnk" type="button" data-cb="limpa">Limpar seleção</button>':''}`;
   $('colBox').innerHTML=V.length?`<div class="scroll"><table class="stack"><thead><tr><th><input type="checkbox" id="colAll" title="Marcar todos os listados"${V.every(x=>colSel.has(x.chapa))?' checked':''}></th>${th('chapa','Chapa')}${th('nome','Nome')}${th('funcao','Função')}${th('base','Base')}${th('eq','Equipe / responsável')}${th('tipo','Tipo')}${th('coord','Coordenador')}${th('sup','Supervisor')}${th('sit','Situação')}${th('fer','Férias')}<th>Ações</th></tr></thead><tbody>${V.map(x=>`<tr><td><input type="checkbox" data-cs="${esc(x.chapa)}"${colSel.has(x.chapa)?' checked':''}></td><td>${esc(x.chapa)}</td><td>${esc(x.nome)}</td><td>${esc(x.funcao)}</td><td>${esc(x.base)}</td><td>${esc(x.eq||x.resp)}</td><td>${esc(String(x.tipo).toUpperCase())}</td><td>${esc(x.coord)}</td><td>${esc(x.sup)}</td><td>${st(x)}</td><td>${x.fer?(x.fer.cur?'<b>Agora</b> · ':'')+br(x.fer.ini)+' a '+br(x.fer.fim):''}</td><td style="white-space:nowrap"><button class="lnk" data-ca="fer|${esc(x.chapa)}">Férias</button> <button class="lnk" data-ca="vinc|${esc(x.chapa)}">Vínculo</button> ${x.sit==='Fora de escala'?`<button class="lnk" data-ca="volta|${esc(x.chapa)}">Voltar à escala</button>`:x.sit==='Inativo'?'':`<button class="lnk" data-ca="fora|${esc(x.chapa)}">Fora de escala</button>`}</td></tr>`).join('')}</tbody></table></div>${L.length>colMax?`<p class="note">Mostrando ${colMax} de ${L.length}. <button class="lnk" type="button" data-cb="mais">Mostrar mais</button></p>`:''}`:'<p class="empty">Nenhum colaborador com esses filtros.</p>'}
 function colFerForm(chapas){const P=$('pop');P.classList.remove('hide');const ok=chapas.filter(c=>empC(c)),sem=chapas.length-ok.length;
   P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><b>Lançar férias</b><button class="lnk" id="pX" type="button">Fechar</button></div>
@@ -845,11 +846,11 @@ $('colTab').addEventListener('input',ev=>{if(ev.target.id==='colQ'){colQ=ev.targ
 $('colTab').addEventListener('change',ev=>{const t=ev.target;
   if(t.dataset.cf!=null){colF[t.dataset.cf]=t.value;colMax=150;colView()}
   else if(t.id==='colAll'){for(const x of(window.__colL||[]).slice(0,colMax))t.checked?colSel.add(x.chapa):colSel.delete(x.chapa);colView()}
-  else if(t.dataset.cs){t.checked?colSel.add(t.dataset.cs):colSel.delete(t.dataset.cs);colView()}});
+  else if(t.dataset.cs){colMsg='';t.checked?colSel.add(t.dataset.cs):colSel.delete(t.dataset.cs);colView()}});
 $('colTab').addEventListener('click',ev=>{const o=ev.target.closest('[data-cord]');if(o){const k=o.dataset.cord;colOrd=colOrd.k===k?{k,d:-colOrd.d}:{k,d:1};colView();return}
   const a=ev.target.closest('[data-ca]'),b=ev.target.closest('[data-cb]');let acao,ch;
   if(a){[acao,ch]=a.dataset.ca.split('|');ch=[ch]}else if(b){acao=b.dataset.cb;if(acao==='mais'){colMax+=150;colView();return}if(acao==='limpa'){colSel.clear();colView();return}ch=[...colSel];if(!ch.length)return}else return;
-  if(acao==='fer')colFerForm(ch);else if(acao==='vinc')vincForm(ch);else if(acao==='fora'){setFora(ch.filter(c=>!ehFora(c)),true,'Fora de escala');colSel.clear();colView()}else if(acao==='volta'){setFora(ch.filter(c=>ehFora(c)),false);colSel.clear();colView()}});
+  if(acao==='fer')colFerForm(ch);else if(acao==='vinc')vincForm(ch);else if(acao==='fora'){const ok=ch.filter(c=>{const x=CAD.get(chp(c));return x&&x.ativo!==false&&!ehFora(c)}),ig=ch.length-ok.length;colMsg=ig?ig+' ignorado(s): já estavam fora de escala, sem vínculo ou inativos.':'';setFora(ok,true,'Fora de escala');colSel.clear();colView()}else if(acao==='volta'){colMsg='';setFora(ch.filter(c=>ehFora(c)),false);colSel.clear();colView()}});
 async function chamaBase(corpo){const r=await fetch('/api/he-base',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});let d={};try{d=await r.json()}catch(e){}
   if(r.status===403)throw new Error('Só quem tem nível gestor em Horas Extras pode alterar o cadastro.');if(!r.ok)throw new Error(d.erro||d.error||('erro '+r.status));return d}
 function vincForm(chapa,pre){const multi=Array.isArray(chapa)&&chapa.length>1;const sels=multi?chapa.slice():null;if(Array.isArray(chapa))chapa=chapa[0];const cc=CAD&&CAD.get(chp(chapa));
