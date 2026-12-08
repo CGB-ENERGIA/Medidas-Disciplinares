@@ -758,3 +758,51 @@ alter table colaboradores add column if not exists secao       text;
 alter table colaboradores add column if not exists situacao    text;
 alter table colaboradores add column if not exists admissao    date;
 alter table colaboradores add column if not exists rateio      text;
+
+-- ---------- Base-resumo completa (Horas Extras, dez/2026)
+-- Uma linha por chapa com TODAS as colunas das quatro abas do base-resumo (Pessoas alocadas, Pessoas não alocadas, Indiretos e Colaboradores).
+-- grupo: Alocado, Indireto, Não alocado ou Sem vínculo. "bruto" guarda cada coluna original de cada aba. manual: vínculo editado na tela, protegido da próxima carga.
+-- Só acréscimo; pode rodar de novo. Só este bloco: npm run db:basehe
+create table if not exists he_base (
+  chapa             text primary key,
+  grupo             text not null default 'Sem vínculo',
+  nome              text,
+  funcao            text,
+  tipo_funcao       text,
+  secao             text,
+  situacao          text,
+  admissao          date,
+  rateio            text,
+  grpccusto         text,
+  tipo_ccusto       text,
+  observacao        text,
+  afastado          text,
+  desligamento      text,
+  base              text,
+  equipe            text,
+  tipo_equipe       text,
+  funcao_vaga       text,
+  vaga              text,
+  setor             text,
+  supervisor        text,
+  coordenador       text,
+  subsetor          text,
+  funcao_setor      text,
+  chapa_responsavel text,
+  responsavel       text,
+  chapa_chefe       text,
+  chefe_imediato    text,
+  alocado_por       text,
+  alocado_em        text,
+  fora_operacao     text,
+  justificativa     text,
+  justificado_por   text,
+  data_justificativa text,
+  bruto             jsonb not null default '{}',
+  manual            boolean not null default false,
+  editado_por       text,
+  editado_em        timestamptz,
+  carga_id          bigint references he_cargas (id),
+  atualizado_em     timestamptz not null default now()
+);
+create index if not exists he_base_grupo_idx on he_base (grupo);
