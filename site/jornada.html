@@ -617,8 +617,8 @@ async function connect(){
   const sub=(col,fn)=>{let f=0;db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,v:d.data()})));if(!s.metadata.fromCache&&!f++)done();opts();render()},err=>{done();banner('Falha ao ler '+col+': '+(err&&err.code||''))})};
   sub('emps',L=>{S.emps=L.map(x=>x.v).filter(v=>v&&v.mat).map(v=>({...v,regime:'CC',equipe:String(v.equipe||'').toUpperCase()}))});
   sub('tp',L=>{S.tp=L.find(x=>x.id==='cfg')?.v?.t||{}});
-  sub('cic',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.p&&v.p.length>=1&&v.p.length<=56);S.cic=v.length?v:DEFC.map(c=>({...c}))});
-  sub('fer',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.data);S.fer=v.length?v:DEFF.map(f=>({...f}))});
+  sub('cic',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.id&&v.p&&v.p.length>=1&&v.p.length<=56),dos=new Set(v.map(c=>c.id)),ex=new Set(L.map(x=>x.v).filter(c=>c&&c.excl).map(c=>c.id));S.cic=DEFC.filter(c=>!dos.has(c.id)&&!ex.has(c.id)).map(c=>({...c})).concat(v.filter(c=>!c.excl))});
+  sub('fer',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.data),k=f=>f.data+'|'+nrm(f.base);const dos=new Set(v.map(k));S.fer=DEFF.filter(f=>!dos.has(k(f))).map(f=>({...f})).concat(v.filter(f=>!f.excl))});
   sub('aj',L=>{S.aj={};for(const x of L){const m={};for(const[k,v]of Object.entries(x.v?.m||{}))if(v)m[k]=v;S.aj[x.id]=m}});
   sub('bh',L=>{S.bh={};for(const x of L){const o={};for(const[k,v]of Object.entries(x.v?.items||{}))if(v&&v.mat)o[k]=v;S.bh[x.id]=o}});
   subPt()}
@@ -826,8 +826,8 @@ $('empTab').addEventListener('click',ev=>{const r=ev.target.closest('[data-emp]'
 $('v-cadastro').addEventListener('click',ev=>{const t=ev.target;
   if(t.id==='exDel'){if(!t.dataset.c){t.dataset.c=1;t.textContent='Confirmar: excluir todos os exemplos';return}for(const e of S.emps.filter(e=>e.ex))delEmp(e.mat);opts();render();return}
   if(t.dataset.cy){const c={...S.cic.find(x=>x.id===t.dataset.cy)},i=+t.dataset.i;const seq=['T','F',...['A','B'].filter(x=>c['t'+x])],nx=seq[(seq.indexOf(c.p[i])+1)%seq.length];c.p=c.p.slice(0,i)+nx+c.p.slice(i+1);saveCic(c)}
-  if(t.dataset.cydel){const id=t.dataset.cydel;if(S.emps.some(e=>e.ciclo===id)){banner('O ciclo '+id+' está em uso; troque o ciclo desses empregados antes de excluir.');return}S.cic=S.cic.filter(c=>c.id!==id);opts();render();if(db)w('cic/'+id,()=>db.doc('cic/'+id).delete())}
-  if(t.dataset.ferm){const id=t.dataset.ferm;S.fer=S.fer.filter(f=>f.id!==id);render();if(db)w('fer/'+id,()=>db.doc('fer/'+sid(id)).delete())}});
+  if(t.dataset.cydel){const id=t.dataset.cydel;if(S.emps.some(e=>e.ciclo===id)){banner('O ciclo '+id+' está em uso; troque o ciclo desses empregados antes de excluir.');return}const pad=DEFC.some(c=>c.id===id);S.cic=S.cic.filter(c=>c.id!==id);opts();render();if(db)w('cic/'+id,()=>pad?db.doc('cic/'+id).set({id,excl:true}):db.doc('cic/'+id).delete())}
+  if(t.dataset.ferm){const id=t.dataset.ferm,f=S.fer.find(x=>x.id===id);S.fer=S.fer.filter(x=>x.id!==id);render();const pad=f&&DEFF.some(d=>d.data===f.data&&nrm(d.base)===nrm(f.base));if(db)w('fer/'+id,()=>pad?db.doc('fer/'+sid(id)).set({...f,excl:true}):db.doc('fer/'+sid(id)).delete())}});
 $('cAdd').onclick=()=>{const id=sid($('cNovo').value.trim());if(!$('cNovo').value.trim()||S.cic.some(c=>c.id===id))return;const L=Math.min(56,Math.max(2,+$('cTam').value||28));saveCic({id,nome:'Novo ciclo',p:L%7===0?'TTTTTFF'.repeat(L/7):'T'.repeat(L-Math.ceil(L*2/7))+'F'.repeat(Math.ceil(L*2/7))});$('cNovo').value=''};
 $('fFer').onsubmit=ev=>{ev.preventDefault();const d=$('feData').value,b=$('feBase').value;if(!d)return;const f={id:d+'-'+sid(b),data:d,desc:$('feDesc').value.trim(),base:b};S.fer=S.fer.filter(x=>x.id!==f.id).concat(f);render();if(db)w('fer/'+f.id,()=>db.doc('fer/'+sid(f.id)).set(f));$('fFer').reset()};
 $('eImp').onclick=()=>{let n=0,bad=0;for(const l of $('eCsv').value.split(/\r?\n/)){const p=l.split(/[;\t]/).map(x=>x.trim());if(p.length<5||!p[0]){if(l.trim())bad++;continue}
