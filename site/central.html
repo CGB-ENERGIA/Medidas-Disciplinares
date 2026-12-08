@@ -3049,14 +3049,13 @@ html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-g{
 @media (prefers-reduced-motion:reduce){body.area-financeiro:not(.area-gerencial) #main .lat-i{transition:none}body.area-financeiro:not(.area-gerencial) #main .lat-i:hover{transform:none}}
 </style>
 <style id="fc-unir-css">
-/* 08/12/2026: Fale Conosco em uma tela só (botões Painel / Atendimentos) e indicadores clicáveis */
-.fcnav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0 18px}
-.fcnav .fctabs{margin:0}
+/* 08/12/2026: Fale Conosco com dois painéis — Painel (gráficos e indicadores) e Atendimentos (responder, assumir, registrar) */
+.fcnav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0 4px}
 .fcvis{display:flex;gap:6px;flex-wrap:wrap;background:var(--surface,#fff);border-radius:18px;padding:6px;box-shadow:0 1px 2px rgba(60,10,20,.05),0 8px 22px rgba(60,10,20,.07)}
-.fcvis button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px;border-radius:13px;min-width:250px;color:var(--fg,#2a2224);transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.fcvis button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:13px;min-width:270px;color:var(--fg,#2a2224);transition:background .18s ease,color .18s ease,box-shadow .18s ease}
 .fcvis button:hover{background:rgba(141,29,49,.07)}
 .fcvis button:focus-visible{outline:2px solid #8d1d31;outline-offset:2px}
-.fcvis-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(141,29,49,.1);color:#8d1d31;flex:none}
+.fcvis-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(141,29,49,.1);color:#8d1d31;flex:none}
 .fcvis-ic .ico{width:20px;height:20px}
 .fcvis-t{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1}
 .fcvis-t b{font-size:15px;font-weight:700}
@@ -3068,34 +3067,88 @@ html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-g{
 .fcvis button.on .fcvis-ic{background:rgba(255,255,255,.16);color:#fff}
 .fcvis button.on .fcvis-t small{color:rgba(255,255,255,.82)}
 .fcvis button.on em{background:rgba(255,255,255,.2);color:#fff}
-/* os 5 cartões de situação levam à lista daquela situação */
+/* sem as abas Fila / Gestão / Análises: o painel mostra tudo, em seções */
+section.upbi .fctabs{display:none!important}
+section.upbi[data-fctab=tudo][data-fctab] > .fcsec{display:flex}
+section.upbi[data-fctab=tudo] .fcstp .fcst3,section.upbi[data-fctab=tudo] .fcstp .fcpend,section.upbi[data-fctab=tudo] .fcstp .fcpend-ok{display:none}
+/* cartões de situação mais enxutos: a explicação fica no (i) */
+.fcsit-i>span,.fcsit-i>u{display:none}
+.fcsit-i strong{display:flex;align-items:center;gap:6px}
+.fcsit-i strong .pinfo{width:18px;height:18px;font-size:11px;background:#fff}
 .fcsit-i[data-fcvai]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
 .fcsit-i[data-fcvai]:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(90,15,28,.14)}
 .fcsit-i[data-fcvai]:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-.fcsit-i[data-fcvai]::after{content:"Ver atendimentos \2192";position:relative;margin-top:8px;font-size:12px;font-weight:700;color:var(--c);opacity:.7;transition:opacity .18s ease}
+.fcsit-i[data-fcvai]::after{content:"Ver atendimentos \2192";position:relative;margin-top:8px;font-size:12px;font-weight:700;color:var(--c);opacity:.75;transition:opacity .18s ease}
 .fcsit-i[data-fcvai]:hover::after{opacity:1}
 .fcsit-i.on{box-shadow:0 0 0 2px var(--c),0 12px 26px rgba(90,15,28,.12)}
-.fcsit-i.on::after{content:"Mostrando na lista \00B7 clique para tirar";opacity:1}
-/* faixa do topo e números da fila */
+.fcsit-i.on::after{content:"Filtrando \00B7 clique para tirar";opacity:1}
+/* faixa do topo e números clicáveis */
 .fcs-i[data-fcvai2]{cursor:pointer;border-radius:12px;transition:background .15s ease}
 .fcs-i[data-fcvai2]:hover{background:rgba(141,29,49,.07)}
 section.upbi .fchero>div[data-fcvai]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
 section.upbi .fchero>div[data-fcvai]:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(90,15,28,.12)}
-/* atendimentos pendentes e próximos de vencer abrem o atendimento */
-#main .fcpend>div[data-fcedita],#main .fcf-pv>div[data-fcedita]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
-#main .fcpend>div[data-fcedita]:hover,#main .fcf-pv>div[data-fcedita]:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(90,15,28,.12)}
+#main .fcf-pv>div[data-fcedita],#main .fcq-i{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+#main .fcf-pv>div[data-fcedita]:hover,#main .fcq-i:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(90,15,28,.12)}
 #main tr.fcrow{cursor:pointer}
 #main tr.fcrow:hover td{background:rgba(141,29,49,.045)}
-/* botão "ver os atendimentos deste filtro" no painel */
+/* Atendimentos: fila para responder */
+section.fc-v-lista > .fcstrip{display:none}
+.fcq{margin:18px 0}
+.fcq-top{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.fcq-site{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:#eef4fb;color:#24508a;font-weight:600;text-decoration:none;border:1px solid #d6e4f5}
+.fcq-site b{font-size:20px}
+.fcq-site:hover{background:#e3eefa}
+.fcq-ok{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:14px;background:#edf7ea;color:#2a7a1f;font-weight:600}
+.fcq-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fcq-i{--c:#3d5a99;position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;background:var(--surface,#fff);border-radius:16px;padding:14px 16px 14px 20px;box-shadow:0 1px 2px rgba(60,10,20,.07),0 6px 16px rgba(60,10,20,.05);border:1px solid transparent}
+.fcq-i::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--c);opacity:.05;pointer-events:none}
+.fcq-i.par{--c:#d19a1e}.fcq-i.teal{--c:#1f8a8a}
+.fcq-i.crit{border-color:#e9b3b0}
+.fcq-n{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fcq-n b{font-size:15px;color:var(--fg,#2a2224)}
+.fcq-n small{font-size:12px;color:var(--muted,#7a7072)}
+.fcq-n .fcq-q{font-size:13px;color:#4a4042;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fcq-tg{display:flex;gap:6px;flex-wrap:wrap;align-items:center;grid-column:1/-1}
+.fcq-a{display:flex;gap:8px;align-items:center}
+.fcq-a .btn{white-space:nowrap}
+.fcprazo{margin:18px 0}
+.fcprazo>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;background:var(--surface,#fff);box-shadow:0 1px 2px rgba(60,10,20,.05),0 8px 22px rgba(60,10,20,.05);font-weight:700}
+.fcprazo>summary::-webkit-details-marker{display:none}
+.fcprazo>summary small{font-weight:500;color:var(--muted,#7a7072)}
+.fcprazo>summary::after{content:"\25BE";margin-left:auto;color:#8d1d31}
+.fcprazo[open]>summary::after{content:"\25B4"}
+.fcprazo>.panel{margin-top:10px}
+/* botão "ver os atendimentos deste filtro" */
 .fcver{position:sticky;bottom:18px;z-index:5;display:flex;justify-content:flex-end;padding-right:74px;pointer-events:none;margin-top:10px}
 .fcver button{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:linear-gradient(135deg,#8d1d31 0%,#6d0f22 100%);color:#fff;font-size:14px;font-weight:700;box-shadow:0 10px 26px rgba(109,15,34,.35);transition:transform .18s ease}
 .fcver button:hover{transform:translateY(-2px)}
-.fcver button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 .fcver b{background:rgba(255,255,255,.22);padding:1px 9px;border-radius:999px}
-/* a fila não repete os 5 cartões de situação (já estão no topo) */
-section.upbi[data-fctab=fila] .fcstp .fcst3{display:none}
+.fcprazo>.panel>.phd{display:none}
+html[data-tema="escuro"] .fcvis-ic{background:rgba(232,160,176,.14);color:#f0b8c4}
+html[data-tema="escuro"] .fcvis em{background:rgba(232,160,176,.16);color:#f6c9d2}
+html[data-tema="escuro"] .fcvis em.rd{background:rgba(242,139,149,.2);color:#ffb4bb}
+html[data-tema="escuro"] .fcvis em.ok{background:rgba(120,200,110,.18);color:#b4e3ad}
+html[data-tema="escuro"] .fcq-site{background:rgba(80,130,200,.14);border-color:rgba(80,130,200,.3);color:#a9c7ef}
+html[data-tema="escuro"] .fcq-ok{background:rgba(80,170,80,.14);color:#9ed79a}
+html[data-tema="escuro"] .fcq-n .fcq-q{color:var(--fg)}
+@media (max-width:900px){.fcq-l{grid-template-columns:1fr}}
 @media (max-width:700px){.fcvis{width:100%}.fcvis button{min-width:0;flex:1 1 100%}}
-@media (prefers-reduced-motion:reduce){.fcsit-i[data-fcvai],.fchero>div,#main .fcpend>div,#main .fcf-pv>div,.fcver button{transition:none!important;transform:none!important}}
+@media (prefers-reduced-motion:reduce){.fcsit-i[data-fcvai],.fchero>div,#main .fcq-i,#main .fcf-pv>div,.fcver button{transition:none!important;transform:none!important}}
+section.upbi[data-fctab=tudo] .fcstp > .phd small,section.upbi[data-fctab=tudo] .fcstp .fcg > small,section.upbi[data-fctab=tudo] .fcg-h span small,section.upbi[data-fctab=tudo] .fcg-s small,section.upbi[data-fctab=tudo] .fcg-p,section.upbi[data-fctab=tudo] .fcg-t,section.upbi[data-fctab=tudo] .fcidade > p small{display:none}
+section.upbi[data-fctab=tudo] .fchero{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 22px}
+section.upbi[data-fctab=tudo] .fchero>div{border:0;background:#f7f0f2;border-radius:18px;padding:16px 18px;box-shadow:none}
+section.upbi[data-fctab=tudo] .fchero>div b{font-size:32px;letter-spacing:-.02em;line-height:1.05}
+section.upbi[data-fctab=tudo] .fchero>div small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#777)}
+section.upbi[data-fctab=tudo] .fchero>div span{font-size:12px}
+section.upbi[data-fctab=tudo] .fchero>div.crit{background:#fdeceb}section.upbi[data-fctab=tudo] .fchero>div.crit b{color:#b3261e}
+section.upbi[data-fctab=tudo] .fcg{border-radius:18px;border:0;background:#f7f0f2;padding:16px 18px}
+section.upbi[data-fctab=tudo] .fcg-h{padding:0}
+section.upbi[data-fctab=tudo] .fcg-s{background:var(--surface,#fff);border:0;border-radius:12px;box-shadow:0 1px 2px rgba(60,10,20,.06)}
+section.upbi[data-fctab=tudo] .fcpend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+section.upbi[data-fctab=tudo] .fcpend>p{grid-column:1/-1}
+section.upbi[data-fctab=tudo] .fcpend>div{background:var(--surface,#fff);border:0;border-radius:14px;box-shadow:0 1px 2px rgba(60,10,20,.07),0 6px 16px rgba(60,10,20,.05);padding:14px 16px}
+section.upbi[data-fctab=tudo]>.fcviz,section.upbi[data-fctab=gestao]>.fcviz{display:none}
+section.upbi[data-fctab=tudo] .fcstp .fcst3{display:none}
 </style>
 <style id="fin-cliques-css">
 /* Financeiro (07/12/2026): cartões e gráficos clicáveis — só visual do clique */
@@ -5064,8 +5117,9 @@ function fcStrip(){
   let el=ban.parentNode.querySelector(':scope > .fcstrip');
   const key=it.map(x=>x[1]).join('|');
   const nova=!el;
-  if(!el){el=document.createElement('div');el.className='fcstrip';ban.after(el)}
-  if(el.previousElementSibling!==ban)ban.after(el);
+  const anc=(ban.nextElementSibling&&ban.nextElementSibling.classList.contains('fcnav'))?ban.nextElementSibling:ban;
+  if(!el){el=document.createElement('div');el.className='fcstrip';anc.after(el)}
+  if(el.previousElementSibling!==anc)anc.after(el);
   if(!nova&&el.dataset.k===key)return;
   el.dataset.k=key;
   el.innerHTML='<span class="fcs-live"><i></i>Dados até '+dt(FC_ULT)+'</span>'+it.map((x,i)=>'<div class="fcs-i"><small>'+x[0]+'</small><b'+(x[2]!=='t'?' data-v="'+x[1]+'" data-f="'+x[2]+'"':'')+'>'+(x[2]==='t'?esc(x[1]):'0')+'</b><span>'+esc(x[3])+'</span></div>').join('');
@@ -8413,64 +8467,85 @@ async function caPartes(pre,n){const out=[];for(let i=0;i<n;i+=8)out.push(...awa
 :root[data-tema="escuro"] .rq-h td.rq-a{color:#f29bb2}:root[data-tema="escuro"] .rq-h td.rq-d{color:#8fd6a6}
 </style>
 <script id="fc-unir">
-/* 08/12/2026: Fale Conosco em uma tela só. Botões Painel / Atendimentos; o painel abre na fila (pendentes);
-   cartões e indicadores levam aos atendimentos com um clique. Nenhuma conta, regra ou dado muda. */
+/* 08/12/2026: Fale Conosco com dois painéis.
+   Painel = gráficos e indicadores (situação da fila, gestão e análises, sem abas).
+   Atendimentos = trabalhar: fila para responder/assumir, lista, registrar e prazos.
+   Indicadores levam ao atendimento com um clique. Nenhuma conta, regra ou dado muda. */
 (function(){
 if(typeof PG==='undefined'||!PG['fc-painel']||typeof render!=='function')return;
 const H=()=>(location.hash||'').slice(1)||((typeof pag==='function'&&pag())||{}).id||'';
 const ehFC=h=>h==='fc-painel'||h==='fc-lista';
 const SEC=()=>document.querySelector('#main > section');
 let ANT='',ROLAR=false;
-const rolar=()=>{const n=document.querySelector('#main .fcnav');if(!n)return;const y=n.getBoundingClientRect().top+window.scrollY-76;window.scrollTo({top:Math.max(0,y),behavior:(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth'})};
-const vaiLista=(st,extra)=>{FF.st=st||'';if(extra)Object.assign(FF,extra);ROLAR=true;if(H()==='fc-lista')render();else location.hash='fc-lista'};
+const rolar=()=>{const n=document.querySelector('#main .fcq')||document.querySelector('#main .fcchips');if(!n)return;const y=n.getBoundingClientRect().top+window.scrollY-90;window.scrollTo({top:Math.max(0,y),behavior:(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth'})};
+const rolarLista=()=>{const n=document.querySelector('#main .fcchips');if(!n)return;const y=n.getBoundingClientRect().top+window.scrollY-90;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})};
+let ALVO='fila';
+const vaiLista=(st,extra)=>{FF.st=st||'';if(extra)Object.assign(FF,extra);ROLAR=true;ALVO='lista';if(H()==='fc-lista')render();else location.hash='fc-lista'};
 const filtros=()=>['m','b','co','as','ar','sv','fn'].filter(k=>FF[k]);
+const lapis='<svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
+function filaHtml(){
+  const pri=['NOVA','VERIFICANDO','AGUARDANDO'];
+  const p=fcRows('st').filter(x=>fcAberto(x.st)).sort((a,b)=>fcDesde(a)-fcDesde(b)||(pri.indexOf(a.st)-pri.indexOf(b.st)));
+  const ns=typeof fcsNovas==='function'?fcsNovas():0;
+  let h='<div class="panel fcq"><div class="phd"><h3>Para responder agora</h3><span class="pinfo" data-tip="Atendimentos pendentes, do mais parado para o menos. Clique no cartão para abrir, responder e mudar a situação." tabindex="0">i</span></div>';
+  if(ns)h+='<div class="fcq-top">'+'<a class="fcq-site" href="#fc-site"><b>'+N(ns)+'</b> pergunta'+(ns>1?'s':'')+' nova'+(ns>1?'s':'')+' enviada'+(ns>1?'s':'')+' pelo site · Responder \u2192</a>'+'</div>';
+  if(!p.length)return h+'<div class="fcq-ok">\u2713 Nada pendente: todos os atendimentos estão respondidos.</div></div>';
+  const cls=x=>({NOVA:'',VERIFICANDO:'par',AGUARDANDO:'teal'})[fcNormSt(x.st)]||'';
+  h+='<div class="fcq-l">'+p.slice(0,12).map(x=>'<div class="fcq-i '+cls(x)+(fcTmCls(x)==='crit'?' crit':'')+'" data-fcedita="'+esc(x.id)+'" role="button" tabindex="0" title="Abrir atendimento"><div class="fcq-n"><b>'+esc(x.nm)+'</b><small>'+esc(x.as||'')+' · '+dt(x.d)+(x.org==='site'?' · site '+esc(x.prot||''):'')+'</small>'+(x.q?'<span class="fcq-q">'+esc(x.q)+'</span>':'')+'</div><div class="fcq-a"><button type="button" class="fced" data-fcedita="'+esc(x.id)+'" title="Abrir atendimento" aria-label="Abrir atendimento">'+lapis+'</button></div><div class="fcq-tg">'+fcSt(x.st)+' '+fcTm(x)+' '+fcRsTag(x)+'</div></div>').join('')+'</div>';
+  if(p.length>12)h+='<p class="sml" style="margin-top:10px">Mostrando 12 de '+N(p.length)+'. <a href="#fc-lista" data-fcvertodos>Ver todos os pendentes na lista \u2192</a></p>';
+  return h+'</div>'}
+function prazosEl(){try{const d=document.createElement('div');d.innerHTML=fcGestHtml();const p=[...d.querySelectorAll('.panel')].find(x=>(x.querySelector('h3')||{}).textContent==='Prazos do painel');if(!p)return null;
+  const det=document.createElement('details');det.className='fcprazo';det.innerHTML='<summary>Prazos de atenção e atraso <small>quando o atendimento fica amarelo e vermelho</small></summary>';det.appendChild(p);return det}catch(e){console.warn('fc prazos',e);return null}}
 function fcUnir(){
   const h=H();if(!ehFC(h))return;const s=SEC();if(!s)return;const ban=s.querySelector(':scope > .fcban');if(!ban)return;
+  s.classList.toggle('fc-v-lista',h==='fc-lista');
   const a=fcRows('st'),pn=a.filter(x=>fcAberto(x.st)).length,at=a.filter(x=>fcAberto(x.st)&&fcTmCls(x)==='crit').length;
-  /* 1. botões Painel / Atendimentos (logo depois dos cartões de situação) */
+  /* 1. botões Painel / Atendimentos logo abaixo do banner */
   let nav=s.querySelector(':scope > .fcnav');
   if(!nav){nav=document.createElement('div');nav.className='fcnav';nav.innerHTML='<nav class="fcvis" aria-label="Visão do Fale Conosco"></nav>'}
-  const ref=s.querySelector(':scope > .fcsit')||s.querySelector(':scope > .fcstrip')||ban;
-  if(nav.previousElementSibling!==ref)ref.after(nav);
+  if(nav.previousElementSibling!==ban)ban.after(nav);
   const vis=nav.querySelector('.fcvis'),key=h+'|'+pn+'|'+at+'|'+a.length;
   if(vis.dataset.k!==key){vis.dataset.k=key;
     const bt=(id,ic,t,sub,badge,cls)=>'<button type="button" data-fcvis="'+id+'" class="'+(h===id?'on':'')+'"'+(h===id?' aria-current="page"':'')+'><span class="fcvis-ic">'+ico(ic)+'</span><span class="fcvis-t"><b>'+t+'</b><small>'+sub+'</small></span><em class="'+cls+'">'+badge+'</em></button>';
-    vis.innerHTML=bt('fc-painel','painel','Painel','pendentes, gestão e análises',pn?N(pn)+' pendente'+(pn>1?'s':''):'tudo em dia',at?'rd':pn?'':'ok')+
-      bt('fc-lista','lista','Atendimentos','lista completa, busca e Excel',N(a.length)+' no filtro','')}
-  const tabs=s.querySelector(':scope > .fctabs');if(tabs&&h==='fc-painel')nav.appendChild(tabs);
-  /* 2. cartões de situação: levam à lista daquela situação */
-  s.querySelectorAll(':scope > .fcsit .fcsit-i').forEach((c,i)=>{const x=FC_SIT[i];if(!x)return;c.dataset.fcvai=x.k;c.setAttribute('role','button');c.tabIndex=0;c.title='Ver os atendimentos: '+x.t;c.classList.toggle('on',h==='fc-lista'&&FF.st===x.k)});
+    vis.innerHTML=bt('fc-painel','painel','Painel','gráficos e indicadores',a.length?N(a.length)+' atendimentos':'–','')+
+      bt('fc-lista','lista','Atendimentos','responder, registrar e consultar',pn?N(pn)+' para responder':'tudo em dia',at?'rd':pn?'':'ok')}
+  const tb=s.querySelector(':scope > .fctabs');if(tb)tb.remove();
+  /* 2. cartões de situação: enxutos, explicação no (i), levam à lista */
+  s.querySelectorAll(':scope > .fcsit .fcsit-i').forEach((c,i)=>{const x=FC_SIT[i];if(!x)return;c.dataset.fcvai=x.k;c.setAttribute('role','button');c.tabIndex=0;c.classList.toggle('on',h==='fc-lista'&&FF.st===x.k);
+    const st=c.querySelector('strong');if(st&&!st.querySelector('.pinfo')){const i2=document.createElement('span');i2.className='pinfo';i2.tabIndex=0;i2.textContent='i';i2.dataset.tip=x.d+' O que fazer: '+x.o;i2.setAttribute('aria-label',x.d+' O que fazer: '+x.o);st.appendChild(i2)}});
   /* 3. faixa do topo */
   const it=s.querySelectorAll(':scope > .fcstrip .fcs-i');
-  ['lista','lista','lista','alcance','assunto','base'].forEach((k,i)=>{const e=it[i];if(!e)return;e.dataset.fcvai2=k;e.setAttribute('role','button');e.tabIndex=0;e.title=k==='alcance'?'Ver o alcance por base nas Análises':k==='assunto'?'Ver os atendimentos deste assunto':k==='base'?'Ver os atendimentos desta base':'Ver os atendimentos'});
+  ['lista','lista','lista','alcance','assunto','base'].forEach((k,i)=>{const e=it[i];if(!e)return;e.dataset.fcvai2=k;e.setAttribute('role','button');e.tabIndex=0;e.title=k==='alcance'?'Ver o alcance por base':k==='assunto'?'Ver os atendimentos deste assunto':k==='base'?'Ver os atendimentos desta base':'Ver os atendimentos'});
   if(h==='fc-painel'){
-    /* 4. números da fila */
-    const hv=['PEND','PEND','PEND','site','G:FIM'];s.querySelectorAll('.fcstp .fchero > div').forEach((d,i)=>{if(!hv[i])return;d.dataset.fcvai=hv[i];d.setAttribute('role','button');d.tabIndex=0;d.title=hv[i]==='site'?'Abrir as perguntas do site':'Ver estes atendimentos na lista'});
-    /* 5. pendentes e próximos de vencer abrem o atendimento */
-    s.querySelectorAll('.fcpend > div').forEach(d=>{const b=d.querySelector('[data-fcedita]');if(b&&!d.dataset.fcedita){d.dataset.fcedita=b.dataset.fcedita;d.title='Abrir atendimento'}});
+    s.dataset.fctab='tudo';
+    const hv=['PEND','PEND','PEND','site','G:FIM'];s.querySelectorAll('.fcstp .fchero > div').forEach((d,i)=>{if(!hv[i])return;d.dataset.fcvai=hv[i];d.setAttribute('role','button');d.tabIndex=0;d.title=hv[i]==='site'?'Abrir as perguntas do site':'Ver estes atendimentos'});
     const pv=s.querySelectorAll('.fcf-pv > div');if(pv.length){const lim=r=>FC_LIM[fcNormSt(r.st)]||[3,7];const L=a.filter(r=>fcAberto(r.st)&&fcTmCls(r)!=='crit').map(r=>({r,f:lim(r)[1]-fcDiasSt(r)})).sort((x,y)=>x.f-y.f).slice(0,6);
       pv.forEach((d,i)=>{const x=L[i];if(x&&!d.dataset.fcedita&&d.querySelector('b')&&d.querySelector('b').textContent===x.r.nm){d.dataset.fcedita=x.r.id;d.title='Abrir atendimento'}})}
-    /* 6. o mesmo gráfico "Funções que mais procuram" aparecia duas vezes: fica só o colorido da Visão gráfica */
-    [...s.querySelectorAll('.panel')].forEach(p=>{const t=p.querySelector(':scope > .phd h3');if(t&&t.textContent==='Funções que mais procuram'&&!p.closest('.fcviz'))p.style.display='none'});
-    /* 7. com filtro escolhido no painel: botão para ver esses atendimentos */
+    [...s.querySelectorAll('.panel')].forEach(p=>{const t=(p.querySelector(':scope > .phd h3')||{}).textContent;if((t==='Funções que mais procuram'&&!p.closest('.fcviz'))||t==='Prazos do painel')p.style.display='none'});
     let fv=s.querySelector(':scope > .fcver');const fs=filtros();
     if(fs.length){const n=fcRows().length;if(!fv){fv=document.createElement('div');fv.className='fcver';s.appendChild(fv)}else if(fv!==s.lastElementChild)s.appendChild(fv);
       const k2=n+'|'+fs.map(k=>FF[k]).join('|');if(fv.dataset.k!==k2){fv.dataset.k=k2;fv.innerHTML='<button type="button" data-fcverlista>Ver os atendimentos deste filtro <b>'+N(n)+'</b> \u2192</button>'}}
     else if(fv)fv.remove();
   }else{
-    /* 8. lista: a linha inteira abre o atendimento */
+    /* Atendimentos: fila para responder antes da lista; prazos no fim */
+    const sit=s.querySelector(':scope > .fcsit')||nav;let q=s.querySelector(':scope > .fcq');const kq=pn+'|'+at+'|'+(typeof fcsNovas==='function'?fcsNovas():0)+'|'+fcRows('st').filter(x=>fcAberto(x.st)).map(x=>x.id+x.st+(x.rs||'')).join(',');
+    if(!q||q.dataset.k!==kq){const d=document.createElement('div');d.innerHTML=filaHtml();const n=d.firstChild;n.dataset.k=kq;if(q)q.replaceWith(n);else sit.after(n);q=n}
+    else if(q.previousElementSibling!==sit)sit.after(q);
+    if(!s.querySelector(':scope > .fcprazo')&&typeof fcGestHtml==='function'){const pz=prazosEl();if(pz)s.appendChild(pz)}
     s.querySelectorAll('td.fced-td [data-fcedita]').forEach(b=>{const tr=b.closest('tr');if(tr&&!tr.dataset.fcedita){tr.dataset.fcedita=b.dataset.fcedita;tr.classList.add('fcrow');tr.title='Abrir atendimento'}});
   }
 }
-const _r=render;render=function(){const h=H();if(h==='fc-painel'&&!ehFC(ANT))FC_TAB='fila';if(h==='fc-lista'&&ANT==='fc-painel')ROLAR=true;ANT=h;
+const _r=render;render=function(){const h=H();if(h==='fc-painel')FC_TAB='tudo';if(h==='fc-lista'&&ANT==='fc-painel')ROLAR=true;ANT=h;
   const r=_r.apply(this,arguments);try{fcUnir()}catch(e){console.error('fc-unir',e)}
-  setTimeout(()=>{try{fcUnir()}catch(e){}},0);setTimeout(()=>{try{fcUnir()}catch(e){}if(ROLAR&&H()==='fc-lista'){ROLAR=false;rolar()}},280);return r};
+  setTimeout(()=>{try{fcUnir()}catch(e){}},0);setTimeout(()=>{try{fcUnir()}catch(e){}if(ROLAR&&H()==='fc-lista'){ROLAR=false;(ALVO==='lista'?rolarLista:rolar)();ALVO='fila'}},280);return r};
 function clique(e){const t=e.target;if(!t||!t.closest||!t.closest('#main'))return;const h=H();if(!ehFC(h))return;
-  const v=t.closest('[data-fcvis]');if(v){e.preventDefault();e.stopPropagation();const id=v.dataset.fcvis;if(id===h)return;if(id==='fc-painel'){FF.st='';FF.q='';FC_TAB='fila'}else ROLAR=true;location.hash=id;return}
+  const v=t.closest('[data-fcvis]');if(v){e.preventDefault();e.stopPropagation();const id=v.dataset.fcvis;if(id===h)return;if(id==='fc-painel'){FF.st='';FF.q=''}location.hash=id;return}
   if(t.closest('[data-fcverlista]')){e.preventDefault();e.stopPropagation();vaiLista(FF.st);return}
+  if(t.closest('[data-fcvertodos]')){e.preventDefault();e.stopPropagation();vaiLista('PEND');return}
+  if(t.closest('.pinfo'))return;
   const c=t.closest('.fcsit-i[data-fcvai]');if(c){e.preventDefault();e.stopPropagation();const k=c.dataset.fcvai;vaiLista(h==='fc-lista'&&FF.st===k?'':k);return}
   const f=t.closest('.fcs-i[data-fcvai2]');if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.fcvai2,txt=((f.querySelector('b')||{}).textContent||'').trim();
-    if(k==='alcance'){FC_TAB='analises';if(h==='fc-painel')render();else location.hash='fc-painel';setTimeout(()=>{const p=[...document.querySelectorAll('#main .panel')].find(p=>(p.querySelector('h3')||{}).textContent==='Por base');if(p)p.scrollIntoView({behavior:'smooth',block:'center'})},350);return}
+    if(k==='alcance'){if(h!=='fc-painel')location.hash='fc-painel';setTimeout(()=>{const p=[...document.querySelectorAll('#main .panel')].find(p=>(p.querySelector('h3')||{}).textContent==='Por base');if(p)p.scrollIntoView({behavior:'smooth',block:'center'})},450);return}
     if(k==='assunto'&&txt&&txt!=='–'){vaiLista('',{as:txt});return}
     if(k==='base'&&txt&&txt!=='–'){const cod=Object.keys(FCB).find(b=>FCB[b]===txt)||txt;vaiLista('',{b:cod});return}
     vaiLista('');return}
@@ -8479,7 +8554,7 @@ function clique(e){const t=e.target;if(!t||!t.closest||!t.closest('#main'))retur
   const tr=t.closest('tr.fcrow');if(tr&&!t.closest('button,a,input,select,textarea')&&window.getSelection&&String(window.getSelection())===''){const b=tr.querySelector('[data-fcedita]');if(b){e.preventDefault();e.stopPropagation();b.click()}}
 }
 document.addEventListener('click',clique,true);
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(!t||!t.matches||!t.matches('.fcsit-i[data-fcvai],.fcs-i[data-fcvai2],.fchero > div[data-fcvai],.fcpend > div[data-fcedita]'))return;e.preventDefault();t.click()});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(!t||!t.matches||!t.matches('.fcsit-i[data-fcvai],.fcs-i[data-fcvai2],.fchero > div[data-fcvai],.fcq-i'))return;e.preventDefault();t.click()});
 })();
 </script>
 <script id="registro-quem">
