@@ -423,8 +423,9 @@ function evalEmp(e,ym){
     let r=0,w=0,sa=0,fi=0;for(let k=m;k<=su;k++){const x=C(k);if(REST.has(x))r++;if(WORK.has(x))w++;if(x==='SA')sa++;if(x==='FI')fi++}
     const q='sem. '+brs(m)+'–'+brs(su);
     let au=0;for(let k=m;k<=su;k++)if(AUS.has(C(k)))au++;if(r<2&&w>0&&!au)comp=true;
-    if(r===0&&w>0)add('v',q,'Semana sem nenhum repouso','Cl. 5ª II',su);
-    else if(r===1&&w>0)add('i',q,'Semana com 1 repouso: compensação no mês','Cl. 5ª');
+    let lv=0;for(let k=m;k<=su;k++)if(C(k)==='FER'||C(k)==='AF')lv++;
+    if(r===0&&w>0&&!lv)add('v',q,'Semana sem nenhum repouso','Cl. 5ª II',su);
+    else if(r===1&&w>0&&!lv)add('i',q,'Semana com 1 repouso: compensação no mês','Cl. 5ª');
     if(sa>0&&r-sa<1)add('v',q,'Sobreaviso em todos os repousos da semana','Cl. 10 §2 VI',su);
     if(fi>0)add('i',q,'Falta injustificada: perde a remuneração do repouso da semana','Cl. 4ª §4');
     if(worksSun&&WORK.has(C(su))){let ok=false;for(let j=0;j<N;j++)if(!WORK.has(C(su-7*j)))ok=true;

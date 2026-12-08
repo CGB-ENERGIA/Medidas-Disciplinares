@@ -37,8 +37,8 @@ for(let it=0;it<600;it++){
  const es=new Set(o.al.filter(x=>x.txt.includes('7º dia')).map(x=>x.dia));checks++;if(sev.size!==es.size||[...sev].some(n=>!es.has(n)))F('7dias',{it,ym,sev:[...sev].map(ds),es:[...es].map(ds)});if(sev.size)C_('7 dias seguidos');
  // 3 weeks zero rest / sunday rule / sobreaviso
  const N=e.sexo==='F'?2:4;let worksSun=false;for(let n=A;n<=R.b;n++)if(wd(n)===6&&WORK.has(c(n)))worksSun=true;
- let wz=0,ds_=0,sa_=0;for(let mo=R.a-wd(R.a);mo<=R.b;mo+=7){const su=mo+6;if(su<R.a||su>R.b)continue;let r=0,w=0,sa=0;for(let k=mo;k<=su;k++){const x=c(k);if(REST.has(x))r++;if(WORK.has(x))w++;if(x==='SA')sa++}
-  if(r===0&&w>0)wz++;if(sa>0&&r-sa<1)sa_++;if(worksSun&&WORK.has(c(su))){let okk=false;for(let j=0;j<N;j++)if(!WORK.has(c(su-7*j)))okk=true;if(!okk)ds_++}}
+ let wz=0,ds_=0,sa_=0;for(let mo=R.a-wd(R.a);mo<=R.b;mo+=7){const su=mo+6;if(su<R.a||su>R.b)continue;let r=0,w=0,sa=0,lv=0;for(let k=mo;k<=su;k++){const x=c(k);if(REST.has(x))r++;if(WORK.has(x))w++;if(x==='SA')sa++;if(x==='FER'||x==='AF')lv++}
+  if(r===0&&w>0&&!lv)wz++;if(sa>0&&r-sa<1)sa_++;if(worksSun&&WORK.has(c(su))){let okk=false;for(let j=0;j<N;j++)if(!WORK.has(c(su-7*j)))okk=true;if(!okk)ds_++}}
  checks+=3;if(wz!==o.al.filter(x=>x.txt==='Semana sem nenhum repouso').length)F('semana sem repouso',{it,ym,wz});if(wz)C_('semana sem repouso');
  if(ds_!==o.al.filter(x=>x.txt.startsWith('Sem domingo')).length)F('domingo',{it,ym,ds_,motor:o.al.filter(x=>x.txt.startsWith('Sem domingo')).length});if(ds_)C_('regra do domingo');
  if(sa_!==o.al.filter(x=>x.txt.startsWith('Sobreaviso em todos')).length)F('sobreaviso',{it,ym,sa_});if(sa_)C_('sobreaviso');
