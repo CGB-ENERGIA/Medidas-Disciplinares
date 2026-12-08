@@ -23,8 +23,12 @@ export const GET = rota(comLogin(async (_req, q) => {
     return ok({ linhas: linhas.map(r => [r.chapa, r.d, r.batidas]), chapas: chapas.map(r => r.chapa), ultimo: ult[0] ? ult[0].d : null });
   }
   if (q.get("conferir")) {
-    const colab = await consulta(`select c.chapa, c.nome, c.funcao, c.base, b.nome as base_nome, c.sexo, c.ativo, e.equipe, e.tipo_equipe as tipo, e.supervisor, e.coordenador, e.setor
-      from colaboradores c left join bases b on b.sigla = c.base left join equipes e on e.chapa = c.chapa order by c.chapa`);
+    // Cadastro unificado de Horas Extras (he_base, vem do Gerenciador de Equipes). Operação entra pela equipe e tipo; administrativos (indiretos) pelo responsável.
+    const colab = await consulta(`select b.chapa, b.nome, b.funcao, b.base, b.base as base_nome, null::text as sexo, coalesce(b.desligamento, '') = '' as ativo,
+        case when b.grupo = 'Indireto' then coalesce(nullif(b.responsavel, ''), 'SEM RESPONSÁVEL') else b.equipe end as equipe,
+        case when b.grupo = 'Indireto' then 'ADMINISTRATIVO' else b.tipo_equipe end as tipo,
+        case when b.grupo = 'Indireto' then b.responsavel else b.supervisor end as supervisor, b.coordenador, b.setor, b.grupo, b.situacao
+      from he_base b where b.grupo in ('Alocado', 'Indireto') order by b.chapa`);
     return ok({ colab });
   }
   const col = String(q.get("col") || "");

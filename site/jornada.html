@@ -127,8 +127,7 @@ h3{font-size:17px;margin:0 0 8px}
   </div>
   <div class="kpis" id="kpis"></div>
   <nav class="tabs" id="tabs">
-    <span class="amb">1 · Definir a escala</span><a href="#tipos">Tipos de equipe e ciclos</a><a href="#cadastro">Colaboradores</a><a href="#grade">Escala do mês</a><a href="#regras">Regras aplicadas</a>
-    <span class="amb">2 · Conferir com o ponto</span><a href="#conf">Conferência</a><a href="#ponto">Detalhe do ponto</a><a href="#banco">Banco de horas</a>
+    <span class="amb">Cadastro</span><a href="#tipos">Tipos de equipe</a><a href="#feriados">Feriados</a><a href="#cadastro">Colaboradores</a><span class="amb">Escala</span><a href="#grade">Escala do mês</a><span class="amb">Consulta</span><a href="#regras">Regras aplicadas</a>
   </nav>
 </header>
 
@@ -187,10 +186,10 @@ h3{font-size:17px;margin:0 0 8px}
 
   <section id="v-tipos" class="sec hide">
     <details id="dTipos" open style="margin-bottom:16px"><summary>Escala de cada tipo de equipe</summary>
-      <p class="note">Defina o ciclo, o regime e o horário de cada tipo de equipe. Quem estiver no cadastro de colaboradores (com tipo, equipe, supervisor e coordenador) é alocado com a escala do tipo; nos plantões, a posição na equipe define a folga de cada um.</p>
+      <p class="note">Passo 1: defina, para cada tipo de equipe, a escala de folga (ciclo) e os horários de início e fim do turno. Passo 2 (aba seguinte): escolha em que dia cada equipe começa a contar o ciclo.</p>
       <div class="f" style="margin:8px 0;padding:10px;border:1px solid var(--line,#3a4a63);border-radius:8px">
       <b>Alterar vários tipos de uma vez</b> <span class="note" id="bN"></span>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0"><label style="display:flex;flex-direction:column;gap:4px">Ciclo<select id="bCic" style="width:240px;max-width:100%"></select></label><label style="display:flex;flex-direction:column;gap:4px">Regime<select id="bReg"><option value="">(manter)</option><option value="CC">Construção</option><option value="EQ">Equatorial</option></select></label><label style="display:flex;flex-direction:column;gap:4px">Horas a mais<select id="bDest"><option value="">(manter)</option><option value="pagar">Pagar 50%</option><option value="banco">Banco</option></select></label></div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0"><label style="display:flex;flex-direction:column;gap:4px">Ciclo<select id="bCic" style="width:240px;max-width:100%"></select></label></div>
       <div style="display:flex;flex-wrap:wrap;gap:12px;margin:8px 0"><label style="display:flex;flex-direction:column;gap:4px">Entrada<input type="time" id="bH1"></label><label style="display:flex;flex-direction:column;gap:4px">Saída int.<input type="time" id="bH2"></label><label style="display:flex;flex-direction:column;gap:4px">Retorno<input type="time" id="bH3"></label><label style="display:flex;flex-direction:column;gap:4px">Saída<input type="time" id="bH4"></label></div>
       <div><button class="pri" type="button" id="bAp">Aplicar aos selecionados</button> <button type="button" id="bRef">Refazer a escala de quem já está alocado nos selecionados</button></div>
     </div>
@@ -199,12 +198,16 @@ h3{font-size:17px;margin:0 0 8px}
     </details>
     <div class="two">
       <div>
-        <h2>Ciclos de escala</h2>
+        <h2>Regimes de escala (ciclos)</h2>
         <p class="note">Clique nos dias para alternar trabalho (T), repouso (F) e, nos plantões, os turnos A e B. O dia 1 de todo ciclo é a segunda 14/12/2026. O dia inicial do empregado escolhe onde ele entra no ciclo: num ciclo de 28 dias, 1, 8, 15 e 22 escalonam as semanas; no plantão 4x2, 1, 3 e 5 formam as três duplas.</p>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="cNovo" placeholder="Código do novo ciclo"><input type="number" id="cTam" min="2" max="56" value="28" style="width:6em" aria-label="Dias no ciclo"><button id="cAdd">Criar ciclo</button></div>
       </div>
       <div id="cicList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px"></div>
     </div>
+  </section>
+
+  <section id="v-feriados" class="sec hide">
+    <p class="note">Cadastro dos feriados de cada base. Só as equipes de plantão 16h e plantão 8h têm escala no feriado (TF); as demais folgam (FE).</p>
     <div class="two">
       <form class="f" id="fFer">
         <h3>Feriados</h3>
@@ -218,29 +221,37 @@ h3{font-size:17px;margin:0 0 8px}
   </section>
 
   <section id="v-cadastro" class="sec hide">
-    <details id="dAloc" open style="margin-bottom:16px"><summary>Alocar colaboradores do cadastro na escala</summary>
-      <p class="note">Quem está no cadastro e ainda fora da escala entra com a escala do tipo de equipe (definida na aba anterior), com supervisor, coordenador e prefixo do cadastro.</p>
+    <details id="dAloc" open style="margin-bottom:16px"><summary>Colocar na escala os colaboradores do cadastro</summary>
+      <p class="note">Os colaboradores vêm do Gerenciador de Equipes (cadastro de Horas Extras). Quem ainda está fora da escala entra com o ciclo e o horário do tipo da equipe; administrativos entram pelo responsável.</p>
       <div class="row"><label>Base<select id="alBase"></select></label><label>Tipo<select id="alTipo"></select></label></div>
       <label>Buscar (nome, chapa ou equipe)<input id="alBusca" placeholder="ex.: MA-BCB-E001 ou Maria"></label>
       <p class="note" id="alNote" style="margin:6px 0"></p>
       <div><button class="pri" type="button" id="alTodos">Alocar todos do filtro</button> <span class="note" id="alMsg"></span></div>
       <div class="scroll" style="margin-top:8px"><table class="stack" id="alTab"></table></div>
     </details>
-    <details id="dConf" open style="margin-bottom:16px"><summary>Conferência com o cadastro de colaboradores</summary>
+    <details id="dFer" open style="margin-bottom:16px"><summary>Férias</summary>
+      <p class="note">Escolha o colaborador e o período. Nesses dias ele sai da escala (FER) e a contagem segue normal depois das férias.</p>
+      <div class="row"><label>Colaborador (chapa ou nome)<input id="fvEmp" list="fvList" placeholder="ex.: 10234 ou Maria" autocomplete="off"></label><label>Início<input type="date" id="fvIni"></label><label>Fim<input type="date" id="fvFim"></label></div>
+      <datalist id="fvList"></datalist>
+      <div><button class="pri" type="button" id="fvAdd">Lançar férias</button> <span class="note" id="fvMsg"></span></div>
+      <div class="scroll" style="margin-top:8px"><table class="stack" id="fvTab"></table></div>
+    </details>
+    <details id="dConf" style="margin-bottom:16px"><summary>Conferência com o cadastro de colaboradores</summary>
       <p class="note" id="cfNote"></p><div class="scroll"><table class="stack" id="cfTab"></table></div>
     </details>
     <div class="two">
       <div>
+      <details style="margin-bottom:12px"><summary>Cadastro rápido de equipe (exceções)</summary>
       <form class="f" id="fRap">
         <h3>Cadastro rápido de equipe</h3>
         <p class="note" style="margin:0">Escolha o tipo de equipe: o ciclo, o horário e o revezamento já vêm prontos. Matrícula e nome são opcionais.</p>
         <label>Tipo de equipe<select id="rTipo"></select></label>
         <div class="row"><label>Base<select id="rBase"></select></label><label>Nome da equipe<input id="rEq" placeholder="automático"></label></div>
-        <div class="row"><label>Pessoas<input type="number" id="rN" min="1" max="30" value="1"></label><label>Regime<select id="rReg"><option value="CC">Construção (geral)</option><option value="EQ">Equatorial (Cl. 10 §2)</option></select></label></div>
+        <div class="row"><label>Pessoas<input type="number" id="rN" min="1" max="30" value="1"></label></div>
         <label>Nomes (opcional, um por linha)<textarea id="rNomes" rows="3" style="width:100%" placeholder="João Pereira&#10;10234 Maria Souza F&#10;(matrícula na frente e F no fim são opcionais)"></textarea></label>
         <p class="note" id="rInfo" style="margin:0"></p>
         <div><button class="pri" type="submit">Cadastrar equipe</button> <span id="rMsg" class="note"></span></div>
-      </form>
+      </form></details>
       <details id="dEmp" style="margin-top:12px"><summary>Cadastro detalhado / editar um empregado</summary>
       <form class="f" id="fEmp">
         <h3 id="empTit">Empregado</h3>
@@ -248,11 +259,11 @@ h3{font-size:17px;margin:0 0 8px}
         <label>Nome<input id="eNome" required></label>
         <div class="row"><label>Base<select id="eBase"></select></label><label>Equipe<input id="eEq" placeholder="BAC-01" required></label></div>
         <label>Dias de trabalho (ciclo de 4 semanas)<select id="eCic"></select></label>
-        <div class="row"><label>Dia inicial no ciclo<input type="number" id="eDes" min="1" value="1"></label><label>Regime<select id="eReg"><option value="CC">Construção (geral)</option><option value="EQ">Equatorial (Cl. 10 §2)</option></select></label></div>
+        <div class="row"><label>Dia inicial no ciclo<input type="number" id="eDes" min="1" value="1"></label></div>
         <div class="row"><label>Entrada<input type="time" id="eH1" value="07:00"></label><label>Saída intervalo<input type="time" id="eH2" value="12:00"></label></div>
         <div class="row"><label>Retorno<input type="time" id="eH3" value="14:00"></label><label>Saída<input type="time" id="eH4" value="17:24"></label></div>
         <p class="note" id="eCalc" style="margin:0"></p>
-        <label>Horas a mais em dia de trabalho vão para<select id="eDest"><option value="pagar">Pagamento com 50%</option><option value="banco">Banco de horas</option></select></label>
+        
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit">Salvar</button><button type="button" id="eNovo">Novo</button><button type="button" id="eDel">Excluir</button></div>
         <details><summary>Importar vários (colar CSV)</summary>
           <p class="note">Uma linha por empregado: matrícula;nome;sexo;base;equipe;regime(CC/EQ);ciclo;dia inicial no ciclo (1 = primeiro dia);entrada;saída intervalo;retorno;saída;destino(pagar/banco). Do 9º campo em diante é opcional (padrão 07:00;12:00;14:00;17:24;pagar).</p>
@@ -472,31 +483,31 @@ function banco(e){
   const ref=ds(NH),saldo=Q.reduce((s,q)=>s+q.h,0)-deb,venc=Q.filter(q=>q.venc<ref).reduce((s,q)=>s+q.h,0),prox=Q.find(q=>q.venc>=ref);
   return{saldo,venc,prox}}
 function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,t=$('fBusca').value.trim().toLowerCase();
-  return S.emps.filter(e=>(!b||e.base===b)&&(!q||e.equipe===q)&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.equipe+x.nome).localeCompare(y.base+y.equipe+y.nome,'pt'))}
+  return S.emps.filter(e=>(!b||e.base===b)&&(!q||e.equipe===q)&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+y.equipe+'|'+y.nome,'pt'))}
 let EV=[];
 function render(){
   const R=rng(mes),E=filtered();EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
   const nv=EV.filter(o=>o.sev==='v').length,fo=EV.reduce((s,o)=>s+o.fo,0),h50=EV.reduce((s,o)=>s+o.he50,0),h100=EV.reduce((s,o)=>s+o.he100,0),bv=E.reduce((s,e)=>s+banco(e).venc,0);
-  $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0],[fx(h50),'horas extras 50%'],[fx(h100),'horas com 100%',h100>0],[fx(bv),'banco de horas vencido',bv>0]].map(([v,l,b])=>l==='com violação no mês'?`<button type="button" class="kpi${b?' bad':''}" data-vio style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-expanded="${vioAberto}"><b>${esc(v)}</b><span>${l} · ${vioAberto?'ocultar':'ver quais'}</span></button>`:`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0]].map(([v,l,b])=>l==='com violação no mês'?`<button type="button" class="kpi${b?' bad':''}" data-vio style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-expanded="${vioAberto}"><b>${esc(v)}</b><span>${l} · ${vioAberto?'ocultar':'ver quais'}</span></button>`:`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   vioView();
-  if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro'||view==='tipos')cadView();else if(view==='conf')cpView()}
+  if(view==='grade')grade(R,show);else if(view==='ponto')ptView(show);else if(view==='banco')bhView(E);else if(view==='cadastro'||view==='tipos'){cadView();fvView()}else if(view==='conf')cpView()}
 let vioAberto=false;
 function vioView(){const box=$('vioBox');box.classList.toggle('hide',!vioAberto);if(!vioAberto)return;
   const L=EV.filter(o=>o.sev==='v');
   box.innerHTML='<h3 style="margin:0 0 8px">Empregados com violação no mês ('+L.length+')</h3>'+(L.length?'<div class="scroll"><table class="stack"><thead><tr><th>Empregado</th><th>Base · Equipe</th><th>Tipo</th><th>Supervisor</th><th>Coordenador</th><th>Violações</th></tr></thead><tbody>'+L.map(o=>`<tr><td>${esc(o.e.mat)} · ${esc(o.e.nome)}</td><td>${esc(o.e.base)} · ${esc(o.e.equipe)}</td><td>${esc(String(o.e.tpe||'').toUpperCase())}</td><td>${esc(o.e.sup||'')}</td><td>${esc(o.e.coord||'')}</td><td>${o.al.filter(x=>x.sev==='v').map(x=>esc((x.quando?x.quando+' ':'')+x.txt)).join('<br>')}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">Nenhuma violação no filtro atual.</p>')}
-$('grid').addEventListener('click',ev=>{const g=ev.target.closest('[data-g]');if(g){const k=g.dataset.g;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);render()}});
+$('grid').addEventListener('click',ev=>{if(ev.target.closest('[data-ini]'))return;const g=ev.target.closest('[data-g]');if(g){const k=g.dataset.g;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);render()}});
 $('gExp').onclick=()=>{gKeys.forEach(k=>gOpen.add(k));render()};$('gRec').onclick=()=>{gOpen.clear();render()};
 $('kpis').addEventListener('click',ev=>{if(ev.target.closest('[data-vio]')){vioAberto=!vioAberto;render()}});
-let gOpen=new Set(),gKeys=[];
-function grpRow(k,L,op,days,R){const e0=L[0].e,tp=e0.tpe?String(e0.tpe).toUpperCase()+' · ':'',U=[...new Set(L.map(o=>o.e.ciclo))],uni=L.every(o=>days.every(n=>o.codes[n]===L[0].codes[n])),ns=L.filter(o=>o.sev==='v').length,na=L.filter(o=>o.sev==='a').length;
-  return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><b>${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)${e0.regime==='EQ'?' · Equat.':''}</small></td>`+days.map(n=>uni?`<td><span class="cell c-${esc(L[0].codes[n])}${n<R.a||n>R.b?' pre':''}" style="cursor:inherit">${esc(L[0].codes[n])}</span></td>`:'<td></td>').join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap"><span class="st ${ns?'v':na?'a':'o'}">${ns?ns+' c/ violação':na?na+' c/ atenção':'Conforme'}</span></td></tr>`}
+let gOpen=new Set(),gKeys=[];const gk=e=>e.base+' · '+(ehFolg(e.equipe)?'FOLGUISTA '+String(e.tpe||'').toUpperCase():e.equipe);
+function grpRow(k,L,op,days,R){const e0=L[0].e,gi=grupoEmp(e0),tp=e0.tpe?String(e0.tpe).toUpperCase()+' · ':'',U=[...new Set(L.map(o=>o.e.ciclo))],uni=L.every(o=>days.every(n=>o.codes[n]===L[0].codes[n])),ns=L.filter(o=>o.sev==='v').length,na=L.filter(o=>o.sev==='a').length;
+  return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><b>${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)</small><small>Início da contagem <input type="date" data-ini="${esc(gi)}" value="${esc(S.tp['ini|'+gi]?.ini||'')}" style="width:140px;min-height:0;padding:2px 4px"${gi?'':' disabled'}></small></td>`+days.map(n=>uni?`<td><span class="cell c-${esc(L[0].codes[n])}${n<R.a||n>R.b?' pre':''}" style="cursor:inherit">${esc(L[0].codes[n])}</span></td>`:'<td></td>').join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap"><span class="st ${ns?'v':na?'a':'o'}">${ns?ns+' c/ violação':na?na+' c/ atenção':'Conforme'}</span></td></tr>`}
 function grade(R,ev){
-  const GR=new Map();for(const o of ev){const k=o.e.base+' · '+o.e.equipe;(GR.get(k)||GR.set(k,[]).get(k)).push(o)}
+  const GR=new Map();for(const o of ev){const k=gk(o.e);(GR.get(k)||GR.set(k,[]).get(k)).push(o)}
   gKeys=[...GR.keys()];const forced=!!$('fBusca').value.trim()||$('fAl').checked;
   const days=[];for(let n=R.ma;n<=R.mb;n++)days.push(n);
   let h='<thead><tr><th class="nm" style="text-align:left">Empregado</th>'+days.map(n=>`<th class="${wd(n)===6?'dom':''}">${WDN[wd(n)]}<br>${+ds(n).slice(8)}</th>`).join('')+'<th class="n" style="padding:0 8px">Trab.</th><th class="n" style="padding:0 8px">Rep./mín.</th><th class="n" style="padding:0 8px">Dom.</th><th class="n" style="padding:0 8px">Seq.</th><th style="padding:0 8px">Situação</th></tr></thead><tbody>';
   let g='';
-  for(const o of ev){const e=o.e,k=e.base+' · '+e.equipe,op=forced||gOpen.has(k);if(k!==g){g=k;h+=grpRow(k,GR.get(k),op,days,R)}
+  for(const o of ev){const e=o.e,k=gk(e),op=forced||gOpen.has(k);if(k!==g){g=k;h+=grpRow(k,GR.get(k),op,days,R)}
     if(!op)continue;
     const H=hor(e);
     h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
@@ -553,12 +564,12 @@ function cpView(){
       for(const x of R){if(x.k==='falta')r.falta++;else if(x.k==='folga')r.folga++;else if(x.k==='atraso')r.atraso++;else if(x.k==='mais')r.mais+=x.h;else if(x.k==='menos')r.menos+=x.h}
       r.dias.push({n,R,P})}
     r.div=r.dias.length;T.n++;if(no)T.sem++;else if(r.div)T.div++;T.falta+=r.falta;T.folga+=r.folga;T.atraso+=r.atraso;T.mais+=r.mais;T.menos+=r.menos;L.push(r)}
-  $('cpKpis').innerHTML=[[T.n,'empregados conferidos'],[T.div,'com divergência',T.div>0],[T.falta,'faltas ou sem batida',T.falta>0],[T.folga,'dias trabalhados na folga',T.folga>0],[T.atraso,'atrasos ou saídas antecipadas'],[fx(T.mais),'horas a mais'],[fx(T.menos),'horas a menos'],[T.sem,'sem registro no banco de batidas',T.sem>0]].map(([v,l,bd])=>`<div class="kpi${bd?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
+  $('cpKpis').innerHTML=[[T.n,'empregados conferidos'],[T.div,'com divergência',T.div>0],[T.falta,'faltas ou sem batida',T.falta>0],[T.folga,'dias trabalhados na folga',T.folga>0],[T.atraso,'atrasos ou saídas antecipadas'],[T.sem,'sem registro no banco de batidas',T.sem>0]].map(([v,l,bd])=>`<div class="kpi${bd?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
   const so=$('cpSo').checked,R=L.filter(r=>!so||r.div||r.no).sort((x,y)=>(y.falta+y.folga)-(x.falta+x.folga)||y.div-x.div);
-  $('cpRes').innerHTML='<thead><tr><th>Empregado</th><th>Base · Equipe</th><th>Tipo</th><th class="n">Dias de trabalho previstos</th><th class="n">Faltas</th><th class="n">Trabalho na folga</th><th class="n">Atrasos / saídas</th><th class="n">Horas a mais</th><th class="n">Horas a menos</th><th>Situação</th></tr></thead><tbody>'+
+  $('cpRes').innerHTML='<thead><tr><th>Empregado</th><th>Base · Equipe</th><th>Tipo</th><th class="n">Dias de trabalho previstos</th><th class="n">Faltas</th><th class="n">Trabalho na folga</th><th class="n">Atrasos / saídas</th><th>Situação</th></tr></thead><tbody>'+
     (R.length?R.map(r=>{const e=r.e,st=r.no?'<span class="st a">sem registro no banco de batidas</span>':r.falta||r.folga?'<span class="st v">divergente</span>':r.div?'<span class="st a">pequenas diferenças</span>':'<span class="st o">conforme</span>';
-      return`<tr data-cp="${esc(e.mat)}" style="cursor:${r.div?'pointer':'default'}"><td>${esc(e.mat)} · ${esc(e.nome)}</td><td>${esc(e.base)} · ${esc(e.equipe)}</td><td>${esc(String(e.tpe||'').toUpperCase())}</td><td class="n">${r.prev}</td><td class="n">${r.falta||'–'}</td><td class="n">${r.folga||'–'}</td><td class="n">${r.atraso||'–'}</td><td class="n">${fx(r.mais)}</td><td class="n">${fx(r.menos)}</td><td>${st}</td></tr>`+
-      (cpAberto.has(e.mat)?`<tr><td colspan="10" style="background:rgba(255,255,255,.04)">${r.dias.map(d=>`<div style="padding:2px 0"><b>${WDN[wd(d.n)]} ${brs(d.n)}</b> · previsto ${esc(COD[previsto(e,d.n)]||previsto(e,d.n))} · batidas ${d.P.length?d.P.map(tt).join(' '):'nenhuma'} · ${d.R.map(x=>`<span class="st ${x.s}">${esc(x.t)}</span>`).join(' ')}</div>`).join('')}</td></tr>`:'')}).join(''):'<tr><td colspan="10" style="padding:20px">Nenhuma divergência neste mês para o filtro atual.</td></tr>')+'</tbody>'}
+      return`<tr data-cp="${esc(e.mat)}" style="cursor:${r.div?'pointer':'default'}"><td>${esc(e.mat)} · ${esc(e.nome)}</td><td>${esc(e.base)} · ${esc(e.equipe)}</td><td>${esc(String(e.tpe||'').toUpperCase())}</td><td class="n">${r.prev}</td><td class="n">${r.falta||'–'}</td><td class="n">${r.folga||'–'}</td><td class="n">${r.atraso||'–'}</td><td>${st}</td></tr>`+
+      (cpAberto.has(e.mat)?`<tr><td colspan="8" style="background:rgba(255,255,255,.04)">${r.dias.map(d=>`<div style="padding:2px 0"><b>${WDN[wd(d.n)]} ${brs(d.n)}</b> · previsto ${esc(COD[previsto(e,d.n)]||previsto(e,d.n))} · batidas ${d.P.length?d.P.map(tt).join(' '):'nenhuma'} · ${d.R.map(x=>`<span class="st ${x.s}">${esc(x.t)}</span>`).join(' ')}</div>`).join('')}</td></tr>`:'')}).join(''):'<tr><td colspan="8" style="padding:20px">Nenhuma divergência neste mês para o filtro atual.</td></tr>')+'</tbody>'}
 const cpAberto=new Set();
 const mesExt=ym=>['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+ym.slice(5)-1]+'/'+ym.slice(0,4);
 $('cpMes').onchange=()=>cpView();$('cpSo').onchange=cpView;
@@ -610,7 +621,7 @@ async function connect(){
   const tm=setTimeout(()=>banner('Ainda conectando à base de dados; os números podem estar incompletos.'),10000);
   let n=0;const done=()=>{if(++n>=5){clearTimeout(tm);if($('conn').textContent.startsWith('Ainda'))banner('')}};
   const sub=(col,fn)=>{let f=0;db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,v:d.data()})));if(!s.metadata.fromCache&&!f++)done();opts();render()},err=>{done();banner('Falha ao ler '+col+': '+(err&&err.code||''))})};
-  sub('emps',L=>{S.emps=L.map(x=>x.v).filter(v=>v&&v.mat).map(v=>({...v,equipe:String(v.equipe||'').toUpperCase()}))});
+  sub('emps',L=>{S.emps=L.map(x=>x.v).filter(v=>v&&v.mat).map(v=>({...v,regime:'CC',equipe:String(v.equipe||'').toUpperCase()}))});
   sub('tp',L=>{S.tp=L.find(x=>x.id==='cfg')?.v?.t||{}});
   sub('cic',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.p&&v.p.length>=1&&v.p.length<=56);S.cic=v.length?v:DEFC.map(c=>({...c}))});
   sub('fer',L=>{const v=L.map(x=>x.v).filter(v=>v&&v.data);S.fer=v.length?v:DEFF.map(f=>({...f}))});
@@ -652,10 +663,10 @@ $('cfTab').addEventListener('click',ev=>{const b=ev.target.closest('[data-cf]');
   const base=BASES.find(x=>nrm(x.replace(/^spot /i,''))===nrm(c.base_nome))||BASES.find(x=>nrm(x).startsWith(nrm(c.base_nome))||nrm(c.base_nome).startsWith(nrm(x)))||e.base;
   saveEmp({...e,nome:c.nome,base});render()});
 /* ---------- UI ---------- */
-const VIEWS=['tipos','cadastro','grade','regras','conf','ponto','banco'];
+const VIEWS=['tipos','feriados','cadastro','grade','regras','conf','ponto','banco'];
 function setView(){const h=(location.hash||'#tipos').slice(1);view=VIEWS.includes(h)?h:'tipos';
   for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
-  document.querySelector('.bar').style.display=['tipos','regras'].includes(view)?'none':'';$('kpis').style.display=['tipos','regras','conf'].includes(view)?'none':'';$('fMes').closest('label').style.display=view==='conf'?'none':'';$('fHoje').closest('label').style.display=view==='conf'?'none':'';
+  document.querySelector('.bar').style.display=['tipos','feriados','cadastro','regras'].includes(view)?'none':'';$('kpis').style.display=['tipos','feriados','cadastro','regras','conf'].includes(view)?'none':'';$('fMes').closest('label').style.display=view==='conf'?'none':'';$('fHoje').closest('label').style.display=view==='conf'?'none':'';
   for(const a of $('tabs').querySelectorAll('a'))a.classList.toggle('on',a.getAttribute('href')==='#'+view);render()}
 function pop(mat,n){const e=empOf(mat);if(!e)return;const o=EV.find(x=>x.e.mat===mat),d=o&&o.D[n],s=ds(n),b=base(e,n),c=d?d.c:b,aj=S.aj[mat]?.[s];
   const P=$('pop');P.classList.remove('hide');
@@ -671,7 +682,7 @@ function pop(mat,n){const e=empOf(mat);if(!e)return;const o=EV.find(x=>x.e.mat==
   $('pSv').onclick=()=>{const l=$('pPt').value.split(/[\s;,]+/).map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>x.padStart(5,'0'));const cur=(S.pt[mat]?.[s]||[]).join(' ');if(l.join(' ')!==cur)savePt(mat,s,l);const em=$('pEm').checked;if(em!==!!(aj&&aj.em))saveAj(mat,s,{...(aj||{}),em,t:aj?.t||Date.now()});else render();close()};
   if($('pRm'))$('pRm').onclick=()=>{saveAj(mat,s,aj&&aj.em?{em:true}:null);close()};
   P.querySelectorAll('[data-k]').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.k,em=$('pEm').checked;saveAj(mat,s,k===b?(em?{em}:null):{c:k,t:Date.now(),em});close()})}
-function empForm(e){editEmp=e?e.mat:null;$('empTit').textContent=e?'Editar empregado':'Novo empregado';$('eMat').value=e?.mat||'';$('eMat').disabled=!!e;$('eNome').value=e?.nome||'';$('eSexo').value=e?.sexo||'M';$('eBase').value=e?.base||BASES[0];$('eEq').value=e?.equipe||'';$('eReg').value=e?.regime||'CC';$('eDes').value=String(e?offOf(e)+1:1);$('eCic').value=e?.ciclo||S.cic[0]?.id||'';$('eH1').value=e?.h1||'07:00';$('eH2').value=e?.h2||'12:00';$('eH3').value=e?.h3||'14:00';$('eH4').value=e?.h4||'17:24';$('eDest').value=e?.dest||'pagar';$('eDel').textContent='Excluir';delete $('eDel').dataset.c;calcH()}
+function empForm(e){editEmp=e?e.mat:null;$('empTit').textContent=e?'Editar empregado':'Novo empregado';$('eMat').value=e?.mat||'';$('eMat').disabled=!!e;$('eNome').value=e?.nome||'';$('eSexo').value=e?.sexo||'M';$('eBase').value=e?.base||BASES[0];$('eEq').value=e?.equipe||'';$('eDes').value=String(e?offOf(e)+1:1);$('eCic').value=e?.ciclo||S.cic[0]?.id||'';$('eH1').value=e?.h1||'07:00';$('eH2').value=e?.h2||'12:00';$('eH3').value=e?.h3||'14:00';$('eH4').value=e?.h4||'17:24';$('eDel').textContent='Excluir';delete $('eDel').dataset.c;calcH()}
 const TIPOS=[
  {id:'com',nome:'Comercial seg a sex (Ligação Nova Multi, Corte e Religação, Seemoney, Plantão moto)',sg:'COM',ciclo:'5x2-SD',n:1,off:[0],h:['07:00','12:00','14:00','17:24']},
  {id:'emg',nome:'Comercial com acionamento emergencial (Construção, linha viva, poda, TAT)',sg:'CON',ciclo:'5x2-SD',n:1,off:[0],h:['07:00','12:00','14:00','17:24']},
@@ -680,16 +691,19 @@ const TIPOS=[
 /* ---------- Escala por tipo de equipe e alocação dos colaboradores do cadastro ---------- */
 const OFFS={'PL16-4x2':[0,0,2,2,4,4],'PL8-2x1':[0,1,2]};
 const PRES=()=>({com:TIPOS[0],emg:TIPOS[1],p16:TIPOS[2],p8:TIPOS[3]});
-const PADRAO={'emerg 16h':['p16','EQ'],'emerg 8h':['p8','EQ'],'construcao':['emg'],'construcao leve':['emg'],'linha viva':['emg'],'poda':['emg'],'tat':['emg']};
+const PADRAO={'emerg 16h':['p16'],'emerg 8h':['p8'],'construcao':['emg'],'construcao leve':['emg'],'linha viva':['emg'],'poda':['emg'],'tat':['emg']};
 const tkey=t=>nrm(t).replace(/ /g,'_')||'sem_tipo';
-const tipoDe=c=>/^folguista/i.test(c.equipe||'')?'Folguista':(c.tipo||'');
-function cfgTipo(t){const s=S.tp[tkey(t)];if(s&&s.ciclo)return s;const[p,r]=PADRAO[nrm(t)]||['com'],P=PRES()[p];return{ciclo:P.ciclo,regime:r||'CC',h1:P.h[0],h2:P.h[1],h3:P.h[2],h4:P.h[3],dest:'pagar',pad:true}}
+const ehFolg=eq=>/^folguista/i.test(eq||''),tipoDe=c=>c.tipo||'';
+function cfgTipo(t){const s=S.tp[tkey(t)];if(s&&s.ciclo)return{...s,regime:'CC'};const[p]=PADRAO[nrm(t)]||['com'],P=PRES()[p];return{ciclo:P.ciclo,regime:'CC',h1:P.h[0],h2:P.h[1],h3:P.h[2],h4:P.h[3],dest:'pagar',pad:true}}
 function baseDe(c){const n=nrm(c.base_nome);if(!n)return BASES[0];const b=BASES.find(x=>nrm(x.replace(/^spot /i,''))===n)||BASES.find(x=>{const y=nrm(x.replace(/^spot /i,''));return y.startsWith(n)||n.startsWith(y)});if(b)return b;BASES.push(c.base_nome);return c.base_nome}
-const grupoDe=c=>(c.base||'')+'|'+String(c.equipe||'').toUpperCase().replace(/[MT]$/,'');
+const grupoDe=c=>(c.base||'')+'|'+(ehFolg(c.equipe)?'FOLGUISTA '+String(c.tipo||'').toUpperCase():String(c.equipe||'').toUpperCase().replace(/[MT]$/,''));
 function tiposCad(){const s=new Set();for(const c of CAD.values()){if(c.ativo===false)continue;const t=tipoDe(c);if(t)s.add(t)}return[...s].sort((a,b)=>a.localeCompare(b,'pt'))}
-function montaEmp(c,old){const t=tipoDe(c),f=cfgTipo(t),offs=OFFS[f.ciclo]||[0];
+/* Início da escala por equipe: a equipe começa o dia 1 do ciclo na data escolhida (padrão: a âncora, segunda 14/12/2026) */
+const iniKey=c=>'ini|'+grupoDe(c),iniEq=c=>S.tp[iniKey(c)]?.ini||'';
+function offIni(ciclo,ini){const L=(S.cic.find(x=>x.id===ciclo)||{p:[0]}).p.length;if(!ini)return 0;return(((-(dn(ini)-dn(ANC)))%L)+L)%L}
+function montaEmp(c,old){const t=tipoDe(c),f=cfgTipo(t),offs=OFFS[f.ciclo]||[0],L0=(S.cic.find(x=>x.id===f.ciclo)||{p:[0]}).p.length,oi=offIni(f.ciclo,iniEq(c));
   const g=[...CAD.values()].filter(x=>x.ativo!==false&&tipoDe(x)===t&&grupoDe(x)===grupoDe(c)).sort((a,b)=>(a.equipe||'').localeCompare(b.equipe||'')||a.chapa.localeCompare(b.chapa)),i=Math.max(0,g.findIndex(x=>x.chapa===c.chapa));
-  return{...(old||{}),mat:c.chapa,nome:c.nome,sexo:old?.sexo||c.sexo||'M',base:baseDe(c),equipe:String(c.equipe||'Sem equipe').toUpperCase(),tpe:t,sup:c.supervisor||'',coord:c.coordenador||'',regime:f.regime,ciclo:f.ciclo,off:offs[i%offs.length],h1:f.h1,h2:f.h2,h3:f.h3,h4:f.h4,dest:f.dest||'pagar',ex:false}}
+  return{...(old||{}),mat:c.chapa,nome:c.nome,sexo:old?.sexo||c.sexo||'M',base:baseDe(c),equipe:String(c.equipe||'Sem equipe').toUpperCase(),tpe:t,sup:c.supervisor||'',coord:c.coordenador||'',regime:'CC',ciclo:f.ciclo,off:(offs[i%offs.length]+oi)%L0,h1:f.h1,h2:f.h2,h3:f.h3,h4:f.h4,dest:f.dest||'pagar',ex:false}}
 async function gravaLote(L){if(!db||!L.length)return;await w('emps/lote',()=>db.lote('emps',L.map(e=>({id:sid(e.mat),data:e}))))}
 function pendentes(){if(!CAD)return[];const have=new Set(S.emps.map(e=>chp(e.mat))),b=$('alBase').value,t=$('alTipo').value,q=nrm($('alBusca').value);
   return[...CAD.values()].filter(c=>c.ativo!==false&&tipoDe(c)&&!have.has(chp(c.chapa))&&(!b||baseDe(c)===b)&&(!t||tipoDe(c)===t)&&(!q||nrm(c.nome+' '+c.chapa+' '+(c.equipe||'')).includes(q)))}
@@ -699,8 +713,8 @@ function tpView(){
   const tipos=tiposCad(),fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
   const act=[...CAD.values()].filter(c=>c.ativo!==false),U=t=>String(t).toUpperCase();
   const cicOpt=(sel,vazio)=>(vazio?'<option value="">(manter)</option>':'')+S.cic.map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}${vazio?'':` title="${esc(c.nome)}"`}>${vazio?esc(c.id)+' · '+esc(c.nome):esc(c.id)}</option>`).join('');
-  $('tpTab').innerHTML='<thead><tr><th><input type="checkbox" style="min-height:0;width:18px;height:18px" id="tpAll" aria-label="Selecionar todos"></th><th>Tipo de equipe</th><th class="n">No cadastro</th><th class="n">Na escala</th><th>Ciclo</th><th>Regime</th><th>Entrada</th><th>Saída int.</th><th>Retorno</th><th>Saída</th><th>Horas a mais</th><th></th></tr></thead><tbody>'+tipos.map(t=>{const f=cfgTipo(t),k=tkey(t),n=act.filter(c=>tipoDe(c)===t).length,a=S.emps.filter(e=>e.tpe===t).length,i=fl=>`<td><input type="time" data-k="${esc(k)}" data-t="${esc(t)}" data-f="${fl}" value="${esc(f[fl])}" style="width:92px"${f.ciclo.startsWith('PL16')?' disabled title="Plantão 16h usa os turnos do ciclo"':''}></td>`;
-    return`<tr><td><input type="checkbox" style="min-height:0;width:18px;height:18px" data-sel="${esc(t)}"${tpSel.has(t)?' checked':''} aria-label="Selecionar ${esc(U(t))}"></td><td>${esc(U(t))}${f.pad?' <span class="note">(padrão)</span>':''}</td><td class="n">${n}</td><td class="n">${a}</td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="ciclo" style="width:118px" title="${esc((S.cic.find(c=>c.id===f.ciclo)||{}).nome||'')}">${cicOpt(f.ciclo)}</select></td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="regime" style="width:118px"><option value="CC"${f.regime==='CC'?' selected':''}>Construção</option><option value="EQ"${f.regime==='EQ'?' selected':''}>Equatorial</option></select></td>${i('h1')}${i('h2')}${i('h3')}${i('h4')}<td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="dest" style="width:108px"><option value="pagar"${f.dest!=='banco'?' selected':''}>Pagar 50%</option><option value="banco"${f.dest==='banco'?' selected':''}>Banco</option></select></td><td>${a?`<button class="lnk" data-ap="${esc(t)}">Aplicar aos ${a} da escala</button>`:''}</td></tr>`}).join('')+'</tbody>';
+  $('tpTab').innerHTML='<thead><tr><th><input type="checkbox" style="min-height:0;width:18px;height:18px" id="tpAll" aria-label="Selecionar todos"></th><th>Tipo de equipe</th><th class="n">No cadastro</th><th class="n">Na escala</th><th>Escala de folga (ciclo)</th><th>Entrada</th><th>Saída int.</th><th>Retorno</th><th>Saída</th><th></th></tr></thead><tbody>'+tipos.map(t=>{const f=cfgTipo(t),k=tkey(t),n=act.filter(c=>tipoDe(c)===t).length,a=S.emps.filter(e=>e.tpe===t).length,i=fl=>`<td><input type="time" data-k="${esc(k)}" data-t="${esc(t)}" data-f="${fl}" value="${esc(f[fl])}" style="width:92px"${f.ciclo.startsWith('PL16')?' disabled title="Plantão 16h usa os turnos do ciclo"':''}></td>`;
+    return`<tr><td><input type="checkbox" style="min-height:0;width:18px;height:18px" data-sel="${esc(t)}"${tpSel.has(t)?' checked':''} aria-label="Selecionar ${esc(U(t))}"></td><td>${esc(U(t))}${f.pad?' <span class="note">(padrão)</span>':''}</td><td class="n">${n}</td><td class="n">${a}</td><td><select data-k="${esc(k)}" data-t="${esc(t)}" data-f="ciclo" style="width:118px" title="${esc((S.cic.find(c=>c.id===f.ciclo)||{}).nome||'')}">${cicOpt(f.ciclo)}</select></td>${i('h1')}${i('h2')}${i('h3')}${i('h4')}<td>${a?`<button class="lnk" data-ap="${esc(t)}">Aplicar aos ${a} da escala</button>`:''}</td></tr>`}).join('')+'</tbody>';
   const all=$('tpAll');all.checked=tipos.length>0&&tipos.every(t=>tpSel.has(t));
   const bc=$('bCic').value;$('bCic').innerHTML=cicOpt('',true);$('bCic').value=bc;$('bN').textContent=tpSel.size?tpSel.size+' tipo(s) selecionado(s)':'Marque os tipos na tabela para alterar vários de uma vez.';
   $('tpLeg').innerHTML='<b>Legenda dos ciclos:</b> '+S.cic.map(c=>`<b>${esc(c.id)}</b> = ${esc(c.nome)}`).join(' · ')+'.<br><b>Siglas:</b> SD = sábado e domingo de repouso · SEG = domingo e segunda de repouso · DS = descanso · SS = cobre o domingo · ROD = domingo livre em rodízio (1 vez a cada 4 semanas) · QZ = domingo livre quinzenal · 5x2, 4x2, 2x1 = dias de trabalho x dias de folga · PL16 / PL8 = plantão de 16h / de 8h · 6S = ciclo de 6 semanas.';
@@ -709,6 +723,26 @@ function tpView(){
   const P=pendentes();
   $('alNote').innerHTML=`<b>${P.length}</b> colaborador(es) do cadastro ainda fora da escala neste filtro.`+(P.length>80?' Mostrando os 80 primeiros.':'');
   $('alTab').innerHTML=P.length?'<thead><tr><th>Chapa</th><th>Nome</th><th>Base · Equipe</th><th>Tipo</th><th>Escala</th><th></th></tr></thead><tbody>'+P.slice(0,80).map(c=>{const f=cfgTipo(tipoDe(c));return`<tr><td>${esc(c.chapa)}</td><td>${esc(c.nome)}</td><td>${esc(baseDe(c))} · ${esc(String(c.equipe||'sem equipe').toUpperCase())}</td><td>${esc(U(tipoDe(c)))}</td><td>${esc(f.ciclo)}</td><td><button class="lnk" data-al="${esc(c.chapa)}">Alocar</button></td></tr>`}).join('')+'</tbody>':''}
+const grupoEmp=e=>{const c=CAD&&CAD.get(chp(e.mat));return c?grupoDe(c):''};
+async function eqGrava(chaves,ini){
+  if(!CAD)return;const o={};for(const k0 of chaves){const k='ini|'+k0,v={ini:ini||''};S.tp[k]=v;o[k]=v}
+  if(!Object.keys(o).length)return;await w('tp/ini',()=>up('tp/cfg',{t:o}));
+  const L=[];for(const e of S.emps){const c=CAD.get(chp(e.mat));if(c&&o['ini|'+grupoDe(c)]){const n=montaEmp(c,e);L.push(n);saveLocal(n)}}
+  await gravaLote(L);opts();render();tpView();return L.length}
+$('grid').addEventListener('change',ev=>{const i=ev.target.closest('[data-ini]');if(i)eqGrava([i.dataset.ini],i.value)});
+/* Férias: o colaborador sai da escala no período (código FER) */
+function feriasRuns(){const out=[];for(const[mat,m]of Object.entries(S.aj)){const d=Object.keys(m).filter(k=>m[k]&&m[k].c==='FER').sort();let r=null;
+  for(const k of d){if(r&&dn(k)===dn(r.fim)+1)r.fim=k;else{r={mat,ini:k,fim:k};out.push(r)}}}return out}
+function fvView(){if(!$('fvTab'))return;const R=feriasRuns().map(r=>({...r,e:empOf(r.mat)})).sort((a,b)=>a.ini.localeCompare(b.ini)||String(a.e?.nome).localeCompare(String(b.e?.nome)));
+  $('fvTab').innerHTML=R.length?'<thead><tr><th>Colaborador</th><th>Equipe</th><th>Início</th><th>Fim</th><th class="n">Dias</th><th></th></tr></thead><tbody>'+R.map(r=>`<tr><td>${esc(r.mat)} · ${esc(r.e?.nome||'')}</td><td>${esc(r.e?.equipe||'')}</td><td>${br(r.ini)}</td><td>${br(r.fim)}</td><td class="n">${dn(r.fim)-dn(r.ini)+1}</td><td><button class="lnk" data-fv="${esc(r.mat)}|${r.ini}|${r.fim}">Remover</button></td></tr>`).join('')+'</tbody>':''}
+$('fvEmp').addEventListener('input',()=>{const q=nrm($('fvEmp').value);$('fvList').innerHTML=q.length<2?'':S.emps.filter(e=>nrm(e.nome+' '+e.mat).includes(q)).slice(0,30).map(e=>`<option value="${esc(e.mat+' · '+e.nome)}">`).join('')});
+function fvAplica(mat,ini,fim,tira){const m={};for(let n=dn(ini);n<=dn(fim);n++){const s=ds(n);if(tira){if(S.aj[mat]?.[s]?.c==='FER'){m[s]=null;delete S.aj[mat][s]}}else{m[s]={c:'FER',t:Date.now()};(S.aj[mat]=S.aj[mat]||{})[s]=m[s]}}
+  if(Object.keys(m).length)w('aj/'+mat,()=>up('aj/'+mat,{m}));render();fvView()}
+$('fvAdd').onclick=()=>{const mat=$('fvEmp').value.split(' · ')[0].trim(),e=empOf(mat),i=$('fvIni').value,f=$('fvFim').value,M=$('fvMsg');
+  if(!e){M.textContent='Escolha o colaborador na lista.';return}if(!i||!f||f<i){M.textContent='Informe o início e o fim (o fim não pode ser antes do início).';return}
+  if(dn(f)-dn(i)>59){M.textContent='Período de mais de 60 dias: lance em partes.';return}
+  fvAplica(mat,i,f,false);M.textContent='Férias lançadas para '+e.nome+' de '+br(i)+' a '+br(f)+'.'};
+$('fvTab').addEventListener('click',ev=>{const b=ev.target.closest('[data-fv]');if(!b)return;const[m,i,f]=b.dataset.fv.split('|');fvAplica(m,i,f,true)});
 const tpSel=new Set();
 function rTipoOpts(tipos){const el=$('rTipo'),v=el.value;if(el.dataset.cad===String(tipos.length))return;el.dataset.cad=String(tipos.length);
   el.innerHTML=tipos.map(t=>`<option value="tp:${esc(t)}">${esc(String(t).toUpperCase())}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v;rTipoCh()}
@@ -720,7 +754,7 @@ $('tpTab').addEventListener('click',async ev=>{const b=ev.target.closest('[data-
 function saveLocal(e){const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e)}
 async function aloca(L){const E=L.map(c=>montaEmp(c));E.forEach(saveLocal);await gravaLote(E);opts();render();tpView();return E.length}
 $('bAp').addEventListener('click',()=>{if(!tpSel.size)return;const ch={};
-  for(const[id,f]of[['bCic','ciclo'],['bReg','regime'],['bH1','h1'],['bH2','h2'],['bH3','h3'],['bH4','h4'],['bDest','dest']]){const v=$(id).value;if(v)ch[f]=v}
+  for(const[id,f]of[['bCic','ciclo'],['bH1','h1'],['bH2','h2'],['bH3','h3'],['bH4','h4']]){const v=$(id).value;if(v)ch[f]=v}
   if(!Object.keys(ch).length){$('bN').textContent='Escolha ao menos um campo para alterar.';return}
   const o={};for(const t of tpSel){const f={...cfgTipo(t),...ch};delete f.pad;S.tp[tkey(t)]=f;o[tkey(t)]=f}
   w('tp/lote',()=>up('tp/cfg',{t:o}));$('bN').textContent=tpSel.size+' tipo(s) alterado(s). Use "Aplicar aos da escala" para refazer quem já foi alocado.';tpView()});
@@ -733,7 +767,7 @@ for(const id of['alBase','alTipo'])$(id).addEventListener('change',tpView);$('al
 const tipoOf=()=>{const v=$('rTipo').value;if(v.startsWith('tp:')&&CAD){const tp=v.slice(3),f=cfgTipo(tp),o=OFFS[f.ciclo]||[0];return{id:v,tpe:tp,nome:tp,sg:nrm(tp).replace(/[^a-z0-9]/g,'').slice(0,3).toUpperCase()||'EQP',ciclo:f.ciclo,reg:f.regime,n:o.length>1?o.length:1,off:o,h:[f.h1,f.h2,f.h3,f.h4],dest:f.dest}}return TIPOS.find(t=>t.id===v)||TIPOS[0]};
 function rInfo(){const t=tipoOf(),n=Math.max(1,+$('rN').value||1),c=S.cic.find(x=>x.id===t.ciclo);
   $('rInfo').innerHTML=`Ciclo <b>${esc(t.ciclo)}</b>${c?' ('+esc(c.nome)+')':' <span class="st v">ciclo não cadastrado</span>'} · horário ${t.ciclo.startsWith('PL16')?'pelos turnos do ciclo':t.h[0]+'–'+t.h[1]+' / '+t.h[2]+'–'+t.h[3]} · `+(t.n>1?(n%t.n?`<span class="st a">${n} pessoas: com ${t.n} em ${t.n} a escala fecha a cobertura diária</span>`:`${n} pessoas em revezamento (${n/t.n} grupo(s) de ${t.n})`):`${n} pessoa(s), mesma escala`)}
-function rTipoCh(){const t=tipoOf();$('rN').value=t.n;if(t.reg)$('rReg').value=t.reg;rInfo()}
+function rTipoCh(){const t=tipoOf();$('rN').value=t.n;rInfo()}
 function nextMat(){let m=30000;for(const e of S.emps){const v=+e.mat;if(Number.isFinite(v)&&v>=m&&v<90000000)m=v}return m+1}
 function rSave(ev){ev.preventDefault();const t=tipoOf(),n=Math.min(30,Math.max(1,+$('rN').value||1)),b=$('rBase').value;
   const lines=$('rNomes').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -743,15 +777,15 @@ function rSave(ev){ev.preventDefault();const t=tipoOf(),n=Math.min(30,Math.max(1
     const mm=l.match(/^(\d{3,})\s+(.*)$/);if(mm){m=mm[1];l=mm[2]}
     const fx=l.match(/^(.*?)\s+([FfMm])$/);if(fx){l=fx[1];sx=fx[2].toUpperCase()}
     if(!m){while(empOf(String(mat)))mat++;m=String(mat++)}
-    const e={mat:m,nome:l||('Empregado '+(i+1)+' '+eq),sexo:sx,base:b,equipe:eq,regime:$('rReg').value,ciclo:t.ciclo,off:t.off[i%t.off.length],h1:t.h[0],h2:t.h[1],h3:t.h[2],h4:t.h[3],dest:t.dest||'pagar',ex:false,tipo:t.id,tpe:t.tpe};
+    const e={mat:m,nome:l||('Empregado '+(i+1)+' '+eq),sexo:sx,base:b,equipe:eq,regime:'CC',ciclo:t.ciclo,off:t.off[i%t.off.length],h1:t.h[0],h2:t.h[1],h3:t.h[2],h4:t.h[3],dest:t.dest||'pagar',ex:false,tipo:t.id,tpe:t.tpe};
     saveEmp(e);out.push(e)}
   opts();render();$('rNomes').value='';$('rEq').value='';
   $('rMsg').textContent=out.length+' empregado(s) cadastrado(s) na equipe '+eq+' (matrícula'+(out.length>1?'s ':' ')+out.map(e=>e.mat).join(', ')+'). Veja na aba Escala do mês.'}
 function calcH(){const f={h1:$('eH1').value,h2:$('eH2').value,h3:$('eH3').value,h4:$('eH4').value,ciclo:$('eCic').value},H=hor(f),cs=cicStats(f),wk=cs?cs.wk:5*H.pm/60;
   $('eCalc').innerHTML=`Jornada de <b>${hm(H.pm/60)}</b> por dia, intervalo de ${hm(H.int/60)}, <b>${hm(wk)}</b> por semana`+(H.pm>540?' · <span class="st v">acima de 9h por dia</span>':'')+(wk>42.01?' · <span class="st v">acima de 42h semanais</span>':'')+(H.int<60&&H.pm>360?' · <span class="st v">intervalo menor que 1h</span>':'')}
 function csv(){const R=rng(mes),days=[];for(let n=R.ma;n<=R.mb;n++)days.push(n);
-  const L=[['Matricula','Nome','Sexo','Base','Equipe','Regime','Ciclo',...days.map(brs),'Trabalhados','Repousos','Minimo','Domingos','MaxSeq','HE50_h','HE100_h','Feriado_h','Alertas'].join(';')];
-  for(const o of EV){const e=o.e;L.push([e.mat,e.nome,e.sexo,e.base,e.equipe,e.regime,e.ciclo,...days.map(n=>o.codes[n]),o.trab,o.rep,o.min,o.dom,o.seq,...[o.he50,o.he100,o.hfer].map(x=>x.toFixed(2).replace('.',',')),o.al.filter(x=>x.sev!=='i').map(x=>x.quando+' '+x.txt).join(' | ')].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'))}
+  const L=[['Matricula','Nome','Sexo','Base','Equipe','Regime','Ciclo',...days.map(brs),'Trabalhados','Repousos','Minimo','Domingos','MaxSeq','Alertas'].join(';')];
+  for(const o of EV){const e=o.e;L.push([e.mat,e.nome,e.sexo,e.base,e.equipe,e.regime,e.ciclo,...days.map(n=>o.codes[n]),o.trab,o.rep,o.min,o.dom,o.seq,o.al.filter(x=>x.sev!=='i').map(x=>x.quando+' '+x.txt).join(' | ')].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';'))}
   return'﻿'+L.join('\r\n')}
 function parseDate(t){t=t.trim();let m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return m[3]+'-'+p2(m[2])+'-'+p2(m[1]);m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+'-'+m[2]+'-'+m[3]:null}
 async function importPt(text){const G={};let bad=0,n=0;
@@ -778,7 +812,7 @@ $('bhClose').onclick=()=>{const items={};let n=0;for(const o of EV)for(const[d,h
   S.bh[mes]={...(S.bh[mes]||{}),...items};render();w('bh/'+mes,()=>up('bh/'+mes,{items}));$('bhMsg').textContent=n+' dias lançados no banco.'};
 $('bhLan').addEventListener('click',ev=>{const id=ev.target.dataset.bhrm;if(!id)return;for(const[m,o]of Object.entries(S.bh))if(o&&o[id]){o[id]=null;w('bh/'+m,()=>up('bh/'+m,{items:{[id]:null}}))}render()});
 for(const id of['eH1','eH2','eH3','eH4','eCic'])$(id).addEventListener('input',calcH);
-$('fEmp').onsubmit=ev=>{ev.preventDefault();const mat=(editEmp||$('eMat').value.trim()).replace(/[^\w.-]/g,'');if(!mat)return;const old=empOf(mat);saveEmp({...old,mat,nome:$('eNome').value.trim(),sexo:$('eSexo').value,base:$('eBase').value,equipe:$('eEq').value.trim(),regime:$('eReg').value,ciclo:$('eCic').value,off:Math.max(0,(+$('eDes').value||1)-1),h1:$('eH1').value,h2:$('eH2').value,h3:$('eH3').value,h4:$('eH4').value,dest:$('eDest').value,ex:old?.ex||false});opts();render();empForm(null)};
+$('fEmp').onsubmit=ev=>{ev.preventDefault();const mat=(editEmp||$('eMat').value.trim()).replace(/[^\w.-]/g,'');if(!mat)return;const old=empOf(mat);saveEmp({...old,mat,nome:$('eNome').value.trim(),sexo:$('eSexo').value,base:$('eBase').value,equipe:$('eEq').value.trim(),regime:'CC',ciclo:$('eCic').value,off:Math.max(0,(+$('eDes').value||1)-1),h1:$('eH1').value,h2:$('eH2').value,h3:$('eH3').value,h4:$('eH4').value,dest:old?.dest||'pagar',ex:old?.ex||false});opts();render();empForm(null)};
 $('eNovo').onclick=()=>empForm(null);
 $('rTipo').innerHTML=TIPOS.map(t=>`<option value="${t.id}">${esc(t.nome)}</option>`).join('');$('rTipo').onchange=rTipoCh;$('rN').oninput=rInfo;$('fRap').onsubmit=rSave;
 $('eDel').onclick=()=>{const b=$('eDel');if(!editEmp)return;if(b.dataset.c){delEmp(editEmp);opts();render();empForm(null)}else{b.dataset.c=1;b.textContent='Confirmar exclusão'}};

@@ -3033,21 +3033,6 @@ html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a
 /* cores dos gráficos mantidas como antes */
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) .spk circle{fill:#711424}
 </style>
-<style id="lat-cores">
-/* 08/12/2026: Pontos de atenção com cor pela gravidade (vermelho = corrigir cadastro, laranja = acompanhar, vinho = custo parado) e etiqueta escrita, para não depender só da cor */
-body.area-financeiro:not(.area-gerencial) #main .lat-i{--lc:#6D0F22;--lt:#FBF3F5;--lb:#EBD5DB;background:var(--lt)!important;border:1px solid var(--lb)!important;transition:border-color .15s ease,transform .15s ease}
-body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-av{--lc:#C2410C;--lt:#FFF6EE;--lb:#F6D9C0}
-body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-co{--lc:#B3122A;--lt:#FFF2F3;--lb:#F3CDD2}
-body.area-financeiro:not(.area-gerencial) #main .lat-i>b{color:var(--lc)!important;font-weight:700}
-body.area-financeiro:not(.area-gerencial) #main .lat-i:hover{border-color:var(--lc)!important;transform:translateY(-1px)}
-body.area-financeiro:not(.area-gerencial) #main .lat-i:focus-visible{outline:2px solid var(--lc);outline-offset:2px}
-body.area-financeiro:not(.area-gerencial) #main .lat-g{display:table;margin:0 0 4px;padding:1px 8px;border-radius:999px;background:var(--lc);color:#fff;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.01em;vertical-align:1px}
-html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-i{--lc:#E8A0B0;--lt:rgba(232,160,176,.08);--lb:rgba(232,160,176,.25)}
-html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-av{--lc:#F5B27A;--lt:rgba(245,178,122,.08);--lb:rgba(245,178,122,.28)}
-html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-co{--lc:#F28B95;--lt:rgba(242,139,149,.09);--lb:rgba(242,139,149,.3)}
-html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-g{color:#1b1b1d}
-@media (prefers-reduced-motion:reduce){body.area-financeiro:not(.area-gerencial) #main .lat-i{transition:none}body.area-financeiro:not(.area-gerencial) #main .lat-i:hover{transform:none}}
-</style>
 <style id="fin-cliques-css">
 /* Financeiro (07/12/2026): cartões e gráficos clicáveis — só visual do clique */
 body.area-financeiro:not(.area-gerencial) #main .fc-go{cursor:pointer}
@@ -4073,17 +4058,17 @@ PG['loc-ger']=()=>{const C=lCalc(),I=C.I.filter(i=>!LG.b||i.b===LG.b),at=I.filte
   const sub=at.map(i=>{const c=m=>{const v=(i.cons||{})[m]||[0,0];return (+v[0]||0)+(+v[1]||0)},h=ms.slice(0,-1).map(c).filter(v=>v>0),md=h.length>=3?sm(h)/h.length:0,u=c(ref);return {i,md,u,p:md?u/md-1:0}}).filter(x=>x.md&&x.u>x.md*1.5).sort((a,b)=>b.p-a.p);
   const dsM=aljLinhas(1).filter(x=>x.distr&&x.n&&(!LG.b||x.e.b===LG.b)),solT=LG.b?0:sm(ms.map(m=>C.soltos.reduce((s,g)=>s+(g.m[m]||[]).filter(p=>p[1]).reduce((x,p)=>x+p[0],0),0))),semDia=(VV.falta||[]).filter(x=>!LG.b||(x.i&&x.i.b===LG.b)).length;
   const leg='<div class="lhg-lg"><span><i class="lhg-al"></i>Aluguel pago</span><span><i class="lhg-en"></i>Energia</span><span><i class="lhg-ag"></i>Água</span></div>';
-  const atn=[[ct90.length,N(ct90.length),'contratos vencem em até 90 dias',ct90.slice().sort((a,b)=>a.dias-b.dias).slice(0,4).map(r=>r.i.im+' ('+r.dias+' dias)').join(', '),'fin-venc','av'],
-    [sub.length,N(sub.length),'imóveis com luz e água mais de 50% acima da média em '+mr,sub.slice(0,4).map(x=>x.i.im+' (+'+Math.round(x.p*100)+'%)').join(', '),'loc-energia','av'],
-    [na.vz,N(na.vz),'alojamentos sem morador','o aluguel continua sendo pago','loc-alojp','cu'],
-    [na.parado,Rk(na.parado),'por mês de aluguel parado em vagas livres','estimativa: aluguel ÷ vagas × vagas livres','loc-alojp','cu'],
+  const atn=[[ct90.length,N(ct90.length),'contratos vencem em até 90 dias',ct90.slice().sort((a,b)=>a.dias-b.dias).slice(0,4).map(r=>r.i.im+' ('+r.dias+' dias)').join(', '),'fin-venc'],
+    [sub.length,N(sub.length),'imóveis com luz e água mais de 50% acima da média em '+mr,sub.slice(0,4).map(x=>x.i.im+' (+'+Math.round(x.p*100)+'%)').join(', '),'loc-energia'],
+    [na.vz,N(na.vz),'alojamentos sem morador','o aluguel continua sendo pago','loc-alojp'],
+    [na.parado,Rk(na.parado),'por mês de aluguel parado em vagas livres','estimativa: aluguel ÷ vagas × vagas livres','loc-alojp'],
     /* avisos de cadastro (04/12/2026): só mostram, ninguém corrige sozinho */
-    [dsM.length,N(dsM.length),'alojamento'+(dsM.length===1?'':'s')+' em imóvel distratado ainda com moradores',dsM.slice(0,4).map(x=>x.e.end||x.a.id).join(', ')+' · mude os moradores de casa ou dê a saída · não entram nos painéis','loc-aloj','co'],
-    [solT,Rk(solT),'de aluguel pago sem imóvel identificado no ano','locadores do Contas a Pagar que não estão ligados a um imóvel · ligue em Operação → Aluguel → A conferir','loc-aluguel','co']].filter(x=>x[0]>0);
+    [dsM.length,N(dsM.length),'alojamento'+(dsM.length===1?'':'s')+' em imóvel distratado ainda com moradores',dsM.slice(0,4).map(x=>x.e.end||x.a.id).join(', ')+' · mude os moradores de casa ou dê a saída · não entram nos painéis','loc-aloj'],
+    [solT,Rk(solT),'de aluguel pago sem imóvel identificado no ano','locadores do Contas a Pagar que não estão ligados a um imóvel · ligue em Operação → Aluguel → A conferir','loc-aluguel']].filter(x=>x[0]>0);
   return lPainelTop('loc-ger','Os números que a coordenação precisa: quanto se gasta, onde e o que pede atenção · até '+mr)+
    '<div class="lh-bases"><span>Base:</span>'+[['','Todas']].concat(bs.sort((a,b)=>lbn(a).localeCompare(lbn(b))).map(b=>[b,lbn(b)])).map(([b,t])=>'<button type="button" class="tidtag'+(LG.b===b?' on':'')+'" data-lgb="'+b+'">'+t+'</button>').join('')+'</div>'+kpis+
    '<div class="xg2">'+panel('Gasto da locação mês a mês','aluguel pago (Contas a Pagar) + energia e água (planilha de locação)',lGrafAno(ms,al,en,ag,'Passe o mouse (ou toque) numa barra para ver os valores do mês.'))+
-    panel('Pontos de atenção','o que pode virar gasto ou problema',atn.length?'<div class="lat">'+atn.map(([,v,t,s,p,g])=>'<button type="button" class="lat-i'+(g?' lat-'+g:'')+'" data-lgo="'+p+'|"><b>'+v+'</b><span>'+(g?'<em class="lat-g">'+({av:'Acompanhar',cu:'Custo parado',co:'Corrigir cadastro'})[g]+'</em>':'')+t+'<small>'+esc(s)+'</small></span></button>').join('')+'</div>':'<div class="empty">Nada pedindo atenção agora.</div>')+'</div>'+vBloco(LG.b)+
+    panel('Pontos de atenção','o que pode virar gasto ou problema',atn.length?'<div class="lat">'+atn.map(([,v,t,s,p])=>'<button type="button" class="lat-i" data-lgo="'+p+'|"><b>'+v+'</b><span>'+t+'<small>'+esc(s)+'</small></span></button>').join('')+'</div>':'<div class="empty">Nada pedindo atenção agora.</div>')+'</div>'+vBloco(LG.b)+
    '<div class="xg2">'+panel('Onde se gasta · por base','no ano · clique numa base para filtrar',leg+lHB(porB,mxB))+panel('Maiores gastos por imóvel','no ano · clique para ver o histórico do imóvel',leg+lHB(porI,mxI))+'</div>'+
    '<p class="tnota">Aluguel = pago com baixa no Contas a Pagar; energia e água = valores da planilha de locação (a Contas a Pagar não separa por base). Para lançar, conferir e pagar, use a visão <b>Operação</b>.</p>'};
 /* ===== Alojamentos (Controle de Locação): vagas, moradores e aluguel; o imóvel e o aluguel vêm do cadastro de imóveis ===== */
