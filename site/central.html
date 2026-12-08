@@ -3033,6 +3033,70 @@ html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) #main a
 /* cores dos gráficos mantidas como antes */
 html:not([data-tema="escuro"]) body.area-financeiro:not(.area-gerencial) .spk circle{fill:#711424}
 </style>
+<style id="lat-cores">
+/* 08/12/2026: Pontos de atenção com cor pela gravidade (vermelho = corrigir cadastro, laranja = acompanhar, vinho = custo parado) e etiqueta escrita, para não depender só da cor */
+body.area-financeiro:not(.area-gerencial) #main .lat-i{--lc:#6D0F22;--lt:#FBF3F5;--lb:#EBD5DB;background:var(--lt)!important;border:1px solid var(--lb)!important;transition:border-color .15s ease,transform .15s ease}
+body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-av{--lc:#C2410C;--lt:#FFF6EE;--lb:#F6D9C0}
+body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-co{--lc:#B3122A;--lt:#FFF2F3;--lb:#F3CDD2}
+body.area-financeiro:not(.area-gerencial) #main .lat-i>b{color:var(--lc)!important;font-weight:700}
+body.area-financeiro:not(.area-gerencial) #main .lat-i:hover{border-color:var(--lc)!important;transform:translateY(-1px)}
+body.area-financeiro:not(.area-gerencial) #main .lat-i:focus-visible{outline:2px solid var(--lc);outline-offset:2px}
+body.area-financeiro:not(.area-gerencial) #main .lat-g{display:table;margin:0 0 4px;padding:1px 8px;border-radius:999px;background:var(--lc);color:#fff;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.01em;vertical-align:1px}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-i{--lc:#E8A0B0;--lt:rgba(232,160,176,.08);--lb:rgba(232,160,176,.25)}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-av{--lc:#F5B27A;--lt:rgba(245,178,122,.08);--lb:rgba(245,178,122,.28)}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-i.lat-co{--lc:#F28B95;--lt:rgba(242,139,149,.09);--lb:rgba(242,139,149,.3)}
+html[data-tema="escuro"] body.area-financeiro:not(.area-gerencial) #main .lat-g{color:#1b1b1d}
+@media (prefers-reduced-motion:reduce){body.area-financeiro:not(.area-gerencial) #main .lat-i{transition:none}body.area-financeiro:not(.area-gerencial) #main .lat-i:hover{transform:none}}
+</style>
+<style id="fc-unir-css">
+/* 08/12/2026: Fale Conosco em uma tela só (botões Painel / Atendimentos) e indicadores clicáveis */
+.fcnav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:20px 0 18px}
+.fcnav .fctabs{margin:0}
+.fcvis{display:flex;gap:6px;flex-wrap:wrap;background:var(--surface,#fff);border-radius:18px;padding:6px;box-shadow:0 1px 2px rgba(60,10,20,.05),0 8px 22px rgba(60,10,20,.07)}
+.fcvis button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 14px 9px 10px;border-radius:13px;min-width:250px;color:var(--fg,#2a2224);transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.fcvis button:hover{background:rgba(141,29,49,.07)}
+.fcvis button:focus-visible{outline:2px solid #8d1d31;outline-offset:2px}
+.fcvis-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(141,29,49,.1);color:#8d1d31;flex:none}
+.fcvis-ic .ico{width:20px;height:20px}
+.fcvis-t{display:flex;flex-direction:column;line-height:1.25;min-width:0;flex:1}
+.fcvis-t b{font-size:15px;font-weight:700}
+.fcvis-t small{font-size:12px;color:var(--muted,#7a7072)}
+.fcvis em{font-style:normal;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(141,29,49,.1);color:#6d0f22;white-space:nowrap}
+.fcvis em.rd{background:#fdeceb;color:#b3261e}
+.fcvis em.ok{background:#e8f4e4;color:#2a7a1f}
+.fcvis button.on{background:linear-gradient(135deg,#8d1d31 0%,#6d0f22 100%);color:#fff;box-shadow:0 6px 16px rgba(109,15,34,.28)}
+.fcvis button.on .fcvis-ic{background:rgba(255,255,255,.16);color:#fff}
+.fcvis button.on .fcvis-t small{color:rgba(255,255,255,.82)}
+.fcvis button.on em{background:rgba(255,255,255,.2);color:#fff}
+/* os 5 cartões de situação levam à lista daquela situação */
+.fcsit-i[data-fcvai]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.fcsit-i[data-fcvai]:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(90,15,28,.14)}
+.fcsit-i[data-fcvai]:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.fcsit-i[data-fcvai]::after{content:"Ver atendimentos \2192";position:relative;margin-top:8px;font-size:12px;font-weight:700;color:var(--c);opacity:.7;transition:opacity .18s ease}
+.fcsit-i[data-fcvai]:hover::after{opacity:1}
+.fcsit-i.on{box-shadow:0 0 0 2px var(--c),0 12px 26px rgba(90,15,28,.12)}
+.fcsit-i.on::after{content:"Mostrando na lista \00B7 clique para tirar";opacity:1}
+/* faixa do topo e números da fila */
+.fcs-i[data-fcvai2]{cursor:pointer;border-radius:12px;transition:background .15s ease}
+.fcs-i[data-fcvai2]:hover{background:rgba(141,29,49,.07)}
+section.upbi .fchero>div[data-fcvai]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+section.upbi .fchero>div[data-fcvai]:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(90,15,28,.12)}
+/* atendimentos pendentes e próximos de vencer abrem o atendimento */
+#main .fcpend>div[data-fcedita],#main .fcf-pv>div[data-fcedita]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+#main .fcpend>div[data-fcedita]:hover,#main .fcf-pv>div[data-fcedita]:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(90,15,28,.12)}
+#main tr.fcrow{cursor:pointer}
+#main tr.fcrow:hover td{background:rgba(141,29,49,.045)}
+/* botão "ver os atendimentos deste filtro" no painel */
+.fcver{position:sticky;bottom:18px;z-index:5;display:flex;justify-content:flex-end;padding-right:74px;pointer-events:none;margin-top:10px}
+.fcver button{all:unset;pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border-radius:999px;background:linear-gradient(135deg,#8d1d31 0%,#6d0f22 100%);color:#fff;font-size:14px;font-weight:700;box-shadow:0 10px 26px rgba(109,15,34,.35);transition:transform .18s ease}
+.fcver button:hover{transform:translateY(-2px)}
+.fcver button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.fcver b{background:rgba(255,255,255,.22);padding:1px 9px;border-radius:999px}
+/* a fila não repete os 5 cartões de situação (já estão no topo) */
+section.upbi[data-fctab=fila] .fcstp .fcst3{display:none}
+@media (max-width:700px){.fcvis{width:100%}.fcvis button{min-width:0;flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.fcsit-i[data-fcvai],.fchero>div,#main .fcpend>div,#main .fcf-pv>div,.fcver button{transition:none!important;transform:none!important}}
+</style>
 <style id="fin-cliques-css">
 /* Financeiro (07/12/2026): cartões e gráficos clicáveis — só visual do clique */
 body.area-financeiro:not(.area-gerencial) #main .fc-go{cursor:pointer}
@@ -3317,8 +3381,8 @@ const PAGINAS=[
  {id:'pat-nc',nm:'Não conformidades',sub:'Não conformes e não encontrados',ic:'alerta',g:'Patrimônio'},
  {id:'pat-bens',nm:'Bens e responsáveis',sub:'Cadastro, locais e movimentações',ic:'user',g:'Patrimônio'},
  {id:'pat-banco',nm:'Banco do patrimônio',sub:'Inventário e cadastro completos',ic:'lista',g:'Patrimônio'},
- {id:'fc-painel',nm:'Painel do Fale Conosco',sub:'Atendimentos, assuntos e alcance',ic:'chat',g:'Fale Conosco'},
- {id:'fc-lista',nm:'Atendimentos',sub:'Pergunta, resolução e status',ic:'lista',g:'Fale Conosco'},
+ {id:'fc-painel',nm:'Painel do Fale Conosco',sub:'Pendentes, atendimentos e análises',ic:'chat',g:'Fale Conosco'},
+ {id:'fc-lista',nm:'Atendimentos',sub:'Pergunta, resolução e status',ic:'lista',g:'Fale Conosco',hide:1,pai:'fc-painel'},
  {id:'fc-novo',nm:'Registrar atendimento',sub:'Lançar e editar atendimentos',ic:'mais',g:'Fale Conosco'},
  {id:'fc-site',nm:'Perguntas do site',get sub(){const n=typeof fcsNovas==='function'?fcsNovas():0;return n?n+' nova(s) para responder':'Enviadas pelos colaboradores'},ic:'chat',g:'Fale Conosco'},
  {id:'fc-faq',nm:'Dúvidas e link do site',sub:'Perguntas frequentes, link e QR Code',ic:'lista',g:'Fale Conosco'},
@@ -4058,17 +4122,17 @@ PG['loc-ger']=()=>{const C=lCalc(),I=C.I.filter(i=>!LG.b||i.b===LG.b),at=I.filte
   const sub=at.map(i=>{const c=m=>{const v=(i.cons||{})[m]||[0,0];return (+v[0]||0)+(+v[1]||0)},h=ms.slice(0,-1).map(c).filter(v=>v>0),md=h.length>=3?sm(h)/h.length:0,u=c(ref);return {i,md,u,p:md?u/md-1:0}}).filter(x=>x.md&&x.u>x.md*1.5).sort((a,b)=>b.p-a.p);
   const dsM=aljLinhas(1).filter(x=>x.distr&&x.n&&(!LG.b||x.e.b===LG.b)),solT=LG.b?0:sm(ms.map(m=>C.soltos.reduce((s,g)=>s+(g.m[m]||[]).filter(p=>p[1]).reduce((x,p)=>x+p[0],0),0))),semDia=(VV.falta||[]).filter(x=>!LG.b||(x.i&&x.i.b===LG.b)).length;
   const leg='<div class="lhg-lg"><span><i class="lhg-al"></i>Aluguel pago</span><span><i class="lhg-en"></i>Energia</span><span><i class="lhg-ag"></i>Água</span></div>';
-  const atn=[[ct90.length,N(ct90.length),'contratos vencem em até 90 dias',ct90.slice().sort((a,b)=>a.dias-b.dias).slice(0,4).map(r=>r.i.im+' ('+r.dias+' dias)').join(', '),'fin-venc'],
-    [sub.length,N(sub.length),'imóveis com luz e água mais de 50% acima da média em '+mr,sub.slice(0,4).map(x=>x.i.im+' (+'+Math.round(x.p*100)+'%)').join(', '),'loc-energia'],
-    [na.vz,N(na.vz),'alojamentos sem morador','o aluguel continua sendo pago','loc-alojp'],
-    [na.parado,Rk(na.parado),'por mês de aluguel parado em vagas livres','estimativa: aluguel ÷ vagas × vagas livres','loc-alojp'],
+  const atn=[[ct90.length,N(ct90.length),'contratos vencem em até 90 dias',ct90.slice().sort((a,b)=>a.dias-b.dias).slice(0,4).map(r=>r.i.im+' ('+r.dias+' dias)').join(', '),'fin-venc','av'],
+    [sub.length,N(sub.length),'imóveis com luz e água mais de 50% acima da média em '+mr,sub.slice(0,4).map(x=>x.i.im+' (+'+Math.round(x.p*100)+'%)').join(', '),'loc-energia','av'],
+    [na.vz,N(na.vz),'alojamentos sem morador','o aluguel continua sendo pago','loc-alojp','cu'],
+    [na.parado,Rk(na.parado),'por mês de aluguel parado em vagas livres','estimativa: aluguel ÷ vagas × vagas livres','loc-alojp','cu'],
     /* avisos de cadastro (04/12/2026): só mostram, ninguém corrige sozinho */
-    [dsM.length,N(dsM.length),'alojamento'+(dsM.length===1?'':'s')+' em imóvel distratado ainda com moradores',dsM.slice(0,4).map(x=>x.e.end||x.a.id).join(', ')+' · mude os moradores de casa ou dê a saída · não entram nos painéis','loc-aloj'],
-    [solT,Rk(solT),'de aluguel pago sem imóvel identificado no ano','locadores do Contas a Pagar que não estão ligados a um imóvel · ligue em Operação → Aluguel → A conferir','loc-aluguel']].filter(x=>x[0]>0);
+    [dsM.length,N(dsM.length),'alojamento'+(dsM.length===1?'':'s')+' em imóvel distratado ainda com moradores',dsM.slice(0,4).map(x=>x.e.end||x.a.id).join(', ')+' · mude os moradores de casa ou dê a saída · não entram nos painéis','loc-aloj','co'],
+    [solT,Rk(solT),'de aluguel pago sem imóvel identificado no ano','locadores do Contas a Pagar que não estão ligados a um imóvel · ligue em Operação → Aluguel → A conferir','loc-aluguel','co']].filter(x=>x[0]>0);
   return lPainelTop('loc-ger','Os números que a coordenação precisa: quanto se gasta, onde e o que pede atenção · até '+mr)+
    '<div class="lh-bases"><span>Base:</span>'+[['','Todas']].concat(bs.sort((a,b)=>lbn(a).localeCompare(lbn(b))).map(b=>[b,lbn(b)])).map(([b,t])=>'<button type="button" class="tidtag'+(LG.b===b?' on':'')+'" data-lgb="'+b+'">'+t+'</button>').join('')+'</div>'+kpis+
    '<div class="xg2">'+panel('Gasto da locação mês a mês','aluguel pago (Contas a Pagar) + energia e água (planilha de locação)',lGrafAno(ms,al,en,ag,'Passe o mouse (ou toque) numa barra para ver os valores do mês.'))+
-    panel('Pontos de atenção','o que pode virar gasto ou problema',atn.length?'<div class="lat">'+atn.map(([,v,t,s,p])=>'<button type="button" class="lat-i" data-lgo="'+p+'|"><b>'+v+'</b><span>'+t+'<small>'+esc(s)+'</small></span></button>').join('')+'</div>':'<div class="empty">Nada pedindo atenção agora.</div>')+'</div>'+vBloco(LG.b)+
+    panel('Pontos de atenção','o que pode virar gasto ou problema',atn.length?'<div class="lat">'+atn.map(([,v,t,s,p,g])=>'<button type="button" class="lat-i'+(g?' lat-'+g:'')+'" data-lgo="'+p+'|"><b>'+v+'</b><span>'+(g?'<em class="lat-g">'+({av:'Acompanhar',cu:'Custo parado',co:'Corrigir cadastro'})[g]+'</em>':'')+t+'<small>'+esc(s)+'</small></span></button>').join('')+'</div>':'<div class="empty">Nada pedindo atenção agora.</div>')+'</div>'+vBloco(LG.b)+
    '<div class="xg2">'+panel('Onde se gasta · por base','no ano · clique numa base para filtrar',leg+lHB(porB,mxB))+panel('Maiores gastos por imóvel','no ano · clique para ver o histórico do imóvel',leg+lHB(porI,mxI))+'</div>'+
    '<p class="tnota">Aluguel = pago com baixa no Contas a Pagar; energia e água = valores da planilha de locação (a Contas a Pagar não separa por base). Para lançar, conferir e pagar, use a visão <b>Operação</b>.</p>'};
 /* ===== Alojamentos (Controle de Locação): vagas, moradores e aluguel; o imóvel e o aluguel vêm do cadastro de imóveis ===== */
@@ -8348,6 +8412,76 @@ async function caPartes(pre,n){const out=[];for(let i=0;i<n;i+=8)out.push(...awa
 .rq-h td.rq-d{color:#1d6b3a}
 :root[data-tema="escuro"] .rq-h td.rq-a{color:#f29bb2}:root[data-tema="escuro"] .rq-h td.rq-d{color:#8fd6a6}
 </style>
+<script id="fc-unir">
+/* 08/12/2026: Fale Conosco em uma tela só. Botões Painel / Atendimentos; o painel abre na fila (pendentes);
+   cartões e indicadores levam aos atendimentos com um clique. Nenhuma conta, regra ou dado muda. */
+(function(){
+if(typeof PG==='undefined'||!PG['fc-painel']||typeof render!=='function')return;
+const H=()=>(location.hash||'').slice(1)||((typeof pag==='function'&&pag())||{}).id||'';
+const ehFC=h=>h==='fc-painel'||h==='fc-lista';
+const SEC=()=>document.querySelector('#main > section');
+let ANT='',ROLAR=false;
+const rolar=()=>{const n=document.querySelector('#main .fcnav');if(!n)return;const y=n.getBoundingClientRect().top+window.scrollY-76;window.scrollTo({top:Math.max(0,y),behavior:(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth'})};
+const vaiLista=(st,extra)=>{FF.st=st||'';if(extra)Object.assign(FF,extra);ROLAR=true;if(H()==='fc-lista')render();else location.hash='fc-lista'};
+const filtros=()=>['m','b','co','as','ar','sv','fn'].filter(k=>FF[k]);
+function fcUnir(){
+  const h=H();if(!ehFC(h))return;const s=SEC();if(!s)return;const ban=s.querySelector(':scope > .fcban');if(!ban)return;
+  const a=fcRows('st'),pn=a.filter(x=>fcAberto(x.st)).length,at=a.filter(x=>fcAberto(x.st)&&fcTmCls(x)==='crit').length;
+  /* 1. botões Painel / Atendimentos (logo depois dos cartões de situação) */
+  let nav=s.querySelector(':scope > .fcnav');
+  if(!nav){nav=document.createElement('div');nav.className='fcnav';nav.innerHTML='<nav class="fcvis" aria-label="Visão do Fale Conosco"></nav>'}
+  const ref=s.querySelector(':scope > .fcsit')||s.querySelector(':scope > .fcstrip')||ban;
+  if(nav.previousElementSibling!==ref)ref.after(nav);
+  const vis=nav.querySelector('.fcvis'),key=h+'|'+pn+'|'+at+'|'+a.length;
+  if(vis.dataset.k!==key){vis.dataset.k=key;
+    const bt=(id,ic,t,sub,badge,cls)=>'<button type="button" data-fcvis="'+id+'" class="'+(h===id?'on':'')+'"'+(h===id?' aria-current="page"':'')+'><span class="fcvis-ic">'+ico(ic)+'</span><span class="fcvis-t"><b>'+t+'</b><small>'+sub+'</small></span><em class="'+cls+'">'+badge+'</em></button>';
+    vis.innerHTML=bt('fc-painel','painel','Painel','pendentes, gestão e análises',pn?N(pn)+' pendente'+(pn>1?'s':''):'tudo em dia',at?'rd':pn?'':'ok')+
+      bt('fc-lista','lista','Atendimentos','lista completa, busca e Excel',N(a.length)+' no filtro','')}
+  const tabs=s.querySelector(':scope > .fctabs');if(tabs&&h==='fc-painel')nav.appendChild(tabs);
+  /* 2. cartões de situação: levam à lista daquela situação */
+  s.querySelectorAll(':scope > .fcsit .fcsit-i').forEach((c,i)=>{const x=FC_SIT[i];if(!x)return;c.dataset.fcvai=x.k;c.setAttribute('role','button');c.tabIndex=0;c.title='Ver os atendimentos: '+x.t;c.classList.toggle('on',h==='fc-lista'&&FF.st===x.k)});
+  /* 3. faixa do topo */
+  const it=s.querySelectorAll(':scope > .fcstrip .fcs-i');
+  ['lista','lista','lista','alcance','assunto','base'].forEach((k,i)=>{const e=it[i];if(!e)return;e.dataset.fcvai2=k;e.setAttribute('role','button');e.tabIndex=0;e.title=k==='alcance'?'Ver o alcance por base nas Análises':k==='assunto'?'Ver os atendimentos deste assunto':k==='base'?'Ver os atendimentos desta base':'Ver os atendimentos'});
+  if(h==='fc-painel'){
+    /* 4. números da fila */
+    const hv=['PEND','PEND','PEND','site','G:FIM'];s.querySelectorAll('.fcstp .fchero > div').forEach((d,i)=>{if(!hv[i])return;d.dataset.fcvai=hv[i];d.setAttribute('role','button');d.tabIndex=0;d.title=hv[i]==='site'?'Abrir as perguntas do site':'Ver estes atendimentos na lista'});
+    /* 5. pendentes e próximos de vencer abrem o atendimento */
+    s.querySelectorAll('.fcpend > div').forEach(d=>{const b=d.querySelector('[data-fcedita]');if(b&&!d.dataset.fcedita){d.dataset.fcedita=b.dataset.fcedita;d.title='Abrir atendimento'}});
+    const pv=s.querySelectorAll('.fcf-pv > div');if(pv.length){const lim=r=>FC_LIM[fcNormSt(r.st)]||[3,7];const L=a.filter(r=>fcAberto(r.st)&&fcTmCls(r)!=='crit').map(r=>({r,f:lim(r)[1]-fcDiasSt(r)})).sort((x,y)=>x.f-y.f).slice(0,6);
+      pv.forEach((d,i)=>{const x=L[i];if(x&&!d.dataset.fcedita&&d.querySelector('b')&&d.querySelector('b').textContent===x.r.nm){d.dataset.fcedita=x.r.id;d.title='Abrir atendimento'}})}
+    /* 6. o mesmo gráfico "Funções que mais procuram" aparecia duas vezes: fica só o colorido da Visão gráfica */
+    [...s.querySelectorAll('.panel')].forEach(p=>{const t=p.querySelector(':scope > .phd h3');if(t&&t.textContent==='Funções que mais procuram'&&!p.closest('.fcviz'))p.style.display='none'});
+    /* 7. com filtro escolhido no painel: botão para ver esses atendimentos */
+    let fv=s.querySelector(':scope > .fcver');const fs=filtros();
+    if(fs.length){const n=fcRows().length;if(!fv){fv=document.createElement('div');fv.className='fcver';s.appendChild(fv)}else if(fv!==s.lastElementChild)s.appendChild(fv);
+      const k2=n+'|'+fs.map(k=>FF[k]).join('|');if(fv.dataset.k!==k2){fv.dataset.k=k2;fv.innerHTML='<button type="button" data-fcverlista>Ver os atendimentos deste filtro <b>'+N(n)+'</b> \u2192</button>'}}
+    else if(fv)fv.remove();
+  }else{
+    /* 8. lista: a linha inteira abre o atendimento */
+    s.querySelectorAll('td.fced-td [data-fcedita]').forEach(b=>{const tr=b.closest('tr');if(tr&&!tr.dataset.fcedita){tr.dataset.fcedita=b.dataset.fcedita;tr.classList.add('fcrow');tr.title='Abrir atendimento'}});
+  }
+}
+const _r=render;render=function(){const h=H();if(h==='fc-painel'&&!ehFC(ANT))FC_TAB='fila';if(h==='fc-lista'&&ANT==='fc-painel')ROLAR=true;ANT=h;
+  const r=_r.apply(this,arguments);try{fcUnir()}catch(e){console.error('fc-unir',e)}
+  setTimeout(()=>{try{fcUnir()}catch(e){}},0);setTimeout(()=>{try{fcUnir()}catch(e){}if(ROLAR&&H()==='fc-lista'){ROLAR=false;rolar()}},280);return r};
+function clique(e){const t=e.target;if(!t||!t.closest||!t.closest('#main'))return;const h=H();if(!ehFC(h))return;
+  const v=t.closest('[data-fcvis]');if(v){e.preventDefault();e.stopPropagation();const id=v.dataset.fcvis;if(id===h)return;if(id==='fc-painel'){FF.st='';FF.q='';FC_TAB='fila'}else ROLAR=true;location.hash=id;return}
+  if(t.closest('[data-fcverlista]')){e.preventDefault();e.stopPropagation();vaiLista(FF.st);return}
+  const c=t.closest('.fcsit-i[data-fcvai]');if(c){e.preventDefault();e.stopPropagation();const k=c.dataset.fcvai;vaiLista(h==='fc-lista'&&FF.st===k?'':k);return}
+  const f=t.closest('.fcs-i[data-fcvai2]');if(f){e.preventDefault();e.stopPropagation();const k=f.dataset.fcvai2,txt=((f.querySelector('b')||{}).textContent||'').trim();
+    if(k==='alcance'){FC_TAB='analises';if(h==='fc-painel')render();else location.hash='fc-painel';setTimeout(()=>{const p=[...document.querySelectorAll('#main .panel')].find(p=>(p.querySelector('h3')||{}).textContent==='Por base');if(p)p.scrollIntoView({behavior:'smooth',block:'center'})},350);return}
+    if(k==='assunto'&&txt&&txt!=='–'){vaiLista('',{as:txt});return}
+    if(k==='base'&&txt&&txt!=='–'){const cod=Object.keys(FCB).find(b=>FCB[b]===txt)||txt;vaiLista('',{b:cod});return}
+    vaiLista('');return}
+  const hr=t.closest('.fchero > div[data-fcvai]');if(hr){e.preventDefault();e.stopPropagation();if(hr.dataset.fcvai==='site'){location.hash='fc-site';return}vaiLista(hr.dataset.fcvai);return}
+  if(h==='fc-painel'){const st=t.closest('[data-fcst]');if(st){e.preventDefault();e.stopPropagation();vaiLista(st.dataset.fcst);return}}
+  const tr=t.closest('tr.fcrow');if(tr&&!t.closest('button,a,input,select,textarea')&&window.getSelection&&String(window.getSelection())===''){const b=tr.querySelector('[data-fcedita]');if(b){e.preventDefault();e.stopPropagation();b.click()}}
+}
+document.addEventListener('click',clique,true);
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;if(!t||!t.matches||!t.matches('.fcsit-i[data-fcvai],.fcs-i[data-fcvai2],.fchero > div[data-fcvai],.fcpend > div[data-fcedita]'))return;e.preventDefault();t.click()});
+})();
+</script>
 <script id="registro-quem">
 (()=>{
   // Registro de quem lançou ou alterou cada nota (hlan) e cada imóvel (loc_imv). Só para quem pode editar (gestor/admin); o servidor confere também.
