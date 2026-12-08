@@ -104,7 +104,9 @@ h3{font-size:17px;margin:0 0 8px}
 .cyc .cell{width:34px;margin:0}
 .rules li{margin-bottom:8px}
 .hide{display:none!important}
-#colFil{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;align-items:end}#colFil label{display:flex;flex-direction:column;gap:4px;min-width:0}#colFil select,#colFil input{width:100%;min-height:36px}#colBox input[type=checkbox]{min-height:0;width:16px;height:16px;margin:0;padding:0}#colBox td,#colBox th{vertical-align:middle}
+#colFil{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;align-items:end}#colFil label{display:flex;flex-direction:column;gap:4px;min-width:0}#colFil select,#colFil input{width:100%;min-height:36px}#colFil .msw,#colFil .ms{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}#colFil .ms>summary{text-transform:none!important;letter-spacing:0!important;font-weight:400!important;font-size:14px!important;color:var(--ink)!important;padding:6px 10px!important;border:1px solid var(--line)!important;background:var(--bg)!important}#colFil .ms>summary.on{border-color:var(--accent)!important;font-weight:700!important}
+#colFil .msw{display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}#colFil .lb{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}#colFil .ms>summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#colFil .ms>summary::-webkit-details-marker{display:none}#colFil .ms>summary.on{border-color:var(--accent);font-weight:700}#colFil .ms>summary::after{content:'▾';margin-left:auto;padding-left:8px}#colFil .msl{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 2px);max-height:280px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:200px}#colFil label.mi{display:flex;flex-direction:row;align-items:center;gap:8px;padding:4px 6px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);cursor:pointer;border-radius:6px}#colFil label.mi:hover{background:var(--accent-soft,#f3e6e8)}#colFil label.mi input{width:16px;min-height:0;height:16px;margin:0}
+#colBox input[type=checkbox]{min-height:0;width:16px;height:16px;margin:0;padding:0}#colBox td,#colBox th{vertical-align:middle}
 @media(min-width:601px){#colBox table{font-size:13px}#colBox th,#colBox td{white-space:nowrap;padding:6px 8px;text-align:left}#colBox th{text-align:center}#colBox td:first-child,#colBox th:first-child{width:1%}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.grid .nm{min-width:130px}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:up .18s ease-out}@keyframes up{from{transform:translateY(12px);opacity:0}}}
@@ -802,7 +804,7 @@ function pendView(){const el=$('pend'),gp=$('gPend');if(!el)return;if(!CAD){el.i
     `</details><details open><summary>Sem vínculo (${V.length})</summary><p class="note">Colaboradores sem equipe nem responsável. Marque um ou vários e vincule de uma vez a uma equipe ou, se for administrativo, a um responsável. Clique no título da coluna para ordenar.</p><div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="svNovo">Cadastrar colaborador</button><button type="button" class="pri" id="svVinc">Vincular selecionados</button><input id="svQ" placeholder="Filtrar por nome, chapa ou função" value="${esc(svQ)}" style="max-width:260px"></div><div id="svBox"></div></details></div>`;svTabela();
   window.__pendI=I;foraView();colView()}
 /* ---------- Lista completa de colaboradores (Cadastro): férias, vínculo e fora de escala ---------- */
-let colMsg='',colQ='',colF={sit:'',base:'',funcao:'',setor:'',coord:'',sup:'',tipo:'',eq:''},colOrd={k:'nome',d:1},colMax=150;const colSel=new Set();
+let colMsg='',colQ='',colF={sit:[],base:[],funcao:[],setor:[],coord:[],sup:[],tipo:[],eq:[]},colOpen='',colOrd={k:'nome',d:1},colMax=150;const colSel=new Set();
 const empC=ch=>S.emps.find(e=>chp(e.mat)===chp(ch));
 function colRows(){if(!CAD)return[];const fer=new Map();
   for(const r of feriasRuns()){const k=chp(r.mat),a=fer.get(k);const cur=dn(r.ini)<=NH&&NH<=dn(r.fim),fut=dn(r.fim)>=NH;
@@ -820,12 +822,13 @@ function colView(){const el=$('colTab');if(!el)return;if(!CAD){el.innerHTML=cadE
   <div id="colFil" class="row" style="margin-bottom:8px"></div>
   <div id="colBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"></div><div id="colBox"></div></details>`}
   const R=colRows(),uniq=k=>[...new Map(R.map(x=>x[k]).filter(Boolean).map(v=>[nrm(v),v])).values()].sort((a,b)=>a.localeCompare(b,'pt',{numeric:true}));
-  const sels=(id,lab,arr)=>`<label>${lab}<select data-cf="${id}"><option value="">Todos</option>${arr.map(v=>`<option${v===colF[id]?' selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
+  const sels=(id,lab,arr)=>{const A=colF[id].filter(v=>arr.some(a=>nrm(a)===nrm(v))),txt=A.length?(A.length===1?A[0]:A.length+' selecionados'):'Todos';
+    return`<div class="msw"><span class="lb">${lab}</span><details class="ms" data-k="${id}"${colOpen===id?' open':''}><summary${A.length?' class="on"':''}>${esc(txt)}</summary><div class="msl">${arr.map(v=>`<label class="mi"><input type="checkbox" data-cm="${id}" value="${esc(v)}"${A.some(a=>nrm(a)===nrm(v))?' checked':''}> <span>${esc(v)}</span></label>`).join('')}${A.length?`<button type="button" class="lnk" data-cmc="${id}">Limpar este filtro</button>`:''}</div></details></div>`};
   const fil=$('colFil'),foco=document.activeElement&&document.activeElement.id==='colQ';
-  fil.innerHTML=`<label>Buscar<input id="colQ" placeholder="Nome, chapa ou função" value="${esc(colQ)}" autocomplete="off"></label>`+sels('sit','Situação',['Na escala','Fora de escala','De férias','Sem vínculo','Não alocado','Inativo'])+sels('base','Base',uniq('base'))+sels('funcao','Função',uniq('funcao'))+sels('setor','Setor',uniq('setor'))+sels('coord','Coordenador',uniq('coord'))+sels('sup','Supervisor',uniq('sup'))+sels('tipo','Tipo',uniq('tipo'))+sels('eq','Equipe',uniq('eq'));
+  fil.innerHTML=`<label>Buscar<input id="colQ" placeholder="Nome, chapa ou função" value="${esc(colQ)}" autocomplete="off"></label>`+sels('sit','Situação',['Na escala','Fora de escala','De férias','Sem vínculo','Não alocado','Inativo'])+sels('base','Base',uniq('base'))+sels('funcao','Função',uniq('funcao'))+sels('setor','Setor',uniq('setor'))+sels('coord','Coordenador',uniq('coord'))+sels('sup','Supervisor',uniq('sup'))+sels('tipo','Tipo',uniq('tipo'))+sels('eq','Equipe',uniq('eq'))+`<div class="msw"><span class="lb">&nbsp;</span><button type="button" id="colLimpa">Limpar filtros</button></div>`;
   if(foco){const i=$('colQ');i.focus();i.setSelectionRange(colQ.length,colQ.length)}
   const q=nrm(colQ),hoje=x=>x.fer&&x.fer.cur;
-  const L=R.filter(x=>(!q||nrm(x.chapa+' '+x.nome+' '+x.funcao).includes(q))&&(!colF.sit||(colF.sit==='De férias'?hoje(x):x.sit===colF.sit))&&['base','funcao','setor','coord','sup','tipo','eq'].every(k=>!colF[k]||nrm(x[k])===nrm(colF[k])))
+  const L=R.filter(x=>(!q||nrm(x.chapa+' '+x.nome+' '+x.funcao).includes(q))&&(!colF.sit.length||colF.sit.some(v=>v==='De férias'?hoje(x):x.sit===v))&&['base','funcao','setor','coord','sup','tipo','eq'].every(k=>!colF[k].length||colF[k].some(v=>nrm(x[k])===nrm(v))))
     .sort((a,b)=>String(colVal(a,colOrd.k)).localeCompare(String(colVal(b,colOrd.k)),'pt',{numeric:true})*colOrd.d||a.nome.localeCompare(b.nome,'pt'));
   for(const c of[...colSel])if(!R.some(x=>x.chapa===c))colSel.delete(c);
   window.__colL=L;const V=L.slice(0,colMax);$('colN').textContent=R.length;
@@ -842,12 +845,16 @@ function colFerForm(chapas){const P=$('pop');P.classList.remove('hide');const ok
   $('cfOk').onclick=()=>{const i=$('cfI').value,f=$('cfF').value,M=$('cfM');if(!i||!f||f<i){M.textContent='Informe o início e o fim (o fim não pode ser antes do início).';return}
     if(dn(f)-dn(i)>59){M.textContent='Período de mais de 60 dias: lance em partes.';return}
     for(const c of ok)fvAplica(empC(c).mat,i,f,false);P.classList.add('hide');colView()}}
+$('colTab').addEventListener('toggle',ev=>{const d=ev.target;if(d.classList&&d.classList.contains('ms')){if(d.open){colOpen=d.dataset.k;for(const o of $('colTab').querySelectorAll('details.ms[open]'))if(o!==d)o.open=false}else if(colOpen===d.dataset.k)colOpen=''}},true);
+document.addEventListener('click',ev=>{if(!colOpen||ev.target.closest('.ms'))return;colOpen='';for(const o of document.querySelectorAll('#colTab details.ms[open]'))o.open=false});
 $('colTab').addEventListener('input',ev=>{if(ev.target.id==='colQ'){colQ=ev.target.value;colMax=150;colView()}});
 $('colTab').addEventListener('change',ev=>{const t=ev.target;
-  if(t.dataset.cf!=null){colF[t.dataset.cf]=t.value;colMax=150;colView()}
+  if(t.dataset.cm){const k=t.dataset.cm;colF[k]=t.checked?[...colF[k],t.value]:colF[k].filter(v=>nrm(v)!==nrm(t.value));colOpen=k;colMax=150;colView()}
   else if(t.id==='colAll'){for(const x of(window.__colL||[]).slice(0,colMax))t.checked?colSel.add(x.chapa):colSel.delete(x.chapa);colView()}
   else if(t.dataset.cs){colMsg='';t.checked?colSel.add(t.dataset.cs):colSel.delete(t.dataset.cs);colView()}});
-$('colTab').addEventListener('click',ev=>{const o=ev.target.closest('[data-cord]');if(o){const k=o.dataset.cord;colOrd=colOrd.k===k?{k,d:-colOrd.d}:{k,d:1};colView();return}
+$('colTab').addEventListener('click',ev=>{if(ev.target.id==='colLimpa'){for(const k of Object.keys(colF))colF[k]=[];colQ='';colOpen='';colMax=150;colView();return}
+  const lc=ev.target.closest('[data-cmc]');if(lc){colF[lc.dataset.cmc]=[];colOpen=lc.dataset.cmc;colView();return}
+  const o=ev.target.closest('[data-cord]');if(o){const k=o.dataset.cord;colOrd=colOrd.k===k?{k,d:-colOrd.d}:{k,d:1};colView();return}
   const a=ev.target.closest('[data-ca]'),b=ev.target.closest('[data-cb]');let acao,ch;
   if(a){[acao,ch]=a.dataset.ca.split('|');ch=[ch]}else if(b){acao=b.dataset.cb;if(acao==='mais'){colMax+=150;colView();return}if(acao==='limpa'){colSel.clear();colView();return}ch=[...colSel];if(!ch.length)return}else return;
   if(acao==='fer')colFerForm(ch);else if(acao==='vinc')vincForm(ch);else if(acao==='fora'){const ok=ch.filter(c=>{const x=CAD.get(chp(c));return x&&x.ativo!==false&&!ehFora(c)}),ig=ch.length-ok.length;colMsg=ig?ig+' ignorado(s): já estavam fora de escala, sem vínculo ou inativos.':'';setFora(ok,true,'Fora de escala');colSel.clear();colView()}else if(acao==='volta'){colMsg='';setFora(ch.filter(c=>ehFora(c)),false);colSel.clear();colView()}});
