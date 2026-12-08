@@ -121,6 +121,9 @@ h3{font-size:17px;margin:0 0 8px}
   <p>Registro por empregado e apuração automática das regras do Termo Aditivo à CCT 2026 (EC 141/2026), por mês-calendário.</p>
   <div class="bar">
     <label>Mês de apuração<select id="fMes"></select></label>
+    <label>De<input type="date" id="fDe" title="Início do período (vazio = mês completo)"></label>
+    <label>Até<input type="date" id="fAte" title="Fim do período (vazio = mês completo)"></label>
+    <button type="button" id="bMesCompleto" title="Volta ao mês inteiro">Mês completo</button><span id="perInfo" style="align-self:center;font-size:12px;max-width:220px"></span>
     <label>Base<select id="fBase"></select></label>
     <label>Setor<select id="fSetor"></select></label>
     <label>Coordenador<select id="fCoord"></select></label>
@@ -444,7 +447,7 @@ function evalEmp(e,ym){
       if(!ok)add(e.sexo==='F'?'v':'a',q,'Sem domingo de repouso nas últimas '+N+' semanas'+(e.sexo==='F'?' (empregada: quinzenal, art. 386 CLT)':' (aditivo: preferencialmente 1 a cada 4 semanas)'),'Cl. 4ª §6',e.sexo==='F'?su:null)}}
   if(!R.full){const dias=R.b-R.a+1,mp=Math.floor(2*dias/7);o.minP=mp;
     if(o.rep<mp&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+mp+' (mínimo proporcional de '+brs(R.a)+' a '+brs(R.b)+'), com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 16 §5; Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos de '+brs(R.a)+' a '+brs(R.b)+'; mínimo proporcional '+mp+' ('+dias+' dias × 2 ÷ 7)','Cl. 16 §5; Cl. 5ª I')}
-    else add('i','mês','Mês parcial na vigência ('+brs(R.a)+' a '+brs(R.b)+'): o mínimo de repousos é proporcional ao período ('+mp+' em '+dias+' dias)','Cl. 16 §5; Cl. 5ª I')}
+    else add('i','mês','Período parcial ('+brs(R.a)+' a '+brs(R.b)+'): o mínimo de repousos é proporcional ao período ('+mp+' em '+dias+' dias)','Cl. 16 §5; Cl. 5ª I')}
   else if(o.rep<o.min&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+o.min+' mínimos, com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos no mês; mínimo '+o.min,(e.regime==='EQ'?'Cl. 10 §2 III':'Cl. 5ª I'))}
   if(e.regime==='EQ'&&R.full){const d=R.mb-R.ma+1,mx=d<=29?20:d===30?21:22;const t=Object.values(o.codes).filter(k=>k==='T'||k==='TF').length;if(t>mx)add('v','mês',t+' dias de trabalho; máximo '+mx+' no regime Equatorial','Cl. 10 §2 II')}
   for(let n=R.a;n<=R.b;n++){const d=D[n],k=d.c,s=ds(n),em=!!(d.aj&&d.aj.em);
@@ -474,7 +477,9 @@ function evalEmp(e,ym){
     else if(o.hmes)add('i','mês','Mês parcial: horas extras do regime Equatorial só são apuradas sobre o limite do mês inteiro','Cl. 10 §2 IV')}
   o.sev=o.al.some(x=>x.sev==='v')?'v':o.al.some(x=>x.sev==='a')?'a':'o';
   return o}
-function rng(ym){const[y,m]=ym.split('-').map(Number);const a=Date.UTC(y,m-1,1)/864e5,b=Date.UTC(y,m,0)/864e5;return{a:Math.max(a,dn(VIG)),b:Math.min(b,dn(FIM)),full:a>=dn(VIG)&&b<=dn(FIM),ma:a,mb:b}}
+let PER=null;/* período dentro do mês de apuração: {ini,fim} (AAAA-MM-DD); null = mês completo */
+function rng(ym){const[y,m]=ym.split('-').map(Number);const a=Date.UTC(y,m-1,1)/864e5,b=Date.UTC(y,m,0)/864e5;const r={a:Math.max(a,dn(VIG)),b:Math.min(b,dn(FIM)),full:a>=dn(VIG)&&b<=dn(FIM),ma:a,mb:b};
+  if(PER&&ym===mes){const pa=Math.max(r.a,dn(PER.ini)),pb=Math.min(r.b,dn(PER.fim));if(pb>=pa&&(pa>r.a||pb<r.b)){r.a=pa;r.b=pb;r.full=false;r.ma=pa;r.mb=pb}}return r}
 function banco(e){
   const L=[];for(const l of Object.values(S.bh).flatMap(o=>Object.values(o||{})))if(l&&l.mat===e.mat)L.push({data:l.data,h:+l.h});
   L.sort((x,y)=>x.data<y.data?-1:1);const Q=[];let deb=0;
@@ -486,7 +491,7 @@ function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').valu
   return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||e.equipe===q)&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
 let EV=[];
 function render(){
-  CFS=null;syncCad();const R=rng(mes),E=filtered();EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
+  CFS=null;syncCad();const R=rng(mes),E=filtered();$('perInfo').textContent=PER&&!R.full?'Período de '+br(ds(R.a))+' a '+br(ds(R.b))+' ('+(R.b-R.a+1)+' dias): conferência proporcional ao período.':'';EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
   const nv=EV.filter(o=>o.sev==='v').length,fo=EV.reduce((s,o)=>s+o.fo,0),h50=EV.reduce((s,o)=>s+o.he50,0),h100=EV.reduce((s,o)=>s+o.he100,0),bv=E.reduce((s,e)=>s+banco(e).venc,0);
   const cfK=(()=>{const g=new Set(E.map(gk));let c=0;for(const k of g)if(cfEstado(k).s==='c')c++;return{c,n:g.size}})();
   $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0],[cfK.c+' de '+cfK.n,'equipes confirmadas',cfK.c<cfK.n]].map(([v,l,b])=>l==='com violação no mês'?`<button type="button" class="kpi${b?' bad':''}" data-vio style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-expanded="${vioAberto}"><b>${esc(v)}</b><span>${l} · ${vioAberto?'ocultar':'ver quais'}</span></button>`:`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
@@ -501,7 +506,7 @@ $('gExp').onclick=()=>{gKeys.forEach(k=>gOpen.add(k));render()};$('gRec').onclic
 $('kpis').addEventListener('click',ev=>{if(ev.target.closest('[data-vio]')){vioAberto=!vioAberto;render()}});
 /* ---------- Confirmação da escala: cada equipe, em cada mês, precisa ser validada ---------- */
 let CFS=null;
-const cfKey=k=>'cf|'+mes+'|'+k;
+const cfKey=k=>'cf|'+mes+(PER?'@'+PER.ini+'..'+PER.fim:'')+'|'+k;
 function cfSig(k){if(!CFS){CFS=new Map();const M=new Map();for(const e of S.emps){const g=gk(e);(M.get(g)||M.set(g,[]).get(g)).push(e)}
     for(const[g,L]of M){L.sort((a,b)=>a.mat<b.mat?-1:a.mat>b.mat?1:0);let t='';for(const e of L){const aj=S.aj[e.mat]||{};t+=[e.mat,e.off,e.ciclo,e.h1,e.h2,e.h3,e.h4,Object.keys(aj).filter(d=>d.startsWith(mes)&&aj[d]).sort().map(d=>d+aj[d].c).join(',')].join('~')+'|'}
       const gi=grupoEmp(L[0]);t+=JSON.stringify(cfgTipo(L[0].tpe))+(S.tp['ini|'+gi]?.ini||'');let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;CFS.set(g,(h>>>0).toString(36)+L.length)}}
@@ -990,8 +995,11 @@ async function importPt(text){const G={};let bad=0,n=0;
   $('ptMsg').textContent=n+' batidas em '+keys.length+' dias importadas'+(bad?'; '+bad+' linhas ignoradas (matrícula não cadastrada ou formato inválido)':'')}
 /* boot */
 $('fMes').innerHTML=MESES.map(m=>{const[y,mm]=m.split('-');return`<option value="${m}">${MN[+mm-1]}/${y}${m==='2026-12'?' (a partir de 16)':m==='2028-01'?' (até 15)':''}</option>`}).join('');
-mes=HOJE.slice(0,7)<'2026-12'?'2026-12':HOJE.slice(0,7)>'2028-01'?'2028-01':HOJE.slice(0,7);$('fMes').value=mes;$('fHoje').value=HOJE;
-$('fMes').onchange=()=>{mes=$('fMes').value;subPt();render()};
+mes=HOJE.slice(0,7)<'2026-12'?'2026-12':HOJE.slice(0,7)>'2028-01'?'2028-01':HOJE.slice(0,7);$('fMes').value=mes;$('fHoje').value=HOJE;perUI();
+function perUI(){const[y,m]=mes.split('-').map(Number),a=Math.max(Date.UTC(y,m-1,1)/864e5,dn(VIG)),b=Math.min(Date.UTC(y,m,0)/864e5,dn(FIM));$('fDe').min=$('fAte').min=ds(a);$('fDe').max=$('fAte').max=ds(b);$('fDe').value=PER?PER.ini:'';$('fAte').value=PER?PER.fim:''}
+function perSet(){const[y,m]=mes.split('-').map(Number),a=ds(Math.max(Date.UTC(y,m-1,1)/864e5,dn(VIG))),b=ds(Math.min(Date.UTC(y,m,0)/864e5,dn(FIM)));let i=$('fDe').value,f=$('fAte').value;
+  if(!i&&!f)PER=null;else{i=i||a;f=f||b;if(i<a)i=a;if(i>b)i=b;if(f>b)f=b;if(f<a)f=a;if(f<i)f=i;PER=(i===a&&f===b)?null:{ini:i,fim:f}}perUI();render()}
+$('fMes').onchange=()=>{mes=$('fMes').value;PER=null;perUI();subPt();render()};$('fDe').onchange=$('fAte').onchange=perSet;$('bMesCompleto').onclick=()=>{PER=null;perUI();render()};
 $('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
 $('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
@@ -1069,8 +1077,8 @@ function xlsxMes(){const R=rng(mes),days=[];for(let n=R.ma;n<=R.mb;n++)days.push
     {nome:'xl/styles.xml',dados:styles},{nome:'xl/worksheets/sheet1.xml',dados:sh1},{nome:'xl/worksheets/sheet2.xml',dados:sh2}])}
 function baixa(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 $('bPdf').onclick=relatorioPdf;
-$('bCsv').onclick=()=>{try{baixa(xlsxMes(),'controle-jornada-'+mes+'.xlsx')}catch(e){banner('Não foi possível gerar o Excel: '+(e.message||e))}};
-function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador'],['fSup','Supervisor'],['fTipo','Tipo'],['fEq','Equipe']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
+$('bCsv').onclick=()=>{try{baixa(xlsxMes(),'controle-jornada-'+mes+(PER?'-'+PER.ini.slice(8)+'a'+PER.fim.slice(8):'')+'.xlsx')}catch(e){banner('Não foi possível gerar o Excel: '+(e.message||e))}};
+function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador'],['fSup','Supervisor'],['fTipo','Tipo'],['fEq','Equipe']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if(PER)L.unshift('Período: '+br(PER.ini)+' a '+br(PER.fim));if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
 function relatorioPdf(){const R=rng(mes),days=[];for(let n=R.a;n<=R.b;n++)days.push(n);
   if(!EV.length){banner('Nenhum empregado neste filtro para o relatório.');return}
   const S2=new Map();for(const o of EV){const s=o.e.sup||'Sem supervisor';(S2.get(s)||S2.set(s,new Map()).get(s));const T=S2.get(s),k=gk(o.e);(T.get(k)||T.set(k,[]).get(k)).push(o)}
