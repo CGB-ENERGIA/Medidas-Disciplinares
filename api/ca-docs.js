@@ -44,6 +44,7 @@ export const GET = rota(comLogin(async (_req, q, u) => {
   const col = q.get("col");
   if (!colecaoValida(col)) return erro("Coleção inválida.", 400);
   if (!podeLer(u, col)) return erro("Seu acesso não inclui esta área.", 403);
+  if (q.get("quem") !== null || q.get("hist") !== null) return registro(u, col, q);
   const id = q.get("id");
   if (id !== null) {
     if (!idValido(id)) return erro("Id inválido.", 400);
@@ -91,9 +92,40 @@ export const POST = rota(comLogin(async (request, _q, u) => {
     [col, id, txt, u.id]);
   // Item que veio da planilha e é excluído pela primeira vez: a exclusão chega como registro novo { del: true } e também fica registrada.
   if (!antes && COM_REGISTRO.has(col) && marcadoExcluido(d)) await auditar(request, u, "central.excluir", { tipo: "central", id: col + "/" + id, nome: col }, null, resumo(d));
+  // Lançamento ou cadastro novo: fica registrado quem lançou (antes só ficavam as alterações e exclusões)
+  else if (!antes && COM_REGISTRO.has(col)) await auditar(request, u, "central.incluir", { tipo: "central", id: col + "/" + id, nome: col }, null, resumo(d));
   if (antes && !mesmoConteudo(antes.dados, d)) await auditar(request, u, marcadoExcluido(d) ? "central.excluir" : "central.editar", { tipo: "central", id: col + "/" + id, nome: col }, resumo(antes.dados), resumo(d));
   return ok({ salvo: true });
 }, { modulo: null }));
+
+// Registro de quem lançou e quem alterou (somente leitura). Só o administrador e quem grava na área (gestor); quem só consulta não vê.
+//   GET /api/ca-docs?col=hlan&quem=1        → { docs: { id: { cri: {nome, em}|null, alt: {nome, em}|null, n } } }
+//   GET /api/ca-docs?col=loc_imv&hist=ID    → { itens: [{ em, nome, acao, antes, depois }], atual: {nome, em}|null }
+async function registro(u, col, q) {
+  if (!COM_REGISTRO.has(col)) return erro("Esta área não tem registro de alterações.", 400);
+  if (!u.admin && erroGravar(u, col, null)) return erro("Só quem lança ou altera nesta área vê o registro.", 403);
+  if (q.get("hist") !== null) {
+    const id = q.get("hist");
+    if (!idValido(id)) return erro("Id inválido.", 400);
+    const itens = await consulta(`select em, ator_nome as nome, acao, antes, depois from auditoria
+                                   where alvo_tipo = 'central' and alvo_id = $1 order by id desc limit 60`, [col + "/" + id]);
+    const [a] = await consulta(`select coalesce(us.nome, '') as nome, d.atualizado_em as em from ca_docs d left join usuarios us on us.id = d.atualizado_por
+                                 where d.colecao = $1 and d.id = $2`, [col, id]);
+    return ok({ itens, atual: a && a.nome ? { nome: a.nome, em: a.em } : null });
+  }
+  const docs = {};
+  for (const r of await consulta(`select d.id, coalesce(us.nome, '') as nome, d.atualizado_em as em from ca_docs d
+                                    left join usuarios us on us.id = d.atualizado_por where d.colecao = $1`, [col]))
+    docs[r.id] = { cri: null, alt: r.nome ? { nome: r.nome, em: r.em } : null, n: 0 };
+  for (const r of await consulta(`select substr(alvo_id, $2) as id, count(*)::int as n,
+                                         (array_agg(ator_nome order by id) filter (where acao = 'central.incluir'))[1] as cn,
+                                         (array_agg(em order by id) filter (where acao = 'central.incluir'))[1] as ce
+                                    from auditoria where alvo_tipo = 'central' and alvo_id like $1 group by 1`, [col + "/%", col.length + 2])) {
+    const x = docs[r.id] || (docs[r.id] = { cri: null, alt: null, n: 0 });
+    x.n = r.n; if (r.cn) x.cri = { nome: r.cn, em: r.ce };
+  }
+  return ok({ docs });
+}
 
 // Financeiro (TI → Consulta) só pode fazer isto: marcar como "Entregue ao financeiro" uma nota que está "Nota comigo" (com o setor de compras).
 // O servidor muda só a situação; o resto da nota fica como Compras cadastrou.
