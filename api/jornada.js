@@ -47,10 +47,20 @@ export const GET = rota(comLogin(async (_req, q) => {
   const col = String(q.get("col") || "");
   if (!COLS.includes(col)) return erro("Coleção inválida.", 400);
   const meses = String(q.get("ym") || "").split(",").filter(m => /^\d{4}-\d{2}$/.test(m)).slice(0, 12);
-  const docs = col === "pt" && q.get("ym") !== null
-    ? await consulta("select id, data from jornada_docs where col = $1 and ym = any($2::text[]) order by id", [col, meses])
-    : await consulta("select id, data from jornada_docs where col = $1 order by id", [col]);
-  return ok({ docs });
+  const porMes = col === "pt" && q.get("ym") !== null;
+  const fmt = "YYYYMMDDHH24MISSUS";
+  // Versão barata, para a tela só baixar de novo quando algo mudou: quantidade de documentos + última alteração
+  if (q.get("ver")) {
+    const [v] = porMes
+      ? await consulta(`select count(*)::int as n, to_char(max(atualizado_em), '${fmt}') as m from jornada_docs where col = $1 and ym = any($2::text[])`, [col, meses])
+      : await consulta(`select count(*)::int as n, to_char(max(atualizado_em), '${fmt}') as m from jornada_docs where col = $1`, [col]);
+    return ok({ v: v.n + "|" + (v.m || "") });
+  }
+  const rows = porMes
+    ? await consulta(`select id, data, to_char(atualizado_em, '${fmt}') as m from jornada_docs where col = $1 and ym = any($2::text[]) order by id`, [col, meses])
+    : await consulta(`select id, data, to_char(atualizado_em, '${fmt}') as m from jornada_docs where col = $1 order by id`, [col]);
+  const ult = rows.reduce((acc, r) => (r.m && r.m > acc ? r.m : acc), "");
+  return ok({ docs: rows.map(r => ({ id: r.id, data: r.data })), v: rows.length + "|" + ult });
 }, { modulo: "horas", perm: "horas.ver" }));
 
 export const POST = rota(comLogin(async (request, _q, u) => {

@@ -735,6 +735,7 @@ create table if not exists jornada_docs (
 alter table jornada_docs drop constraint if exists jornada_docs_col_check;
 alter table jornada_docs add constraint jornada_docs_col_check check (col in ('emps', 'cic', 'fer', 'aj', 'bh', 'pt', 'tp'));
 create index if not exists jornada_docs_ym_idx on jornada_docs (col, ym);
+create index if not exists jornada_docs_atual_idx on jornada_docs (col, atualizado_em desc);   -- consulta de versão (max(atualizado_em)) da leitura periódica
 
 -- Mescla b em a: objetos se fundem, o resto é substituído, chave com null é removida
 create or replace function jornada_merge(a jsonb, b jsonb) returns jsonb language plpgsql immutable as $$

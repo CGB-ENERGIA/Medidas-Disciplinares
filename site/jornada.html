@@ -331,27 +331,30 @@ const claude = (() => {
     if (!r.ok) throw erro(r.status, d.erro);
     return d;
   }
-  async function atualizar(o) {
+  async function atualizar(o, forcar) {
     const q = "?col=" + encodeURIComponent(o.col) + (o.ym ? "&ym=" + encodeURIComponent(o.ym.join(",")) : "");
     try {
-      const d = await chamar(API + q), docs = d.docs.map(x => ({ id: x.id, data: () => x.data })), h = JSON.stringify(d.docs);
+      // leitura periódica barata: só pergunta a versão (contagem + última alteração); baixa tudo se mudou ou depois de uma gravação
+      if (!forcar && o.ver != null) { const v = await chamar(API + q + "&ver=1"); if (v.v === o.ver) return; }
+      const d = await chamar(API + q); o.ver = d.v != null ? d.v : null;
+      const docs = d.docs.map(x => ({ id: x.id, data: () => x.data })), h = JSON.stringify(d.docs);
       if (h !== o.ultimo) { o.ultimo = h; o.ok({ docs, metadata: { fromCache: false } }); }
       else if (!o.avisou) { o.ok({ docs, metadata: { fromCache: false } }); }
       o.avisou = true;
     } catch (e) { if (o.err) o.err(e); }
   }
-  const todas = () => escuta.forEach(atualizar);
-  setInterval(() => { if (!document.hidden) todas(); }, 20000);
+  const todas = forcar => escuta.forEach(o => atualizar(o, forcar));
+  setInterval(() => { if (!document.hidden) todas(false); }, 20000);
   const consulta = (col, ym) => ({
     where: (_c, _op, v) => consulta(col, v),
     onSnapshot(ok, err) { const o = { col, ym, ok, err, ultimo: null }; escuta.push(o); atualizar(o); return () => { const i = escuta.indexOf(o); if (i >= 0) escuta.splice(i, 1); }; }
   });
   const db = {
-    lote: async (col, docs) => { await chamar(API, { op: "setmany", col, docs }); setTimeout(todas, 150); },
+    lote: async (col, docs) => { await chamar(API, { op: "setmany", col, docs }); setTimeout(() => todas(true), 150); },
     collection: col => consulta(col, null),
     doc(path) {
       const [col, id] = path.split("/");
-      const enviar = async (op, data) => { await chamar(API, { op, col, id, data }); setTimeout(todas, 150); };
+      const enviar = async (op, data) => { await chamar(API, { op, col, id, data }); setTimeout(() => todas(true), 150); };
       return { set: d => enviar("set", d), update: d => enviar("update", d), delete: () => enviar("delete") };
     }
   };
@@ -424,7 +427,7 @@ function timeline(e,A,B){
     if(f===null)for(let k=n+1;k<=Math.min(B,prazo);k++){const x=D[k];if(x&&!used.has(k)&&!x.wk&&(x.c==='T'||x.c==='SB')){f=k;x.c=k>=NH?'FO':'FC';x.auto=1;break}}
     if(f!==null){used.add(f);d.folga=f;D[f].de=n}}
   return D}
-function evalEmp(e,ym){
+function evalEmp0(e,ym){
   const R=rng(ym),A=R.a-35,B=R.mb+15,D=timeline(e,A,B),H=hor(e);
   const o={e,D,codes:{},trab:0,rep:0,aus:0,dom:0,seq:0,fo:0,min:Math.ceil(2*(R.b-R.a+1)/7),al:[],bad:new Set(),hmes:0,hdesc:0,he50:0,he100:0,hfer:0,deb:0,bh:{},days:[],sev:''};
   const add=(sev,quando,txt,cl,dia)=>{o.al.push({sev,quando,txt,cl,dia});if(dia!=null&&sev==='v')o.bad.add(dia)};
@@ -482,6 +485,12 @@ function evalEmp(e,ym){
     else if(o.hmes)add('i','mês','Mês parcial: horas extras do regime Equatorial só são apuradas sobre o limite do mês inteiro','Cl. 10 §2 IV')}
   o.sev=o.al.some(x=>x.sev==='v')?'v':o.al.some(x=>x.sev==='a')?'a':'o';
   return o}
+/* Cache da conferência por pessoa: só recalcula quem mudou (cadastro, ajustes, batidas) ou quando mudam o período, a data de referência, os feriados, os ciclos ou os tipos de equipe */
+const EVC=new Map();let GSIG='';
+function gsigNovo(){const tp={};for(const k of Object.keys(S.tp))if(!k.startsWith('cf|'))tp[k]=S.tp[k];GSIG=JSON.stringify([mes,PER,NH,S.fer,S.cic,tp]);if(EVC.size>4000)EVC.clear()}
+function evalEmp(e,ym){const sig=GSIG+'|'+JSON.stringify(e)+'|'+JSON.stringify(S.aj[e.mat]||0)+'|'+JSON.stringify(S.pt[e.mat]||0),h=EVC.get(e.mat+'|'+ym);
+  if(h&&h.sig===sig){h.o.e=e;return h.o}
+  const o=evalEmp0(e,ym);EVC.set(e.mat+'|'+ym,{sig,o});return o}
 let PER=null;/* período dentro do mês de apuração: {ini,fim} (AAAA-MM-DD); null = mês completo */
 function rng(ym){const[y,m]=ym.split('-').map(Number);const a=Date.UTC(y,m-1,1)/864e5,b=Date.UTC(y,m,0)/864e5;const r={a:Math.max(a,dn(VIG)),b:Math.min(b,dn(FIM)),full:a>=dn(VIG)&&b<=dn(FIM),ma:a,mb:b};
   if(PER&&ym===mes){const pa=Math.max(dn(VIG),dn(PER.ini)),pb=Math.min(dn(FIM),dn(PER.fim));if(pb>=pa&&(pa!==r.a||pb!==r.b)){r.a=pa;r.b=pb;r.full=false;r.ma=pa;r.mb=pb}}return r}
@@ -496,7 +505,7 @@ function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').valu
   return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||e.equipe===q)&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
 let EV=[];
 function render(){
-  CFS=null;syncCad();const R=rng(mes),E=filtered();$('perInfo').textContent=PER&&!R.full?'Período de '+br(ds(R.a))+' a '+br(ds(R.b))+' ('+(R.b-R.a+1)+' dias): conferência proporcional ao período.':'';EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
+  CFS=null;syncCad();gsigNovo();const R=rng(mes),E=filtered();$('perInfo').textContent=PER&&!R.full?'Período de '+br(ds(R.a))+' a '+br(ds(R.b))+' ('+(R.b-R.a+1)+' dias): conferência proporcional ao período.':'';EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
   const nv=EV.filter(o=>o.sev==='v').length,fo=EV.reduce((s,o)=>s+o.fo,0),h50=EV.reduce((s,o)=>s+o.he50,0),h100=EV.reduce((s,o)=>s+o.he100,0),bv=E.reduce((s,e)=>s+banco(e).venc,0);
   const cfK=(()=>{const g=new Set(E.map(gk));let c=0;for(const k of g)if(cfEstado(k).s==='c')c++;return{c,n:g.size}})();
   $('kpis').innerHTML=[[E.length,'empregados no filtro'],[nv,'com violação no mês',nv>0],[fo,'folgas obrigatórias agendadas',fo>0],[cfK.c+' de '+cfK.n,'equipes confirmadas',cfK.c<cfK.n]].map(([v,l,b])=>l==='com violação no mês'?`<button type="button" class="kpi${b?' bad':''}" data-vio style="text-align:left;cursor:pointer;font:inherit;color:inherit" aria-expanded="${vioAberto}"><b>${esc(v)}</b><span>${l} · ${vioAberto?'ocultar':'ver quais'}</span></button>`:`<div class="kpi${b?' bad':''}"><b>${esc(v)}</b><span>${l}</span></div>`).join('');
@@ -507,7 +516,8 @@ function vioView(){const box=$('vioBox');box.classList.toggle('hide',!vioAberto)
   const L=EV.filter(o=>o.sev==='v');
   box.innerHTML='<h3 style="margin:0 0 8px">Empregados com violação no mês ('+L.length+')</h3>'+(L.length?'<div class="scroll"><table class="stack"><thead><tr><th>Empregado</th><th>Base · Equipe</th><th>Tipo</th><th>Supervisor</th><th>Coordenador</th><th>Violações</th></tr></thead><tbody>'+L.map(o=>`<tr><td>${esc(o.e.mat)} · ${esc(o.e.nome)}</td><td>${esc(o.e.base)} · ${esc(o.e.equipe)}</td><td>${esc(String(o.e.tpe||'').toUpperCase())}</td><td>${esc(o.e.sup||'')}</td><td>${esc(o.e.coord||'')}</td><td>${o.al.filter(x=>x.sev==='v').map(x=>esc((x.quando?x.quando+' ':'')+x.txt)).join('<br>')}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">Nenhuma violação no filtro atual.</p>')}
 $('grid').addEventListener('click',ev=>{if(ev.target.closest('[data-ini],.cell,[data-cf],[data-gs],[data-sit],[data-sitg],[data-lim],[data-limg]'))return;const g=ev.target.closest('[data-g]');if(g){const k=g.dataset.g;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);render()}});
-$('gExp').onclick=()=>{gKeys.forEach(k=>gOpen.add(k));render()};$('gRec').onclick=()=>{gOpen.clear();render()};
+$('gExp').onclick=()=>{gKeys.forEach(k=>gOpen.add(k));render()};$('gRec').onclick=()=>{gOpen.clear();ROWMAX=300;render()};
+$('grid').addEventListener('click',ev=>{if(ev.target.closest("[data-more]")){ROWMAX+=300;render()}});
 $('kpis').addEventListener('click',ev=>{if(ev.target.closest('[data-vio]')){vioAberto=!vioAberto;render()}});
 /* ---------- Confirmação da escala: cada equipe, em cada mês, precisa ser validada ---------- */
 let CFS=null;
@@ -533,7 +543,7 @@ function gBarView(){let b=$('gBar');
 const gMembros=()=>EV.filter(o=>gSel.has(gk(o.e))).map(o=>o.e);
 function ajBlocos(M,ini,fim,c){for(const e of M){const m={};for(let n=dn(ini);n<=dn(fim);n++){const s=ds(n),a=S.aj[e.mat]?.[s];let v;
       if(c==null||c===base(e,n))v=a&&a.em?{em:true}:null;else v={c,t:Date.now(),em:!!(a&&a.em)};(S.aj[e.mat]=S.aj[e.mat]||{})[s]=v;m[s]=v}
-    w('aj/'+e.mat,()=>up('aj/'+e.mat,{m}))}render()}
+    ajFila(e.mat)}render()}
 function popBlocos(){const M=gMembros();if(!M.length)return;const R=rng(mes),P=$('pop'),a=ds(R.a),b=ds(R.b),d0=HOJE>=a&&HOJE<=b?HOJE:a;P.classList.remove('hide');
   P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>Editar ${gSel.size} equipe(s) de uma vez</b><br><span class="note">${M.length} pessoa(s) nas equipes selecionadas</span></div><button class="lnk" id="pX">Fechar</button></div>
   <div class="row" style="margin-top:8px"><label>De<input type="date" id="gdI" value="${d0}" min="${a}" max="${b}"></label><label>Até<input type="date" id="gdF" value="${d0}" min="${a}" max="${b}"></label></div>
@@ -558,7 +568,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
     if(n&&db)w('tp/cf',()=>up('tp/cfg',{t:o}));render();$('gbM').textContent=n?n+' escala(s) confirmada(s).':'Todas as selecionadas já estavam confirmadas.'}});
 /* Situação clicável (mostra a inconformidade) e "Limpar escala" na própria linha */
 function limpaAj(M){const R=rng(mes);let n=0;for(const e of M){const m={};for(let d=R.ma;d<=R.mb;d++){const s0=ds(d),a=S.aj[e.mat]?.[s0],v={c:'BR',em:!!(a&&a.em)};(S.aj[e.mat]=S.aj[e.mat]||{})[s0]=v;m[s0]=v;n++}
-    if(Object.keys(m).length)w('aj/'+e.mat,()=>up('aj/'+e.mat,{m}))}render();return n}
+    if(Object.keys(m).length)ajFila(e.mat)}render();return n}
 function popSit(L,titulo,grupo){const A=L.flatMap(o=>o.al.filter(x=>x.sev!=='i').map(x=>({...x,o}))).sort((a,b)=>({v:0,a:1})[a.sev]-({v:0,a:1})[b.sev]||(a.dia??0)-(b.dia??0)),P=$('pop');if(!A.length)return;P.classList.remove('hide');
   const nv=A.filter(x=>x.sev==='v').length,na=A.length-nv;
   P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(titulo)}</b><br><span class="note">${nv?nv+(nv>1?' violações':' violação'):''}${nv&&na?' · ':''}${na?na+(na>1?' atenções':' atenção'):''}</span></div><button class="lnk" id="pX" type="button">Fechar</button></div>
@@ -585,7 +595,7 @@ function dAplica(c){const por=new Map();for(const k of cSel){const[m,n]=k.split(
   for(const[mat,L]of por){const e=empOf(mat);if(!e)continue;const m={};for(const n of L){const s=ds(n),a=S.aj[mat]?.[s];let v;
       if(c==='_ciclo'||c===base(e,n))v=a&&a.em?{em:true}:null;else if(c==='BR')v={c:'BR',em:!!(a&&a.em)};else v={c,t:Date.now(),em:!!(a&&a.em)};
       (S.aj[mat]=S.aj[mat]||{})[s]=v;m[s]=v}
-    w('aj/'+mat,()=>up('aj/'+mat,{m}))}cSel.clear();render()}
+    ajFila(mat)}cSel.clear();render()}
 $('gExp').parentNode.insertAdjacentHTML('beforeend',' <button type="button" id="gMode">Selecionar dias (lote)</button>');
 $('gMode').onclick=()=>{dMode=!dMode;dBarView()};
 const cellOf=t=>t.closest&&t.closest('#grid .cell');
@@ -608,7 +618,7 @@ $('grid').addEventListener('click',ev=>{if(!dMode)return;const th=ev.target.clos
   if(cellOf(ev.target)){ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dk]');if(!b||!$('dBar')||!$('dBar').contains(b))return;const k=b.dataset.dk;
   if(k==='_limpa'){cSel.clear();render();return}if(cSel.size)dAplica(k)});
-let gOpen=new Set(),gKeys=[];const eqJunta=e=>String(e.equipe||'').replace(/(\d)[MT]$/,'$1'),gk=e=>e.base+' · '+(ehFolg(e.equipe)?'FOLGUISTA '+String(e.tpe||'').toUpperCase():eqJunta(e));
+let ROWMAX=300;let gOpen=new Set(),gKeys=[];const eqJunta=e=>String(e.equipe||'').replace(/(\d)[MT]$/,'$1'),gk=e=>e.base+' · '+(ehFolg(e.equipe)?'FOLGUISTA '+String(e.tpe||'').toUpperCase():eqJunta(e));
 function grpRow(k,L,op,days,R){const e0=L[0].e,gi=grupoEmp(e0),tp=e0.tpe?String(e0.tpe).toUpperCase()+' · ':'',U=[...new Set(L.map(o=>o.e.ciclo))],uni=L.every(o=>days.every(n=>o.codes[n]===L[0].codes[n])),ns=L.filter(o=>o.sev==='v').length,na=L.filter(o=>o.sev==='a').length;
   return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><input type="checkbox" data-gs="${esc(k)}" title="Selecionar para editar várias equipes de uma vez"${gSel.has(k)?' checked':''} style="min-height:0;width:16px;height:16px;margin:0 6px 0 0;vertical-align:middle"><b title="${esc(k)}">${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)</small><small>Início da contagem <input type="date" data-ini="${esc(gi)}" value="${esc(S.tp['ini|'+gi]?.ini||'')}" style="width:140px;min-height:0;padding:2px 4px"${gi?'':' disabled'}></small><small>${cfBtn(k)}</small></td>`+days.map(n=>`<td><button type="button" class="cell${uni?' c-'+esc(L[0].codes[n]):''}${n<R.a||n>R.b?' pre':''}${L.every(o=>cSel.has(o.e.mat+'|'+n))?' sel':''}" data-gd="${esc(k)}" data-d="${n}" title="Editar este dia para toda a equipe">${uni?esc(L[0].codes[n]):'·'}</button></td>`).join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap">${ns||na?`<button type="button" class="st ${ns?'v':'a'}" data-sitg="${esc(k)}" title="Ver as inconformidades da equipe" style="cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline">${ns?ns+' c/ violação':na+' c/ atenção'}</button>`:'<span class="st o">Conforme</span>'}<br><button type="button" class="lnk" data-limg="${esc(k)}" title="Deixa a escala do mês de toda a equipe em branco" style="font-size:12px">Limpar escala</button></td></tr>`}
 function grade(R,ev){
@@ -616,9 +626,10 @@ function grade(R,ev){
   gKeys=[...GR.keys()];const forced=!!$('fBusca').value.trim()||$('fAl').checked;
   const days=[];for(let n=R.ma;n<=R.mb;n++)days.push(n);
   let h='<thead><tr><th class="nm" style="text-align:left">Empregado</th>'+days.map(n=>`<th class="${wd(n)===6?'dom':''}" data-dh="${n}">${WDN[wd(n)]}<br>${+ds(n).slice(8)}</th>`).join('')+'<th class="n" style="padding:0 8px">Trab.</th><th class="n" style="padding:0 8px">Rep./mín.</th><th class="n" style="padding:0 8px">Dom.</th><th class="n" style="padding:0 8px">Seq.</th><th style="padding:0 8px">Situação</th></tr></thead><tbody>';
-  let g='';
+  let g='',shown=0,oculto=0;
   for(const o of ev){const e=o.e,k=gk(e),op=forced||gOpen.has(k);if(k!==g){g=k;h+=grpRow(k,GR.get(k),op,days,R)}
     if(!op)continue;
+    if(++shown>ROWMAX){oculto++;continue}   // limite de linhas desenhadas de uma vez: abrir tudo com milhares de pessoas travava a tela
     const H=hor(e);
     h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · Equipe ${esc(e.equipe)} · <button type="button" class="lnk" data-fora="${esc(e.mat)}" title="Tira da escala de ciclo e leva para a tabela Definir folga (ex.: coordenador, administrativo)">definir folga</button> · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
     for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
@@ -626,6 +637,7 @@ function grade(R,ev){
       h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${out?' pre':''}${cSel.has(e.mat+'|'+n)?' sel':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
     const ns=o.al.filter(x=>x.sev==='v').length,na=o.al.filter(x=>x.sev==='a').length;
     h+=`<td class="sum n">${o.trab}</td><td class="sum n" style="${o.rep<(R.full?o.min:(o.minP||0))?'color:var(--pink);font-weight:800':''}">${o.rep}/${R.full?o.min:(o.minP??'–')}</td><td class="sum n">${o.dom}</td><td class="sum n" style="${o.seq>6?'color:var(--pink);font-weight:800':''}">${o.seq}</td><td style="padding:0 8px;white-space:nowrap">${ns||na?`<button type="button" class="st ${o.sev}" data-sit="${esc(e.mat)}" title="Ver a inconformidade" style="cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline">${ns?ns+(ns>1?' violações':' violação'):na+' atenção'}</button>`:'<span class="st o">Conforme</span>'}<br><button type="button" class="lnk" data-lim="${esc(e.mat)}" title="Deixa a escala do mês desta pessoa em branco" style="font-size:12px">Limpar escala</button></td></tr>`}
+  if(oculto)h+=`<tr><td colspan="${days.length+6}" style="padding:14px;text-align:center">Mostrando ${shown-oculto} de ${shown} pessoas das equipes abertas. <button type="button" class="pri" data-more>Mostrar mais ${Math.min(ROWMAX,oculto)}</button></td></tr>`;
   if(!ev.length)h+=`<tr><td colspan="${days.length+6}" style="padding:24px">${S.emps.length?'Nenhum empregado neste filtro.':'Nenhum empregado cadastrado. Vá em Cadastro para incluir ou importar.'}</td></tr>`;
   $('grid').innerHTML=h+'</tbody>';gBarView();dBarView();fgView(R);
   const rk={v:0,a:1,i:2};
@@ -715,6 +727,11 @@ const Q={};
 function w(path,fn){return Q[path]=(Q[path]||Promise.resolve()).then(fn).catch(err=>{const c=err&&err.code;banner(c==='invalid_argument'?'Você tem acesso só de leitura: a alteração não foi salva.':c==='quota_exceeded'?'Limite de armazenamento atingido. Exclua registros antigos.':'Não foi possível salvar agora. Tente de novo.')})}
 async function up(path,data){if(!db)return;const r=db.doc(path);try{await r.update(data)}catch(e){if(e&&e.code==='invalid_argument')await r.set(data);else throw e}}
 function banner(t){const c=$('conn');c.textContent=t;c.classList.toggle('hide',!t)}
+/* Gravação em lote dos ajustes de dia: junta todas as pessoas alteradas e grava em poucas requisições (uma por pessoa derrubava a API) */
+const AJQ=new Set();let ajTm=null;
+function ajFila(mat){AJQ.add(mat);clearTimeout(ajTm);ajTm=setTimeout(ajGrava,60)}
+function ajGrava(){if(!db||!AJQ.size)return;const L=[...AJQ].map(mat=>{const m={};for(const[k,v]of Object.entries(S.aj[mat]||{}))if(v)m[k]=v;return{id:String(mat),data:{m}}});AJQ.clear();
+  for(let i=0;i<L.length;i+=150){const p=L.slice(i,i+150);w('aj/lote',()=>db.lote('aj',p))}}
 function saveAj(mat,s,v){(S.aj[mat]=S.aj[mat]||{})[s]=v;render();w('aj/'+mat,()=>up('aj/'+mat,{m:{[s]:v}}))}
 function savePt(mat,s,list){(S.pt[mat]=S.pt[mat]||{})[s]=list;const ym=s.slice(0,7);return w('pt/'+mat+'_'+ym,()=>up('pt/'+sid(mat)+'_'+ym,{mat,ym,d:{[s]:list}}))}
 function saveEmp(e){e.man=true;e.equipe=String(e.equipe||'').toUpperCase();const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e);if(db)w('emps/'+e.mat,()=>db.doc('emps/'+sid(e.mat)).set(e))}
@@ -750,12 +767,12 @@ async function carregaCad(){
   if(view==='cadastro'||view==='tipos'){tpView()}}
 /* ---------- UI ---------- */
 const VIEWS=['tipos','feriados','cadastro','grade','regras','conf','ponto','banco'];
-function setView(){const h=(location.hash||'#tipos').slice(1);view=VIEWS.includes(h)?h:'tipos';
+function setView(){const h=(location.hash||'#grade').slice(1);view=VIEWS.includes(h)?h:'grade';
   for(const v of VIEWS)$('v-'+v).classList.toggle('hide',v!==view);
   document.querySelector('.bar').style.display=['tipos','feriados','cadastro','regras'].includes(view)?'none':'';$('kpis').style.display=['tipos','feriados','cadastro','regras','conf'].includes(view)?'none':'';$('fMes').closest('label').style.display=view==='conf'?'none':'';$('fHoje').closest('label').style.display=view==='conf'?'none':'';
   for(const a of $('tabs').querySelectorAll('a'))a.classList.toggle('on',a.getAttribute('href')==='#'+view);render()}
 const CODS=['T','F','SA','FC','FE','FER','AF','FJ','FI'];
-function ajLote(mats,s,fn){for(const m of mats){const v=fn(m);(S.aj[m]=S.aj[m]||{})[s]=v;w('aj/'+m,()=>up('aj/'+m,{m:{[s]:v}}))}render()}
+function ajLote(mats,s,fn){for(const m of mats){const v=fn(m);(S.aj[m]=S.aj[m]||{})[s]=v;ajFila(m)}render()}
 /* Alerta clicável: mostra a regra infringida (texto da aba Regras aplicadas) e como corrigir */
 const REGRAS=[
  [/^Semana sem nenhum repouso/,'Ao menos 1 repouso em cada semana (segunda a domingo).','Marque um repouso (F) ou folga compensatória (FC) em algum dia dessa semana, clicando no dia da pessoa. Se a semana é de férias ou afastamento, lance FER ou AF.'],
