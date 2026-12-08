@@ -483,7 +483,7 @@ function banco(e){
   return{saldo,venc,prox}}
 const setorOf=e=>e.setor||(CAD&&CAD.get(chp(e.mat))?.setor)||'';
 function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,t=$('fBusca').value.trim().toLowerCase(),cf=$('fConf').value;
-  return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||e.equipe===q)&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+y.equipe+'|'+y.nome,'pt'))}
+  return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||e.equipe===q)&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
 let EV=[];
 function render(){
   CFS=null;syncCad();const R=rng(mes),E=filtered();EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
@@ -496,7 +496,7 @@ let vioAberto=false;
 function vioView(){const box=$('vioBox');box.classList.toggle('hide',!vioAberto);if(!vioAberto)return;
   const L=EV.filter(o=>o.sev==='v');
   box.innerHTML='<h3 style="margin:0 0 8px">Empregados com violação no mês ('+L.length+')</h3>'+(L.length?'<div class="scroll"><table class="stack"><thead><tr><th>Empregado</th><th>Base · Equipe</th><th>Tipo</th><th>Supervisor</th><th>Coordenador</th><th>Violações</th></tr></thead><tbody>'+L.map(o=>`<tr><td>${esc(o.e.mat)} · ${esc(o.e.nome)}</td><td>${esc(o.e.base)} · ${esc(o.e.equipe)}</td><td>${esc(String(o.e.tpe||'').toUpperCase())}</td><td>${esc(o.e.sup||'')}</td><td>${esc(o.e.coord||'')}</td><td>${o.al.filter(x=>x.sev==='v').map(x=>esc((x.quando?x.quando+' ':'')+x.txt)).join('<br>')}</td></tr>`).join('')+'</tbody></table></div>':'<p class="note">Nenhuma violação no filtro atual.</p>')}
-$('grid').addEventListener('click',ev=>{if(ev.target.closest('[data-ini],.cell,[data-cf]'))return;const g=ev.target.closest('[data-g]');if(g){const k=g.dataset.g;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);render()}});
+$('grid').addEventListener('click',ev=>{if(ev.target.closest('[data-ini],.cell,[data-cf],[data-gs],[data-sit],[data-sitg],[data-lim],[data-limg]'))return;const g=ev.target.closest('[data-g]');if(g){const k=g.dataset.g;gOpen.has(k)?gOpen.delete(k):gOpen.add(k);render()}});
 $('gExp').onclick=()=>{gKeys.forEach(k=>gOpen.add(k));render()};$('gRec').onclick=()=>{gOpen.clear();render()};
 $('kpis').addEventListener('click',ev=>{if(ev.target.closest('[data-vio]')){vioAberto=!vioAberto;render()}});
 /* ---------- Confirmação da escala: cada equipe, em cada mês, precisa ser validada ---------- */
@@ -512,9 +512,58 @@ function cfBtn(k){const e=cfEstado(k);
    :`<span class="st ${e.s==='x'?'a':'v'}">${e.s==='x'?'Alterada depois de confirmada':'Pendente de confirmação'}</span> <button type="button" class="pri" data-cf="${esc(k)}" style="min-height:0;padding:2px 10px;background:#711622;color:#fff;border-color:#711622">Confirmar escala</button>`}
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('[data-cf]');if(!b)return;ev.stopPropagation();const k=b.dataset.cf,key=cfKey(k),v=cfEstado(k).s==='c'?null:{em:HOJE,sig:cfSig(k)};
   if(v)S.tp[key]=v;else delete S.tp[key];if(db)w('tp/cf',()=>up('tp/cfg',{t:{[key]:v}}));render()},true);
-let gOpen=new Set(),gKeys=[];const gk=e=>e.base+' · '+(ehFolg(e.equipe)?'FOLGUISTA '+String(e.tpe||'').toUpperCase():e.equipe);
+/* ---------- Seleção de vários blocos (equipes) na Escala do mês, para editar todos de uma vez ---------- */
+const gSel=new Set();
+function gBarView(){let b=$('gBar');
+  if(!b){b=document.createElement('div');b.id='gBar';b.style.cssText='display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)';
+    b.innerHTML='<b id="gbN"></b><button type="button" data-gb="dias">Editar dias</button><label style="display:flex;gap:6px;align-items:center;font-size:13px">Início da contagem <input type="date" id="gbIni" style="min-height:32px;width:150px"></label><button type="button" data-gb="ini">Aplicar início</button><button type="button" data-gb="conf">Confirmar escala</button><button type="button" data-gb="zera" title="Remove os ajustes manuais do mês (trocas de folga, férias, faltas, afastamentos) e volta ao ciclo da equipe">Limpar escala</button><button type="button" class="lnk" data-gb="limpa">Limpar seleção</button><span class="note" id="gbM"></span>';
+    $('gExp').parentNode.after(b)}
+  for(const k of[...gSel])if(!gKeys.includes(k))gSel.delete(k);
+  b.style.display=gSel.size?'flex':'none';$('gbN').textContent=gSel.size+(gSel.size===1?' equipe selecionada':' equipes selecionadas')}
+const gMembros=()=>EV.filter(o=>gSel.has(gk(o.e))).map(o=>o.e);
+function ajBlocos(M,ini,fim,c){for(const e of M){const m={};for(let n=dn(ini);n<=dn(fim);n++){const s=ds(n),a=S.aj[e.mat]?.[s];let v;
+      if(c==null||c===base(e,n))v=a&&a.em?{em:true}:null;else v={c,t:Date.now(),em:!!(a&&a.em)};(S.aj[e.mat]=S.aj[e.mat]||{})[s]=v;m[s]=v}
+    w('aj/'+e.mat,()=>up('aj/'+e.mat,{m}))}render()}
+function popBlocos(){const M=gMembros();if(!M.length)return;const R=rng(mes),P=$('pop'),a=ds(R.a),b=ds(R.b),d0=HOJE>=a&&HOJE<=b?HOJE:a;P.classList.remove('hide');
+  P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>Editar ${gSel.size} equipe(s) de uma vez</b><br><span class="note">${M.length} pessoa(s) nas equipes selecionadas</span></div><button class="lnk" id="pX">Fechar</button></div>
+  <div class="row" style="margin-top:8px"><label>De<input type="date" id="gdI" value="${d0}" min="${a}" max="${b}"></label><label>Até<input type="date" id="gdF" value="${d0}" min="${a}" max="${b}"></label></div>
+  <p class="note" style="margin:12px 0 0">Mudar os dias de todas as pessoas selecionadas para:</p>
+  <div class="codes">${CODS.map(c=>`<button data-k="${c}" title="${esc(COD[c])}" class="c-${c}">${c}</button>`).join('')}</div>
+  <div><button id="pRm">Voltar à escala (todos)</button> <span class="note" id="gdM"></span></div>`;
+  const close=()=>P.classList.add('hide');$('pX').onclick=close;
+  const go=c=>{const i=$('gdI').value,f=$('gdF').value;if(!i||!f||f<i||i<a||f>b){$('gdM').textContent='Informe um período dentro do mês de apuração ('+br(a)+' a '+br(b)+').';return}
+    if(dn(f)-dn(i)>59){$('gdM').textContent='Período de mais de 60 dias: faça em partes.';return}ajBlocos(M,i,f,c);close()};
+  $('pRm').onclick=()=>go(null);P.querySelectorAll('[data-k]').forEach(btn=>btn.onclick=()=>go(btn.dataset.k))}
+$('gExp').parentNode.insertAdjacentHTML('beforeend',' <button type="button" id="gSelAll">Selecionar todas</button>');
+$('gSelAll').onclick=()=>{for(const k of gKeys)gSel.add(k);render()};
+$('grid').addEventListener('change',ev=>{const c=ev.target.closest('[data-gs]');if(!c)return;c.checked?gSel.add(c.dataset.gs):gSel.delete(c.dataset.gs);gBarView()});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-gb]');if(!b||!$('gBar')||!$('gBar').contains(b))return;const A=b.dataset.gb,M=$('gbM');M.textContent='';
+  if(A==='limpa'){gSel.clear();render();return}
+  if(A==='dias'){popBlocos();return}
+  if(A==='ini'){const v=$('gbIni').value,ch=[...new Set([...gSel].map(k=>{const e=S.emps.find(x=>gk(x)===k);return e&&grupoEmp(e)}).filter(Boolean))];if(!v){M.textContent='Escolha a data de início.';return}
+    if(!ch.length){M.textContent='Nenhuma das equipes tem início de contagem.';return}eqGrava(ch,v).then(n=>{M.textContent='Início aplicado em '+ch.length+' equipe(s).'});return}
+  if(A==='zera'){const M2=gMembros();if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar: limpar '+M2.length+' pessoa(s)';setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent='Limpar escala'}},6000);return}
+    delete b.dataset.c;b.textContent='Limpar escala';const n=limpaAj(M2);$('gbM').textContent=n?n+' ajuste(s) removido(s): as equipes voltaram ao ciclo.':'Nenhum ajuste manual neste mês.';return}
+  if(A==='conf'){const o={};let n=0;for(const k of gSel){if(cfEstado(k).s==='c')continue;const key=cfKey(k),v={em:HOJE,sig:cfSig(k)};S.tp[key]=v;o[key]=v;n++}
+    if(n&&db)w('tp/cf',()=>up('tp/cfg',{t:o}));render();$('gbM').textContent=n?n+' escala(s) confirmada(s).':'Todas as selecionadas já estavam confirmadas.'}});
+/* Situação clicável (mostra a inconformidade) e "Limpar escala" na própria linha */
+function limpaAj(M){const R=rng(mes);let n=0;for(const e of M){const m={};for(let d=R.ma;d<=R.mb;d++){const s0=ds(d),a=S.aj[e.mat]?.[s0];if(a&&a.c){const v=a.em?{em:true}:null;S.aj[e.mat][s0]=v;m[s0]=v;n++}}
+    if(Object.keys(m).length)w('aj/'+e.mat,()=>up('aj/'+e.mat,{m}))}render();return n}
+function popSit(L,titulo,grupo){const A=L.flatMap(o=>o.al.filter(x=>x.sev!=='i').map(x=>({...x,o}))).sort((a,b)=>({v:0,a:1})[a.sev]-({v:0,a:1})[b.sev]||(a.dia??0)-(b.dia??0)),P=$('pop');if(!A.length)return;P.classList.remove('hide');
+  const nv=A.filter(x=>x.sev==='v').length,na=A.length-nv;
+  P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(titulo)}</b><br><span class="note">${nv?nv+(nv>1?' violações':' violação'):''}${nv&&na?' · ':''}${na?na+(na>1?' atenções':' atenção'):''}</span></div><button class="lnk" id="pX" type="button">Fechar</button></div>
+  <div style="max-height:60vh;overflow:auto;margin-top:8px">${A.slice(0,60).map((x,i)=>{const R=REGRAS.find(r=>r[0].test&&r[0].test(x.txt))||[null,x.cl?'Base legal: '+x.cl+'.':'Sem regra cadastrada para este alerta.','Confira o dia e a escala da pessoa.'];
+    return`<div style="border-top:1px solid var(--line);padding:10px 0"><span class="pill ${x.sev}">${x.sev==='v'?'Violação':'Atenção'}</span> <b>${grupo?esc(x.o.e.nome)+' · ':''}${esc(x.quando)}</b>
+    <p style="margin:6px 0 0"><b>O que o painel viu</b><br>${esc(x.txt)}</p><p style="margin:6px 0 0"><b>Regra</b>${x.cl?' <span class="note">('+esc(x.cl)+')</span>':''}<br>${esc(R[1])}</p><p style="margin:6px 0 0"><b>Como corrigir</b><br>${esc(R[2])}</p>${x.dia!=null?`<div style="margin-top:6px"><button type="button" data-pd="${esc(x.o.e.mat)}|${x.dia}">Abrir o dia</button></div>`:''}</div>`}).join('')}${A.length>60?`<p class="note">Mostrando 60 de ${A.length}.</p>`:''}</div>`;
+  $('pX').onclick=()=>P.classList.add('hide');P.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const[m,n]=b.dataset.pd.split('|');pop(m,+n)})}
+$('grid').addEventListener('click',ev=>{const b=ev.target.closest('[data-sit],[data-sitg],[data-lim],[data-limg]');if(!b)return;ev.stopPropagation();
+  if(b.dataset.sit){const o=EV.find(x=>x.e.mat===b.dataset.sit);if(o)popSit([o],o.e.nome,false);return}
+  if(b.dataset.sitg){const L=EV.filter(o=>gk(o.e)===b.dataset.sitg);popSit(L,b.dataset.sitg,true);return}
+  if(!b.dataset.c){b.dataset.c=1;const t=b.textContent;b.dataset.t=t;b.textContent='Confirmar';setTimeout(()=>{if(b.isConnected&&b.dataset.c){delete b.dataset.c;b.textContent=t}},5000);return}
+  const M=b.dataset.lim?[empOf(b.dataset.lim)].filter(Boolean):EV.filter(o=>gk(o.e)===b.dataset.limg).map(o=>o.e);limpaAj(M)},true);
+let gOpen=new Set(),gKeys=[];const eqJunta=e=>String(e.equipe||'').replace(/(\d)[MT]$/,'$1'),gk=e=>e.base+' · '+(ehFolg(e.equipe)?'FOLGUISTA '+String(e.tpe||'').toUpperCase():eqJunta(e));
 function grpRow(k,L,op,days,R){const e0=L[0].e,gi=grupoEmp(e0),tp=e0.tpe?String(e0.tpe).toUpperCase()+' · ':'',U=[...new Set(L.map(o=>o.e.ciclo))],uni=L.every(o=>days.every(n=>o.codes[n]===L[0].codes[n])),ns=L.filter(o=>o.sev==='v').length,na=L.filter(o=>o.sev==='a').length;
-  return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><b title="${esc(k)}">${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)</small><small>Início da contagem <input type="date" data-ini="${esc(gi)}" value="${esc(S.tp['ini|'+gi]?.ini||'')}" style="width:140px;min-height:0;padding:2px 4px"${gi?'':' disabled'}></small><small>${cfBtn(k)}</small></td>`+days.map(n=>`<td><button type="button" class="cell${uni?' c-'+esc(L[0].codes[n]):''}${n<R.a||n>R.b?' pre':''}" data-gd="${esc(k)}" data-d="${n}" title="Editar este dia para toda a equipe">${uni?esc(L[0].codes[n]):'·'}</button></td>`).join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap"><span class="st ${ns?'v':na?'a':'o'}">${ns?ns+' c/ violação':na?na+' c/ atenção':'Conforme'}</span></td></tr>`}
+  return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><input type="checkbox" data-gs="${esc(k)}" title="Selecionar para editar várias equipes de uma vez"${gSel.has(k)?' checked':''} style="min-height:0;width:16px;height:16px;margin:0 6px 0 0;vertical-align:middle"><b title="${esc(k)}">${op?'▾':'▸'} ${esc(k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)</small><small>Início da contagem <input type="date" data-ini="${esc(gi)}" value="${esc(S.tp['ini|'+gi]?.ini||'')}" style="width:140px;min-height:0;padding:2px 4px"${gi?'':' disabled'}></small><small>${cfBtn(k)}</small></td>`+days.map(n=>`<td><button type="button" class="cell${uni?' c-'+esc(L[0].codes[n]):''}${n<R.a||n>R.b?' pre':''}" data-gd="${esc(k)}" data-d="${n}" title="Editar este dia para toda a equipe">${uni?esc(L[0].codes[n]):'·'}</button></td>`).join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap">${ns||na?`<button type="button" class="st ${ns?'v':'a'}" data-sitg="${esc(k)}" title="Ver as inconformidades da equipe" style="cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline">${ns?ns+' c/ violação':na+' c/ atenção'}</button>`:'<span class="st o">Conforme</span>'}<br><button type="button" class="lnk" data-limg="${esc(k)}" title="Remove os ajustes manuais do mês de toda a equipe" style="font-size:12px">Limpar escala</button></td></tr>`}
 function grade(R,ev){
   const GR=new Map();for(const o of ev){const k=gk(o.e);(GR.get(k)||GR.set(k,[]).get(k)).push(o)}
   gKeys=[...GR.keys()];const forced=!!$('fBusca').value.trim()||$('fAl').checked;
@@ -524,14 +573,14 @@ function grade(R,ev){
   for(const o of ev){const e=o.e,k=gk(e),op=forced||gOpen.has(k);if(k!==g){g=k;h+=grpRow(k,GR.get(k),op,days,R)}
     if(!op)continue;
     const H=hor(e);
-    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · <button type="button" class="lnk" data-fora="${esc(e.mat)}" title="Tirar da escala (ex.: coordenador)">fora de escala</button> · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
+    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · ${eqJunta(e)!==e.equipe?esc(e.equipe)+' · ':''}<button type="button" class="lnk" data-fora="${esc(e.mat)}" title="Tirar da escala (ex.: coordenador)">fora de escala</button> · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
     for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
       const tip=brs(n)+' · '+(COD[c]||c)+(d&&d.P.length?' · batidas '+d.P.map(tt).join(' '):'')+(d&&d.de!=null?' · compensa '+brs(d.de):'')+(d&&d.folga!=null?' · folga em '+brs(d.folga):'');
       h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${out?' pre':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
     const ns=o.al.filter(x=>x.sev==='v').length,na=o.al.filter(x=>x.sev==='a').length;
-    h+=`<td class="sum n">${o.trab}</td><td class="sum n" style="${o.rep<(R.full?o.min:(o.minP||0))?'color:var(--pink);font-weight:800':''}">${o.rep}/${R.full?o.min:(o.minP??'–')}</td><td class="sum n">${o.dom}</td><td class="sum n" style="${o.seq>6?'color:var(--pink);font-weight:800':''}">${o.seq}</td><td style="padding:0 8px;white-space:nowrap"><span class="st ${o.sev}">${ns?ns+(ns>1?' violações':' violação'):na?na+' atenção':'Conforme'}</span></td></tr>`}
+    h+=`<td class="sum n">${o.trab}</td><td class="sum n" style="${o.rep<(R.full?o.min:(o.minP||0))?'color:var(--pink);font-weight:800':''}">${o.rep}/${R.full?o.min:(o.minP??'–')}</td><td class="sum n">${o.dom}</td><td class="sum n" style="${o.seq>6?'color:var(--pink);font-weight:800':''}">${o.seq}</td><td style="padding:0 8px;white-space:nowrap">${ns||na?`<button type="button" class="st ${o.sev}" data-sit="${esc(e.mat)}" title="Ver a inconformidade" style="cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline">${ns?ns+(ns>1?' violações':' violação'):na+' atenção'}</button>`:'<span class="st o">Conforme</span>'}<br><button type="button" class="lnk" data-lim="${esc(e.mat)}" title="Remove os ajustes manuais do mês desta pessoa" style="font-size:12px">Limpar escala</button></td></tr>`}
   if(!ev.length)h+=`<tr><td colspan="${days.length+6}" style="padding:24px">${S.emps.length?'Nenhum empregado neste filtro.':'Nenhum empregado cadastrado. Vá em Cadastro para incluir ou importar.'}</td></tr>`;
-  $('grid').innerHTML=h+'</tbody>';
+  $('grid').innerHTML=h+'</tbody>';gBarView();
   const rk={v:0,a:1,i:2};
   const all=ev.flatMap(o=>o.al.map(x=>({...x,o}))).sort((x,y)=>rk[x.sev]-rk[y.sev]||(x.dia??0)-(y.dia??0));
   $('alTit').textContent=all.length?'Alertas do mês ('+all.length+')':'Alertas do mês';
