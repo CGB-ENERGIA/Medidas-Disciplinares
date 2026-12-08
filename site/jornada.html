@@ -633,7 +633,7 @@ function grade(R,ev){
     if(!op)continue;
     if(++shown>ROWMAX){oculto++;continue}   // limite de linhas desenhadas de uma vez: abrir tudo com milhares de pessoas travava a tela
     const H=hor(e);
-    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · Equipe ${esc(e.equipe)} · <button type="button" class="lnk" data-fora="${esc(e.mat)}" title="Tira da escala de ciclo e leva para a tabela Definir folga (ex.: coordenador, administrativo)">definir folga</button> · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
+    h+=`<tr><td class="nm"><b>${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.mat)} · Equipe ${esc(e.equipe)} · ${esc(e.ciclo)} · ${['A','B'].some(x=>cicOf(e)?.['t'+x])?'turnos':tt(H.ent)+'–'+tt(H.sai)}${e.regime==='EQ'?' · Equat.':''}</small></td>`;
     for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
       const tip=brs(n)+' · '+(COD[c]||c)+(d&&d.P.length?' · batidas '+d.P.map(tt).join(' '):'')+(d&&d.de!=null?' · compensa '+brs(d.de):'')+(d&&d.folga!=null?' · folga em '+brs(d.folga):'');
       h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${out?' pre':''}${cSel.has(e.mat+'|'+n)?' sel':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
@@ -716,7 +716,7 @@ function cadView(){
   $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td style="white-space:nowrap"><button class="lnk" data-fere="${esc(f.id)}">Editar</button> · <button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
 function opts(){syncCad();
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
-  const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',e=>e.coord],['fSup',e=>e.sup],['fTipo',e=>e.tpe],['fEq',e=>ehAdm(e)?'':e.equipe],['fResp',e=>ehAdm(e)?e.equipe:'']];
+  const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',e=>e.coord],['fSup',e=>ehAdm(e)?'':e.sup],['fTipo',e=>e.tpe],['fEq',e=>ehAdm(e)?'':e.equipe],['fResp',e=>ehAdm(e)?e.equipe:'']];
   for(let volta=0;volta<2;volta++)for(const[id,get]of FAC){const sel=Object.fromEntries(FAC.map(([i,g])=>[i,$(i).value])),L=S.emps.filter(e=>FAC.every(([i,g])=>i===id||!sel[i]||g(e)===sel[i])),m=new Map();
     for(const e of L){const v=get(e);if(v)m.set(v,(m.get(v)||0)+1)}
     const ks=[...m.keys()].sort((a,b)=>id==='fBase'?(BASES.indexOf(a)<0?99:BASES.indexOf(a))-(BASES.indexOf(b)<0?99:BASES.indexOf(b))||a.localeCompare(b,'pt'):a.localeCompare(b,'pt'));
@@ -1033,7 +1033,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 function foraView(){const el=$('fora');if(!el)return;if(!CAD){el.innerHTML='';return}
   const L=Object.keys(S.tp).filter(k=>k.startsWith('fora|')&&S.tp[k]).map(k=>{const c=CAD.get(k.slice(5))||{};return{chapa:k.slice(5),nome:c.nome||'(fora do cadastro)',funcao:c.funcao||'',motivo:S.tp[k].m||''}}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   const sug=[...CAD.values()].filter(c=>c.ativo!==false&&FUNC_COORD.test(c.funcao||'')&&!ehFora(c.chapa));
-  el.innerHTML=`<details open><summary>Definir folga (${L.length})</summary><p class="note">Quem não faz escala de ciclo (coordenadores, gerentes, administrativos) sai da grade das equipes e passa para a tabela Definir folga, abaixo da Escala do mês, onde precisa ter ao menos 2 repousos por semana. Também dá para marcar direto na Escala do mês, no link "definir folga" do nome.</p>
+  el.innerHTML=`<details open><summary>Definir folga (${L.length})</summary><p class="note">Quem não faz escala de ciclo (coordenadores, gerentes, administrativos) sai da grade das equipes e passa para a tabela Definir folga, abaixo da Escala do mês, onde precisa ter ao menos 2 repousos por semana.</p>
   <div class="row"><label>Colaborador (chapa ou nome)<input id="foEmp" list="foList" placeholder="ex.: 23847 ou Afonso" autocomplete="off"></label><label>Motivo<select id="foMot"><option>Coordenação</option><option>Gerência</option><option>Administrativo sem escala</option><option>Outro</option></select></label></div><datalist id="foList"></datalist>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button class="pri" type="button" id="foAdd">Definir folga</button>${sug.length?`<button type="button" id="foSug" title="Função com coordenador, gerente, diretor ou presidente">Marcar quem tem função de coordenação (${sug.length})</button>`:''}<span class="note" id="foMsg"></span></div>
   ${L.length?'<div class="scroll"><table class="stack"><thead><tr><th>Chapa</th><th>Nome</th><th>Função</th><th>Motivo</th><th></th></tr></thead><tbody>'+L.map(x=>`<tr><td>${esc(x.chapa)}</td><td>${esc(x.nome)}</td><td>${esc(x.funcao)}</td><td>${esc(x.motivo)}</td><td><button class="lnk" data-fvolta="${esc(x.chapa)}">Voltar à escala</button></td></tr>`).join('')+'</tbody></table></div>':'<p class="empty">Ninguém marcado como fora de escala.</p>'}</details>`}
@@ -1044,7 +1044,6 @@ $('fora').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!
   if(b.dataset.fvolta){setFora([b.dataset.fvolta],false);return}
   if(b.id==='foAdd'){const ch=chp($('foEmp').value.split(' · ')[0]),M=$('foMsg');if(!ch||!CAD.get(ch)){M.textContent='Escolha o colaborador na lista.';return}setFora([ch],true,$('foMot').value);return}
   if(b.id==='foSug'){const L=[...CAD.values()].filter(c=>c.ativo!==false&&FUNC_COORD.test(c.funcao||'')&&!ehFora(c.chapa));if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar: marcar '+L.length+' pessoa(s)';return}setFora(L.map(c=>c.chapa),true,'Coordenação')}});
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-fora]');if(b){ev.stopPropagation();setFora([b.dataset.fora],true,'Definir folga')}});
 function saveLocal(e){const i=S.emps.findIndex(x=>x.mat===e.mat);if(i>=0)S.emps[i]=e;else S.emps.push(e)}
 const tipoOf=()=>{const v=$('rTipo').value;if(v.startsWith('tp:')&&CAD){const tp=v.slice(3),f=cfgTipo(tp),o=OFFS[f.ciclo]||[0];return{id:v,tpe:tp,nome:tp,sg:nrm(tp).replace(/[^a-z0-9]/g,'').slice(0,3).toUpperCase()||'EQP',ciclo:f.ciclo,reg:f.regime,n:o.length>1?o.length:1,off:o,h:[f.h1,f.h2,f.h3,f.h4],dest:f.dest}}return TIPOS.find(t=>t.id===v)||TIPOS[0]};
 function rInfo(){const t=tipoOf(),n=Math.max(1,+$('rN').value||1),c=S.cic.find(x=>x.id===t.ciclo);
