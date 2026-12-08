@@ -2891,7 +2891,7 @@ function nomeDocx(r) { const c = colab(r.colab) || {}; return `${ehSusp(r.medida
 
 function documentoHTML(r, imprimir) {
   const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules].map(x => x.cssText); } catch { return []; } }).filter(t => /^\.doc\b/.test(t)).join("\n");
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${codigo(r.id)} · ${esc((colab(r.colab) || {}).nome || "")}</title>
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><title>${codigo(r.id)} · ${esc((colab(r.colab) || {}).nome || "")}</title>
 <style>:root{--paper:#fff;--paper-ink:#1f1e1e;--paper-muted:#4a4a49;--line:#dcd5d7;--display:"Arial Black",Arial,sans-serif;--serif:Arial,sans-serif;--mono:Arial,sans-serif}
 body{margin:0;padding:24px;font-family:Arial,sans-serif;background:#f4f4f4}.doc{max-width:780px;margin:0 auto}.doc .ph{background:none;color:inherit;padding:0}.doc .fato{background:none}
 @media print{body{padding:0;background:#fff}.doc{border:0;max-width:none}@page{margin:18mm}}${css}</style></head><body>${documento(r)}${imprimir ? "<script>window.addEventListener('load',()=>setTimeout(()=>window.print(),300))<\/script>" : ""}</body></html>`;

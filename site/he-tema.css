@@ -206,3 +206,9 @@ th,.grid thead th,.grid thead th.nm{text-align:center!important}
 #pend td:last-child{text-align:right}
 #pend input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;vertical-align:middle;accent-color:var(--accent)}
 #pend #svQ{min-width:280px}
+
+/* barras de rolagem no padrão do relatório (vinho) e barra horizontal espelhada acima das tabelas largas */
+*{scrollbar-width:auto;scrollbar-color:var(--accent) var(--line)}
+.tsb{overflow-x:auto;overflow-y:hidden;height:16px;margin-bottom:4px}.tsb>div{height:1px}
+main.band{padding-inline:max(1.2vw,10px)}
+#colTab>details{padding:14px}
