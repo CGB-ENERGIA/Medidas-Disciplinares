@@ -109,7 +109,7 @@ export const POST = rota(comLogin(async (request, _q, eu) => {
   const c = await lerJSON(request); if (!c) return erro("Dados inválidos.", 400);
   const usuario = normalizarUsuario(c.usuario), nome = String(c.nome || "").trim(), admin = c.admin === true;
   const medidas = vazioParaNulo(c.medidas), contratacoes = vazioParaNulo(c.contratacoes), horas = vazioParaNulo(c.horas);
-  if (!usuarioValido(usuario)) return erro("Usuário deve ter de 3 a 40 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado (ex.: joao.silva).", 400);
+  if (!usuarioValido(usuario)) return erro("Informe o usuário (até 60 caracteres).", 400);
   if (nome.length < 3) return erro("Informe o nome completo.", 400);
   const e = erroAcesso(medidas, contratacoes, horas); if (e) return erro(e, 400);
   const ca = lerCa(c); if (ca.erro) return erro(ca.erro, 400);
@@ -204,7 +204,7 @@ export const PATCH = rota(comLogin(async (request, _q, eu) => {
   let novoUsuario = u.usuario, novoNome = u.nome;
   if (c.usuario !== undefined) {
     const novo = normalizarUsuario(c.usuario);
-    if (!usuarioValido(novo)) return erro("Usuário deve ter de 3 a 40 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado (ex.: joao.silva).", 400);
+    if (!usuarioValido(novo)) return erro("Informe o usuário (até 60 caracteres).", 400);
     const [outro] = await consulta("select 1 from usuarios where usuario = $1 and id <> $2", [novo, u.id]);
     if (outro) return erro(`O usuário "${novo}" já existe.`, 409);
     set("usuario", novo); novoUsuario = novo;

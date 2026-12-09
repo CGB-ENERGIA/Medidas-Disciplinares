@@ -40,8 +40,7 @@ export function problemaSenha(senha) {
   return null;
 }
 
-// Nome de usuário: minúsculo, 3 a 40 caracteres, letras, números, ponto, hífen ou sublinhado
+// Nome de usuário: minúsculo, sem restrição de caracteres (só não pode ser vazio, ter espaços nas pontas nem passar de 60)
 export const normalizarUsuario = u => String(u || "").trim().toLowerCase();
-export const usuarioValido = u => /^[a-z0-9._-]{3,40}$/.test(u);
-// Pedido de acesso feito pela própria pessoa: sem sublinhado (nome.sobrenome)
-export const usuarioPedidoValido = u => /^[a-z0-9.-]{3,40}$/.test(u);
+export const usuarioValido = u => typeof u === "string" && u.length >= 1 && u.length <= 60 && u === u.trim();
+export const usuarioPedidoValido = usuarioValido;

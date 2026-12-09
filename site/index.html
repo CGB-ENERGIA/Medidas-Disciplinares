@@ -3391,7 +3391,7 @@ function viewPedido() {
         <label for="pd-nome">Nome completo<input type="text" id="pd-nome" autocomplete="name" maxlength="100" required autofocus></label>
         <label for="pd-matricula">Matrícula <small>só números, até 10 dígitos</small><input type="text" id="pd-matricula" inputmode="numeric" maxlength="10" autocomplete="off" required></label>
         <label for="pd-setor">Setor<input type="text" id="pd-setor" maxlength="80" autocomplete="organization-title" required></label>
-        <label for="pd-usuario">Usuário <small>use o mesmo do seu e-mail corporativo (a parte antes do @). Letras minúsculas, números, ponto e hífen</small><input type="text" id="pd-usuario" maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome" required></label>
+        <label for="pd-usuario">Usuário <small>use o mesmo do seu e-mail corporativo (a parte antes do @). Qualquer caractere; fica em minúsculas</small><input type="text" id="pd-usuario" maxlength="60" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nome.sobrenome" required></label>
         <label for="pd-senha">Senha <small>mínimo de 8 caracteres, com letras e números</small><input type="password" id="pd-senha" autocomplete="new-password" minlength="8" required></label>
         <label for="pd-senha2">Repetir a senha<input type="password" id="pd-senha2" autocomplete="new-password" minlength="8" required></label>
         <p class="note crit" id="form-erro" role="alert" hidden></p>
@@ -3408,7 +3408,7 @@ function sugerirUsuario(nome) {
 document.addEventListener("input", e => {
   const t = e.target; if (!t || !t.id) return;
   if (t.id === "pd-nome") { const u = document.getElementById("pd-usuario"); if (u && !u.dataset.manual) u.value = sugerirUsuario(t.value); }
-  else if (t.id === "pd-usuario") { t.dataset.manual = "1"; const v = t.value.toLowerCase().replace(/[^a-z0-9.-]/g, ""); if (v !== t.value) t.value = v; }
+  else if (t.id === "pd-usuario") { t.dataset.manual = "1"; const v = t.value.toLowerCase(); if (v !== t.value) t.value = v; }
   else if (t.id === "pd-matricula") { const v = t.value.replace(/\D/g, "").slice(0, 10); if (v !== t.value) t.value = v; }
   else if (t.id === "usu-busca") {
     state.usuBusca = t.value; const q = t.value.trim().toLowerCase(); let n = 0;

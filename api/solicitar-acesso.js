@@ -14,7 +14,7 @@ export const POST = rota(async request => {
   if (nome.length < 5 || nome.length > 100 || !nome.includes(" ")) return erro("Informe o nome completo.", 400);
   if (!/^\d{1,10}$/.test(matricula)) return erro("A matrícula deve ter só números, com até 10 dígitos.", 400);
   if (setor.length < 2 || setor.length > 80) return erro("Informe o setor.", 400);
-  if (!usuarioPedidoValido(usuario)) return erro("Usuário deve ter de 3 a 40 caracteres: letras minúsculas, números, ponto ou hífen (ex.: joao.silva).", 400);
+  if (!usuarioPedidoValido(usuario)) return erro("Informe o usuário (até 60 caracteres).", 400);
   const problema = problemaSenha(senha); if (problema) return erro(problema, 400);
 
   const ip = ipDe(request) || "desconhecido";
