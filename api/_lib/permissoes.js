@@ -26,7 +26,7 @@ const area = (k, nome, extra = {}) => ({ k, nome, area: true, acoes: {
   exportar: EXP, ...extra } });
 
 export const MODULOS = [
-  { k: "medidas", nome: "Gestão Administrativa", acoes: {
+  { k: "medidas", nome: "Medidas Disciplinares", acoes: {
     ver: { d: "Ver solicitações, histórico dos colaboradores e painel" },
     incluir: { d: "Abrir uma solicitação de medida" },
     editar: { d: "Editar e gerar o documento, aplicar a medida, corrigir o sexo do colaborador" },
@@ -117,9 +117,9 @@ export function efetivas({ admin, usuario, modulos, perfilPerms, excecoes }) {
 
 // Perfis do sistema (os níveis que já existiam), só para mostrar a matriz de cada um
 export const PERFIS_SISTEMA = [
-  { chave: "sys.supervisor", nome: "Supervisor", modulo: "medidas", descricao: "Gestão Administrativa: abre solicitações da equipe e acompanha.", modulos: { medidas: { nivel: "usuario", perfil: "supervisor" } } },
-  { chave: "sys.coordenador", nome: "Coordenador", modulo: "medidas", descricao: "Gestão Administrativa: autoriza ou recusa o que o supervisor pediu.", modulos: { medidas: { nivel: "usuario", perfil: "coordenador" } } },
-  { chave: "sys.dp", nome: "DP (gestor)", modulo: "medidas", descricao: "Gestão Administrativa: elabora, aplica, confere e arquiva.", modulos: { medidas: { nivel: "gestor", perfil: "dp" } } },
+  { chave: "sys.supervisor", nome: "Supervisor", modulo: "medidas", descricao: "Medidas Disciplinares: abre solicitações da equipe e acompanha.", modulos: { medidas: { nivel: "usuario", perfil: "supervisor" } } },
+  { chave: "sys.coordenador", nome: "Coordenador", modulo: "medidas", descricao: "Medidas Disciplinares: autoriza ou recusa o que o supervisor pediu.", modulos: { medidas: { nivel: "usuario", perfil: "coordenador" } } },
+  { chave: "sys.dp", nome: "DP (gestor)", modulo: "medidas", descricao: "Medidas Disciplinares: elabora, aplica, confere e arquiva.", modulos: { medidas: { nivel: "gestor", perfil: "dp" } } },
   { chave: "sys.ct-usuario", nome: "Solicitante", modulo: "contratacoes", descricao: "Contratações: abre vagas em nome dele e anexa a RP assinada.", modulos: { contratacoes: { nivel: "usuario" } } },
   { chave: "sys.ct-gestor", nome: "Recrutamento (gestor)", modulo: "contratacoes", descricao: "Contratações: lê e grava tudo, menos as ações restritas.", modulos: { contratacoes: { nivel: "gestor" } } },
   { chave: "sys.he-usuario", nome: "Analista de Horas Extras", modulo: "horas", descricao: "Horas Extras: só analisa.", modulos: { horas: { nivel: "usuario" } } },

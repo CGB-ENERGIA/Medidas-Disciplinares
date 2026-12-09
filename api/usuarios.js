@@ -56,7 +56,7 @@ const comNovas = async (consultaNova, consultaAntiga) => { try { return await co
 const vazioParaNulo = v => (v === undefined || v === null || v === "" ? null : v);
 const erroAcesso = (medidas, contratacoes, horas = null) => {
   if (horas !== null && !HORAS.includes(horas)) return "Nível de Horas Extras inválido.";
-  if (medidas !== null && !MEDIDAS.includes(medidas)) return "Perfil de Gestão Administrativa inválido.";
+  if (medidas !== null && !MEDIDAS.includes(medidas)) return "Perfil de Medidas Disciplinares inválido.";
   if (contratacoes !== null && !CONTRATACOES.includes(contratacoes)) return "Nível de Contratações inválido.";
   return null;
 };
@@ -113,7 +113,7 @@ export const POST = rota(comLogin(async (request, _q, eu) => {
   if (nome.length < 3) return erro("Informe o nome completo.", 400);
   const e = erroAcesso(medidas, contratacoes, horas); if (e) return erro(e, 400);
   const ca = lerCa(c); if (ca.erro) return erro(ca.erro, 400);
-  if (!admin && !medidas && !contratacoes && !horas && !ca.algum) return erro("Escolha pelo menos um acesso: administrador, Gestão Administrativa, Contratações, Horas Extras ou uma área da Central.", 400);
+  if (!admin && !medidas && !contratacoes && !horas && !ca.algum) return erro("Escolha pelo menos um acesso: administrador, Medidas Disciplinares, Contratações, Horas Extras ou uma área da Central.", 400);
   const ep = erroPrincipal(eu, await principalAtual(), null, admin); if (ep) return erro(ep, 403);
   const [existe] = await consulta("select 1 from usuarios where usuario = $1", [usuario]);
   if (existe) return erro(`O usuário "${usuario}" já existe.`, 409);
