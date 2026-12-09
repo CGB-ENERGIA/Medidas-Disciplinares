@@ -1146,20 +1146,30 @@ function perSet(){const[y,m]=mes.split('-').map(Number),ma=ds(Math.max(Date.UTC(
   PERUI=null;if(!i&&!f)PER=null;else{i=i||ma;f=f||mb;if(i<a)i=a;if(i>b)i=b;if(f>b)f=b;if(f<a)f=a;if(f<i)f=i;PER=(i===ma&&f===mb)?null:{ini:i,fim:f};if(!PER)PERUI={i,f}}perUI();render()}
 $('fMes').onchange=()=>{mes=$('fMes').value;PER=null;PERUI=null;perUI();subPt();render()};$('fDe').onchange=$('fAte').onchange=perSet;$('bMesCompleto').onclick=()=>{PER=null;PERUI=null;perUI();render()};
 $('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
-/* filtros digitáveis: cada lista vira um campo de texto com sugestões (a lista original continua sendo quem guarda o valor) */
+/* filtros digitáveis: o campo parece a lista suspensa de sempre (seta, cores, fonte) e a lista aberta usa o mesmo visual; dá para digitar para filtrar. A lista original continua guardando o valor. */
+{const st=document.createElement('style');st.textContent='.cb{position:relative;display:block;min-width:140px}.cb input{width:100%;cursor:pointer;padding-right:30px!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%277%27><path d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%23777%27 stroke-width=%271.8%27/></svg>")!important;background-repeat:no-repeat!important;background-position:right 11px center!important;text-overflow:ellipsis}.cb input:focus{cursor:text}.cb .cbl{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:60;max-height:280px;overflow:auto;background:var(--surface,#fff);color:var(--fg,#2b2a2a);border:1px solid var(--accent,#7a1f2b);border-radius:var(--r-sm,8px);box-shadow:0 8px 22px rgba(0,0,0,.18);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;display:none}.cb.open .cbl{display:block}.cb .cbl div{padding:8px 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb .cbl div:hover,.cb .cbl div.hl{background:color-mix(in srgb,var(--accent,#7a1f2b) 12%,transparent)}.cb .cbl div.sel{font-weight:700;color:var(--accent,#7a1f2b)}.cb .cbl .vz{padding:8px 10px;opacity:.6}';document.head.appendChild(st)}
 function tipavel(id){const s=$(id);if(!s||s.dataset.tip)return;s.dataset.tip=1;
-  const inp=document.createElement('input'),dl=document.createElement('datalist');inp.type='text';inp.setAttribute('list','dl-'+id);inp.autocomplete='off';inp.className=s.className;inp.placeholder='digite ou escolha';inp.style.minWidth='140px';dl.id='dl-'+id;
-  s.style.display='none';s.after(inp,dl);
-  const ops=()=>[...s.options].filter(o=>o.value!==''),
-    sync=()=>{dl.innerHTML=ops().map(o=>'<option value="'+esc(o.textContent)+'">').join('');inp.value=s.value&&s.selectedIndex>=0?s.options[s.selectedIndex].textContent:''},
-    aplica=()=>{const t=inp.value.trim();if(!t){if(s.value){s.value='';s.dispatchEvent(new Event('change'))}return}
-      const L=ops();let m=L.find(o=>o.textContent===t)||L.find(o=>nrm(o.textContent)===nrm(t));
-      if(!m){const c=L.filter(o=>nrm(o.textContent).includes(nrm(t)));if(c.length===1)m=c[0]}
-      if(m){if(s.value!==m.value){s.value=m.value;s.dispatchEvent(new Event('change'))}else inp.value=m.textContent}else sync()};
-  inp.addEventListener('change',aplica);inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();aplica()}});
+  const w=document.createElement('span');w.className='cb';const inp=document.createElement('input');inp.type='text';inp.autocomplete='off';inp.className=s.className;inp.spellcheck=false;
+  const ls=document.createElement('div');ls.className='cbl';w.append(inp,ls);s.style.display='none';s.after(w);
+  let hl=-1,tipado=false;
+  const L=()=>[...s.options],rot=()=>s.selectedIndex>=0?s.options[s.selectedIndex].textContent:'',
+    sync=()=>{if(document.activeElement!==inp)inp.value=rot()},
+    lista=()=>{const t=tipado?nrm(inp.value.trim()):'';const it=L().filter(o=>!t||nrm(o.textContent).includes(t));hl=it.findIndex(o=>o.value===s.value);
+      ls.innerHTML=it.length?it.map((o,i)=>'<div data-v="'+esc(o.value)+'" class="'+(o.value===s.value?'sel':'')+(i===hl?' hl':'')+'">'+esc(o.textContent)+'</div>').join(''):'<div class="vz">nada encontrado</div>'},
+    abre=()=>{lista();w.classList.add('open');const x=ls.querySelector('.sel');if(x)x.scrollIntoView({block:'nearest'})},
+    fecha=()=>{w.classList.remove('open');tipado=false;inp.value=rot()},
+    escolhe=v=>{if(s.value!==v){s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}fecha();inp.blur()};
+  inp.addEventListener('focus',()=>{tipado=false;abre();inp.select()});
+  inp.addEventListener('input',()=>{tipado=true;abre()});
+  inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)fecha()},120));
+  inp.addEventListener('keydown',ev=>{const d=[...ls.querySelectorAll('div[data-v]')];
+    if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();if(!w.classList.contains('open'))abre();hl=Math.max(0,Math.min(d.length-1,hl+(ev.key==='ArrowDown'?1:-1)));d.forEach((x,i)=>x.classList.toggle('hl',i===hl));d[hl]&&d[hl].scrollIntoView({block:'nearest'})}
+    else if(ev.key==='Enter'){ev.preventDefault();const x=d[hl>=0?hl:0];if(x)escolhe(x.dataset.v)}
+    else if(ev.key==='Escape'){fecha();inp.blur()}});
+  ls.addEventListener('mousedown',ev=>{const x=ev.target.closest('div[data-v]');if(x){ev.preventDefault();escolhe(x.dataset.v)}});
   new MutationObserver(sync).observe(s,{childList:true});s.addEventListener('change',sync);sync()}
-for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq','fConf','sbEq'])tipavel(id);
-$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
+for(const id of['fMes','fBase','fSetor','fCoord','fSup','fTipo','fEq','fConf','sbEq'])tipavel(id);
+$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fMes','fBase','fSetor','fCoord','fSup','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(!b)return;if(b.dataset.gd!=null)popGrupo(b.dataset.gd,+b.dataset.d);else pop(b.dataset.m,+b.dataset.d)});
 $('fPt').onsubmit=ev=>{ev.preventDefault();const t=$('ptCsv').value;if(t.trim())importPt(t).then(()=>{$('ptCsv').value=''})};
