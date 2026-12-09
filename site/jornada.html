@@ -285,7 +285,7 @@ h3{font-size:17px;margin:0 0 8px}
   <section id="v-sobreaviso" class="sec hide">
     <h2>Sobreaviso</h2>
     <p class="note">Indique quem fica de sobreaviso e em quais datas. Não tem confirmação: nesses dias aparece o símbolo <b>S</b> na Escala do mês (ao passar o mouse, a pessoa prevista) e no PDF. Mostra as datas do mês de apuração escolhido.</p>
-    <div class="row"><label>Prefixo da equipe (marca a equipe toda)<select id="sbEq"></select></label><label>ou Colaborador (chapa ou nome)<input id="sbEmp" list="sbList" placeholder="ex.: 12918 ou Wallyson" autocomplete="off"></label><label>De<input type="date" id="sbIni"></label><label>Até<input type="date" id="sbFim"></label></div><datalist id="sbList"></datalist>
+    <div class="row"><label>Equipe / prefixo (marca a equipe toda)<select id="sbEq"></select></label><label>ou Colaborador (chapa ou nome)<input id="sbEmp" list="sbList" placeholder="ex.: 12918 ou Wallyson" autocomplete="off"></label><label>De<input type="date" id="sbIni"></label><label>Até<input type="date" id="sbFim"></label></div><datalist id="sbList"></datalist>
     <div style="margin:8px 0"><button class="pri" type="button" id="sbAdd">Marcar sobreaviso</button> <span class="note" id="sbMsg"></span></div>
     <div class="scroll"><table class="stack" id="sbTab"></table></div>
   </section>
@@ -444,6 +444,7 @@ function evalEmp0(e,ym){
   const add=(sev,quando,txt,cl,dia)=>{o.al.push({sev,quando,txt,cl,dia});if(dia!=null&&sev==='v')o.bad.add(dia)};
   const C=n=>D[n]?D[n].c:base(e,n);
   for(let n=R.ma;n<=R.mb;n++)o.codes[n]=C(n);
+  {let f=0;for(let n=R.a;n<=R.b;n++)if(C(n)==='FER')f++;if(f){o.fer=f;o.min=Math.max(0,Math.ceil(2*(R.b-R.a+1-f)/7))}}   // férias: o mínimo de repousos conta só os dias em que ele trabalha (período de retorno)
   const cs=cicStats(e);if(cs){if(cs.mx>9.001)add(e.regime==='EQ'&&cs.mx<=10?'a':'v','cadastro','Jornada padrão de '+hm(cs.mx)+' por dia (máximo 9h normais'+(e.regime==='EQ'?'; no turno Equatorial até 8h24, variação até 10h aferida no mês':'')+')',e.regime==='EQ'?'Cl. 10 §2 I–II':'Cl. 3ª §1');if(cs.wk>42.01)add('v','cadastro','Jornada padrão média de '+hm(cs.wk)+' por semana (máximo 42h)','Cl. 3ª caput')}
   for(let n=R.a;n<=R.b;n++){const k=C(n);if(WORK.has(k))o.trab++;if(REST.has(k))o.rep++;if(AUS.has(k))o.aus++;if(wd(n)===6&&REST.has(k))o.dom++;if(k==='FO')o.fo++}
   {let br=0;for(let n=R.a;n<=R.b;n++)if(C(n)==='BR')br++;if(br)add('a','mês',br+' dia(s) em branco (sem escala lançada) no período: a conferência só vale depois de lançar a escala','Cl. 5ª IV');}
@@ -462,7 +463,7 @@ function evalEmp0(e,ym){
     if(fi>0)add('i',q,'Falta injustificada: perde a remuneração do repouso da semana','Cl. 4ª §4');
     if(worksSun&&WORK.has(C(su))){let ok=false;for(let j=0;j<N;j++)if(!WORK.has(C(su-7*j)))ok=true;
       if(!ok)add(e.sexo==='F'?'v':'a',q,'Sem domingo de repouso nas últimas '+N+' semanas'+(e.sexo==='F'?' (empregada: quinzenal, art. 386 CLT)':' (aditivo: preferencialmente 1 a cada 4 semanas)'),'Cl. 4ª §6',e.sexo==='F'?su:null)}}
-  if(!R.full){const dias=R.b-R.a+1,mp=Math.ceil(2*dias/7);o.minP=mp;
+  if(!R.full){const dias=R.b-R.a+1-(o.fer||0),mp=Math.max(0,Math.ceil(2*dias/7));o.minP=mp;
     if(o.rep<mp&&(e.regime==='EQ'||comp)){if(o.aus>0)add('a','mês','Repousos '+o.rep+' de '+mp+' (mínimo proporcional de '+brs(R.a)+' a '+brs(R.b)+'), com '+o.aus+' dia(s) de ausência ou sem batida: conferir','Cl. 16 §5; Cl. 5ª I');else add('v','mês','Só '+o.rep+' repousos de '+brs(R.a)+' a '+brs(R.b)+'; mínimo proporcional '+mp+' ('+dias+' dias × 2 ÷ 7)','Cl. 16 §5; Cl. 5ª I')}
     else if(o.rep<mp)add('a','mês','Só '+o.rep+' repousos de '+brs(R.a)+' a '+brs(R.b)+'; mínimo proporcional '+mp+' ('+dias+' dias × 2 ÷ 7), sem compensação registrada: confira a escala','Cl. 16 §5; Cl. 5ª I');
     else add('i','mês','Período parcial ('+brs(R.a)+' a '+brs(R.b)+'): o mínimo de repousos é proporcional ao período ('+mp+' em '+dias+' dias)','Cl. 16 §5; Cl. 5ª I')}
@@ -1081,15 +1082,15 @@ function sobSet(chapas,datas,on){const o={};for(const c of chapas)for(const d of
   if(!Object.keys(o).length)return;if(db)w('tp/sob',()=>up('tp/cfg',{t:o}));render()}
 function sbFaixas(set){const L=[...set].sort(),F=[];for(const d of L){const f=F[F.length-1];if(f&&dn(d)===dn(f.fim)+1)f.fim=d;else F.push({ini:d,fim:d})}return F}
 function sbView(){const el=$('sbTab');if(!el||!CAD)return;
-  {const cur=$('sbEq').value,m=new Map();for(const e of S.emps){if(ehFolg(e.equipe)||ehAdm(e))continue;const p=eqJunta(e);m.set(p,(m.get(p)||0)+1)}
-   $('sbEq').innerHTML=[['','— nenhum —'],...[...m.keys()].sort((a,b)=>a.localeCompare(b,'pt')).map(p=>[p,p+' ('+m.get(p)+')'])].map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if(cur&&m.has(cur))$('sbEq').value=cur}const R=rng(mes),a=ds(R.ma),b=ds(R.mb);
+  {const cur=$('sbEq').value,m=new Map();for(const e of S.emps){if(ehFolg(e.equipe)||ehAdm(e))continue;const p=gk(e);m.set(p,(m.get(p)||0)+1)}   // mesmo nome das equipes da Escala do mês (com M/T; plantão 16h junto: M/T)
+   $('sbEq').innerHTML=[['','— nenhum —'],...[...m.keys()].sort((a,b)=>a.localeCompare(b,'pt')).map(p=>[p,p.split(' · ').slice(1).join(' · ')+' · '+p.split(' · ')[0]+' ('+m.get(p)+')'])].map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if(cur&&m.has(cur))$('sbEq').value=cur}const R=rng(mes),a=ds(R.ma),b=ds(R.mb);
   const L=[...SOB.entries()].map(([ch,set])=>({ch,c:CAD.get(ch)||{},datas:new Set([...set].filter(d=>d>=a&&d<=b))})).filter(x=>x.datas.size).sort((x,y)=>String(x.c.nome||x.ch).localeCompare(String(y.c.nome||y.ch),'pt'));
   el.innerHTML='<thead><tr><th>Chapa</th><th>Colaborador</th><th>Equipe</th><th>Datas de sobreaviso</th></tr></thead><tbody>'+(L.length?L.map(x=>'<tr><td>'+esc(x.ch)+'</td><td>'+esc(x.c.nome||'(fora do cadastro)')+'</td><td>'+esc(x.c.equipe||x.c.responsavel||'')+'</td><td>'+sbFaixas(x.datas).map(f=>'<span style="display:inline-flex;gap:4px;align-items:center;margin:2px 6px 2px 0;padding:2px 8px;border:1px solid var(--line);border-radius:999px;white-space:nowrap">'+(f.ini===f.fim?br(f.ini):br(f.ini)+' a '+br(f.fim))+' <button type="button" class="lnk" data-sbrm="'+esc(x.ch+'|'+f.ini+'|'+f.fim)+'" title="Remover este período" aria-label="Remover este período">✕</button></span>').join('')+'</td></tr>').join(''):'<tr><td colspan="4">Ninguém marcado para sobreaviso neste mês.</td></tr>')+'</tbody>'}
 document.addEventListener('input',ev=>{if(ev.target.id!=='sbEmp')return;const q=nrm(ev.target.value);$('sbList').innerHTML=q.length<2||!CAD?'':[...CAD.values()].filter(c=>c.ativo!==false&&nrm(c.nome+' '+c.chapa).includes(q)).slice(0,30).map(c=>`<option value="${esc(c.chapa+' · '+c.nome)}">`).join('')});
 document.addEventListener('click',ev=>{const rm=ev.target.closest&&ev.target.closest('[data-sbrm]');
   if(rm){const[ch,i,f]=rm.dataset.sbrm.split('|'),L=[];for(let n=dn(i);n<=dn(f);n++)L.push(ds(n));sobSet([ch],L,false);return}
   if(ev.target.id==='sbAdd'){const M=$('sbMsg'),ch=chp($('sbEmp').value.split(' · ')[0]),i=$('sbIni').value,f=$('sbFim').value||i;
-    const eq=$('sbEq').value,chs=eq?S.emps.filter(e=>eqJunta(e)===eq&&!ehFolg(e.equipe)).map(e=>e.mat):(ch&&CAD&&CAD.get(ch)?[ch]:[]);
+    const eq=$('sbEq').value,chs=eq?S.emps.filter(e=>gk(e)===eq&&!ehFolg(e.equipe)).map(e=>e.mat):(ch&&CAD&&CAD.get(ch)?[ch]:[]);
     if(!chs.length){M.textContent='Escolha o prefixo da equipe ou o colaborador na lista.';return}
     if(!i||f<i){M.textContent='Informe o período (de / até).';return}
     if(dn(f)-dn(i)>92){M.textContent='Período de mais de 93 dias: faça em partes.';return}
@@ -1145,6 +1146,19 @@ function perSet(){const[y,m]=mes.split('-').map(Number),ma=ds(Math.max(Date.UTC(
   PERUI=null;if(!i&&!f)PER=null;else{i=i||ma;f=f||mb;if(i<a)i=a;if(i>b)i=b;if(f>b)f=b;if(f<a)f=a;if(f<i)f=i;PER=(i===ma&&f===mb)?null:{ini:i,fim:f};if(!PER)PERUI={i,f}}perUI();render()}
 $('fMes').onchange=()=>{mes=$('fMes').value;PER=null;PERUI=null;perUI();subPt();render()};$('fDe').onchange=$('fAte').onchange=perSet;$('bMesCompleto').onclick=()=>{PER=null;PERUI=null;perUI();render()};
 $('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
+/* filtros digitáveis: cada lista vira um campo de texto com sugestões (a lista original continua sendo quem guarda o valor) */
+function tipavel(id){const s=$(id);if(!s||s.dataset.tip)return;s.dataset.tip=1;
+  const inp=document.createElement('input'),dl=document.createElement('datalist');inp.type='text';inp.setAttribute('list','dl-'+id);inp.autocomplete='off';inp.className=s.className;inp.placeholder='digite ou escolha';inp.style.minWidth='140px';dl.id='dl-'+id;
+  s.style.display='none';s.after(inp,dl);
+  const ops=()=>[...s.options].filter(o=>o.value!==''),
+    sync=()=>{dl.innerHTML=ops().map(o=>'<option value="'+esc(o.textContent)+'">').join('');inp.value=s.value&&s.selectedIndex>=0?s.options[s.selectedIndex].textContent:''},
+    aplica=()=>{const t=inp.value.trim();if(!t){if(s.value){s.value='';s.dispatchEvent(new Event('change'))}return}
+      const L=ops();let m=L.find(o=>o.textContent===t)||L.find(o=>nrm(o.textContent)===nrm(t));
+      if(!m){const c=L.filter(o=>nrm(o.textContent).includes(nrm(t)));if(c.length===1)m=c[0]}
+      if(m){if(s.value!==m.value){s.value=m.value;s.dispatchEvent(new Event('change'))}else inp.value=m.textContent}else sync()};
+  inp.addEventListener('change',aplica);inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();aplica()}});
+  new MutationObserver(sync).observe(s,{childList:true});s.addEventListener('change',sync);sync()}
+for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq','fConf','sbEq'])tipavel(id);
 $('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(!b)return;if(b.dataset.gd!=null)popGrupo(b.dataset.gd,+b.dataset.d);else pop(b.dataset.m,+b.dataset.d)});
