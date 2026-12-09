@@ -626,10 +626,10 @@ function dRect(a,b,on,snap){const r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r),d1=M
   dBarView()}
 let dPend=null;
 $('grid').addEventListener('mousedown',ev=>{if(ev.button!==0)return;const c0=cellOf(ev.target);
-  if(!dMode){dPend=c0&&(c0.dataset.m!=null||c0.dataset.gd!=null)&&!c0.classList.contains('pre')?{c:c0}:null;return}   // fora do modo: clique simples abre o dia; arrastar liga a seleção
+  const okc=c0&&(c0.dataset.m!=null||c0.dataset.gd!=null)&&!c0.classList.contains('pre');
+  if(!dMode){if(ev.shiftKey&&okc)dMode=true;else{dPend=okc?{c:c0}:null;return}}   // Shift+clique liga a seleção já no primeiro quadrado   // fora do modo: clique simples abre o dia; arrastar liga a seleção
   const c=c0;if(!c)return;ev.preventDefault();ev.stopPropagation();
-  const p=dPos(c),gm=c.dataset.gd!=null?EV.filter(o=>gk(o.e)===c.dataset.gd).map(o=>o.e.mat):null,on=ev.shiftKey&&dAnchor?true:gm?!gm.every(m=>cSel.has(m+'|'+c.dataset.d)):!cSel.has(c.dataset.m+'|'+c.dataset.d),snap=new Set(cSel);
-  if(ev.shiftKey&&dAnchor){dRect(dAnchor,p,true,snap);dDrag=null;return}
+  const p=dPos(c),gm=c.dataset.gd!=null?EV.filter(o=>gk(o.e)===c.dataset.gd).map(o=>o.e.mat):null,on=gm?!gm.every(m=>cSel.has(m+'|'+c.dataset.d)):!cSel.has(c.dataset.m+'|'+c.dataset.d),snap=new Set(cSel);
   dAnchor=p;dDrag={on,snap,a:p};dRect(p,p,on,snap)},true);
 document.addEventListener('mousemove',ev=>{if(dPend&&(ev.buttons&1)){const el=document.elementFromPoint(ev.clientX,ev.clientY),c=el&&cellOf(el);
     if(c&&c!==dPend.c&&(c.dataset.m!=null||c.dataset.gd!=null)){const p=dPos(dPend.c),snap=new Set(cSel);dMode=true;dAnchor=p;dDrag={on:true,snap,a:p};dPend=null;const sl=window.getSelection&&window.getSelection();if(sl)sl.removeAllRanges();dRect(p,dPos(c),true,snap);return}}
