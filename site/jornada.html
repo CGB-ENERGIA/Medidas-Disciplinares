@@ -619,19 +619,21 @@ let dAnchor=null;
 const dPos=c=>{const tr=c.closest('tr');return{r:[...tr.parentNode.children].indexOf(tr),d:+c.dataset.d}};
 function dRect(a,b,on,snap){const r1=Math.min(a.r,b.r),r2=Math.max(a.r,b.r),d1=Math.min(a.d,b.d),d2=Math.max(a.d,b.d);cSel.clear();for(const k of snap)cSel.add(k);
   for(const c of $('grid').querySelectorAll('.cell[data-m]')){const p=dPos(c);if(c.classList.contains('pre'))continue;if(p.r>=r1&&p.r<=r2&&p.d>=d1&&p.d<=d2){const k=c.dataset.m+'|'+c.dataset.d;on?cSel.add(k):cSel.delete(k)}}
-  for(const c of $('grid').querySelectorAll('.cell[data-m]'))c.classList.toggle('sel',cSel.has(c.dataset.m+'|'+c.dataset.d));dBarView()}
+  for(const c of $('grid').querySelectorAll('.cell[data-gd]')){const p=dPos(c);if(c.classList.contains('pre')||!(p.r>=r1&&p.r<=r2&&p.d>=d1&&p.d<=d2))continue;   // linha da equipe: marca o dia para todos os membros (mesmo com a equipe recolhida)
+    for(const o of EV)if(gk(o.e)===c.dataset.gd){const k=o.e.mat+'|'+c.dataset.d;on?cSel.add(k):cSel.delete(k)}}
+  for(const c of $('grid').querySelectorAll('.cell[data-m]'))c.classList.toggle('sel',cSel.has(c.dataset.m+'|'+c.dataset.d));
+  for(const c of $('grid').querySelectorAll('.cell[data-gd]')){const M=EV.filter(o=>gk(o.e)===c.dataset.gd);c.classList.toggle('sel',M.length>0&&M.every(o=>cSel.has(o.e.mat+'|'+c.dataset.d)))}
+  dBarView()}
 let dPend=null;
 $('grid').addEventListener('mousedown',ev=>{if(ev.button!==0)return;const c0=cellOf(ev.target);
-  if(!dMode){dPend=c0&&c0.dataset.m!=null&&!c0.classList.contains('pre')?{c:c0}:null;return}   // fora do modo: clique simples abre o dia; arrastar liga a seleção
+  if(!dMode){dPend=c0&&(c0.dataset.m!=null||c0.dataset.gd!=null)&&!c0.classList.contains('pre')?{c:c0}:null;return}   // fora do modo: clique simples abre o dia; arrastar liga a seleção
   const c=c0;if(!c)return;ev.preventDefault();ev.stopPropagation();
-  if(c.dataset.gd!=null){const rows=EV.filter(o=>gk(o.e)===c.dataset.gd).map(o=>o.e.mat),d=c.dataset.d,all=rows.every(m=>cSel.has(m+'|'+d));
-    for(const m of rows){const k=m+'|'+d;all?cSel.delete(k):cSel.add(k)}render();return}
-  const p=dPos(c),on=ev.shiftKey&&dAnchor?true:!cSel.has(c.dataset.m+'|'+c.dataset.d),snap=new Set(cSel);
+  const p=dPos(c),gm=c.dataset.gd!=null?EV.filter(o=>gk(o.e)===c.dataset.gd).map(o=>o.e.mat):null,on=ev.shiftKey&&dAnchor?true:gm?!gm.every(m=>cSel.has(m+'|'+c.dataset.d)):!cSel.has(c.dataset.m+'|'+c.dataset.d),snap=new Set(cSel);
   if(ev.shiftKey&&dAnchor){dRect(dAnchor,p,true,snap);dDrag=null;return}
   dAnchor=p;dDrag={on,snap,a:p};dRect(p,p,on,snap)},true);
 document.addEventListener('mousemove',ev=>{if(dPend&&(ev.buttons&1)){const el=document.elementFromPoint(ev.clientX,ev.clientY),c=el&&cellOf(el);
-    if(c&&c!==dPend.c&&c.dataset.m!=null){const p=dPos(dPend.c),snap=new Set(cSel);dMode=true;dAnchor=p;dDrag={on:true,snap,a:p};dPend=null;const sl=window.getSelection&&window.getSelection();if(sl)sl.removeAllRanges();dRect(p,dPos(c),true,snap);return}}
-  if(!dDrag)return;if(!(ev.buttons&1)){dDrag=null;return}const el=document.elementFromPoint(ev.clientX,ev.clientY),c=el&&cellOf(el);if(!c||c.dataset.m==null)return;dRect(dDrag.a,dPos(c),dDrag.on,dDrag.snap)});
+    if(c&&c!==dPend.c&&(c.dataset.m!=null||c.dataset.gd!=null)){const p=dPos(dPend.c),snap=new Set(cSel);dMode=true;dAnchor=p;dDrag={on:true,snap,a:p};dPend=null;const sl=window.getSelection&&window.getSelection();if(sl)sl.removeAllRanges();dRect(p,dPos(c),true,snap);return}}
+  if(!dDrag)return;if(!(ev.buttons&1)){dDrag=null;return}const el=document.elementFromPoint(ev.clientX,ev.clientY),c=el&&cellOf(el);if(!c||(c.dataset.m==null&&c.dataset.gd==null))return;dRect(dDrag.a,dPos(c),dDrag.on,dDrag.snap)});
 document.addEventListener('mouseup',()=>{dDrag=null;dPend=null});
 $('grid').addEventListener('click',ev=>{if(!dMode)return;const th=ev.target.closest('th[data-dh]');
   if(th){ev.stopPropagation();const n=th.dataset.dh,cs=[...$('grid').querySelectorAll('.cell[data-m][data-d="'+n+'"]')].filter(b=>!b.classList.contains('pre')),all=cs.every(b=>cSel.has(b.dataset.m+'|'+n));for(const b of cs)dToggle(b,!all);dBarView();return}
