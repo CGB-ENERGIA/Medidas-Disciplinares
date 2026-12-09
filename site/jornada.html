@@ -127,11 +127,10 @@ h3{font-size:17px;margin:0 0 8px}
     <button type="button" id="bMesCompleto" title="Volta ao mês inteiro">Mês completo</button><span id="perInfo" style="align-self:center;font-size:12px;max-width:220px"></span>
     <label>Base<select id="fBase"></select></label>
     <label>Setor<select id="fSetor"></select></label>
-    <label>Coordenador<select id="fCoord"></select></label>
+    <label>Coordenador / Responsável<select id="fCoord" title="Coordenador das equipes de campo e responsável dos administrativos"></select></label>
     <label>Supervisor<select id="fSup"></select></label>
     <label>Tipo de equipe<select id="fTipo"></select></label>
     <label>Equipe<select id="fEq"></select></label>
-    <label>Responsável<select id="fResp" title="Responsável dos administrativos (quem não tem equipe de campo)"></select></label>
     <label>Confirmação<select id="fConf"><option value="">Todas</option><option value="p">Pendentes de confirmação</option><option value="c">Confirmadas</option></select></label>
     <label>Buscar<input id="fBusca" placeholder="Nome ou matrícula"></label>
     <label>Data de referência<input type="date" id="fHoje"></label>
@@ -503,8 +502,9 @@ function banco(e){
   return{saldo,venc,prox}}
 const setorOf=e=>e.setor||(CAD&&CAD.get(chp(e.mat))?.setor)||'';
 const ehAdm=e=>String(e.tpe||'').toUpperCase()==='ADMINISTRATIVO';
-function filtered(){const b=$('fBase').value,q=$('fEq').value,rs=$('fResp').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,t=$('fBusca').value.trim().toLowerCase(),cf=$('fConf').value;
-  return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||(!ehAdm(e)&&e.equipe===q))&&(!rs||(ehAdm(e)&&e.equipe===rs))&&(!ft||e.tpe===ft)&&(!fc||e.coord===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
+const respOf=e=>ehAdm(e)?e.equipe:e.coord;
+function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,t=$('fBusca').value.trim().toLowerCase(),cf=$('fConf').value;
+  return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||(!ehAdm(e)&&e.equipe===q))&&(!ft||e.tpe===ft)&&(!fc||respOf(e)===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
 let EV=[];
 function render(){
   CFS=null;syncCad();gsigNovo();const R=rng(mes),E=filtered();$('perInfo').textContent=PER&&!R.full?'Período de '+br(ds(R.a))+' a '+br(ds(R.b))+' ('+(R.b-R.a+1)+' dias): conferência proporcional ao período.':'';EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
@@ -719,7 +719,7 @@ function cadView(){
   $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td style="white-space:nowrap"><button class="lnk" data-fere="${esc(f.id)}">Editar</button> · <button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
 function opts(){syncCad();
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
-  const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',e=>e.coord],['fSup',e=>ehAdm(e)?'':e.sup],['fTipo',e=>e.tpe],['fEq',e=>ehAdm(e)?'':e.equipe],['fResp',e=>ehAdm(e)?e.equipe:'']];
+  const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',respOf],['fSup',e=>ehAdm(e)?'':e.sup],['fTipo',e=>e.tpe],['fEq',e=>ehAdm(e)?'':e.equipe]];
   for(let volta=0;volta<2;volta++)for(const[id,get]of FAC){const sel=Object.fromEntries(FAC.map(([i,g])=>[i,$(i).value])),L=S.emps.filter(e=>FAC.every(([i,g])=>i===id||!sel[i]||g(e)===sel[i])),m=new Map();
     for(const e of L){const v=get(e);if(v)m.set(v,(m.get(v)||0)+1)}
     const ks=[...m.keys()].sort((a,b)=>id==='fBase'?(BASES.indexOf(a)<0?99:BASES.indexOf(a))-(BASES.indexOf(b)<0?99:BASES.indexOf(b))||a.localeCompare(b,'pt'):a.localeCompare(b,'pt'));
@@ -1013,7 +1013,7 @@ $('pend').addEventListener('click',ev=>{const o=ev.target.closest('[data-ord]');
 const FUNC_COORD=/coordenador|supervisor|gerente|diretor|presidente/i;
 /* ---------- Definir folga: quem não tem ciclo de escala marca os próprios repousos (mínimo de 2 por semana) ---------- */
 function fgLista(){const b=$('fBase').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,t=$('fBusca').value.trim().toLowerCase();
-  if(!CAD)return[];return[...CAD.values()].filter(c=>c.ativo!==false&&ehFora(c.chapa)).map(c=>({c,base:c.base?baseDe(c):'',coord:c.coordenador||'',sup:c.supervisor||''})).filter(x=>(!b||x.base===b)&&(!fc||x.coord===fc)&&(!fs||x.sup===fs)&&(!fst||(x.c.setor||'')===fst)&&(!t||((x.c.nome||'')+' '+x.c.chapa).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.c.nome).localeCompare(y.base+y.c.nome,'pt'))}
+  if(!CAD)return[];return[...CAD.values()].filter(c=>c.ativo!==false&&ehFora(c.chapa)).map(c=>({c,base:c.base?baseDe(c):'',coord:c.coordenador||'',sup:c.supervisor||''})).filter(x=>(!b||x.base===b)&&(!fc||x.coord===fc||x.c.responsavel===fc)&&(!fs||x.sup===fs)&&(!fst||(x.c.setor||'')===fst)&&(!t||((x.c.nome||'')+' '+x.c.chapa).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.c.nome).localeCompare(y.base+y.c.nome,'pt'))}
 const fgIs=(mat,n)=>S.aj[mat]?.[ds(n)]?.c==='F';
 function fgStat(mat,R){let rep=0;for(let n=R.a;n<=R.b;n++)if(fgIs(mat,n))rep++;const min=Math.ceil(2*(R.b-R.a+1)/7),sem=[];
   for(let m=R.a-wd(R.a);m+6<=R.b;m+=7){if(m<R.a)continue;let r=0;for(let k=m;k<=m+6;k++)if(fgIs(mat,k))r++;if(r<2)sem.push(brs(m))}
@@ -1099,7 +1099,7 @@ function perSet(){const[y,m]=mes.split('-').map(Number),ma=ds(Math.max(Date.UTC(
   if(!i&&!f)PER=null;else{i=i||ma;f=f||mb;if(i<a)i=a;if(i>b)i=b;if(f>b)f=b;if(f<a)f=a;if(f<i)f=i;PER=(i===ma&&f===mb)?null:{ini:i,fim:f}}perUI();render()}
 $('fMes').onchange=()=>{mes=$('fMes').value;PER=null;perUI();subPt();render()};$('fDe').onchange=$('fAte').onchange=perSet;$('bMesCompleto').onclick=()=>{PER=null;perUI();render()};
 $('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
-$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fResp','fTipo','fSetor','fCoord','fSup','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq','fResp'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
+$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fBase','fSetor','fCoord','fSup','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(!b)return;if(b.dataset.gd!=null)popGrupo(b.dataset.gd,+b.dataset.d);else pop(b.dataset.m,+b.dataset.d)});
 $('fPt').onsubmit=ev=>{ev.preventDefault();const t=$('ptCsv').value;if(t.trim())importPt(t).then(()=>{$('ptCsv').value=''})};
@@ -1176,7 +1176,7 @@ function xlsxMes(){const R=rng(mes),days=[];for(let n=R.ma;n<=R.mb;n++)days.push
 function baixa(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 $('bPdf').onclick=relatorioPdf;
 $('bCsv').onclick=()=>{try{baixa(xlsxMes(),'controle-jornada-'+mes+(PER?'-'+PER.ini.slice(8)+'a'+PER.fim.slice(8):'')+'.xlsx')}catch(e){banner('Não foi possível gerar o Excel: '+(e.message||e))}};
-function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador'],['fSup','Supervisor'],['fTipo','Tipo'],['fEq','Equipe'],['fResp','Responsável']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if(PER)L.unshift('Período: '+br(PER.ini)+' a '+br(PER.fim));if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
+function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador/Responsável'],['fSup','Supervisor'],['fTipo','Tipo'],['fEq','Equipe']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if(PER)L.unshift('Período: '+br(PER.ini)+' a '+br(PER.fim));if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
 function relatorioPdf(){const R=rng(mes),days=[];for(let n=R.a;n<=R.b;n++)days.push(n);
   if(!EV.length){banner('Nenhum empregado neste filtro para o relatório.');return}
   const S2=new Map();for(const o of EV){const s=o.e.sup||'Sem supervisor';(S2.get(s)||S2.set(s,new Map()).get(s));const T=S2.get(s),k=gk(o.e);(T.get(k)||T.set(k,[]).get(k)).push(o)}
