@@ -227,3 +227,8 @@ main.band{padding-inline:max(1.2vw,10px)}
 .grid tr.grp:hover td.nm,.grid tr.grp:hover td{background:#e8e8ea}
 html[data-tema="escuro"] .grid tr.grp td.nm,html[data-tema="escuro"] .grid tr.grp td{background:var(--sunken)}
 html[data-tema="escuro"] .grid tr.grp:hover td.nm,html[data-tema="escuro"] .grid tr.grp:hover td{background:#33333a}
+
+/* cabeçalho dos dias: sábado (azul), domingo (vermelho) e feriado (verde) */
+.grid thead th.sab{background:#3f6aa3!important;color:#fff}
+.grid thead th.dom{background:#b3363f!important;color:#fff}
+.grid thead th.fer{background:#2e7d5b!important;color:#fff}
