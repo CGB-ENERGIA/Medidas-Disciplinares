@@ -3225,10 +3225,10 @@ window.addEventListener("message", e => {
 // Telas do módulo Horas Extras (ambiente de testes): página própria, aberta num quadro como a de Contratações
 //   quem vê: "todos" | "gestor" (só quem carrega a base)
 const HE_TELAS = [
+  ["he:jornada", "Controle de jornada", "Escalas de 42h, folgas e repousos (Termo Aditivo)", "Jornada 42h", "todos"],
   ["he:analise", "Análise", "Quem faz HE, onde e quando", "Horas extras", "todos"],
   ["he:cadastro", "Cadastro", "Bases e filiação dos colaboradores", "Base", "todos"],
-  ["he:carga", "Carga da base", "Enviar planilhas e ver os ajustes", "Base", "gestor"],
-  ["he:jornada", "Controle de jornada", "Escalas de 42h, folgas e repousos (Termo Aditivo)", "Jornada 42h", "todos"]
+  ["he:carga", "Carga da base", "Enviar planilhas e ver os ajustes", "Base", "gestor"]
 ];
 const HE_VIEW = { "he:analise": "analise", "he:cadastro": "cadastro", "he:carga": "carga", "he:jornada": "jornada" };
 // O controle de jornada é uma página própria (jornada.html); as demais telas ficam em horas-extras.html

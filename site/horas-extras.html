@@ -1011,13 +1011,13 @@ const syMarcadas=()=>[...document.querySelectorAll('#syLista input[data-sy]:chec
 function syConta(){const n=syMarcadas().length;$('#syOk').disabled=!n;$('#syOk').textContent=n?`Aplicar as marcadas (${N(n)})`:'Aplicar as marcadas'}
 function syMostrar(r){
   const conf=r.alteradas.filter(x=>x.conflito).length;
-  $('#syTxt').innerHTML=`<b>Gerenciador de Equipes</b> · ${N(r.total)} chapas · ${quando(r.gerado_em)}<br>Novas: <b>${N(r.novas.length)}</b> · com mudança: <b>${N(r.alteradas.length)}</b>${conf?` (<b>${N(conf)}</b> com vínculo editado à mão aqui: escolha qual vale)`:''} · sem mudança: ${N(r.iguais)}${r.ausentes.length?` · aqui e fora do Gerenciador (ficam como estão): ${N(r.ausentes.length)}`:''}`;
-  const L=[...r.alteradas.map(x=>({...x,k:'alt'})),...r.novas.map(x=>({...x,k:'nova'}))];
+  $('#syTxt').innerHTML=`<b>Gerenciador de Equipes</b> · ${N(r.total)} chapas · ${quando(r.gerado_em)}<br>Novas: <b>${N(r.novas.length)}</b> · com mudança: <b>${N(r.alteradas.length)}</b>${conf?` (<b>${N(conf)}</b> com vínculo editado à mão aqui: escolha qual vale)`:''} · sem mudança: ${N(r.iguais)}${r.ausentes.length?` · deixaram de vir do Gerenciador (serão excluídos se marcados): <b>${N(r.ausentes.length)}</b>`:''}`;
+  const L=[...r.alteradas.map(x=>({...x,k:'alt'})),...r.novas.map(x=>({...x,k:'nova'})),...r.ausentes.map(x=>({...x,k:'aus'}))];
   if(!L.length){$('#syLista').hidden=true;$('#syTxt').innerHTML+='<br><b>Tudo igual: não há nada para atualizar.</b>';syConta();return}
-  const det=x=>x.k==='nova'?`<span class="tag">nova chapa</span> ${esc([x.grupo,x.base,x.equipe].filter(Boolean).join(' · '))}`:x.mudancas.map(m=>`${esc(SYROT[m.campo]||m.campo)}: <s>${esc(m.antes||'—')}</s> → <b>${esc(m.depois||'—')}</b>`).join('<br>');
+  const det=x=>x.k==='aus'?`<span class="tag">fora do Gerenciador</span> será <b>excluído</b> do cadastro${x.manual?' (foi adicionado à mão aqui)':''}`:x.k==='nova'?`<span class="tag">nova chapa</span> ${esc([x.grupo,x.base,x.equipe].filter(Boolean).join(' · '))}`:x.mudancas.map(m=>`${esc(SYROT[m.campo]||m.campo)}: <s>${esc(m.antes||'—')}</s> → <b>${esc(m.depois||'—')}</b>`).join('<br>');
   $('#syLista').hidden=false;
   $('#syLista').innerHTML='<table><thead><tr><th><input type="checkbox" id="syAll" checked aria-label="Marcar todas"></th><th>Chapa</th><th>Nome</th><th>Grupo</th><th>O que muda</th><th>Vínculo editado aqui</th></tr></thead><tbody>'+
-    L.map(x=>`<tr><td><input type="checkbox" data-sy="${esc(x.chapa)}" checked></td><td>${esc(x.chapa)}</td><td>${esc(x.nome||'—')}</td><td>${esc(x.grupo||'—')}</td><td>${det(x)}</td><td>${x.conflito?`<select data-syd="${esc(x.chapa)}"><option value="manter">Manter o meu</option><option value="sobrescrever">Usar o do Gerenciador</option></select>`:(x.manual?'<span class="note">editado, sem conflito</span>':'')}</td></tr>`).join('')+'</tbody></table>';
+    L.map(x=>`<tr><td><input type="checkbox" data-sy="${esc(x.chapa)}"${x.k==='aus'&&x.manual?'':' checked'}></td><td>${esc(x.chapa)}</td><td>${esc(x.nome||'—')}</td><td>${esc(x.grupo||'—')}</td><td>${det(x)}</td><td>${x.conflito?`<select data-syd="${esc(x.chapa)}"><option value="manter">Manter o meu</option><option value="sobrescrever">Usar o do Gerenciador</option></select>`:(x.manual?'<span class="note">editado, sem conflito</span>':'')}</td></tr>`).join('')+'</tbody></table>';
   syConta();
 }
 $('#ubSync').onclick=async()=>{
@@ -1028,12 +1028,13 @@ $('#syLista').addEventListener('change',e=>{const t=e.target;if(t.id==='syAll'){
 $('#syNo').onclick=()=>{SYPEND=null;$('#syPrev').hidden=true};
 $('#syOk').onclick=async()=>{const chapas=syMarcadas();if(!chapas.length)return;
   const decisoes={};document.querySelectorAll('#syLista select[data-syd]').forEach(s=>{if(s.value==='sobrescrever')decisoes[s.dataset.syd]='sobrescrever'});
-  const subst=chapas.filter(c=>decisoes[c]).length;
+  const subst=chapas.filter(c=>decisoes[c]).length,nExc=chapas.filter(c=>(SYPEND&&SYPEND.ausentes||[]).some(a=>a.chapa===c)).length;
+  if(nExc&&!confirm(`${nExc} colaborador(es) deixaram de vir do Gerenciador de Equipes e serão EXCLUÍDOS do cadastro (e da Jornada). Continuar?`))return;
   if(subst&&!confirm(`${subst} colaborador(es) vão perder o vínculo editado à mão aqui e passar a ter o do Gerenciador de Equipes. Continuar?`))return;
   $('#syOk').disabled=true;$('#syMsg').textContent='Gravando…';
   try{const r=await api('/api/he-sync','POST',{acao:'aplicar',chapas,decisoes});
     SYPEND=null;ANALISE_PRONTA=false;$('#syPrev').hidden=true;await ubCarregar(true);cadResumo();
-    $('#ubUlt').textContent=`Sincronizado: ${N(r.novas)} nova(s), ${N(r.alteradas)} atualizada(s)${r.mantidas?` (${N(r.mantidas)} com o vínculo daqui mantido)`:''}${r.substituidas?` · ${N(r.substituidas)} com o vínculo do Gerenciador`:''}.`}
+    $('#ubUlt').textContent=`Sincronizado: ${N(r.novas)} nova(s), ${N(r.alteradas)} atualizada(s)${r.mantidas?` (${N(r.mantidas)} com o vínculo daqui mantido)`:''}${r.substituidas?` · ${N(r.substituidas)} com o vínculo do Gerenciador`:''}${r.excluidas?` · ${N(r.excluidas)} excluída(s) por ausência no Gerenciador`:''}${r.bloqueadas?` · ${N(r.bloqueadas)} exclusão(ões) bloqueada(s): o retorno do Gerenciador veio incompleto`:''}.`}
   catch(e){$('#syMsg').textContent='Não foi possível gravar: '+e.message;syConta()}};
 /* adicionar e excluir */
 $('#ubAdd').onclick=()=>{$('#ubForm').hidden=!$('#ubForm').hidden;if(!$('#ubForm').hidden)$('#uaChapa').focus()};
@@ -1104,7 +1105,7 @@ window.addEventListener('message',e=>{
   }
   if(!NIVEL){$('#aviso').classList.remove('hidden');$('#aviso').textContent='Seu acesso não inclui o módulo Horas Extras.';return}
   if(NIVEL!=='gestor')$('#tabC').classList.add('hidden');
-  ir((location.hash||'').replace('#','')==='carga'?'carga':'analise');
+  {const h=(location.hash||'').replace('#','');ir(['carga','cadastro'].includes(h)?h:'analise')}   // abre na tela pedida pelo menu (antes só 'carga' era reconhecida e Cadastro caía em Análise)
 })();
 </script>
 </body>

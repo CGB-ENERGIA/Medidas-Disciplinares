@@ -2,6 +2,7 @@
 //   POST { acao: "previa" }                          → o que mudaria, sem gravar: { novas, alteradas, ausentes, iguais, total, gerado_em }
 //   POST { acao: "aplicar", chapas, decisoes }       → grava só as chapas marcadas na conferência
 //        decisoes: { "<chapa>": "sobrescrever" } para quem tem vínculo editado à mão aqui; sem decisão, o vínculo daqui é mantido
+//        Quem está aqui e deixou de vir do Gerenciador ("ausentes") é tratado como EXCLUÍDO: se a chapa for marcada em `chapas`, sai de he_base e he_cadastro (como a ação excluir).
 // Variáveis de ambiente: GERENCIADOR_URL (endereço do Gerenciador, sem a barra final) e GERENCIADOR_TOKEN (a chave da integração).
 // O motivo de afastamento/desligamento não vem do Gerenciador (só a marca "fora de operação"); por isso justificativa, datas e
 // afastado/desligamento e a observação do colaborador (texto livre, costuma trazer o motivo) nunca são lidos nem gravados aqui;
@@ -11,7 +12,7 @@ import { auditar } from "./_lib/auditoria.js";
 import { comLogin, lerJSON, ok, erro } from "./_lib/auth.js";
 import { VINCULO, CAMPOS_SYNC, normalizar, mudancas, SINCRONIZAR, SINCRONIZAR_FORCADO } from "./_lib/he-base-lib.js";
 
-const OPCOES = { modulo: "horas", nivel: ["gestor"], perm: "horas.editar" };
+const OPCOES = { modulo: "horas", nivel: ["gestor"], perm: "horas.editar", adminTambem: true };
 const ARQUIVO = "Sincronização com o Gerenciador de Equipes";
 const LOTE = 300;
 
@@ -65,7 +66,7 @@ export const POST = rota(comLogin(async (request, _q, u) => {
         const conflito = !!a.manual && m.some(d => VINCULO.includes(d.campo));
         alteradas.push({ chapa: x.chapa, nome: x.nome || a.nome, grupo: x.grupo, manual: !!a.manual, conflito, mudancas: m });
       }
-      const ausentes = [...banco.values()].filter(a => !vistos.has(a.chapa)).map(a => ({ chapa: a.chapa, nome: a.nome }));
+      const ausentes = [...banco.values()].filter(a => !vistos.has(a.chapa)).map(a => ({ chapa: a.chapa, nome: a.nome, grupo: a.grupo, manual: !!a.manual }));
       return ok({ gerado_em: feed.gerado_em, total: feed.linhas.length, iguais, novas, alteradas, ausentes });
     }
 
@@ -100,10 +101,24 @@ export const POST = rota(comLogin(async (request, _q, u) => {
       if (cadastroForcado.length) await consulta(SINCRONIZAR_FORCADO, [cadastroForcado]);
       for (const [chapa, campos, antes, depois] of log)
         await consulta("insert into he_cadastro_log (chapa, usuario, campos, antes, depois) values ($1, $2, $3, $4::jsonb, $5::jsonb)", [chapa, u.nome + " (sincronização)", campos, JSON.stringify(antes), JSON.stringify(depois)]);
+      // Ausentes do Gerenciador = excluídos. Trava de segurança: se o retorno veio muito menor que o banco (resposta cortada), não exclui ninguém.
+      const noFeed = new Set(feed.linhas.map(x => x.chapa));
+      const ausentes = [...banco.values()].filter(a => !noFeed.has(a.chapa) && escolhidas.has(a.chapa));
+      let excluidas = 0, bloqueadas = 0;
+      if (ausentes.length) {
+        if (feed.linhas.length < banco.size * 0.5) bloqueadas = ausentes.length;
+        else {
+          const chapas = ausentes.map(a => a.chapa);
+          await consulta("delete from he_base where chapa = any($1::text[])", [chapas]);
+          await consulta("delete from he_cadastro where chapa = any($1::text[])", [chapas]);
+          for (const a of ausentes) await auditar(request, u, "he.base.excluir", { tipo: "colaborador", id: a.chapa, nome: a.nome }, null, { motivo: "ausente da sincronização com o Gerenciador de Equipes" });
+          excluidas = chapas.length;
+        }
+      }
       const iguais = Math.max(0, feed.linhas.length - novas - alteradas);
       await consulta("update he_cargas set concluida_em = now(), linhas = $2, novas = $3, alteradas = $4, iguais = $5 where id = $1", [Number(carga.id), feed.linhas.length, novas, alteradas, iguais]);
       await auditar(request, u, "he.base.sincronizar", { tipo: "cadastro", id: String(carga.id) }, null, { novas, alteradas, vinculos_mantidos: mantidas, vinculos_substituidos: substituir.length });
-      return ok({ ok: true, novas, alteradas, mantidas, substituidas: substituir.length });
+      return ok({ ok: true, novas, alteradas, mantidas, substituidas: substituir.length, excluidas, bloqueadas });
     }
     return erro("Ação inválida.", 400);
   } catch (e) {
