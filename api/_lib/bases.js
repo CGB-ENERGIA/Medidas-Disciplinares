@@ -5,4 +5,4 @@ const ALIAS = {
   "STI": "SANTA INES", "ITM": "ITAPECURU", "BDC": "BARRA DO CORDA",
 };
 const chave = s => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toUpperCase();
-export const padronizarBase = b => { const k = chave(b); return ALIAS[k] || String(b ?? "").trim(); };
+export const padronizarBase = b => { const k = chave(b); return ALIAS[k] || String(b ?? "").replace(/\s+/g, " ").trim().toUpperCase(); };
