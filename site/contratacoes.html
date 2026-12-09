@@ -793,6 +793,8 @@ main { gap: 10px; }
 .tal-p2 .tal-nm:hover { color: var(--accent); text-decoration: underline; }
 .tal-p2 tr[aria-current="true"] td { background: var(--accent-soft); }
 .tal-p2 .pr-d { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cand-t .th-ord { all: unset; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; white-space: nowrap; } .cand-t .th-ord:hover, .cand-t .th-ord.on { color: var(--accent); } .cand-t .th-ord:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.cand-t .pill.esq { display: inline-block; font-size: 11px; padding: 1px 7px; margin-left: 4px; vertical-align: 1px; }
 .tal-p2 .pr-d.warn { color: var(--warn); } .tal-p2 .pr-d.crit { color: var(--crit); }
 section.et-painel { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 8px 12px; }
 section.et-painel .et-hd, .et-painel .et-como { flex: 1 1 100%; }
@@ -1541,6 +1543,13 @@ function tempos(c) {
 const tpAberto = c => { const L = tempos(c), u = L[L.length - 1]; return u && !u.ate && u.k === tpChave(c) ? u : null; };
 // Dias úteis parado na etapa atual (todas as telas, filtros, alertas e o Excel usam esta conta)
 const paradoHa = c => { if (!tpAtivo(c)) return dias(c.atualizadoEm || c.data); const u = tpAberto(c); return diasUteis(u ? u.de : (c.atualizadoEm || c.data)); };
+// Sem movimento: dias úteis desde a última coisa que uma pessoa fez na ficha (o que o sistema faz sozinho não conta)
+const MOV_AMARELO = 3, MOV_VERMELHO = 5;
+const AUTO_HIST = /^(Importado da Tabela|Solicitante completado|Concluído pela conferência com o RM|Vinculado à vaga|Vaga de .* fechada na conferência|Desvinculado da vaga)/;
+const ultMov = c => (c.hist || []).find(h => h && h.t && !AUTO_HIST.test(h.t)) || null;
+const semMov = c => { const h = ultMov(c), d = h ? String(h.d).slice(0, 10) : (c.data || ""); return d ? diasUteis(d) : null; };
+const esquecido = c => c.situacao === "andamento" && (paradoHa(c) ?? 0) > PARADO && (semMov(c) ?? 0) >= MOV_VERMELHO;
+const movTxt = c => { const h = ultMov(c); if (!h) return c.data ? `Nenhuma movimentação registrada desde a abertura (${br(c.data)})` : "Nenhuma movimentação registrada"; const nm = h.u && state.nomes[h.u]; return `Última movimentação: ${h.t} · ${dhLocal(h.d)}${nm ? ` · por ${nm}` : ""}`; };
 const paradoCorrido = c => { const u = tpAtivo(c) ? tpAberto(c) : null; return dias(u ? u.de : (c.atualizadoEm || c.data)); };
 const entradaEtapa = c => { const u = tpAtivo(c) ? tpAberto(c) : null; return u ? u.de.slice(0, 10) : ""; };
 // Próximo registro de tempos ao salvar: fecha o período aberto quando a etapa muda e abre o da nova etapa (sem duplicar)
@@ -4657,7 +4666,8 @@ let nomesPend = false;
 async function resolverNomes() {
   if (!user || nomesPend) return;
   const c = getCand(state.sel);
-  const ids = [...new Set((c?.hist || []).map(h => h.u).filter(u => u && !(u in state.nomes)))].slice(0, 60);
+  const ult = state.view === "candidatos" ? listaFiltrada().map(x => ultMov(x)?.u) : [];
+  const ids = [...new Set([...(c?.hist || []).map(h => h.u), ...ult].filter(u => u && !(u in state.nomes)))].slice(0, 60);
   if (!ids.length) return;
   nomesPend = true;
   try { const ps = await user.profiles(ids); ids.forEach(i => state.nomes[i] = (ps[i] && ps[i].name) || ""); } catch { ids.forEach(i => state.nomes[i] = ""); }
@@ -5093,6 +5103,7 @@ function listaCand(f) {
   else if (f.chip === "atencao") cs = cs.filter(c => c.situacao === "andamento" && urgente(c));
   else if (f.chip === "pronto") cs = cs.filter(c => c.situacao === "andamento" && etapaAtual(c).tipo === "pronto");
   else if (f.chip === "suspenso") cs = cs.filter(c => c.situacao === "suspenso");
+  else if (f.chip === "esquecido") cs = cs.filter(esquecido);
   else if (f.chip === "rm") cs = cs.filter(c => admitidoRM(c));
   else if (f.chip === "parados") { const ids = new Set(paraOBanco().map(c => c.id)); cs = cs.filter(c => ids.has(c.id)); }
   { const L = arrF(f.base); if (L.length) cs = cs.filter(c => L.includes(c.base)); }
@@ -5107,8 +5118,8 @@ const listaFiltrada = () => listaCand(state.filtro);
 function vCandidatos() {
   const f = state.filtro, todos = [...state.cand.values()].filter(visivel);
   const and = todos.filter(c => c.situacao === "andamento");
-  const n = {}; ["todos", "atencao", "pronto", "parados", "suspenso", "rm"].forEach(k => { n[k] = listaCand({ ...f, chip: k }).length; });
-  const CH = { todos: "Em andamento", atencao: "Pendências", pronto: "Prontos para admissão", parados: `Parados +${BANCO_DIAS} dias`, suspenso: "Suspensos", rm: "Admitidos no RM" };
+  const n = {}; ["todos", "atencao", "pronto", "parados", "esquecido", "suspenso", "rm"].forEach(k => { n[k] = listaCand({ ...f, chip: k }).length; });
+  const CH = { todos: "Em andamento", atencao: "Pendências", pronto: "Prontos para admissão", parados: `Parados +${BANCO_DIAS} dias`, esquecido: "Esquecidos", suspenso: "Suspensos", rm: "Admitidos no RM" };
   const chipsC = Object.entries(CH).map(([k, l]) => !n[k] && f.chip !== k ? "" : `<button type="button" class="cd-chip" data-chip="${k}" aria-pressed="${f.chip === k}">${l} <b>${n[k]}</b></button>`).join("");
   const baseFase = listaCand({ ...f, fase: "" }), porFase = {};
   baseFase.forEach(c => { const k = faseCand(c), r = porFase[k] || (porFase[k] = { n: 0, p: 0 }); r.n++; if ((paradoHa(c) ?? 0) > PARADO) r.p++; });
@@ -5141,7 +5152,7 @@ function vCandidatos() {
   ${barraFiltros("c", ativosC, camposC, cs.length, listaCand({ q: "", chip: f.chip, base: "", etapa: "", funcao: "", fase: "", sol: [] }).length, "Candidatos em processo")}
   <div class="cd-main">
     <section class="panel">
-      <div class="cd-th"><h3>${tituloFase}</h3><span class="muted sm">${cs.length} candidato${cs.length === 1 ? "" : "s"}, os mais parados primeiro</span>
+      <div class="cd-th"><h3>${tituloFase}</h3><span class="muted sm">${cs.length} candidato${cs.length === 1 ? "" : "s"}, ${state.ordCand === "mov" ? "os há mais tempo sem movimento primeiro" : "os mais parados na etapa primeiro"}</span>
         ${pode() && cs.length ? `<span class="cd-th-a"><button class="link" data-acao="marcar-todos">Marcar os ${cs.length}</button>${state.marcados.size ? `<button class="link" data-acao="desmarcar">Desmarcar</button>` : ""}</span>` : ""}</div>
       ${state.marcados.size && pode() ? painelLote() : ""}
       ${cs.length ? tabelaCand(cs) : `<div class="empty">Nenhum candidato com esses filtros.</div>`}
@@ -5175,17 +5186,20 @@ function proxAcao(c) {
   return pode() ? `<button class="btn primary sm" data-prox="${c.id}|${a.k}" title="Marca &quot;${esc(ENOME[a.k])}&quot; como concluída hoje">Concluir etapa</button>` : "";
 }
 function linhaCand(c) {
-  const [r, cl] = rotuloAtual(c), p = paradoHa(c), atr = p != null && p > PARADO;
+  const [r, cl] = rotuloAtual(c), p = paradoHa(c), atr = p != null && p > PARADO, m = semMov(c);
   return `<tr ${state.sel === c.id ? 'aria-current="true"' : ""}>
     <td class="ck">${pode() ? `<input type="checkbox" data-marca="${c.id}" ${state.marcados.has(c.id) ? "checked" : ""} aria-label="Marcar ${esc(c.nome)}">` : ""}</td>
-    <td data-sel="${c.id}" class="sel"><b>${esc(c.nome)}</b><span class="ult">${esc(c.funcao)} · ${esc(baseNome(c.base) || "sem base")}${c.situacao === "suspenso" ? " · suspenso" : ""}</span></td>
+    <td data-sel="${c.id}" class="sel"><b>${esc(c.nome)}${esquecido(c) ? ` <span class="pill p-crit esq" title="Mais de ${PARADO} dias úteis na etapa e ${MOV_VERMELHO} ou mais sem nenhuma movimentação na ficha">Esquecido</span>` : ""}</b><span class="ult">${esc(c.funcao)} · ${esc(baseNome(c.base) || "sem base")}${c.situacao === "suspenso" ? " · suspenso" : ""}</span></td>
     <td data-sel="${c.id}" class="sel"><span class="pill ${cl}">${esc(r)}</span>${admitidoRM(c) ? ` <span class="pill p-ok">Admitido no RM</span>` : ""}${miniBar(c)}</td>
     <td data-sel="${c.id}" class="sel n pr-d ${atr ? (p > 14 ? "crit" : "warn") : ""}" title="${p == null ? "sem data" : `${p} dia(s) útil(eis) na etapa atual${entradaEtapa(c) ? ` · entrou em ${br(entradaEtapa(c))} · ${paradoCorrido(c)} dia(s) corrido(s)` : ""}`}">${p == null ? "—" : p + " d"}</td>
+    <td data-sel="${c.id}" class="sel n pr-d ${m == null ? "" : m >= MOV_VERMELHO ? "crit" : m >= MOV_AMARELO ? "warn" : ""}" title="${esc(movTxt(c))}">${m == null ? "—" : m === 0 ? "hoje" : m + " d"}</td>
     <td class="prox">${proxAcao(c)}</td></tr>`;
 }
+const ordCand = () => state.ordCand === "mov" ? (a, b) => (semMov(b) ?? -1) - (semMov(a) ?? -1) || (paradoHa(b) ?? -1) - (paradoHa(a) ?? -1) : (a, b) => (paradoHa(b) ?? -1) - (paradoHa(a) ?? -1);
 function tabelaCand(cs) {
-  const l = cs.slice().sort((a, b) => (paradoHa(b) ?? -1) - (paradoHa(a) ?? -1));
-  return `<div class="table-wrap tal-p2 cand-t"><table class="tbl"><thead><tr><th class="ck"></th><th>Candidato</th><th>Etapa atual</th><th class="n">Parado há</th><th>Próxima ação</th></tr></thead><tbody>${l.map(linhaCand).join("")}</tbody></table></div>`;
+  const l = cs.slice().sort(ordCand()), o = state.ordCand === "mov" ? "mov" : "etapa";
+  const th = (k, rot, dica) => `<th class="n" aria-sort="${o === k ? "descending" : "none"}"><button type="button" class="th-ord${o === k ? " on" : ""}" data-ordcand="${k}" title="${dica}. Clique para ordenar por esta coluna.">${rot}${o === k ? " ↓" : ""}</button></th>`;
+  return `<div class="table-wrap tal-p2 cand-t"><table class="tbl"><thead><tr><th class="ck"></th><th>Candidato</th><th>Etapa atual</th>${th("etapa", "Na etapa", "Dias úteis desde que entrou na etapa atual")}${th("mov", "Sem movimento", "Dias úteis desde a última coisa feita na ficha por uma pessoa: observação, anexo, agendamento, retorno ou etapa")}<th>Próxima ação</th></tr></thead><tbody>${l.map(linhaCand).join("")}</tbody></table></div>`;
 }
 function painelVazioCand(cs) {
   const fase = new Map();
@@ -5997,7 +6011,7 @@ const exCandCols = [
   ["nome", "Nome", c => titulo(c.nome)], ["cpf", "CPF", c => c.cpf || ""], ["tel", "Telefone", c => c.telefone || ""], ["email", "E-mail", c => c.email || ""], ["cidade", "Cidade", c => c.cidade || ""],
   ["funcao", "Função", c => c.funcao || ""], ["base", "Base", c => baseNome(c.base)], ["ct", "CT", c => c.ct || ""], ["sol", "Solicitante", c => c.solicitante || ""], ["setor", "Setor", c => c.setor || ""],
   ["cc", "Centro de custo", c => ccRot(c.ccusto)], ["motivo", "Motivo da vaga", c => c.motivo || ""], ["data", "Abertura", c => brL(c.data)], ["sit", "Situação", c => SITX[c.situacao] || c.situacao || ""],
-  ["etapa", "Etapa atual", c => exEtapa(c)], ["etapadt", "Data da etapa atual", c => { const a = etapaAtual(c); return a.k ? exDt(c.etapas?.[a.k]) : ""; }], ["agend", "Etapas agendadas (datas)", c => exAgendadas(c)], ["parado", "Dias sem movimento", c => { const d = paradoHa(c); return d == null ? "" : d; }], ["obs", "Observação", c => c.obs || ""],
+  ["etapa", "Etapa atual", c => exEtapa(c)], ["etapadt", "Data da etapa atual", c => { const a = etapaAtual(c); return a.k ? exDt(c.etapas?.[a.k]) : ""; }], ["agend", "Etapas agendadas (datas)", c => exAgendadas(c)], ["parado", "Dias na etapa (úteis)", c => { const d = paradoHa(c); return d == null ? "" : d; }], ["semmov", "Dias sem movimento (úteis)", c => { const d = semMov(c); return d == null ? "" : d; }], ["obs", "Observação", c => c.obs || ""],
 ];
 const exEtCols = ETAPAS.map(e => ["et_" + e.k, e.n, c => VALX(c.etapas?.[e.k], e.k)]);
 const EXB = {
@@ -6061,7 +6075,7 @@ const obsTxt = c => [c.obs, ...ETAPAS.filter(e => c.etapas?.[e.k]?.t).map(e => `
 const numOuVazio = v => v == null ? "" : v;
 const XL_GR = [
   ["Dados do candidato", [["nome", "Nome completo", c => titulo(c.nome)], ["cpf", "CPF", c => cpfFmt(c.cpf)], ["tel", "Telefone", c => c.telefone || ""], ["email", "E-mail", c => c.email || ""], ["vaga", "Vaga (função)", c => c.funcao || ""], ["base", "Base", c => baseNome(c.base)], ["ct", "Contrato (CT)", c => c.ct || ""], ["sol", "Solicitante", c => c.solicitante || ""], ["setor", "Setor", c => c.setor || ""], ["cc", "Centro de custo", c => ccRot(c.ccusto)], ["abertura", "Data de abertura", c => brL(c.data)], ["cidade", "Cidade", c => c.cidade || ""]]],
-  ["Andamento do processo", [["etapa", "Etapa atual", c => exEtapa(c)], ["sit", "Situação do candidato", c => SITX[c.situacao] || c.situacao || ""], ["entrada", "Data de entrada na etapa", c => brL(entradaEtapa(c))], ["parado", "Dias parados (úteis)", c => numOuVazio(paradoHa(c))], ["corridos", "Dias na etapa (corridos)", c => numOuVazio(paradoCorrido(c))], ["tempoet", "Tempo de permanência por etapa", tempoPorEtapa], ["histet", "Histórico das etapas", histEtapas], ["prox", "Próxima ação", proxTxt], ["agend", "Etapas agendadas (datas)", c => exAgendadas(c)]]],
+  ["Andamento do processo", [["etapa", "Etapa atual", c => exEtapa(c)], ["sit", "Situação do candidato", c => SITX[c.situacao] || c.situacao || ""], ["entrada", "Data de entrada na etapa", c => brL(entradaEtapa(c))], ["parado", "Dias parados (úteis)", c => numOuVazio(paradoHa(c))], ["corridos", "Dias na etapa (corridos)", c => numOuVazio(paradoCorrido(c))], ["semmov", "Dias sem movimento (úteis)", c => numOuVazio(semMov(c))], ["ultmov", "Última movimentação", c => { const h = ultMov(c); return h ? `${brL(String(h.d).slice(0, 10))} · ${h.t}` : ""; }], ["esquecido", "Esquecido", c => esquecido(c) ? "Sim" : ""], ["tempoet", "Tempo de permanência por etapa", tempoPorEtapa], ["histet", "Histórico das etapas", histEtapas], ["prox", "Próxima ação", proxTxt], ["agend", "Etapas agendadas (datas)", c => exAgendadas(c)]]],
   ["Resultados e pendências", [["res", "Resultado de cada etapa (uma coluna por etapa)", null], ["reprov", "Motivos de reprovação", c => listaTxt(nokLista(c).map(nokItem))], ["mcanc", "Motivo de cancelamento", c => motivoTxt(c)], ["pend", "Pendências", pendTxt], ["docs", "Documentos que faltam", docsFalta], ["aso", "ASO e clínica", c => { const v = c.etapas?.aso; return v ? VALX(v, "aso") + (v.clinica ? ` · clínica ${v.clinica}` : "") : ""; }], ["ta", "Teste de atenção (psicotécnico)", c => VALX(c.etapas?.ta, "ta")], ["ret", "Retestes e agendamentos", c => { const v = c.etapas?.ta; return v && (v.rt || v.tent) ? rtTxt(v) : ""; }]]],
   ["Controle administrativo", [["resp", "Responsável pela etapa atual", c => { const a = etapaAtual(c), d = a.k && demDe(c, a.k); return d ? d.n : ""; }], ["atualiz", "Última atualização", c => brL(c.atualizadoEm)], ["obs", "Observações", obsTxt], ["fim", "Data de conclusão", c => brL(c.dataFim)]]],
 ];
@@ -6329,6 +6343,7 @@ document.addEventListener("click", e => {
   if (d.fase) { state.filtro.fase = state.filtro.fase === d.fase ? "" : d.fase; render(); return; }
   if (d.prox) { const [id, k] = d.prox.split("|"), x = getCand(id); if (x) comDesfazer(`${ENOME[k]} concluída: ${x.nome}.`, () => setEtapa(x, k, { s: "ok", d: HOJE }, true)); return; }
   if (d.chip) { state.filtro.chip = d.chip; render(); return; }
+  if (d.ordcand) { state.ordCand = d.ordcand; render(); return; }
   if (d.vst !== undefined) { state.vf.st = d.vst; render(); return; }
   if (d.hsit !== undefined) { state.hf.sit = d.hsit; render(); return; }
   if (d.fp) { const [ns, a] = d.fp.split("|"), N = FILTRO_NS[ns]; if (!N) return; const st = N.st(); if (a === "limpar") Object.assign(st, N.vazio); else st.painel = a === "1"; render(); if (a === "1") setTimeout(() => document.getElementById(N.foco)?.focus(), 60); else if (a === "0") document.querySelector(".tal-bar .ex-fbtn")?.focus(); return; }
