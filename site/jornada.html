@@ -505,7 +505,9 @@ let SOB=new Map();   /* sobreaviso previsto: chapa → Set de datas */
 let PERUI=null;   /* datas digitadas que coincidem com o mês inteiro: o período é o mês completo, mas os campos continuam preenchidos */
 let PER=null;/* período dentro do mês de apuração: {ini,fim} (AAAA-MM-DD); null = mês completo */
 function rng(ym){const[y,m]=ym.split('-').map(Number);const a=Date.UTC(y,m-1,1)/864e5,b=Date.UTC(y,m,0)/864e5;const r={a:Math.max(a,dn(VIG)),b:Math.min(b,dn(FIM)),full:a>=dn(VIG)&&b<=dn(FIM),ma:a,mb:b};
-  if(PER&&ym===mes){const pa=Math.max(dn(VIG),dn(PER.ini)),pb=Math.min(dn(FIM),dn(PER.fim));if(pb>=pa&&(pa!==r.a||pb!==r.b)){r.a=pa;r.b=pb;r.full=false;r.ma=pa;r.mb=pb}}return r}
+  if(PER&&ym===mes){const pa=Math.max(dn(VIG),dn(PER.ini)),pb=Math.min(dn(FIM),dn(PER.fim));if(pb>=pa&&(pa!==r.a||pb!==r.b)){r.a=pa;r.b=pb;r.full=false;r.ma=pa;r.mb=pb}}
+  else if(PERUI&&ym===mes){r.ma=Math.max(a,dn(PERUI.i));r.mb=Math.min(b,dn(PERUI.f))}   // datas digitadas = mês inteiro: regras do mês completo, mas o calendário mostra só o período
+  return r}
 function banco(e){
   const L=[];for(const l of Object.values(S.bh).flatMap(o=>Object.values(o||{})))if(l&&l.mat===e.mat)L.push({data:l.data,h:+l.h});
   L.sort((x,y)=>x.data<y.data?-1:1);const Q=[];let deb=0;
