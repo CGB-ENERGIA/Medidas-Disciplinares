@@ -133,6 +133,7 @@ h3{font-size:17px;margin:0 0 8px}
     <label>Setor<select id="fSetor"></select></label>
     <label>Coordenador / Responsável<select id="fCoord" title="Coordenador das equipes de campo e responsável dos administrativos"></select></label>
     <label>Supervisor<select id="fSup"></select></label>
+    <label>Função<select id="fFunc"></select></label>
     <label>Tipo de equipe<select id="fTipo"></select></label>
     <label>Equipe<select id="fEq"></select></label>
     <label>Confirmação<select id="fConf"><option value="">Todas</option><option value="p">Pendentes de confirmação</option><option value="c">Confirmadas</option></select></label>
@@ -519,8 +520,8 @@ function banco(e){
 const setorOf=e=>e.setor||(CAD&&CAD.get(chp(e.mat))?.setor)||'';
 const ehAdm=e=>String(e.tpe||'').toUpperCase()==='ADMINISTRATIVO';
 const respOf=e=>ehAdm(e)?e.equipe:e.coord;
-function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,t=$('fBusca').value.trim().toLowerCase(),cf=$('fConf').value;
-  return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||(!ehAdm(e)&&e.equipe===q))&&(!ft||e.tpe===ft)&&(!fc||respOf(e)===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
+function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,ff=$('fFunc').value,t=$('fBusca').value.trim().toLowerCase(),cf=$('fConf').value;
+  return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||(!ehAdm(e)&&e.equipe===q))&&(!ft||e.tpe===ft)&&(!fc||respOf(e)===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!ff||(e.funcao||'')===ff)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
 let EV=[];
 function render(){
   CFS=null;SOB=sobBuild();syncCad();gsigNovo();const R=rng(mes),E=filtered();$('perInfo').textContent=PER&&!R.full?'Período de '+br(ds(R.a))+' a '+br(ds(R.b))+' ('+(R.b-R.a+1)+' dias): conferência proporcional ao período.':'';EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
@@ -746,7 +747,7 @@ function cadView(){
   $('ferTab').innerHTML='<thead><tr><th>Data</th><th>Dia</th><th>Feriado</th><th>Vale para</th><th></th></tr></thead><tbody>'+F.map(f=>`<tr><td>${br(f.data)}</td><td>${WDN[wd(dn(f.data))]}</td><td>${esc(f.desc)}</td><td>${esc(f.base)}</td><td style="white-space:nowrap"><button class="lnk" data-fere="${esc(f.id)}">Editar</button> · <button class="lnk" data-ferm="${esc(f.id)}">Excluir</button></td></tr>`).join('')+'</tbody>'}
 function opts(){syncCad();
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
-  const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',respOf],['fSup',e=>ehAdm(e)?'':e.sup],['fTipo',e=>e.tpe],['fEq',e=>ehAdm(e)?'':e.equipe]];
+  const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',respOf],['fSup',e=>ehAdm(e)?'':e.sup],['fFunc',e=>e.funcao||''],['fTipo',e=>e.tpe],['fEq',e=>ehAdm(e)?'':e.equipe]];
   for(let volta=0;volta<2;volta++)for(const[id,get]of FAC){const sel=Object.fromEntries(FAC.map(([i,g])=>[i,$(i).value])),L=S.emps.filter(e=>FAC.every(([i,g])=>i===id||!sel[i]||g(e)===sel[i])),m=new Map();
     for(const e of L){const v=get(e);if(v)m.set(v,(m.get(v)||0)+1)}
     const ks=[...m.keys()].sort((a,b)=>id==='fBase'?(BASES.indexOf(a)<0?99:BASES.indexOf(a))-(BASES.indexOf(b)<0?99:BASES.indexOf(b))||a.localeCompare(b,'pt'):a.localeCompare(b,'pt'));
@@ -891,7 +892,7 @@ function syncCad(){if(!CAD)return;const seen=new Set(),L=[];
   S.emps=L}
 function montaEmp(c,old){const t=tipoDe(c),f=cfgTipo(t),offs=OFFS[f.ciclo]||[0],L0=(S.cic.find(x=>x.id===f.ciclo)||{p:[0]}).p.length,oi=offIni(f.ciclo,iniEq(c));
   const g=gIdx().get(t+'|'+grupoDe(c))||[],i=Math.max(0,g.findIndex(x=>x.chapa===c.chapa));
-  return{...(old||{}),mat:old?.mat||c.chapa,nome:c.nome,sexo:old?.sexo||c.sexo||'M',base:baseDe(c),equipe:String(c.equipe||'Sem equipe').toUpperCase(),tpe:t,setor:c.setor||'',sup:c.supervisor||'',coord:c.coordenador||'',regime:'CC',ciclo:f.ciclo,off:(offs[i%offs.length]+oi)%L0,h1:f.h1,h2:f.h2,h3:f.h3,h4:f.h4,tA:f.tA||null,tB:f.tB||null,ex:false}}
+  return{...(old||{}),mat:old?.mat||c.chapa,nome:c.nome,sexo:old?.sexo||c.sexo||'M',base:baseDe(c),equipe:String(c.equipe||'Sem equipe').toUpperCase(),tpe:t,funcao:c.funcao||'',setor:c.setor||'',sup:c.supervisor||'',coord:c.coordenador||'',regime:'CC',ciclo:f.ciclo,off:(offs[i%offs.length]+oi)%L0,h1:f.h1,h2:f.h2,h3:f.h3,h4:f.h4,tA:f.tA||null,tB:f.tB||null,ex:false}}
 async function gravaLote(L){if(!db||!L.length)return;await w('emps/lote',()=>db.lote('emps',L.map(e=>({id:sid(e.mat),data:e}))))}
 function tpView(){
   if(!$('tpTab'))return;
@@ -1168,8 +1169,8 @@ function tipavel(id){const s=$(id);if(!s||s.dataset.tip)return;s.dataset.tip=1;
     else if(ev.key==='Escape'){fecha();inp.blur()}});
   ls.addEventListener('mousedown',ev=>{const x=ev.target.closest('div[data-v]');if(x){ev.preventDefault();escolhe(x.dataset.v)}});
   new MutationObserver(sync).observe(s,{childList:true});s.addEventListener('change',sync);sync()}
-for(const id of['fMes','fBase','fSetor','fCoord','fSup','fTipo','fEq','fConf','sbEq'])tipavel(id);
-$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fMes','fBase','fSetor','fCoord','fSup','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
+for(const id of['fMes','fBase','fSetor','fCoord','fSup','fFunc','fTipo','fEq','fConf','sbEq'])tipavel(id);
+$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fFunc','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fMes','fBase','fSetor','fCoord','fSup','fFunc','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(!b)return;if(b.dataset.gd!=null)popGrupo(b.dataset.gd,+b.dataset.d);else pop(b.dataset.m,+b.dataset.d)});
 $('fPt').onsubmit=ev=>{ev.preventDefault();const t=$('ptCsv').value;if(t.trim())importPt(t).then(()=>{$('ptCsv').value=''})};
@@ -1246,7 +1247,7 @@ function xlsxMes(){const R=rng(mes),days=[];for(let n=R.ma;n<=R.mb;n++)days.push
 function baixa(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 $('bPdf').onclick=relatorioPdf;
 $('bCsv').onclick=()=>{try{baixa(xlsxMes(),'controle-jornada-'+mes+(PER?'-'+PER.ini.slice(8)+'a'+PER.fim.slice(8):'')+'.xlsx')}catch(e){banner('Não foi possível gerar o Excel: '+(e.message||e))}};
-function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador/Responsável'],['fSup','Supervisor'],['fTipo','Tipo'],['fEq','Equipe']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if(PER)L.unshift('Período: '+br(PER.ini)+' a '+br(PER.fim));if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
+function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador/Responsável'],['fSup','Supervisor'],['fFunc','Função'],['fTipo','Tipo'],['fEq','Equipe']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if(PER)L.unshift('Período: '+br(PER.ini)+' a '+br(PER.fim));if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
 /* Resumo do supervisor no PDF: só os prefixos das equipes de campo (administrativos ficam de fora). Dia: T se alguém da equipe trabalha; senão o código em que a equipe está (F, FE, FER...) */
 function resumoSup(T,days,R){const ks=[...T.keys()].filter(k=>!ehAdm(T.get(k)[0].e)).sort((a,b)=>a.localeCompare(b,'pt'));if(!ks.length)return'';
   const TRAB=new Set(['T','TF']),
