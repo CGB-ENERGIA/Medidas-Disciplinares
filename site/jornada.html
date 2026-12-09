@@ -228,7 +228,7 @@ h3{font-size:17px;margin:0 0 8px}
         <div class="row"><label>Data<input type="date" id="feData" required></label><label>Vale para<select id="feBase"></select></label></div>
         <label>Descrição<input id="feDesc" required></label>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" type="submit" id="feOk">Adicionar</button><button type="button" id="feCancel" class="hide">Cancelar edição</button></div>
-        <p class="note">Lista inicial de feriados nacionais e estadual para conferir; o resumo do projeto deixa os feriados de cada base como pendência. Feriado em dia de trabalho vira FE e conta como folga (repouso) na contagem do mês e da semana. Feriado em dia de repouso não gera folga extra. Inclua os municipais de cada base.</p>
+        <p class="note">Lista inicial de feriados nacionais e estadual para conferir; o resumo do projeto deixa os feriados de cada base como pendência. Feriado em dia de trabalho vira FE e não conta como repouso (Cl. 4ª §5). Feriado em dia de repouso não gera folga extra. Inclua os municipais de cada base.</p>
       </form>
       <div class="scroll"><table class="stack" id="ferTab"></table></div>
     </div>
@@ -379,7 +379,7 @@ const claude = (() => {
 const BASES=['Bacabal','Santa Inês','Itapecuru','Pedreiras','Presidente Dutra','SPOT Santa Inês','SPOT Barra do Corda'];
 const VIG='2026-12-16',FIM='2028-01-15',ANC='2026-12-14',TOL=0;
 const COD={BR:'Em branco (sem escala lançada)',T:'Trabalho',F:'Repouso',SA:'Sobreaviso no repouso',AR:'Trabalho em repouso',FO:'Folga obrigatória agendada',FC:'Folga compensatória',FE:'Feriado',TF:'Trabalho em feriado',SB:'Sem batida',FER:'Férias',AF:'Afastamento / atestado',FJ:'Falta justificada',FI:'Falta injustificada'};
-const WORK=new Set(['T','AR','TF']),REST=new Set(['F','SA','FC','FO','FE']),AUS=new Set(['FER','AF','FJ','FI','SB']);
+const WORK=new Set(['T','AR','TF']),REST=new Set(['F','SA','FC','FO']),AUS=new Set(['FER','AF','FJ','FI','SB']);
 const DEFC=[{id:'5x2-SD',nome:'Seg a sex, repouso sáb e dom',p:'TTTTTFF'.repeat(4)},{id:'DS-SEG',nome:'Ter a sáb, repouso dom e seg',p:'FTTTTTF'.repeat(4)},{id:'SS-ROD',nome:'Cobre domingo, domingo livre 1 vez a cada 4 semanas',p:'TTTTFFT'.repeat(3)+'TTTTTFF'},{id:'SS-QZ',nome:'Cobre domingo, domingo livre quinzenal',p:'TTTTFFTTTTTTFF'.repeat(2)},{id:'PL16-4x2',nome:'Plantão 16h: 2 manhãs (07–15), 2 tardes (15–23), 2 folgas',p:'AABBFF',tA:['07:00','15:00'],tB:['15:00','23:00'],ferT:true},{id:'PL16-6S',nome:'Plantão 16h, 6 semanas: domingo livre a cada 3 semanas, sem passar da tarde para a manhã',p:'BBBFAAFFFFBBBBBFAAAFFFBBBFAAAAAAFFAAAFFBBB',tA:['07:00','15:00'],tB:['15:00','23:00'],ferT:true},{id:'PL8-2x1',nome:'Plantão 8h: 2 dias de trabalho, 1 folga (horário do cadastro)',p:'TTF',ferT:true}];
 const DEFF=[['2026-12-25','Natal'],['2027-01-01','Confraternização Universal'],['2027-03-26','Sexta-feira Santa'],['2027-04-21','Tiradentes'],['2027-05-01','Dia do Trabalho'],['2027-07-28','Adesão do Maranhão à Independência (estadual)'],['2027-09-07','Independência'],['2027-10-12','Nossa Senhora Aparecida'],['2027-11-02','Finados'],['2027-11-15','Proclamação da República'],['2027-11-20','Consciência Negra'],['2027-12-25','Natal'],['2028-01-01','Confraternização Universal']].map(([d,n])=>({id:d+'-todas',data:d,desc:n,base:'Todas'}));
 const S={emps:[],cic:[],fer:[],aj:{},pt:{},bh:{},tp:{}};
@@ -428,7 +428,7 @@ function timeline(e,A,B){
   for(let n=A;n<=B;n++){const b=base(e,n),aj=S.aj[e.mat]?.[ds(n)],pc=aj&&aj.c?aj.c:b,P=punches(e,n);D[n]={b,aj,pc,P,wk:P.length>0}}
   const any=Object.values(D).some(d=>d.wk);
   for(let n=A;n<=B;n++){const d=D[n];let c=d.pc;
-    if(d.wk){c=(d.pc==='FE'||d.pc==='TF')?'TF':REST.has(d.pc)?'AR':'T';if(AUS.has(d.pc))d.conf=d.pc}
+    if(d.wk){c=REST.has(d.pc)?'AR':(d.pc==='FE'||d.pc==='TF')?'TF':'T';if(AUS.has(d.pc))d.conf=d.pc}
     else if((d.pc==='T'||d.pc==='TF')&&n<NH&&any)c='SB';
     d.c=c}
   const used=new Set();
