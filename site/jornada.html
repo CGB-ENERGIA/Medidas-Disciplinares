@@ -520,8 +520,8 @@ function banco(e){
 const setorOf=e=>e.setor||(CAD&&CAD.get(chp(e.mat))?.setor)||'';
 const ehAdm=e=>String(e.tpe||'').toUpperCase()==='ADMINISTRATIVO';
 const respOf=e=>ehAdm(e)?e.equipe:e.coord;
-function filtered(){const b=$('fBase').value,q=$('fEq').value,ft=$('fTipo').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,ff=$('fFunc').value,t=$('fBusca').value.trim().toLowerCase(),cf=$('fConf').value;
-  return S.emps.filter(e=>(!b||e.base===b)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!q||(!ehAdm(e)&&e.equipe===q))&&(!ft||e.tpe===ft)&&(!fc||respOf(e)===fc)&&(!fst||setorOf(e)===fst)&&(!fs||e.sup===fs)&&(!ff||(e.funcao||'')===ff)&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
+function filtered(){const t=$('fBusca').value.trim().toLowerCase(),cf=$('fConf').value;
+  return S.emps.filter(e=>fOk('fBase',e.base)&&(!cf||(cf==='c')===(cfEstado(gk(e)).s==='c'))&&(!FV('fEq').length||(!ehAdm(e)&&FV('fEq').includes(e.equipe)))&&fOk('fTipo',e.tpe)&&fOk('fCoord',respOf(e))&&fOk('fSetor',setorOf(e))&&fOk('fSup',e.sup)&&fOk('fFunc',e.funcao||'')&&(!t||(e.nome+' '+e.mat).toLowerCase().includes(t))).sort((x,y)=>(x.base+'|'+String(x.tpe||'')+'|'+(ehFolg(x.equipe)?1:0)+'|'+eqJunta(x)+'|'+x.equipe+'|'+x.nome).localeCompare(y.base+'|'+String(y.tpe||'')+'|'+(ehFolg(y.equipe)?1:0)+'|'+eqJunta(y)+'|'+y.equipe+'|'+y.nome,'pt'))}
 let EV=[];
 function render(){
   CFS=null;SOB=sobBuild();syncCad();gsigNovo();const R=rng(mes),E=filtered();$('perInfo').textContent=PER&&!R.full?'Período de '+br(ds(R.a))+' a '+br(ds(R.b))+' ('+(R.b-R.a+1)+' dias): conferência proporcional ao período.':'';EV=E.map(e=>evalEmp(e,mes));const show=$('fAl').checked?EV.filter(o=>o.sev!=='o'):EV;
@@ -651,7 +651,7 @@ function grpRow(k,L,op,days,R){const e0=L[0].e,gi=grupoEmp(e0),tp=e0.tpe?String(
   return `<tr class="grp" data-g="${esc(k)}" style="cursor:pointer"><td class="nm" style="text-align:left"><input type="checkbox" data-gs="${esc(k)}" title="Selecionar para editar várias equipes de uma vez"${gSel.has(k)?' checked':''} style="min-height:0;width:16px;height:16px;margin:0 6px 0 0;vertical-align:middle"><b title="${esc(k)}">${op?'▾':'▸'} ${esc(ehAdm(e0)&&k.includes(' · ')?k.split(' · ')[0]+' · '+nomeCurto(k.split(' · ').slice(1).join(' · ')):k)}</b><small>${esc(tp)}${U.map(esc).join(', ')} · ${L.length} pessoa(s)</small>${(U.some(c=>!/^(5x2-SD|DS-SEG)$/.test(c))||S.tp['ini|'+gi]?.ini)?`<small style="display:flex;gap:6px;align-items:center;flex-wrap:wrap" title="Dia em que o ciclo da equipe começa a contar. Define a partir de qual dia o padrão de trabalho/folga se repete."><span>Início</span><input type="date" data-ini="${esc(gi)}" value="${esc(S.tp['ini|'+gi]?.ini||'')}" style="width:130px;min-height:0;padding:2px 4px"${gi?'':' disabled'}></small>`:''}</td>`+days.map(n=>`<td><button type="button" class="cell${uni?' c-'+esc(L[0].codes[n]):''}${n<R.a||n>R.b?' pre':''}${L.every(o=>cSel.has(o.e.mat+'|'+n))?' sel':''}${L.some(o=>sobHas(o.e.mat,ds(n)))?' sob':''}" data-gd="${esc(k)}" data-d="${n}" title="${esc('Editar este dia para toda a equipe'+(L.some(o=>sobHas(o.e.mat,ds(n)))?' · Sobreaviso: '+L.filter(o=>sobHas(o.e.mat,ds(n))).map(o=>o.e.nome).join(', '):''))}">${uni?esc(L[0].codes[n]):'·'}</button></td>`).join('')+`<td colspan="4" class="sum"></td><td style="padding:0 8px;white-space:nowrap">${cfBtn(k)}<br>${ns||na?`<button type="button" class="st ${ns?'v':'a'}" data-sitg="${esc(k)}" title="Ver as inconformidades da equipe" style="cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline">${ns?ns+' c/ violação':na+' c/ atenção'}</button>`:'<span class="st o">Conforme</span>'}<br><button type="button" class="lnk" data-limg="${esc(k)}" title="Deixa a escala do mês de toda a equipe em branco" style="font-size:12px">Limpar escala</button></td></tr>`}
 /* cabeçalho dos dias: sábado, domingo e feriado em cores próprias; o dia mostra também o mês (16/12) */
 const dhLbl=n=>+ds(n).slice(8)+'/'+ds(n).slice(5,7);
-function dhFer(n){const s=ds(n),b=$('fBase').value;return S.fer.find(f=>f.data===s&&(f.base==='Todas'||!b||f.base===b))}
+function dhFer(n){const s=ds(n),b=FV('fBase');return S.fer.find(f=>f.data===s&&(f.base==='Todas'||!b.length||b.includes(f.base)))}
 const dhCls=n=>dhFer(n)?'fer':wd(n)===6?'dom':wd(n)===5?'sab':'';
 const dhTit=n=>{const f=dhFer(n);return f?'Feriado'+(f.desc?': '+f.desc:''):wd(n)===6?'Domingo':wd(n)===5?'Sábado':''};
 function grade(R,ev){
@@ -748,10 +748,10 @@ function cadView(){
 function opts(){syncCad();
   const fill=(el,arr)=>{const v=el.value;el.innerHTML=arr.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v};
   const FAC=[['fBase',e=>e.base],['fSetor',setorOf],['fCoord',respOf],['fSup',e=>ehAdm(e)?'':e.sup],['fFunc',e=>e.funcao||''],['fTipo',e=>e.tpe],['fEq',e=>ehAdm(e)?'':e.equipe]];
-  for(let volta=0;volta<2;volta++)for(const[id,get]of FAC){const sel=Object.fromEntries(FAC.map(([i,g])=>[i,$(i).value])),L=S.emps.filter(e=>FAC.every(([i,g])=>i===id||!sel[i]||g(e)===sel[i])),m=new Map();
+  for(let volta=0;volta<2;volta++)for(const[id,get]of FAC){const L=S.emps.filter(e=>FAC.every(([i,g])=>i===id||fOk(i,g(e)))),m=new Map();
     for(const e of L){const v=get(e);if(v)m.set(v,(m.get(v)||0)+1)}
     const ks=[...m.keys()].sort((a,b)=>id==='fBase'?(BASES.indexOf(a)<0?99:BASES.indexOf(a))-(BASES.indexOf(b)<0?99:BASES.indexOf(b))||a.localeCompare(b,'pt'):a.localeCompare(b,'pt'));
-    fill($(id),[['',id==='fBase'||id==='fEq'?'Todas':'Todos'],...ks.map(k=>[k,(id==='fTipo'?String(k).toUpperCase():k)+' ('+m.get(k)+')'])]);if($(id).value&&!m.has($(id).value))$(id).value=''}
+    fill($(id),[['',id==='fBase'||id==='fEq'?'Todas':'Todos'],...ks.map(k=>[k,(id==='fTipo'?String(k).toUpperCase():k)+' ('+m.get(k)+')'])]);FS(id,FV(id).filter(v=>m.has(v)))}
   pendView();
   fill($('bhEmp'),[...S.emps].sort((a,b)=>a.nome.localeCompare(b.nome,'pt')).map(e=>[e.mat,e.nome+' · '+e.equipe]));
   fill($('eBase'),BASES.map(b=>[b,b]));fill($('rBase'),BASES.map(b=>[b,b]));if(!$('rInfo').innerHTML)rTipoCh();fill($('feBase'),[['Todas','Todas as bases'],...BASES.map(b=>[b,b])]);fill($('eCic'),S.cic.map(c=>[c.id,c.id+' · '+c.nome]))}
@@ -1040,8 +1040,8 @@ $('pend').addEventListener('click',ev=>{const o=ev.target.closest('[data-ord]');
 /* ---------- Definir folga: quem não faz escala (coordenadores, gerentes...) sai da Escala do mês e dos alertas ---------- */
 const FUNC_COORD=/coordenador|supervisor|gerente|diretor|presidente/i;
 /* ---------- Definir folga: quem não tem ciclo de escala marca os próprios repousos (mínimo de 2 por semana) ---------- */
-function fgLista(){const b=$('fBase').value,fc=$('fCoord').value,fs=$('fSup').value,fst=$('fSetor').value,t=$('fBusca').value.trim().toLowerCase();
-  if(!CAD)return[];return[...CAD.values()].filter(c=>c.ativo!==false&&ehFora(c.chapa)).map(c=>({c,base:c.base?baseDe(c):'',coord:c.coordenador||'',sup:c.supervisor||''})).filter(x=>(!b||x.base===b)&&(!fc||x.coord===fc||x.c.responsavel===fc)&&(!fs||x.sup===fs)&&(!fst||(x.c.setor||'')===fst)&&(!t||((x.c.nome||'')+' '+x.c.chapa).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.c.nome).localeCompare(y.base+y.c.nome,'pt'))}
+function fgLista(){const t=$('fBusca').value.trim().toLowerCase();
+  if(!CAD)return[];return[...CAD.values()].filter(c=>c.ativo!==false&&ehFora(c.chapa)).map(c=>({c,base:c.base?baseDe(c):'',coord:c.coordenador||'',sup:c.supervisor||''})).filter(x=>fOk('fBase',x.base)&&(!FV('fCoord').length||fOk('fCoord',x.coord)||fOk('fCoord',x.c.responsavel))&&fOk('fSup',x.sup)&&fOk('fSetor',x.c.setor||'')&&(!t||((x.c.nome||'')+' '+x.c.chapa).toLowerCase().includes(t))).sort((x,y)=>(x.base+x.c.nome).localeCompare(y.base+y.c.nome,'pt'))}
 const fgIs=(mat,n)=>S.aj[mat]?.[ds(n)]?.c==='F';
 function fgStat(mat,R){let rep=0;for(let n=R.a;n<=R.b;n++)if(fgIs(mat,n))rep++;const min=Math.ceil(2*(R.b-R.a+1)/7),sem=[];
   for(let m=R.a-wd(R.a);m+6<=R.b;m+=7){if(m<R.a)continue;let r=0;for(let k=m;k<=m+6;k++)if(fgIs(mat,k))r++;if(r<2)sem.push(brs(m))}
@@ -1148,18 +1148,26 @@ function perSet(){const[y,m]=mes.split('-').map(Number),ma=ds(Math.max(Date.UTC(
 $('fMes').onchange=()=>{mes=$('fMes').value;PER=null;PERUI=null;perUI();subPt();render()};$('fDe').onchange=$('fAte').onchange=perSet;$('bMesCompleto').onclick=()=>{PER=null;PERUI=null;perUI();render()};
 $('fHoje').onchange=()=>{const v=$('fHoje').value;NH=dn(v||HOJE);render()};
 /* filtros digitáveis: o campo parece a lista suspensa de sempre (seta, cores, fonte) e a lista aberta usa o mesmo visual; dá para digitar para filtrar. A lista original continua guardando o valor. */
-{const st=document.createElement('style');st.textContent='.cb{position:relative;display:block;min-width:140px}.cb input{width:100%;cursor:pointer;padding-right:30px!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%277%27><path d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%23777%27 stroke-width=%271.8%27/></svg>")!important;background-repeat:no-repeat!important;background-position:right 11px center!important;text-overflow:ellipsis}.cb input:focus{cursor:text}.cb .cbl{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:60;max-height:280px;overflow:auto;background:var(--surface,#fff);color:var(--fg,#2b2a2a);border:1px solid var(--accent,#7a1f2b);border-radius:var(--r-sm,8px);box-shadow:0 8px 22px rgba(0,0,0,.18);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;display:none}.cb.open .cbl{display:block}.cb .cbl div{padding:8px 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb .cbl div:hover,.cb .cbl div.hl{background:color-mix(in srgb,var(--accent,#7a1f2b) 12%,transparent)}.cb .cbl div.sel{font-weight:700;color:var(--accent,#7a1f2b)}.cb .cbl .vz{padding:8px 10px;opacity:.6}';document.head.appendChild(st)}
-function tipavel(id){const s=$(id);if(!s||s.dataset.tip)return;s.dataset.tip=1;
+{const st=document.createElement('style');st.textContent='.cb{position:relative;display:block;min-width:140px}.cb input{width:100%;cursor:pointer;padding-right:30px!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%277%27><path d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%23777%27 stroke-width=%271.8%27/></svg>")!important;background-repeat:no-repeat!important;background-position:right 11px center!important;text-overflow:ellipsis}.cb input:focus{cursor:text}.cb .cbl{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:60;max-height:280px;overflow:auto;background:var(--surface,#fff);color:var(--fg,#2b2a2a);border:1px solid var(--accent,#7a1f2b);border-radius:var(--r-sm,8px);box-shadow:0 8px 22px rgba(0,0,0,.18);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;display:none}.cb.open .cbl{display:block}.cb .cbl div{padding:8px 10px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cb .cbl div:hover,.cb .cbl div.hl{background:color-mix(in srgb,var(--accent,#7a1f2b) 12%,transparent)}.cb .cbl .ck{display:inline-block;width:16px;margin-right:6px;font-style:normal;font-weight:700}.cb .cbl div.sel{font-weight:700;color:var(--accent,#7a1f2b)}.cb .cbl .vz{padding:8px 10px;opacity:.6}';document.head.appendChild(st)}
+/* filtros de várias opções: a seleção fica em select.dataset.v (lista JSON); vazio = todos */
+const FMULTI=['fBase','fSetor','fCoord','fSup','fFunc','fTipo','fEq'];
+function FV(id){try{return JSON.parse($(id).dataset.v||'[]')}catch(e){return[]}}
+function FS(id,a){$(id).dataset.v=JSON.stringify(a)}
+const fOk=(id,v)=>{const a=FV(id);return!a.length||a.includes(v)};
+function tipavel(id){const s=$(id);if(!s||s.dataset.tip)return;s.dataset.tip=1;const multi=FMULTI.includes(id);
   const w=document.createElement('span');w.className='cb';const inp=document.createElement('input');inp.type='text';inp.autocomplete='off';inp.className=s.className;inp.spellcheck=false;
   const ls=document.createElement('div');ls.className='cbl';w.append(inp,ls);s.style.display='none';s.after(w);
   let hl=-1,tipado=false;
-  const L=()=>[...s.options],rot=()=>s.selectedIndex>=0?s.options[s.selectedIndex].textContent:'',
+  const O=()=>[...s.options],lab=v=>{const o=O().find(x=>x.value===v);return o?o.textContent:v},
+    rot=()=>{if(!multi)return s.selectedIndex>=0?s.options[s.selectedIndex].textContent:'';const v=FV(id);return!v.length?(O()[0]?O()[0].textContent:''):v.length===1?lab(v[0]):v.length+' selecionados'},
     sync=()=>{if(document.activeElement!==inp)inp.value=rot()},
-    lista=()=>{const t=tipado?nrm(inp.value.trim()):'';const it=L().filter(o=>!t||nrm(o.textContent).includes(t));hl=it.findIndex(o=>o.value===s.value);
-      ls.innerHTML=it.length?it.map((o,i)=>'<div data-v="'+esc(o.value)+'" class="'+(o.value===s.value?'sel':'')+(i===hl?' hl':'')+'">'+esc(o.textContent)+'</div>').join(''):'<div class="vz">nada encontrado</div>'},
-    abre=()=>{lista();w.classList.add('open');const x=ls.querySelector('.sel');if(x)x.scrollIntoView({block:'nearest'})},
+    marcado=v=>multi?(v===''?!FV(id).length:FV(id).includes(v)):v===s.value,
+    lista=()=>{const t=tipado?nrm(inp.value.trim()):'';const it=O().filter(o=>!t||nrm(o.textContent).includes(t));hl=it.findIndex(o=>marcado(o.value));
+      ls.innerHTML=it.length?it.map((o,i)=>'<div data-v="'+esc(o.value)+'" class="'+(marcado(o.value)?'sel':'')+(i===hl?' hl':'')+'">'+(multi&&o.value!==''?'<i class="ck">'+(marcado(o.value)?'✔':'')+'</i>':'')+esc(o.textContent)+'</div>').join(''):'<div class="vz">nada encontrado</div>'},
+    abre=()=>{const y=ls.scrollTop;lista();w.classList.add('open');const x=ls.querySelector('.sel');if(x&&!y)x.scrollIntoView({block:'nearest'});else ls.scrollTop=y},
     fecha=()=>{w.classList.remove('open');tipado=false;inp.value=rot()},
-    escolhe=v=>{if(s.value!==v){s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}fecha();inp.blur()};
+    escolhe=v=>{if(multi){let a=FV(id);if(v==='')a=[];else a=a.includes(v)?a.filter(x=>x!==v):[...a,v];FS(id,a);s.dispatchEvent(new Event('change',{bubbles:true}));if(v===''){fecha();inp.blur()}else{inp.value='';tipado=false;abre();inp.value=rot()}return}
+      if(s.value!==v){s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}fecha();inp.blur()};
   inp.addEventListener('focus',()=>{tipado=false;abre();inp.select()});
   inp.addEventListener('input',()=>{tipado=true;abre()});
   inp.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==inp)fecha()},120));
@@ -1170,7 +1178,7 @@ function tipavel(id){const s=$(id);if(!s||s.dataset.tip)return;s.dataset.tip=1;
   ls.addEventListener('mousedown',ev=>{const x=ev.target.closest('div[data-v]');if(x){ev.preventDefault();escolhe(x.dataset.v)}});
   new MutationObserver(sync).observe(s,{childList:true});s.addEventListener('change',sync);sync()}
 for(const id of['fMes','fBase','fSetor','fCoord','fSup','fFunc','fTipo','fEq','fConf','sbEq'])tipavel(id);
-$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fFunc','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{for(const id of['fMes','fBase','fSetor','fCoord','fSup','fFunc','fTipo','fEq'])$(id).value='';$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
+$('fBase').onchange=()=>{opts();render()};for(const id of['fEq','fTipo','fSetor','fCoord','fSup','fFunc','fConf'])$(id).onchange=()=>{opts();render()};$('bLimpa').onclick=()=>{$('fMes').value='';for(const id of FMULTI)FS(id,[]);$('fBusca').value='';$('fConf').value='';$('fAl').checked=false;opts();render()};$('fBusca').oninput=render;$('fAl').onchange=render;$('ptAll').onchange=render;
 $('leg').innerHTML=Object.entries(COD).map(([k,v])=>`<span><i class="cell c-${k}">${k}</i>${v}</span>`).join('');
 $('grid').addEventListener('click',ev=>{const b=ev.target.closest('.cell');if(!b)return;if(b.dataset.gd!=null)popGrupo(b.dataset.gd,+b.dataset.d);else pop(b.dataset.m,+b.dataset.d)});
 $('fPt').onsubmit=ev=>{ev.preventDefault();const t=$('ptCsv').value;if(t.trim())importPt(t).then(()=>{$('ptCsv').value=''})};
@@ -1247,7 +1255,7 @@ function xlsxMes(){const R=rng(mes),days=[];for(let n=R.ma;n<=R.mb;n++)days.push
 function baixa(blob,fn){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
 $('bPdf').onclick=relatorioPdf;
 $('bCsv').onclick=()=>{try{baixa(xlsxMes(),'controle-jornada-'+mes+(PER?'-'+PER.ini.slice(8)+'a'+PER.fim.slice(8):'')+'.xlsx')}catch(e){banner('Não foi possível gerar o Excel: '+(e.message||e))}};
-function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador/Responsável'],['fSup','Supervisor'],['fFunc','Função'],['fTipo','Tipo'],['fEq','Equipe']]){const s=$(id);if(s&&s.value)L.push(t+': '+(id==='fTipo'?s.value.toUpperCase():s.value))}if(PER)L.unshift('Período: '+br(PER.ini)+' a '+br(PER.fim));if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
+function escopoTxt(){const L=[];for(const[id,t]of[['fBase','Base'],['fSetor','Setor'],['fCoord','Coordenador/Responsável'],['fSup','Supervisor'],['fFunc','Função'],['fTipo','Tipo'],['fEq','Equipe']]){const v=FV(id);if(v.length)L.push(t+': '+v.map(x=>id==='fTipo'?String(x).toUpperCase():x).join(', '))}if(PER)L.unshift('Período: '+br(PER.ini)+' a '+br(PER.fim));if($('fBusca').value.trim())L.push('Busca: '+$('fBusca').value.trim());return L.length?L.join(' · '):'Todas as bases, equipes e supervisores'}
 /* Resumo do supervisor no PDF: só os prefixos das equipes de campo (administrativos ficam de fora). Dia: T se alguém da equipe trabalha; senão o código em que a equipe está (F, FE, FER...) */
 function resumoSup(T,days,R){const ks=[...T.keys()].filter(k=>!ehAdm(T.get(k)[0].e)).sort((a,b)=>a.localeCompare(b,'pt'));if(!ks.length)return'';
   const TRAB=new Set(['T','TF']),
