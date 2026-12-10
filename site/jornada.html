@@ -446,7 +446,7 @@ function hqSug(c){if(semAc(c.tipo)!=='ADMINISTRATIVO')return null;const f=semAc(
   return best||(L.find(q=>q.pad)||{}).id||null}
 const tipoHq=(t,f)=>f.hq||(semAc(t)==='ADMINISTRATIVO'?null:/^PL16/.test(f.ciclo||'')?'gstc_16h':/^PL8/.test(f.ciclo||'')?'gstc_8h':'campo');
 function hqAplica(o,q){o.hq=q?q.id:null;o.hsx=null;delete o.hd;delete o.hs;if(!q)return;
-  if(q.tu){o.tA=[q.h[0],q.h[1]];o.tB=[q.h[2],q.h[3]];if(q.k!=='r')[o.h1,o.h2,o.h3,o.h4]=[q.h[0],q.h[1],q.h[1],q.h[1]];return}   // 12x36: o ciclo próprio ainda não está ativo; as horas do dia seguem o tipo de equipe
+  if(q.tu){o.tA=[q.h[0],q.h[1]];o.tB=[q.h[2],q.h[3]];[o.h1,o.h2,o.h3,o.h4]=[q.h[0],q.h[1],q.h[1],q.h[1]];return}   // 12x36: 12h por dia de trabalho (o ciclo 12x36 é aplicado em montaEmp)
   [o.h1,o.h2,o.h3,o.h4]=q.h;if(q.k==='s'&&q.sx)o.hsx=q.sx}
 const hqDe=e=>HQL().find(x=>x.id===e.hq)||null;
 const hor=e=>{const h=[e.h1||'07:00',e.h2||'12:00',e.h3||'14:00',e.h4||'17:24'].map(mins);return{ent:h[0],sai:h[3],pm:(h[1]-h[0])+(h[3]-h[2]),int:h[2]-h[1]}};
@@ -939,8 +939,10 @@ function syncCad(){if(!CAD)return;const seen=new Set(),L=[];
 function montaEmp(c,old){const t=tipoDe(c),f=cfgTipo(t),offs=OFFS[f.ciclo]||[0],L0=(S.cic.find(x=>x.id===f.ciclo)||{p:[0]}).p.length,oi=offIni(f.ciclo,iniEq(c));
   const g=gIdx().get(t+'|'+grupoDe(c))||[],i=Math.max(0,g.findIndex(x=>x.chapa===c.chapa));
   const o={...(old||{}),mat:old?.mat||c.chapa,nome:c.nome,sexo:old?.sexo||c.sexo||'M',base:baseDe(c),equipe:String(c.equipe||'Sem equipe').toUpperCase(),tpe:t,funcao:c.funcao||'',setor:c.setor||'',sup:c.supervisor||'',coord:c.coordenador||'',regime:'CC',ciclo:f.ciclo,off:(offs[i%offs.length]+oi)%L0,h1:f.h1,h2:f.h2,h3:f.h3,h4:f.h4,tA:f.tA||null,tB:f.tB||null,ex:false},r=S.tp['rg|'+chp(c.chapa)];
-  {const v=(S.tp['hq|'+chp(c.chapa)]||{}).q,id=v&&v!=='-'?v:v==='-'?tipoHq(t,f):(semAc(t)==='ADMINISTRATIVO'&&!f.hq?hqSug(c):tipoHq(t,f));hqAplica(o,HQL().find(x=>x.id===id)||null)}   // horário do quadro: da pessoa, sugerido pelo setor/função (administrativos) ou do tipo de equipe
-  if(r&&r.c&&S.cic.some(x=>x.id===r.c)){o.ciclo=r.c;o.off=r.ini?offIni(r.c,r.ini):0;if(r.h1){o.h1=r.h1;o.h2=r.h2;o.h3=r.h3;o.h4=r.h4}}   // regime próprio da pessoa (ex.: 12x36), definido na Escala do mês
+  {const v=(S.tp['hq|'+chp(c.chapa)]||{}).q,id=v&&v!=='-'?v:v==='-'?tipoHq(t,f):(semAc(t)==='ADMINISTRATIVO'&&!f.hq?hqSug(c):tipoHq(t,f));const q=HQL().find(x=>x.id===id)||null;hqAplica(o,q);
+    if(q&&q.k==='r'&&S.cic.some(x=>x.id==='12x36')){const fr=q.fun?new RegExp(q.fun.split(',').map(x=>x.trim()).filter(Boolean).join('|'),'i'):null,gv=fr?g.filter(x=>fr.test(nrm(x.funcao||'').toUpperCase())):g,j=Math.max(0,gv.findIndex(x=>x.chapa===c.chapa));let v=0;for(const[d,a]of Object.entries(S.aj[o.mat]||{}))if(a&&(a.c==='T'||a.c==='F'))v+=((dn(d)-dn(ANC))%2+2+(a.c==='T'?0:1))%2?-1:1;o.ciclo='12x36';o.off=v>0?0:v<0?1:j%2}}   // vigia 12x36: ciclo 12x36; o lado da alternância segue os dias já marcados na escala (ajustes) e, sem eles, alterna entre os vigias da equipe   // horário do quadro: da pessoa, sugerido pelo setor/função (administrativos) ou do tipo de equipe
+  if(r&&r.c&&S.cic.some(x=>x.id===r.c)){o.ciclo=r.c;o.off=r.ini?offIni(r.c,r.ini):0;if(r.c!=='12x36'&&hqDe(o)?.k==='r'){hqAplica(o,null);o.tA=f.tA||null;o.tB=f.tB||null;o.h1=f.h1;o.h2=f.h2;o.h3=f.h3;o.h4=f.h4}   // regime próprio fora do 12x36: o horário 12x36 do quadro não vale; segue o tipo de equipe
+    if(r.h1){o.h1=r.h1;o.h2=r.h2;o.h3=r.h3;o.h4=r.h4}}   // regime próprio da pessoa (ex.: 12x36), definido na Escala do mês
   return o}
 async function gravaLote(L){if(!db||!L.length)return;await w('emps/lote',()=>db.lote('emps',L.map(e=>({id:sid(e.mat),data:e}))))}
 function tpView(){
