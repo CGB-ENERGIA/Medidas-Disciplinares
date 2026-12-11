@@ -61,9 +61,10 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .grid .nm{position:sticky;left:0;background:var(--bg);padding:6px 10px 6px 0;min-width:190px;max-width:220px;z-index:1;border-right:1px solid var(--line)}
 .grid .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grid .nm small{color:var(--mut);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid .nm .psk{min-height:0;width:15px;height:15px;margin:0 6px 0 0;vertical-align:-2px;cursor:pointer}
 .grid .nm .mt{color:var(--mut);font-weight:500;font-size:12px;margin-right:2px}
 .grid .nm{width:210px;min-width:210px;max-width:210px}
-.grid .hrc{position:sticky;left:210px;background:var(--bg);z-index:1;min-width:92px;font-size:11.5px;line-height:1.25;white-space:nowrap;padding:2px 8px;color:var(--mut);text-align:left;border-right:1px solid var(--line)}
+.grid .hrc{position:sticky;left:210px;background:var(--bg);z-index:1;min-width:92px;font-size:11.5px;line-height:1.25;white-space:nowrap;padding:2px 8px;color:rgb(113,20,36);font-weight:600;text-align:left;border-right:1px solid var(--line)}
 .grid .hrc small{display:block;font-weight:700;color:var(--ink,inherit)}
 .grid thead th.hrc{text-align:left;z-index:5;color:#fff;background:rgb(113,20,36);padding:4px 8px}.grid tr.grp td.hrc{padding:0}
 @media (max-width:760px){.grid .nm{width:auto;min-width:130px;max-width:160px}.grid .hrc{position:static}}
@@ -607,10 +608,17 @@ $('grid').addEventListener('click',ev=>{const b=ev.target.closest('[data-cf]');i
 const gSel=new Set();
 function gBarView(){let b=$('gBar');
   if(!b){b=document.createElement('div');b.id='gBar';b.style.cssText='display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)';
-    b.innerHTML='<b id="gbN"></b><button type="button" data-gb="dias">Editar dias</button><label style="display:flex;gap:6px;align-items:center;font-size:13px">Início da contagem <input type="date" id="gbIni" style="min-height:32px;width:150px"></label><button type="button" data-gb="ini">Aplicar início</button><button type="button" data-gb="conf">Confirmar escala</button><button type="button" data-gb="zera" title="Deixa em branco todos os dias do mês das equipes marcadas, para lançar a escala do zero">Limpar escala</button><button type="button" data-gb="fora" title="Tira as pessoas das equipes marcadas da escala e leva para a tabela Definir folga (quem não bate ponto), com no mínimo 2 folgas">Definir folga</button><button type="button" class="lnk" data-gb="limpa">Limpar seleção</button><span class="note" id="gbM"></span>';
+    b.innerHTML='<b id="gbN"></b><button type="button" data-gb="dias">Editar dias</button><button type="button" data-gb="hor">Horário / regime</button><label style="display:flex;gap:6px;align-items:center;font-size:13px">Início da contagem <input type="date" id="gbIni" style="min-height:32px;width:150px"></label><button type="button" data-gb="ini">Aplicar início</button><button type="button" data-gb="conf">Confirmar escala</button><button type="button" data-gb="zera" title="Deixa em branco todos os dias do mês das equipes marcadas, para lançar a escala do zero">Limpar escala</button><button type="button" data-gb="fora" title="Tira as pessoas das equipes marcadas da escala e leva para a tabela Definir folga (quem não bate ponto), com no mínimo 2 folgas">Definir folga</button><button type="button" class="lnk" data-gb="limpa">Limpar seleção</button><span class="note" id="gbM"></span>';
     $('gExp').parentNode.after(b)}
   for(const k of[...gSel])if(!gKeys.includes(k))gSel.delete(k);
   b.style.display=gSel.size?'flex':'none';$('gbN').textContent=gSel.size+(gSel.size===1?' equipe selecionada':' equipes selecionadas')}
+const pSel=new Set();
+function pBarView(){let b=$('pBar');
+  if(!b){b=document.createElement('div');b.id='pBar';b.style.cssText='display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)';
+    b.innerHTML='<b id="pbN"></b><button type="button" class="pri" id="pbHor">Horário / regime</button><button type="button" class="lnk" id="pbLimpa">Limpar seleção</button>';
+    $('gExp').parentNode.after(b);$('pbHor').onclick=()=>popEmp([...pSel].map(m=>S.emps.find(x=>x.mat===m)));$('pbLimpa').onclick=()=>{pSel.clear();render()}}
+  for(const m of[...pSel])if(!S.emps.some(x=>x.mat===m))pSel.delete(m);
+  b.style.display=pSel.size?'flex':'none';$('pbN').textContent=pSel.size+(pSel.size===1?' pessoa selecionada':' pessoas selecionadas')}
 const gMembros=()=>EV.filter(o=>gSel.has(gk(o.e))).map(o=>o.e);
 function ajBlocos(M,ini,fim,c){for(const e of M){const m={};for(let n=dn(ini);n<=dn(fim);n++){const s=ds(n),a=S.aj[e.mat]?.[s];let v;
       if(c==null||c===base(e,n))v=a&&a.em?{em:true}:null;else v={c,t:Date.now(),em:!!(a&&a.em)};(S.aj[e.mat]=S.aj[e.mat]||{})[s]=v;m[s]=v}
@@ -627,10 +635,11 @@ function popBlocos(){const M=gMembros();if(!M.length)return;const R=rng(mes),P=$
   $('pRm').onclick=()=>go(null);P.querySelectorAll('[data-k]').forEach(btn=>btn.onclick=()=>go(btn.dataset.k))}
 $('gExp').parentNode.insertAdjacentHTML('beforeend',' <button type="button" id="gSelAll">Selecionar todas</button>');
 $('gSelAll').onclick=()=>{for(const k of gKeys)gSel.add(k);render()};
-$('grid').addEventListener('change',ev=>{const c=ev.target.closest('[data-gs]');if(!c)return;c.checked?gSel.add(c.dataset.gs):gSel.delete(c.dataset.gs);gBarView()});
+$('grid').addEventListener('change',ev=>{const p=ev.target.closest('[data-ps]');if(p){p.checked?pSel.add(p.dataset.ps):pSel.delete(p.dataset.ps);pBarView();return}const c=ev.target.closest('[data-gs]');if(!c)return;c.checked?gSel.add(c.dataset.gs):gSel.delete(c.dataset.gs);gBarView()});
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-gb]');if(!b||!$('gBar')||!$('gBar').contains(b))return;const A=b.dataset.gb,M=$('gbM');M.textContent='';
   if(A==='limpa'){gSel.clear();render();return}
   if(A==='dias'){popBlocos();return}
+  if(A==='hor'){popEmp(gMembros());return}
   if(A==='fora'){const M2=gMembros();if(!M2.length)return;if(!b.dataset.c){b.dataset.c=1;b.textContent='Confirmar: '+M2.length+' pessoa(s) para Definir folga';setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent='Definir folga'}},6000);return}
     delete b.dataset.c;b.textContent='Definir folga';const ch=M2.map(e=>e.mat);gSel.clear();setFora(ch,true,'Definir folga');return}
   if(A==='ini'){const v=$('gbIni').value,ch=[...new Set([...gSel].map(k=>{const e=S.emps.find(x=>gk(x)===k);return e&&grupoEmp(e)}).filter(Boolean))];if(!v){M.textContent='Escolha a data de início.';return}
@@ -716,7 +725,7 @@ function grade(R,ev){
     if(!op)continue;
     if(++shown>ROWMAX){oculto++;continue}   // limite de linhas desenhadas de uma vez: abrir tudo com milhares de pessoas travava a tela
 
-    h+=`<tr><td class="nm"><b data-nm="${esc(e.mat)}" title="${esc(e.nome)} · Equipe ${esc(e.equipe)} · ${esc(e.ciclo)}${e.regime==='EQ'?' · Equatorial':''} · clique para opções (Definir folga, regime 12x36)" style="cursor:pointer"><span class="mt">${esc(e.mat)}</span> ${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.funcao||'')}</small></td><td class="hrc">${horPdf(e)}</td>`;
+    h+=`<tr><td class="nm"><input type="checkbox" class="psk" data-ps="${esc(e.mat)}" title="Selecionar para mudar horário/regime de várias pessoas"${pSel.has(e.mat)?' checked':''}><b data-nm="${esc(e.mat)}" title="${esc(e.nome)} · Equipe ${esc(e.equipe)} · ${esc(e.ciclo)}${e.regime==='EQ'?' · Equatorial':''} · clique para opções (Definir folga, regime 12x36)" style="cursor:pointer"><span class="mt">${esc(e.mat)}</span> ${esc(e.nome)}${e.ex?' *':''}</b><small>${esc(e.funcao||'')}</small></td><td class="hrc">${horPdf(e)}</td>`;
     for(const n of days){const c=o.codes[n],d=o.D[n],out=n<R.a||n>R.b;
       const sb=sobHas(e.mat,ds(n)),tip=brs(n)+' · '+(COD[c]||c)+(sb?' · Sobreaviso previsto':'')+(d&&d.P.length?' · batidas '+d.P.map(tt).join(' '):'')+(d&&d.de!=null?' · compensa '+brs(d.de):'')+(d&&d.folga!=null?' · folga em '+brs(d.folga):'');
       h+=`<td><button class="cell c-${esc(c)}${d&&d.aj&&d.aj.c?' aj':''}${d&&d.wk?' pt':''}${o.bad.has(n)?' bad':''}${sb?' sob':''}${out?' pre':''}${cSel.has(e.mat+'|'+n)?' sel':''}" data-m="${esc(e.mat)}" data-d="${n}" title="${esc(tip)}">${esc(c)}</button></td>`}
@@ -724,7 +733,7 @@ function grade(R,ev){
     h+=`<td class="sum n">${o.trab}</td><td class="sum n" style="${o.rep<(R.full?o.min:(o.minP||0))?'color:var(--pink);font-weight:800':''}">${o.rep}/${R.full?o.min:(o.minP??'–')}</td><td class="sum n">${o.dom}</td><td class="sum n" style="${o.seq>6?'color:var(--pink);font-weight:800':''}">${o.seq}</td><td style="padding:0 8px;white-space:nowrap">${ns||na?`<button type="button" class="st ${o.sev}" data-sit="${esc(e.mat)}" title="Ver a inconformidade" style="cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline">${ns?ns+(ns>1?' violações':' violação'):na+' atenção'}</button>`:'<span class="st o">Conforme</span>'}<br><button type="button" class="lnk" data-lim="${esc(e.mat)}" title="Deixa a escala do mês desta pessoa em branco" style="font-size:12px">Limpar escala</button></td></tr>`}
   if(oculto)h+=`<tr><td colspan="${days.length+7}" style="padding:14px;text-align:center">Mostrando ${shown-oculto} de ${shown} pessoas das equipes abertas. <button type="button" class="pri" data-more>Mostrar mais ${Math.min(ROWMAX,oculto)}</button></td></tr>`;
   if(!ev.length)h+=`<tr><td colspan="${days.length+7}" style="padding:24px">${S.emps.length?'Nenhum empregado neste filtro.':'Nenhum empregado cadastrado. Vá em Cadastro para incluir ou importar.'}</td></tr>`;
-  $('grid').innerHTML=h+'</tbody>';gBarView();dBarView();fgView(R);
+  $('grid').innerHTML=h+'</tbody>';gBarView();pBarView();dBarView();fgView(R);
   const rk={v:0,a:1,i:2};
   const all=ev.flatMap(o=>o.al.map(x=>({...x,o}))).sort((x,y)=>rk[x.sev]-rk[y.sev]||(x.dia??0)-(y.dia??0));
   $('alTit').textContent=all.length?'Alertas do mês ('+all.length+')':'Alertas do mês';
@@ -1145,21 +1154,24 @@ $('fgGrid').addEventListener('mousedown',ev=>{const b=ev.target.closest('.cell[d
 function fgPaint(b){const k=b.dataset.fg+'|'+b.dataset.d;if(!fgDrag||fgDrag.seen.has(k)||b.classList.contains('pre'))return;fgDrag.seen.add(k);fgSet(b.dataset.fg,+b.dataset.d,fgDrag.on);b.classList.toggle('c-F',fgDrag.on);b.textContent=fgDrag.on?'F':'·'}
 document.addEventListener('mousemove',ev=>{if(!fgDrag)return;if(!(ev.buttons&1)){fgDrag=null;return}const e=document.elementFromPoint(ev.clientX,ev.clientY),b=e&&e.closest&&e.closest('#fgGrid .cell[data-fg]');if(b&&b.dataset.fg===fgDrag.mat)fgPaint(b)});
 document.addEventListener('mouseup',()=>{if(fgDrag){fgDrag=null;render()}});
-document.addEventListener('click',ev=>{const n=ev.target.closest&&ev.target.closest('[data-nm]');if(n){ev.stopPropagation();const mat=n.dataset.nm,e=S.emps.find(x=>x.mat===mat),P=$('pop');if(!e)return;P.classList.remove('hide');
-    P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(e.nome)}</b><br><span class="note">${esc(mat)} · ${esc(e.ciclo||'')}</span></div><button class="lnk" id="pX">Fechar</button></div><p class="note" style="margin:10px 0">Quem não bate ponto sai da grade e vai para a tabela Definir folga, com no mínimo 2 folgas por semana.</p><div><button class="pri" id="pFora">Definir folga</button> <span class="note" id="pFm"></span></div>
-    <hr style="margin:12px 0;border:0;border-top:1px solid var(--line)"><b>Horário (quadro de horários)</b><p class="note" style="margin:4px 0 8px">${(()=>{const c=CAD&&CAD.get(chp(mat)),g=c&&HQL().find(x=>x.id===hqSug(c));return g?'Sugerido pelo setor e pela função: '+esc(g.nome)+'.':'Sem sugestão: vale o horário do tipo de equipe.'})()}</p>
-    <label>Horário<select id="pHq"><option value="">sugerido</option>${HQL().map(q=>`<option value="${q.id}"${(S.tp['hq|'+chp(mat)]||{}).q===q.id?' selected':''}>${esc(q.nome)}</option>`).join('')}<option value="-"${(S.tp['hq|'+chp(mat)]||{}).q==='-'?' selected':''}>do tipo de equipe</option></select></label>
+function popEmp(L){L=L.filter(Boolean);if(!L.length)return;const e=L[0],mat=e.mat,um=L.length===1,P=$('pop');P.classList.remove('hide');
+  const mesmo=f=>{const v=L.map(f);return v.every(x=>x===v[0])?v[0]:undefined},igual=h=>L.every(x=>x[h]===e[h]);
+  const hq0=mesmo(x=>(S.tp['hq|'+chp(x.mat)]||{}).q),rg0=mesmo(x=>JSON.stringify(S.tp['rg|'+chp(x.mat)]||{}));const rgo=rg0===undefined?{}:JSON.parse(rg0);
+    P.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px"><div><b>${um?esc(e.nome):L.length+' pessoas selecionadas'}</b><br><span class="note">${um?esc(mat)+' · '+esc(e.ciclo||''):esc(L.slice(0,4).map(x=>x.nome.split(' ')[0]).join(', ')+(L.length>4?'…':''))}</span></div><button class="lnk" id="pX">Fechar</button></div><p class="note" style="margin:10px 0">Quem não bate ponto sai da grade e vai para a tabela Definir folga, com no mínimo 2 folgas por semana.</p><div><button class="pri" id="pFora">Definir folga</button> <span class="note" id="pFm"></span></div>
+    <hr style="margin:12px 0;border:0;border-top:1px solid var(--line)"><b>Horário (quadro de horários)</b><p class="note" style="margin:4px 0 8px">${!um?'Aplica o mesmo horário a todas as selecionadas. "sugerido" volta cada uma ao horário sugerido pelo setor e pela função.':(()=>{const c=CAD&&CAD.get(chp(mat)),g=c&&HQL().find(x=>x.id===hqSug(c));return g?'Sugerido pelo setor e pela função: '+esc(g.nome)+'.':'Sem sugestão: vale o horário do tipo de equipe.'})()}</p>
+    <label>Horário<select id="pHq"><option value="">sugerido</option>${HQL().map(q=>`<option value="${q.id}"${hq0===q.id?' selected':''}>${esc(q.nome)}</option>`).join('')}<option value="-"${hq0==='-'?' selected':''}>do tipo de equipe</option></select></label>
     <div style="margin-top:8px"><button class="pri" id="pHqOk">Aplicar horário</button> <span class="note" id="pHqM"></span></div>
-    <hr style="margin:12px 0;border:0;border-top:1px solid var(--line)"><b>Regime desta pessoa</b><p class="note" style="margin:4px 0 8px">Troca o ciclo só dela (ex.: 12x36) e o dia em que ele começa. O dia de início é um dia em que ela trabalha.</p>
-    <label>Ciclo<select id="pRgC"><option value="">do tipo de equipe</option>${S.cic.map(c=>`<option value="${esc(c.id)}"${(S.tp['rg|'+chp(mat)]||{}).c===c.id?' selected':''}>${esc(c.id)} · ${esc(c.nome||'')}</option>`).join('')}</select></label>
-    <label>Começa a trabalhar em<input type="date" id="pRgI" value="${esc((S.tp['rg|'+chp(mat)]||{}).ini||'')}"></label>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><label>Entrada<input type="time" id="pRh1" value="${esc(e.h1||'')}"></label><label>Saída int.<input type="time" id="pRh2" value="${esc(e.h2||'')}"></label><label>Volta int.<input type="time" id="pRh3" value="${esc(e.h3||'')}"></label><label>Saída<input type="time" id="pRh4" value="${esc(e.h4||'')}"></label></div>
+    <hr style="margin:12px 0;border:0;border-top:1px solid var(--line)"><b>${um?'Regime desta pessoa':'Regime das selecionadas'}</b><p class="note" style="margin:4px 0 8px">Troca o ciclo só dela (ex.: 12x36) e o dia em que ele começa. O dia de início é um dia em que ela trabalha.</p>
+    <label>Ciclo<select id="pRgC"><option value="">do tipo de equipe</option>${S.cic.map(c=>`<option value="${esc(c.id)}"${rgo.c===c.id?' selected':''}>${esc(c.id)} · ${esc(c.nome||'')}</option>`).join('')}</select></label>
+    <label>Começa a trabalhar em<input type="date" id="pRgI" value="${esc(rgo.ini||'')}"></label>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><label>Entrada<input type="time" id="pRh1" value="${esc(igual('h1')?e.h1||'':'')}"></label><label>Saída int.<input type="time" id="pRh2" value="${esc(igual('h2')?e.h2||'':'')}"></label><label>Volta int.<input type="time" id="pRh3" value="${esc(igual('h3')?e.h3||'':'')}"></label><label>Saída<input type="time" id="pRh4" value="${esc(igual('h4')?e.h4||'':'')}"></label></div>
     <div style="margin-top:8px"><button class="pri" id="pRgOk">Aplicar regime</button> <span class="note" id="pRgM"></span></div>`;
-    $('pX').onclick=()=>P.classList.add('hide');$('pFora').onclick=()=>{P.classList.add('hide');setFora([mat],true,'Definir folga')};
+    $('pX').onclick=()=>P.classList.add('hide');$('pFora').onclick=()=>{P.classList.add('hide');setFora(L.map(x=>x.mat),true,'Definir folga');pSel.clear()};
     $('pRgC').onchange=()=>{const c=S.cic.find(x=>x.id===$('pRgC').value);if(c&&c.reg12){$('pRh1').value='07:00';$('pRh2').value='12:00';$('pRh3').value='13:00';$('pRh4').value='20:00'}};
-    $('pHqOk').onclick=async()=>{await hqGrava(e,$('pHq').value);P.classList.add('hide')};
+    $('pHqOk').onclick=async()=>{await hqGravaV(L,$('pHq').value);P.classList.add('hide')};
     $('pRgOk').onclick=async()=>{const c=$('pRgC').value,ini=$('pRgI').value;if(c&&!ini){$('pRgM').textContent='Escolha o dia em que começa a trabalhar.';return}
-      await rgGrava(e,c?{c,ini,h1:$('pRh1').value,h2:$('pRh2').value,h3:$('pRh3').value,h4:$('pRh4').value}:null);P.classList.add('hide')};return}
+      await rgGravaV(L,c?{c,ini,h1:$('pRh1').value,h2:$('pRh2').value,h3:$('pRh3').value,h4:$('pRh4').value}:null);P.classList.add('hide')}}
+document.addEventListener('click',ev=>{const n=ev.target.closest&&ev.target.closest('[data-nm]');if(n){ev.stopPropagation();popEmp([S.emps.find(x=>x.mat===n.dataset.nm)]);return}
   const b=ev.target.closest&&ev.target.closest('[data-fgvolta]');if(b){ev.stopPropagation();setFora([b.dataset.fgvolta],false)}});
 function foraView(){const el=$('fora');if(!el)return;if(!CAD){el.innerHTML='';return}
   const L=Object.keys(S.tp).filter(k=>k.startsWith('fora|')&&S.tp[k]).map(k=>{const c=CAD.get(k.slice(5))||{};return{chapa:k.slice(5),nome:c.nome||'(fora do cadastro)',funcao:c.funcao||'',motivo:S.tp[k].m||''}}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
@@ -1191,11 +1203,17 @@ document.addEventListener('click',ev=>{const rm=ev.target.closest&&ev.target.clo
     if(!i||f<i){M.textContent='Informe o período (de / até).';return}
     if(dn(f)-dn(i)>92){M.textContent='Período de mais de 93 dias: faça em partes.';return}
     const L=[];for(let n=dn(i);n<=dn(f);n++)L.push(ds(n));sobSet(chs,L,true);M.textContent=chs.length+' pessoa(s) · '+L.length+' dia(s) marcados.';$('sbEmp').value='';$('sbEq').value=''}});
+async function hqGravaV(L,v){const o={},nb=[];for(const e of L){const k='hq|'+chp(e.mat),c=CAD&&CAD.get(chp(e.mat));if(v)S.tp[k]={q:v};else delete S.tp[k];o[k]=v?{q:v}:null;
+    if(e.man||!c){const q=HQL().find(x=>x.id===v);if(q){const n={...e};hqAplica(n,q);saveEmp(n)}}else{const n=montaEmp(c,e);saveLocal(n);nb.push(n)}}
+  if(db)w('tp/hq',()=>up('tp/cfg',{t:o}));if(nb.length)await gravaLote(nb);opts();render()}
 async function hqGrava(e,v){const k='hq|'+chp(e.mat),c=CAD&&CAD.get(chp(e.mat));if(v)S.tp[k]={q:v};else delete S.tp[k];
   if(db)w('tp/hq',()=>up('tp/cfg',{t:{[k]:v?{q:v}:null}}));
   if(e.man||!c){const q=HQL().find(x=>x.id===v);if(q){const n={...e};hqAplica(n,q);saveEmp(n)}}
   else{const n=montaEmp(c,e);saveLocal(n);await gravaLote([n])}
   opts();render()}
+async function rgGravaV(L,v){const o={},nb=[];for(const e of L){const k='rg|'+chp(e.mat),c=CAD&&CAD.get(chp(e.mat));if(v)S.tp[k]=v;else delete S.tp[k];o[k]=v||null;
+    if(e.man||!c){if(v)saveEmp({...e,ciclo:v.c,off:v.ini?offIni(v.c,v.ini):0,h1:v.h1||e.h1,h2:v.h2||e.h2,h3:v.h3||e.h3,h4:v.h4||e.h4})}else{const n=montaEmp(c,e);saveLocal(n);nb.push(n)}}
+  if(db)w('tp/rg',()=>up('tp/cfg',{t:o}));if(nb.length)await gravaLote(nb);opts();render()}
 async function rgGrava(e,v){const k='rg|'+chp(e.mat),c=CAD&&CAD.get(chp(e.mat));if(v)S.tp[k]=v;else delete S.tp[k];
   if(db)w('tp/rg',()=>up('tp/cfg',{t:{[k]:v||null}}));
   if(e.man||!c){if(v)saveEmp({...e,ciclo:v.c,off:v.ini?offIni(v.c,v.ini):0,h1:v.h1||e.h1,h2:v.h2||e.h2,h3:v.h3||e.h3,h4:v.h4||e.h4})}
